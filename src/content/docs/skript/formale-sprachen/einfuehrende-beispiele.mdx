@@ -7,6 +7,7 @@ sidebar:
 
 import Box from '../../../../components/Box.astro';
 import Syntaxbaum from '../../../../components/Syntaxbaum.astro';
+import NimmSpiel from '../../../../components/NimmSpiel.astro';
 
 Viele Sprachen in der Informatik werden durch **Grammatiken** beschrieben, und gültige Wörter einer Sprache lassen sich auf Basis der Grammatik bilden. Eine Grammatik definiert eine Menge von Umformungsregeln. Ausgehend von einem Startsymbol wird durch sukzessive Anwendung der Regeln ein Wort erzeugt, das aus **Variablen** und **Terminalen** besteht. Terminale werden nicht weiter ersetzt, und die Umformung endet, sobald das Wort nur noch aus Terminalen besteht. Die Menge aller so erzeugbaren Wörter bildet eine Sprache.
 
@@ -136,6 +137,10 @@ while (C == 1) {
 ```
 
 Das Programm besteht im Wesentlichen aus einer Schleife, die läuft, bis die Streichhölzer aufgebraucht sind oder eine ungültige Anzahl gezogen wird. Der Computerspieler wird durch die `if`-Abfragen am Ende gesteuert. Da die Sprache kein `else` kennt, setzt das Programm `B = -1`, um einen weiteren Zug in derselben Runde zu verhindern.
+
+Zur Auflockerung kannst du das Spiel hier selbst spielen. Der Computer zieht genau nach der `if`-Kaskade des Programms, und du siehst bei jedem Zug, welche Zeile gegriffen hat. Unter „Einstellungen“ findest du weitere Varianten.
+
+<NimmSpiel />
 
 :::tip[Kurz nachgedacht]
 Prüfe an zwei, drei Zeilen des Programms, mit welchen Regeln der Grammatik sie erzeugt werden. Welche Regel erzeugt die Zeile `A = A - B;`?
