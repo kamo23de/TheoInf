@@ -1,0 +1,116 @@
+---
+/**
+ * Zwei Schalter in der Kopfzeile: linke Navigationsleiste und rechte Abschnittsnavigation ein-/ausblenden.
+ * Der Zustand wird in localStorage gemerkt (ti-leisten-v1). Ausgeblendet wird, indem die Starlight-Attribute
+ * data-has-sidebar / data-has-toc am <html> entfernt werden – dann rechnet Starlight das Layout selbst ohne die Leiste.
+ * Auf dem Handy bleibt das Menü (☰) immer erreichbar; dort schaltet nur der rechte Knopf die „Auf dieser Seite“-Leiste.
+ */
+---
+<script is:inline>
+  (function () {
+    var h = document.documentElement, z = {};
+    try { z = JSON.parse(localStorage.getItem('ti-leisten-v1') || '{}'); } catch (e) {}
+    if (h.hasAttribute('data-has-sidebar')) h.setAttribute('data-ti-hat-links', '');
+    if (h.hasAttribute('data-has-toc')) h.setAttribute('data-ti-hat-rechts', '');
+    if (z.links === false && h.hasAttribute('data-has-sidebar') && matchMedia('(min-width: 50rem)').matches) {
+      h.removeAttribute('data-has-sidebar'); h.setAttribute('data-ti-links-aus', '');
+    }
+    if (z.rechts === false && h.hasAttribute('data-has-toc')) { h.removeAttribute('data-has-toc'); h.setAttribute('data-ti-rechts-aus', ''); }
+  })();
+</script>
+<div class="ti-leisten not-content">
+  <button type="button" class="ti-leiste-btn" data-ti-leiste="links" aria-pressed="true"
+    title="Navigationsleiste links aus-/einblenden" aria-label="Navigationsleiste links aus- oder einblenden">
+    <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8">
+      <rect x="3" y="4" width="18" height="16" rx="2" /><path d="M9 4v16" /><path class="ti-leiste-fuell" d="M3.9 5h4.2v14H3.9z" fill="currentColor" stroke="none" />
+    </svg>
+  </button>
+  <button type="button" class="ti-leiste-btn" data-ti-leiste="rechts" aria-pressed="true"
+    title="Abschnittsnavigation rechts aus-/einblenden" aria-label="Abschnittsnavigation rechts aus- oder einblenden">
+    <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8">
+      <rect x="3" y="4" width="18" height="16" rx="2" /><path d="M15 4v16" /><path class="ti-leiste-fuell" d="M15.9 5h4.2v14h-4.2z" fill="currentColor" stroke="none" />
+    </svg>
+  </button>
+</div>
+
+<style is:global>
+  .ti-leisten { display: flex; gap: .25rem; }
+  .ti-leiste-btn { display: inline-grid; place-items: center; width: 2rem; height: 2rem; padding: 0; cursor: pointer;
+    border: 1px solid transparent; border-radius: .4rem; background: none; color: var(--sl-color-gray-3); }
+  .ti-leiste-btn:hover { color: var(--sl-color-text); border-color: var(--sl-color-gray-5); }
+  .ti-leiste-btn[aria-pressed='false'] .ti-leiste-fuell { opacity: 0; }
+  .ti-leiste-btn[hidden] { display: none; }
+  /* Auf dem Handy ist in der Kopfzeile kein Platz: dort steht der Schalter im Menü ☰ (die linke Leiste ist dort ohnehin das Menü) */
+  @media (max-width: 49.99rem) { .ti-leisten { display: none; } }
+  .ti-leiste-mobil { display: flex; align-items: center; gap: .5rem; width: 100%; padding: .6rem .2rem; font: inherit; font-size: var(--sl-text-sm);
+    cursor: pointer; background: none; border: 0; border-top: 1px solid var(--sl-color-hairline-shade); color: var(--sl-color-text); text-align: start; }
+  .ti-leiste-mobil[hidden] { display: none; }
+  .ti-leiste-mobil .ti-schalter { flex: none; width: 2.2rem; height: 1.25rem; border-radius: 1rem; background: var(--sl-color-gray-5); position: relative; }
+  .ti-leiste-mobil .ti-schalter::after { content: ''; position: absolute; top: .15rem; left: .15rem; width: .95rem; height: .95rem; border-radius: 50%;
+    background: var(--sl-color-white); transition: left .15s; }
+  .ti-leiste-mobil[aria-pressed='true'] .ti-schalter { background: var(--sl-color-accent); }
+  .ti-leiste-mobil[aria-pressed='true'] .ti-schalter::after { left: 1.1rem; }
+
+  /* Ausgeblendete Leisten */
+  html[data-ti-links-aus] .sidebar-pane { display: none !important; }
+  html[data-ti-rechts-aus] .right-sidebar-container,
+  html[data-ti-rechts-aus] mobile-starlight-toc { display: none !important; }
+</style>
+
+<script>
+  const SCHLUESSEL = 'ti-leisten-v1';
+  const h = document.documentElement;
+  const breit = matchMedia('(min-width: 50rem)');
+
+  function lesen(): { links?: boolean; rechts?: boolean } {
+    try { return JSON.parse(localStorage.getItem(SCHLUESSEL) || '{}'); } catch { return {}; }
+  }
+  function schreiben(z: { links?: boolean; rechts?: boolean }) {
+    try { localStorage.setItem(SCHLUESSEL, JSON.stringify(z)); } catch { /* privater Modus: nur für diese Seite */ }
+  }
+  const ATTR = { links: ['data-ti-hat-links', 'data-has-sidebar', 'data-ti-links-aus'], rechts: ['data-ti-hat-rechts', 'data-has-toc', 'data-ti-rechts-aus'] } as const;
+
+  function anwenden(seite: 'links' | 'rechts', sichtbar: boolean) {
+    const [hat, starlight, aus] = ATTR[seite];
+    if (!h.hasAttribute(hat)) return;
+    // Links nur auf breiten Bildschirmen ausblenden: auf dem Handy ist die Leiste das Menü ☰
+    const zeigen = sichtbar || (seite === 'links' && !breit.matches);
+    h.toggleAttribute(starlight, zeigen);
+    h.toggleAttribute(aus, !zeigen);
+  }
+
+  function aktualisieren() {
+    const z = lesen();
+    for (const seite of ['links', 'rechts'] as const) {
+      anwenden(seite, z[seite] !== false);
+      document.querySelectorAll<HTMLButtonElement>(`[data-ti-leiste="${seite}"]`).forEach((b) => {
+        b.hidden = !h.hasAttribute(ATTR[seite][0]);
+        b.setAttribute('aria-pressed', String(z[seite] !== false));
+      });
+    }
+  }
+
+  // Handy: Schalter für „Auf dieser Seite“ unten im Menü ☰
+  const mobil = document.querySelector('.mobile-preferences');
+  if (mobil && !document.querySelector('.ti-leiste-mobil')) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'ti-leiste-mobil';
+    b.dataset.tiLeiste = 'rechts';
+    b.innerHTML = '<span class="ti-schalter" aria-hidden="true"></span><span>Leiste „Auf dieser Seite“ anzeigen</span>';
+    mobil.after(b);
+  }
+
+  document.querySelectorAll<HTMLButtonElement>('[data-ti-leiste]').forEach((b) =>
+    b.addEventListener('click', () => {
+      const seite = b.dataset.tiLeiste as 'links' | 'rechts';
+      const z = lesen();
+      z[seite] = z[seite] === false;
+      schreiben(z);
+      aktualisieren();
+    }),
+  );
+  breit.addEventListener('change', aktualisieren);
+  window.addEventListener('storage', (e) => { if (e.key === SCHLUESSEL) aktualisieren(); });
+  aktualisieren();
+</script>
