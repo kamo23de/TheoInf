@@ -5,11 +5,15 @@ sidebar:
   order: 2
 ---
 
+import Abgabe from '../../../components/Abgabe.astro';
+
 Die Schwierigkeit ist mit Sternen markiert: ★ einfach, ★★ mittel, ★★★ anspruchsvoll. Die Aufgaben stammen aus dem Skript, Musterlösungen werden hier nicht veröffentlicht.
 
 :::tip[So gehst du vor]
 Schreib deine Lösung vollständig auf, als würdest du sie in der Prüfung erklären. Bei Induktionsbeweisen: Induktionsanfang, -annahme und -schritt jeweils sichtbar machen. Bei Mengengleichheiten: beide Inklusionen zeigen. Hilfe zu den Techniken findest du im Abschnitt [Beweistechniken](../../skript/grundlagen/beweistechniken/).
 :::
+
+Bei manchen Aufgaben gibt es unter der Aufgabe ein Feld **Lösungsvorschlag prüfen**. Dort kannst du dein Ergebnis eingeben und bekommst sofort eine Rückmeldung, etwa ein Gegenbeispiel. Die Prüfung rechnet selbst nach und kennt keine Musterlösung. Beweise und Begründungen prüft sie nicht.
 
 ### Aufgabe C2_1A1 ★
 
@@ -46,6 +50,8 @@ $$ x \equiv_3 y \gdw (x \bmod 3) = (y \bmod 3). $$
 1. Man zeige: $\equiv_3$ ist eine Äquivalenzrelation.
 2. Welche Partitionierung ergibt sich für die Menge $\{2,4,5,6,9,23,24,25,31,32,36,37\}$ mittels dieser Relation?
 
+<Abgabe aufgabe="C2_1A5" />
+
 ### Aufgabe C2_1A6 ★
 
 Es sei $L = \{011, 01, 11, 100\}$ über dem Alphabet $\Sigma = \{0,1\}$. Für welche der folgenden Wörter $w \in \SigmaStar$ gilt $w \in L^*$?
@@ -55,6 +61,8 @@ Es sei $L = \{011, 01, 11, 100\}$ über dem Alphabet $\Sigma = \{0,1\}$. Für we
 3. $w = 0111110001011$
 4. $w = 1000111001110$
 
+<Abgabe aufgabe="C2_1A6" />
+
 ### Aufgabe C2_1A7 ★★
 
 $L, L_1, L_2$ seien Sprachen über dem Alphabet $\Sigma = \{0,1\}$. Man zeige:
@@ -63,6 +71,8 @@ $L, L_1, L_2$ seien Sprachen über dem Alphabet $\Sigma = \{0,1\}$. Man zeige:
 2. $L \circ (L_1 \cap L_2) \subseteq (L \circ L_1) \cap (L \circ L_2)$
 
 Man gebe ein Beispiel für Sprachen an, bei denen die umgekehrte Inklusion in 2. nicht gilt.
+
+<Abgabe aufgabe="C2_1A7" />
 
 ### Aufgabe C2_6A1 ★
 

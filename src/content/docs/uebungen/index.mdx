@@ -5,6 +5,8 @@ sidebar:
   order: 0
 ---
 
+import Abgabe from '../../../components/Abgabe.astro';
+
 Übungsaufgaben zu den Kapiteln:
 
 - [Kapitel 2 – Grundlagen](kapitel-2/)
@@ -12,7 +14,7 @@ sidebar:
 - [Kapitel 4 – Endliche Automaten](kapitel-4/)
 
 :::caution[Musterlösungen]
-Musterlösungen werden hier nicht veröffentlicht. Wie Lösungen und Hilfen angeboten werden (z. B. Hinweise, automatische Prüfung im Simulator), wird noch festgelegt.
+Musterlösungen werden hier nicht veröffentlicht. Bei vielen Aufgaben kannst du aber deinen **Lösungsvorschlag eingeben und prüfen lassen**: Grammatiken, Automaten, Zerlegungen oder Gegenbeispiele. Die Seite rechnet dann selbst nach und zeigt dir gezielt, was nicht stimmt, zum Beispiel „Deine Grammatik erzeugt abba, das gehört aber nicht zur Sprache“. Eine Musterlösung steckt dabei nicht im Hintergrund. Beweise und Begründungen kann die automatische Prüfung nicht bewerten.
 :::
 
 ## Beispielaufgabe
@@ -25,3 +27,5 @@ Konstruiere einen DEA über $\Sigma = \{a, b\}$, der genau die Wörter akzeptier
 Merke dir in den Zuständen, welches Ende des bisher gelesenen Wortes für die Endung $ab$ relevant ist. Drei Zustände genügen.
 
 </details>
+
+<Abgabe aufgabe="DEA-endet-ab" />
