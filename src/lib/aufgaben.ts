@@ -90,6 +90,8 @@ const gram = (alphabet: string[], gehoert: (w: string) => boolean, grund: (w: st
   aufforderung: `${teil}Gib deine Grammatik ein. Sie wird mit allen Wörtern über {${alphabet.join(', ')}} bis zur Länge ${bisLaenge} verglichen.`,
   spec: { alphabet, gehoert, grund, bisLaenge },
 });
+const rechtslinear = (a: Aufgabe): Aufgabe =>
+  a.art === 'grammatik' ? { ...a, spec: { ...a.spec, zielTyp: { stufe: 3, text: 'Gesucht ist eine rechtslineare Grammatik (Typ 3). Deine Grammatik ist noch nicht rechtslinear.' } } } : a;
 const pda = (alphabet: string[], gehoert: (w: string) => boolean, grund: (w: string, soll: boolean) => string, bisLaenge: number, teil = ''): Aufgabe => ({
   art: 'pda',
   aufforderung: `${teil}Gib deinen Kellerautomaten ein. Er wird mit allen Wörtern über {${alphabet.join(', ')}} bis zur Länge ${bisLaenge} getestet.`,
@@ -217,6 +219,11 @@ export const AUFGABEN: Record<string, Aufgabe> = {
   C4_3A5_3: dea(ab, (w) => r3A5.test(rev(w)), (w, soll) => `das Spiegelwort «${rev(w) || 'ε'}» ${soll ? 'liegt in' : 'liegt nicht in'} L(α)`, 8, 'Teil 3, DEA für L(α)ᴿ. '),
   C4_3A6_1: dea(bits, (w) => r3A6.test(w), (w, soll) => `«${w || 'ε'}» endet ${soll ? '' : 'nicht '}auf 101`, 9, 'Teil 1, als DEA. '),
   C4_3A6_2: dea(bits, (w) => !r3A6.test(w), (w, soll) => `«${w || 'ε'}» endet ${soll ? 'nicht ' : ''}auf 101`, 9, 'Teil 2, als DEA für das Komplement. '),
+  // Kurzaufgaben zum Prüfungsdialog (P4_…)
+  P4_1_1: dea(bits, (w) => !w.includes('101'), (w, soll) => `«${w || 'ε'}» enthält ${soll ? 'nicht ' : ''}das Teilwort 101`, 9, 'Teil 1, Sprache L₁. '),
+  P4_1_2: dea(bits, (w) => w.endsWith('1'), (w, soll) => `«${w || 'ε'}» endet ${soll ? '' : 'nicht '}auf 1`, 8, 'Teil 2, Sprache L₂. '),
+  P4_4_1: rechtslinear(gram(ab, (w) => /^a*b$/.test(w), (w) => `«${w || 'ε'}» hat nicht die Form aⁿb`, 8, 'Teil 1. ')),
+  P4_4_2: rechtslinear(gram(abc, (w) => w.endsWith('abc'), (w) => `«${w || 'ε'}» endet nicht auf abc`, 6, 'Teil 2. ')),
   C4_6A6_1: dea(bits, (w) => /^0[01]*0$/.test(w), (w, soll) => (soll ? `«${w}» beginnt und endet mit 0 und ist mindestens 2 lang` : `«${w || 'ε'}» hat nicht die Form 0w0`), 8, 'Teil 1. '),
   // ------------------------------------------------------------------ Übersicht (Beispielaufgabe)
   'DEA-endet-ab': {
@@ -248,6 +255,12 @@ export const AUFGABEN: Record<string, Aufgabe> = {
   C5_2A4: pda(abc, formA4,
     (w, soll) => (soll ? `«${w || 'ε'}» = aᵐc^q bⁿaᵖ mit m = n + p und q gerade` : `«${w}» ist nicht von der Form aᵐc^q bⁿaᵖ mit m = n + p und geradem q`), 6),
   C5_2A5: pda(ab, (w) => /^(aab)*$/.test(w), (w, soll) => (soll ? `«${w || 'ε'}» = (a²b)ⁿ` : `«${w}» ist nicht von der Form (a²b)ⁿ`), 9, 'Teil 1, Kellerautomat A₁. '),
+  // Kurzaufgaben zum Prüfungsdialog (P5_…)
+  P5_1_1: gram(ab, (w) => w === rev(w), () => 'es ist kein Palindrom', 9, 'Teil 1. '),
+  P5_2_2: gram(['a', '+', '*'], (w) => /^a([+*]a)*$/.test(w), (w) => `«${w || 'ε'}» ist kein Ausdruck aus a, + und *`, 7,
+    'Teil 2. Geprüft wird nur, ob deine Grammatik dieselbe Sprache erzeugt. Ob sie eindeutig ist, musst du selbst begründen. '),
+  P5_3_1: pda(ab, (w) => anzahl(w, 'a') === anzahl(w, 'b'), (w) => `«${w || 'ε'}» enthält ${anzahl(w, 'a')}-mal a und ${anzahl(w, 'b')}-mal b`, 8, 'Teil 1. '),
+  P5_3_2: pda(ab, (w) => w.length % 2 === 0 && w === rev(w), (w, soll) => (soll ? `«${w || 'ε'}» = wwᴿ` : `«${w}» ist nicht von der Form wwᴿ`), 8, 'Teil 2. '),
   C5_5A2_1: gram(['a', 'b', 'c'], (w) => { const m = w.match(/^(a+)(b+)(a+)$/); return !!m && m[3].length === 2 * m[1].length; },
     () => 'es hat nicht die Form aⁿbᵐa²ⁿ mit n, m ≥ 1', 8, 'Falls du meinst, dass L₁ kontextfrei ist: Gib deine Grammatik ein. '),
   C5_5A2_2: gram(['a', 'b', 'c'], (w) => anzahl(w, 'a') === anzahl(w, 'b') && anzahl(w, 'c') === 2 * anzahl(w, 'a'),

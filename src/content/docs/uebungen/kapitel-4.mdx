@@ -528,3 +528,52 @@ Arbeiten Sie mit [FLACI](https://flaci.com/) oder der [Automaten-Werkstatt](../.
 2. Könnte FLACI prinzipiell automatisch eine Grammatik aus einer Liste eingegebener Wörter ableiten? Welche Fälle lassen sich dabei unterscheiden?
 3. NDEA und DEA lassen sich ineinander umwandeln und beschreiben dasselbe. Warum gibt es dann keinen nichtdeterministischen Computer?
 4. Warum sehen reguläre Ausdrücke auch bei „gleichen“ Sprachen unterschiedlich aus, obwohl sie dasselbe beschreiben?
+
+## Kurzaufgaben zur mündlichen Prüfung
+
+Diese Aufgaben greifen Fragen aus dem Prüfungsdialog auf. Sie sind kurz, eignen sich aber gut, um die Antworten laut zu formulieren. Passende Leitfragen findest du in der [Prüfungssimulation](../../pruefung/).
+
+### Aufgabe P4_1 ★
+
+Es sei $\Sigma = \{0, 1\}$.
+
+1. Konstruieren Sie einen DEA für $L_1 = \{w \in \Sigma^* \mid w \text{ enthält das Teilwort } 101 \text{ nicht}\}$.
+2. Konstruieren Sie einen DEA für $L_2 = \{w \in \Sigma^* \mid w \text{ endet auf } 1\}$.
+3. Welche Sprachen kann ein vollständiger DEA mit genau einem Zustand akzeptieren? Begründen Sie.
+4. Zeigen Sie durch schrittweise Simulation Ihres Automaten aus Teil 1, dass das Wort $11010$ nicht akzeptiert wird.
+
+<Abgabe aufgabe="P4_1_1" />
+
+<Abgabe aufgabe="P4_1_2" />
+
+### Aufgabe P4_2 ★
+
+Beschreiben Sie die folgenden Sprachen in eigenen Worten. Geben Sie jeweils drei Wörter an, die zur Sprache gehören, und eines über demselben Alphabet, das nicht dazugehört.
+
+1. $(ab + ba)^*$
+2. $\epsilon + a(a + b)^*$
+3. $a(b + c)^*d$
+4. $a^*bb^*$
+5. $(a + b)^*abb(a + b)^*$
+
+### Aufgabe P4_3 ★★
+
+Geben Sie reguläre Ausdrücke über $\Sigma = \{0, 1\}$ für die folgenden Sprachen an:
+
+1. alle Wörter gerader Länge
+2. alle Wörter, die mit $1$ enden
+3. alle Wörter, in denen nie zwei gleiche Zeichen direkt aufeinander folgen (vergleiche Aufgabe C4_3A7, hier ohne Bedingung an die Länge)
+4. alle Wörter, die das Teilwort $101$ nicht enthalten (Tipp: Gehen Sie von Ihrem Automaten aus Aufgabe P4_1 aus.)
+
+Ihre Ausdrücke können Sie in der [Automaten-Werkstatt](../../skript/endliche-automaten/werkstatt/) in Automaten umwandeln und mit Ihren DEA vergleichen.
+
+### Aufgabe P4_4 ★
+
+1. Geben Sie eine rechtslineare Grammatik für $L = \{a^nb \mid n \in \No\}$ an.
+2. Geben Sie eine rechtslineare Grammatik für alle Wörter über $\{a, b, c\}$ an, die auf $abc$ enden.
+3. Welche Sprache erzeugt die Grammatik mit den Regeln $S \to aA$, $A \to bS \mid \epsilon$? Konstruieren Sie einen endlichen Automaten dazu.
+4. Ist die Grammatik $S \to aSb \mid \epsilon$ rechtslinear? Ist die erzeugte Sprache regulär? Erklären Sie, warum das zwei verschiedene Fragen sind.
+
+<Abgabe aufgabe="P4_4_1" />
+
+<Abgabe aufgabe="P4_4_2" />
