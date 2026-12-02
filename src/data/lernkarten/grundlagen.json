@@ -1,0 +1,11 @@
+{
+  "titel": "Grundlagen: Alphabete, Wörter, Sprachen",
+  "karten": [
+    { "frage": "Was ist ein Alphabet?", "antwort": "Eine endliche, nichtleere Menge $\\Sigma$ von Zeichen." },
+    { "frage": "Was bezeichnet $\\varepsilon$?", "antwort": "Das leere Wort, also das Wort der Länge 0." },
+    { "frage": "Was ist $\\Sigma^*$?", "antwort": "Die Menge aller endlichen Wörter über $\\Sigma$, einschließlich $\\varepsilon$." },
+    { "frage": "Was ist eine formale Sprache über $\\Sigma$?", "antwort": "Eine beliebige Teilmenge $L \\subseteq \\Sigma^*$." },
+    { "frage": "Aus welchen Komponenten besteht ein DEA?", "antwort": "$M = (Q, \\Sigma, \\delta, q_0, F)$ mit endlicher Zustandsmenge $Q$, Alphabet $\\Sigma$, Übergangsfunktion $\\delta: Q \\times \\Sigma \\to Q$, Startzustand $q_0$ und Endzuständen $F \\subseteq Q$." },
+    { "frage": "Wann akzeptiert ein DEA ein Wort $w$?", "antwort": "Wenn der Lauf ab $q_0$ nach dem Lesen von $w$ in einem Zustand aus $F$ endet, also $\\hat\\delta(q_0, w) \\in F$." }
+  ]
+}
