@@ -3,6 +3,7 @@ import { defineConfig } from 'astro/config';
 import starlight from '@astrojs/starlight';
 import remarkMath from 'remark-math';
 import rehypeKatex from 'rehype-katex';
+import { katexMacros } from './src/katex-macros.mjs';
 
 export default defineConfig({
   // Adresse der Seite auf GitHub Pages
@@ -10,7 +11,7 @@ export default defineConfig({
   base: '/TheoInf',
   markdown: {
     remarkPlugins: [remarkMath],
-    rehypePlugins: [rehypeKatex],
+    rehypePlugins: [[rehypeKatex, { macros: katexMacros }]],
   },
   integrations: [
     starlight({
@@ -23,7 +24,18 @@ export default defineConfig({
       ],
       customCss: ['katex/dist/katex.min.css', './src/styles/custom.css'],
       sidebar: [
-        { label: 'Skript', items: [{ autogenerate: { directory: 'skript' } }] },
+        {
+          label: 'Skript',
+          items: [
+            { label: 'Überblick', link: '/skript/' },
+            { label: '1 Einführung', link: '/skript/einfuehrung/' },
+            {
+              label: '2 Grundlagen',
+              collapsed: false,
+              items: [{ autogenerate: { directory: 'skript/grundlagen' } }],
+            },
+          ],
+        },
         { label: 'Lernkarten', items: [{ autogenerate: { directory: 'lernkarten' } }] },
         { label: 'Simulatoren', items: [{ autogenerate: { directory: 'simulatoren' } }] },
         { label: 'Übungen', items: [{ autogenerate: { directory: 'uebungen' } }] },

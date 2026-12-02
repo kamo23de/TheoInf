@@ -1,0 +1,124 @@
+---
+title: 1 Einführung
+description: Was ist Informatik, was ist Theoretische Informatik, und warum lohnt sich das im Studium?
+---
+
+import YouTube from '../../../components/YouTube.astro';
+import Wozu from '../../../components/Wozu.astro';
+
+## Was ist Informatik?
+
+> *Informatik ist die Wissenschaft von der systematischen Verarbeitung von Informationen, besonders der automatischen Verarbeitung mit Hilfe von Digitalrechnern.* (Duden Informatik, 1993)
+
+In dieser Definition steckt im Kern die automatisierte Verarbeitung von Informationen, die sich heute in einer sehr vielfältigen Ausprägung von Anwendungen wiederfindet. Welcher Wissenschaftsdisziplin kann die Informatik aber zugeordnet werden? Ist die Informatik eine Naturwissenschaft?
+
+<details>
+<summary><strong>Naturwissenschaft</strong></summary>
+
+Naturwissenschaften sind beispielsweise Astronomie, Physik, Chemie oder Biologie. Hierbei geht es um die Erforschung und Ergründung der Natur und der darin ablaufenden Prozesse. Dabei werden die Abläufe der Natur beobachtet, gemessen und analysiert. Einerseits wird versucht, eine dabei gegebenenfalls auftretende Regelmäßigkeit zu erkennen. Neben dem reinen Verständnis der in der Natur vorkommenden Abläufe ist es aber auch eine wichtige Aufgabe geworden, die Natur nutzbar zu machen. Insofern bilden die Naturwissenschaften ein wichtiges theoretisches Fundament für Technik, Medizin oder Umweltthemen.
+
+Auch die Informatik enthält Methodiken und Aspekte einer Naturwissenschaft. In der Informatik wird mit Informationsobjekten und deren Verarbeitung durch Algorithmen, Programme und Rechner gearbeitet. Die physikalisch existierenden Prozesse der Informationsverarbeitung entsprechen in diesem Sinne den in der Natur ablaufenden Prozessen und die Informationsobjekte sind das Pendant zu den Objekten der Natur. Auch wird in Teilgebieten der Informatik versucht, die Erkenntnisse der Natur einfließen zu lassen, beispielsweise in der Algorithmenentwicklung bei genetischen Algorithmen.
+</details>
+
+<details>
+<summary><strong>Ingenieurwissenschaft</strong></summary>
+
+Für viele Informatiker ist die Informatik eine eher anwendungs- und problemorientierte **Ingenieurwissenschaft**. Die Ingenieurwissenschaften sind angewandte Wissenschaften, die sich mit technischen Entwicklungen und der Konstruktion von Verfahren, Methoden, Anwendungen und Geräten beschäftigen. Dabei geht es um den praktischen Einsatz bzw. die Umsetzung naturwissenschaftlicher Erkenntnisse bei der Erstellung technischer Produkte oder Prozesse.
+
+Die Informatik ist einerseits Grundlagendisziplin für die Ingenieurwissenschaften und liefert beispielsweise mit der Möglichkeit zur Durchführung von Simulationen ein wichtiges Hilfsmittel. Andererseits sind Teile der Informatik selbst eine anwendungs- und problemorientierte Disziplin und besitzen daher Gemeinsamkeiten mit den Ingenieurwissenschaften, beispielsweise im Bereich des Software-Engineering.
+</details>
+
+<details>
+<summary><strong>Sozial- und Gesellschaftswissenschaft</strong></summary>
+
+Es gibt auch wichtige Bezüge zu den Sozial- oder Gesellschaftswissenschaften, in denen Aspekte des gesellschaftlichen Zusammenlebens der Menschen untersucht werden. Der Wissenschaftler Peter Kruse spricht beispielsweise von der Revolution im Internet durch kollektive Bewegungen:
+
+<YouTube id="e_94-CH6h-o" title="Peter Kruse: Revolution im Netz" />
+</details>
+
+<details open>
+<summary><strong>Formalwissenschaft</strong></summary>
+
+Die Theoretische Informatik ist ein Teilgebiet der Informatik, das als **Formalwissenschaft** bezeichnet wird: Es geht um die Betrachtung und Analyse formaler Systeme. Aber die Informatik ist mehr. Wie in der Philosophie und Mathematik sind in der Informatik auch allgemeine Begriffe Gegenstand der Betrachtung:
+
+> Information, Komplexität, Berechenbarkeit, Sprache, Determinismus, Beweis, Wissen, Kommunikation, Algorithmus, Zufall, …
+
+Einigen dieser Begriffe hat die Informatik eine neue oder zusätzliche Bedeutung gegeben.
+</details>
+
+## Was ist Theoretische Informatik?
+
+Die Theoretische Informatik ist neben der *Praktischen*, der *Technischen* und der *Angewandten Informatik* einer der zentralen Bereiche der Informatik. Sie beschäftigt sich mit abstrakten Konzepten, formalen Systemen, Modellen und Methoden, die sich hinter modernen Computersystemen verbergen. Dabei befreit man sich vom konkreten technischen Aufbau eines Computers und konzentriert sich auf den zugrundeliegenden Kern und die Ideen dahinter. Das erweckt den Anschein einer gewissen Praxisferne. Der Ursprung der Theoretischen Informatik liegt in der Mathematik. Inhaltlich umfasst sie Formale Sprachen, Automatentheorie, Berechenbarkeitstheorie, Komplexitätstheorie und Logik.
+
+### Formale Sprachen
+
+Betrachten wir den folgenden Programmtext:
+
+```java
+int fun (int[] x) { int s = x[0]; for (int i=0; i<x.length;i++)
+	if (x[i] > s) s = x[i]; return s; }
+```
+
+Mit Einrückungen und Hervorhebungen wird er deutlich lesbarer:
+
+```java
+int fun (int[] x) {
+	int s = x[0];
+	for (int i=0; i<x.length;i++)
+		if (x[i] > s)
+			s = x[i];
+	return s;
+}
+```
+
+Wie aber kann ein **Computer** einen solchen Text auswerten? Wie erkennt und interpretiert er ihn und leitet Handlungsanweisungen daraus ab? Mit dem Verständnis des Textes muss man gar nicht erst anfangen. Zunächst geht es darum, die Syntax zu erkennen und zu bewerten: Der Computer muss den Text analysieren können. Man spricht vom **Parsen**. Gleiches gilt beim Darstellen einer HTML-Seite im Browser, bei der Prüfung einer Benutzereingabe oder bei der Prüfung einer Nachricht auf ein Kommunikationsprotokoll.
+
+Eine Programmiersprache wird durch ein System von Regeln definiert, eine **Grammatik**. Dabei interessiert, wie mächtig die Regeln sein müssen, um eine Programmiersprache zu beschreiben. Eine zentrale Frage ist das **Wortproblem**: Gehört ein Wort $w$ zu einer Sprache $L$? Für Programme heißt das: Ist dieses Programm syntaktisch korrekt? Und wie effizient lässt sich das entscheiden?
+
+Die Theorie der formalen Sprachen beschäftigt sich also mit der regelbasierten Erzeugung von Wortmengen sowie der Analyse und Klassifikation von Wörtern und Sprachen. Sie liefert Methoden für den systematischen Umgang mit Programmiersprachen und für den Compilerbau.
+
+### Automatentheorie
+
+Die Automatentheorie behandelt abstrakte Maschinenmodelle, mit denen zustandsbasierte Systeme modelliert, analysiert und synthetisiert werden. Einige Automatenmodelle sind eng mit den formalen Sprachen verbunden, da sie Wörter formaler Sprachen verarbeiten. Andere Modelle wie die **Turing-Maschine** bilden die Grundlage für die Frage nach der Berechenbarkeit.
+
+:::tip[Gleich ausprobieren]
+Im [DEA-Simulator](../../simulatoren/dea/) kannst du einen ersten Automaten Schritt für Schritt arbeiten sehen.
+:::
+
+### Berechenbarkeitstheorie
+
+Wie viel wäre das folgende Programm $P$ wert?
+
+- **Eingabe:** ein C-Programm $Q$ und eine Spezifikation
+- **Ausgabe:** *Ja*, falls $Q$ der Spezifikation entspricht, sonst *Nein*.
+
+$P$ könnte jedes andere Programm daraufhin prüfen, ob es seine Spezifikation erfüllt. Man stelle sich vor, wie viel Zeit das in der Programmierausbildung sparen würde! Ein schwieriges Problem?
+
+- Man muss ja „nur“ alle gültigen Eingaben durchgehen … es könnten aber unendlich viele sein.
+- Bei der Eingabe $x$ läuft $Q$ aber lange. Hört das denn niemals auf?
+
+Ein wichtiges Ergebnis wird sein, dass wir schon bei einem Teilproblem kapitulieren müssen: der Frage, ob ein Programm bei einer Eingabe überhaupt nach endlicher Zeit anhält. Für dieses **Halteproblem** werden wir zeigen, dass es prinzipiell nicht mit einem Computer lösbar ist, egal wie leistungsfähig er ist. Es geht einfach nicht!
+
+Die Berechenbarkeitstheorie fragt also: *Was ist überhaupt berechenbar?* Grundlage ist die Turing-Maschine. Nach der **Church'schen These** gibt es kein Berechnungsmodell, das grundsätzlich mächtiger ist.
+
+### Komplexitätstheorie
+
+Im letzten Teil geht es wieder um lösbare Probleme und die Frage, was aus Sicht der Informatik *einfache* und was *schwierige* Probleme sind. Die Komplexitätstheorie bewertet Lösungsstrategien quantitativ nach Zeit- und Speicherbedarf und teilt sie in Komplexitätsklassen ein. Für **NP-vollständige** Probleme wird angenommen, dass es keinen effizienten Algorithmus gibt. Auswege bieten probabilistische Algorithmen oder Heuristiken.
+
+## Theoretische Informatik im Studium
+
+Einführungsvorlesungen in die Theoretische Informatik gehören zum Pflichtprogramm jedes Informatikstudiums. Die Begeisterung hält sich oft in Grenzen. Das hohe Abstraktionsniveau wirkt abschreckend, vor allem dann, wenn das mathematische Handwerkszeug noch nicht sicher sitzt. Dazu kommt, dass der Anwendungsbezug auf den ersten Blick nicht sofort erkennbar ist.
+
+Demgegenüber steht der Erkenntnisgewinn: Die Ergebnisse der Theoretischen Informatik sind allgemeiner und weitreichender als in vielen anderen Bereichen und wirken mittelbar auf die ganze Informatik.
+
+<Wozu titel="Eine beliebte Prüfungsfrage">
+Gibt es ein allmächtiges Kontrollprogramm $K$, das für jedes Programm $P$ und seine formale Spezifikation $S(P)$ entscheidet, ob $P$ sich immer, bei allen Eingaben, korrekt verhält?
+
+$$
+K(P, S(P)) = \begin{cases} 1 & P \text{ genügt der Spezifikation } S(P)\\ 0 & \text{sonst} \end{cases}
+$$
+
+Aus dem **Satz von Rice** folgt: Ein solches Programm gibt es in dieser Allgemeinheit nicht. Allein diese Erkenntnis ist für Informatikerinnen und Informatiker wichtig. Oder sollte es zumindest sein 🙂
+</Wozu>
+
+**Weiter:** [Kapitel 2: Grundlagen](../grundlagen/)

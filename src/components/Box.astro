@@ -1,0 +1,39 @@
+---
+/**
+ * Inhaltsbox wie im Skript (tcolorbox): Definition, Satz, Lemma, Beispiel, Bemerkung, Algorithmus.
+ * Verwendung in .mdx:
+ *   <Box typ="definition" titel="Teilmenge" video="HldQVc2N79c">  ...Markdown...  </Box>
+ * `video` (optional) ist die YouTube-ID des passenden Lernvideos; es wird erst beim Aufklappen geladen.
+ */
+interface Props {
+  typ: 'definition' | 'satz' | 'lemma' | 'beispiel' | 'bemerkung' | 'algorithmus' | 'vereinbarung';
+  titel?: string;
+  video?: string;
+}
+const { typ, titel, video } = Astro.props;
+const namen = {
+  definition: 'Definition', satz: 'Satz', lemma: 'Lemma', beispiel: 'Beispiel',
+  bemerkung: 'Bemerkung', algorithmus: 'Algorithmus', vereinbarung: 'Vereinbarung',
+};
+---
+<section class={`ti-box ti-box-${typ}`}>
+  <header class="ti-box-head">
+    <span>{namen[typ]}{titel ? ` (${titel})` : ''}</span>
+  </header>
+  <div class="ti-box-body">
+    <slot />
+    {video && (
+      <details class="ti-box-video">
+        <summary>▶ Lernvideo dazu</summary>
+        <div class="ti-video">
+          <iframe
+            src={`https://www.youtube-nocookie.com/embed/${video}`}
+            title={`Lernvideo: ${namen[typ]}${titel ? ' ' + titel : ''}`}
+            loading="lazy"
+            allow="accelerometer; encrypted-media; gyroscope; picture-in-picture"
+            allowfullscreen></iframe>
+        </div>
+      </details>
+    )}
+  </div>
+</section>

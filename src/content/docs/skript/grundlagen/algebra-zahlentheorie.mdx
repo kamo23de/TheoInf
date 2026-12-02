@@ -1,0 +1,100 @@
+---
+title: Algebra und Zahlentheorie
+description: Verknüpfungen, Assoziativität und Kommutativität, Dreiecksungleichung, Modulo-Rechnung und Restklassen.
+sidebar:
+  order: 4
+---
+
+import Box from '../../../../components/Box.astro';
+import Wozu from '../../../../components/Wozu.astro';
+
+## Grundbegriffe aus der Algebra
+
+<Box typ="definition" titel="Verknüpfung">
+Es sei $M$ eine nichtleere Menge. Eine **Verknüpfung** $\circ$ auf $M$ ist eine Abbildung
+
+$$ \circ: M \times M \to M. $$
+
+Sie ordnet jedem Paar $(a,b) \in M \times M$ ein eindeutig bestimmtes Element $a \circ b \in M$ zu.
+</Box>
+
+<Box typ="beispiel">
+1. $+$ und $\cdot$ mit $(a,b) \mapsto a+b$ bzw. $(a,b) \mapsto a \cdot b$ sind Verknüpfungen auf $\R$.
+2. Für eine Menge $M$ sind $\cup$ und $\cap$ Verknüpfungen auf $\P(M)$, z. B. $(A,B) \mapsto A \cup B$.
+3. Die Hintereinanderausführung $(f,g) \mapsto f \circ g$ ist eine Verknüpfung auf $Abb(M,M)$.
+</Box>
+
+<Box typ="definition" titel="assoziativ, kommutativ">
+Sei $\circ$ eine Verknüpfung auf $M$.
+
+1. $\circ$ heißt **assoziativ**, wenn für alle $a,b,c \in M$ gilt: $(a \circ b) \circ c = a \circ (b \circ c)$.
+2. $\circ$ heißt **kommutativ**, wenn für alle $a,b \in M$ gilt: $a \circ b = b \circ a$.
+</Box>
+
+<Wozu>
+Die wichtigste Verknüpfung in der Theoretischen Informatik ist die **Konkatenation** von Wörtern: $\texttt{ab} \circ \texttt{ba} = \texttt{abba}$. Sie ist assoziativ, aber nicht kommutativ, denn $\texttt{ab} \circ \texttt{ba} \neq \texttt{ba} \circ \texttt{ab}$.
+</Wozu>
+
+<Box typ="bemerkung">
+Auf $\R$ ist eine lineare Ordnung $\leq$ gegeben mit:
+
+1. Aus $a \leq b$ folgt $a + c \leq b + c$ für jedes $c \in \R$.
+2. Aus $a \leq b$ und $c \geq 0$ folgt $a \cdot c \leq b \cdot c$.
+3. Aus $a \leq b$ und $c \leq 0$ folgt $a \cdot c \geq b \cdot c$.
+</Box>
+
+<Box typ="satz" titel="Dreiecksungleichung">
+Für $a, b \in \R$ gilt:
+
+1. $\abs{a} = \abs{-a}$, $\abs{a} \geq 0$ und $a \leq \abs{a}$
+2. $\abs{ab} = \abs{a} \cdot \abs{b}$
+3. $\abs{a+b} \leq \abs{a} + \abs{b}$ (**Dreiecksungleichung**)
+4. $\abs{a-b} \leq \abs{a} + \abs{b}$
+5. $\abs{a+b} \geq \big|\abs{a} - \abs{b}\big|$
+</Box>
+
+## Elementare Zahlentheorie
+
+<Box typ="definition" titel="Modulo">
+Es sei $m \in \N$. Für $a, b \in \Z$ schreibt man
+
+$$ a \equiv b \bmod m $$
+
+(gelesen: *$a$ ist kongruent $b$ modulo $m$*), genau wenn $m$ ein Teiler von $a - b$ ist.
+</Box>
+
+Der Modulo-Operator beschreibt den Rest bei ganzzahliger Division durch $m$. Dabei können nur die Reste $0, 1, \ldots, m-1$ auftreten.
+
+<Box typ="lemma">
+Für $m \in \N$ ist die Relation $\tau_m := \{ (x,y) \in \Z \times \Z \mid (x \bmod m) = (y \bmod m) \}$ eine Äquivalenzrelation auf $\Z$.
+</Box>
+
+$\tau_m$ zerlegt die ganzen Zahlen in Äquivalenzklassen, hier **Restklassen** genannt:
+
+$$ [x]_m := \{ y \in \Z \mid (x \bmod m) = (y \bmod m) \} $$
+
+Jede Klasse besteht genau aus den Zahlen, die bei Division durch $m$ denselben Rest lassen wie $x$. Da es $m$ mögliche Reste gibt, gibt es genau $m$ Klassen: Der **Index** von $\tau_m$ ist $m$. Man benennt eine Klasse üblicherweise nach ihrem Rest, z. B. $[5]_7$.
+
+<Box typ="lemma" titel="Restklasse">
+Es sei $m \in \N$.
+
+1. Für $a \in \Z$ heißt
+   $$ [a]_m := \{ x \in \Z \mid x \equiv a \bmod m \} = \{ x \in \Z \mid m \text{ teilt } a - x \} = \{ a + ym \mid y \in \Z \} $$
+   die **Restklasse** von $a$ modulo $m$.
+2. Für $a, b \in \Z$ gilt:
+   $$ [a]_m = [b]_m \gdw a \equiv b \bmod m \gdw m \mid b - a $$
+   $$ [a]_m \cap [b]_m = \emptyset \gdw a \not\equiv b \bmod m \gdw m \nmid b - a $$
+3. Zu jedem $a \in \Z$ gibt es $x \in \Z$ und $a_0 \in \{0, \ldots, m-1\}$ mit $a = mx + a_0$, also $[a]_m = [a_0]_m$. Es folgt
+   $$ \{ [a]_m \mid a \in \Z \} = \{ [0]_m, [1]_m, \ldots, [m-1]_m \}, $$
+   und diese $m$ Restklassen sind paarweise verschieden.
+</Box>
+
+:::tip[Ausprobieren]
+Im [Relationen-Checker](../relationen/#ausprobieren-der-relationen-checker) kannst du die Vorlage „gleicher Rest mod 3“ wählen und die Restklassen direkt sehen.
+:::
+
+<Wozu>
+Ein endlicher Automat, der prüft, ob eine Binärzahl durch 3 teilbar ist, braucht genau drei Zustände, einen für jede Restklasse $[0]_3, [1]_3, [2]_3$. Restklassen sind also eine sehr natürliche Art, „sich mit endlich viel Speicher etwas zu merken“.
+</Wozu>
+
+**Weiter:** [Graphen und Bäume](../graphen/)

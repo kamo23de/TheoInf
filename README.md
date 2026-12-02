@@ -17,7 +17,9 @@ Gebaut mit [Astro](https://astro.build) und [Starlight](https://starlight.astro.
 | `src/content/docs/pruefung/` | Prüfungssimulation |
 | `src/data/lernkarten/*.json` | Die Lernkarten selbst (`frage`, `antwort`) |
 | `src/data/pruefung/*.json` | Fragenpools für die Prüfungssimulation |
-| `src/components/` | Interaktive Bausteine: `YouTube`, `Lernkarten`, `DfaSimulator`, `Pruefungssimulation` |
+| `src/components/` | Bausteine: `Box` (Definition, Satz, Beispiel … mit Video), `Beweis`, `Wozu`, `YouTube`, `Lernkarten`, `Selbsttest`, `RelationenChecker`, `Diagonalisierung`, `GraphBild`, `DfaSimulator`, `Pruefungssimulation` |
+| `src/data/selbsttest/*.json` | Selbsttests mit Sofort-Rückmeldung |
+| `src/katex-macros.mjs` | LaTeX-Makros aus dem Skript (`\N`, `\abs`, `\gdw` …) für KaTeX |
 
 ## Inhalte ergänzen
 
@@ -29,6 +31,18 @@ Gebaut mit [Astro](https://astro.build) und [Starlight](https://starlight.astro.
   Die Einbindung nutzt `youtube-nocookie.com`.
 - **Lernkarten:** neue Datei `src/data/lernkarten/<name>.json` anlegen und auf einer Seite mit `<Lernkarten deck="<name>" />` einbinden.
 - **Prüfungsfragen:** neue Datei `src/data/pruefung/<name>.json` mit `thema`, `frage`, `nachfragen` und `stichpunkte`, eingebunden mit `<Pruefungssimulation pool="<name>" minuten={20} />`.
+
+## Skript übertragen
+
+Eine Box aus dem LaTeX-Skript wird so übernommen:
+
+```mdx
+<Box typ="definition" titel="Teilmenge" video="YOUTUBE_ID">
+Es seien $M$ und $N$ Mengen. …
+</Box>
+```
+
+`typ` ist `definition`, `satz`, `lemma`, `beispiel`, `bemerkung`, `algorithmus` oder `vereinbarung`. Die Makros aus `Definitionen.tex` funktionieren in Formeln direkt.
 
 ## Lokal starten
 

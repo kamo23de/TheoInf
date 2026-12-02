@@ -1,0 +1,21 @@
+// Makros aus dem LaTeX-Skript (Definitionen.tex), damit Formeln 1:1 übernommen werden können.
+export const katexMacros = {
+  '\\N': '\\mathbb{N}',
+  '\\No': '\\mathbb{N}_0',
+  '\\Z': '\\mathbb{Z}',
+  '\\Q': '\\mathbb{Q}',
+  '\\R': '\\mathbb{R}',
+  '\\P': '\\mathcal{P}',
+  '\\L': '\\mathcal{L}',
+  '\\bigO': '\\mathcal{O}',
+  '\\NP': '\\mathcal{NP}',
+  '\\abs': '\\left|#1\\right|',
+  '\\card': '\\left|#1\\right|',
+  '\\floor': '\\lfloor #1 \\rfloor',
+  '\\bsl': '\\setminus',
+  '\\gdw': '\\Longleftrightarrow',
+  '\\SigmaStar': '\\Sigma^{*}',
+  '\\DeltaStar': '\\Delta^{*}',
+  '\\GammaStar': '\\Gamma^{*}',
+  '\\dcup': '\\mathbin{\\dot{\\cup}}',
+};

@@ -1,0 +1,60 @@
+{
+  "fragen": [
+    {
+      "frage": "Wie viele Elemente hat die Potenzmenge $\\P(\\{a, b, c, d\\})$?",
+      "optionen": ["4", "8", "16", "24"],
+      "richtig": 2,
+      "erklaerung": "Für endliche Mengen gilt $\\abs{2^M} = 2^{\\abs{M}}$, hier also $2^4 = 16$.",
+      "abschnitt": { "titel": "Mengen und Potenzmenge", "link": "/skript/grundlagen/mengen/" }
+    },
+    {
+      "frage": "Ist $\\{1,2\\} \\times \\{a\\} = \\{a\\} \\times \\{1,2\\}$?",
+      "optionen": ["Ja", "Nein"],
+      "richtig": 1,
+      "erklaerung": "Links stehen Paare wie $(1,a)$, rechts Paare wie $(a,1)$. Das kartesische Produkt ist nicht kommutativ.",
+      "abschnitt": { "titel": "Mengen und Potenzmenge", "link": "/skript/grundlagen/mengen/" }
+    },
+    {
+      "frage": "Welche Eigenschaften hat die Relation $\\leq$ auf $\\N$?",
+      "optionen": ["reflexiv, symmetrisch, transitiv", "reflexiv, antisymmetrisch, transitiv", "irreflexiv und transitiv"],
+      "richtig": 1,
+      "erklaerung": "$\\leq$ ist eine (lineare) Ordnung. Symmetrisch ist sie nicht: $1 \\leq 2$, aber nicht $2 \\leq 1$.",
+      "abschnitt": { "titel": "Relationen und Äquivalenzen", "link": "/skript/grundlagen/relationen/" }
+    },
+    {
+      "frage": "Wie viele Äquivalenzklassen hat „gleicher Rest bei Division durch 5“ auf $\\Z$?",
+      "optionen": ["2", "5", "unendlich viele"],
+      "richtig": 1,
+      "erklaerung": "Es gibt genau die Restklassen $[0]_5, \\dots, [4]_5$, der Index ist also 5.",
+      "abschnitt": { "titel": "Algebra und Zahlentheorie", "link": "/skript/grundlagen/algebra-zahlentheorie/" }
+    },
+    {
+      "frage": "Ist $f: \\Z \\to \\Z$ mit $f(x) = 2x$ surjektiv?",
+      "optionen": ["Ja", "Nein"],
+      "richtig": 1,
+      "erklaerung": "Ungerade Zahlen wie $3$ werden nie getroffen. Injektiv ist $f$ aber.",
+      "abschnitt": { "titel": "Abbildungen und Abzählbarkeit", "link": "/skript/grundlagen/abbildungen/" }
+    },
+    {
+      "frage": "Welche dieser Mengen ist überabzählbar?",
+      "optionen": ["$\\Z$", "$\\Q$", "das Intervall $[0,1] \\subset \\R$", "die Menge aller endlichen Bitfolgen"],
+      "richtig": 2,
+      "erklaerung": "$\\Z$, $\\Q$ und die endlichen Bitfolgen lassen sich aufzählen. $[0,1]$ nicht, das zeigt das Diagonalargument.",
+      "abschnitt": { "titel": "Abbildungen und Abzählbarkeit", "link": "/skript/grundlagen/abbildungen/" }
+    },
+    {
+      "frage": "Ein Baum hat die Höhe 2 und jeder Knoten höchstens 2 Kinder. Wie viele Blätter kann er höchstens haben?",
+      "optionen": ["2", "3", "4", "6"],
+      "richtig": 2,
+      "erklaerung": "Auf jeder Ebene verdoppelt sich die Knotenzahl höchstens: $2^2 = 4$.",
+      "abschnitt": { "titel": "Graphen und Bäume", "link": "/skript/grundlagen/graphen/" }
+    },
+    {
+      "frage": "Was zeigt man im Induktionsschritt?",
+      "optionen": ["Die Aussage für $n = 1$", "Aus der Aussage für $n$ folgt die Aussage für $n+1$", "Die Aussage für alle $n$ direkt"],
+      "richtig": 1,
+      "erklaerung": "Induktionsanfang plus Induktionsschritt ergeben zusammen die Aussage für alle $n$.",
+      "abschnitt": { "titel": "Beweistechniken", "link": "/skript/grundlagen/beweistechniken/" }
+    }
+  ]
+}

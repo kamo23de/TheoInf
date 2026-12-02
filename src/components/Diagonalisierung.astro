@@ -1,0 +1,68 @@
+---
+/**
+ * Interaktive Demo zum zweiten Cantorschen Diagonalargument mit 0-1-Folgen.
+ * Verwendung: <Diagonalisierung />
+ */
+---
+<ti-diagonal class="ti-card">
+  <p style="margin-top:0">Angenommen, diese Liste enthält <em>alle</em> unendlichen 0-1-Folgen. Klicke Ziffern an, um die Liste zu ändern, oder würfle neu.</p>
+  <div data-tab style="overflow-x:auto"></div>
+  <div class="ti-row">
+    <button class="ti-btn" data-wuerfeln>Neu würfeln</button>
+    <button class="ti-btn" data-diag>Diagonale markieren</button>
+    <button class="ti-btn primary" data-flip>Diagonale invertieren</button>
+  </div>
+  <div data-erg aria-live="polite"></div>
+</ti-diagonal>
+
+<script>
+  const N = 6;
+  class TiDiagonal extends HTMLElement {
+    t: number[][] = [];
+    zeigeDiag = false;
+    neu: number[] | null = null;
+    connectedCallback() {
+      this.q('[data-wuerfeln]').addEventListener('click', () => this.wuerfeln());
+      this.q('[data-diag]').addEventListener('click', () => { this.zeigeDiag = true; this.render(); });
+      this.q('[data-flip]').addEventListener('click', () => { this.zeigeDiag = true; this.neu = this.t.map((r, i) => 1 - r[i]); this.render(); });
+      this.wuerfeln();
+    }
+    q(s: string) { return this.querySelector(s) as HTMLElement; }
+    wuerfeln() {
+      this.t = Array.from({ length: N }, () => Array.from({ length: N }, () => (Math.random() < 0.5 ? 0 : 1)));
+      this.zeigeDiag = false; this.neu = null; this.render();
+    }
+    render() {
+      const tab = document.createElement('table');
+      tab.style.cssText = 'width:auto;font-family:var(--sl-font-mono)';
+      this.t.forEach((row, i) => {
+        const tr = tab.insertRow();
+        const th = document.createElement('th'); th.textContent = `t${'₁₂₃₄₅₆'[i]}`; tr.append(th);
+        row.forEach((v, j) => {
+          const td = tr.insertCell();
+          const b = document.createElement('button');
+          b.className = 'ti-btn';
+          b.style.cssText = 'min-width:2rem;padding:.1rem .35rem';
+          b.textContent = String(v);
+          if (this.zeigeDiag && i === j) b.classList.add('primary');
+          b.addEventListener('click', () => { this.t[i][j] = 1 - this.t[i][j]; this.neu = null; this.render(); });
+          td.append(b);
+        });
+        tr.insertCell().textContent = '…';
+      });
+      if (this.neu) {
+        const tr = tab.insertRow();
+        const th = document.createElement('th'); th.textContent = 'z'; tr.append(th);
+        this.neu.forEach((v) => { const td = tr.insertCell(); td.innerHTML = `<strong style="padding:0 .6rem">${v}</strong>`; });
+        tr.insertCell().textContent = '…';
+      }
+      const box = this.q('[data-tab]'); box.innerHTML = ''; box.append(tab);
+      const erg = this.q('[data-erg]');
+      if (!this.neu) { erg.innerHTML = ''; return; }
+      const li = this.neu.map((v, i) => `<li>$z \\neq t_${i + 1}$, denn an Stelle ${i + 1} steht bei $t_${i + 1}$ eine ${this.t[i][i]}, bei $z$ eine ${v}.</li>`).join('');
+      erg.innerHTML = `<p>Die neue Folge <strong>z</strong> unterscheidet sich von jeder Zeile:</p><ul>${li}<li>… und so weiter für jede Zeile $t_n$.</li></ul><p><strong>Also fehlt z in der Liste. Widerspruch!</strong> Keine Liste kann alle 0-1-Folgen enthalten, die Menge ist überabzählbar.</p>`;
+      import('katex/contrib/auto-render').then(({ default: r }) => r(erg, { delimiters: [{ left: '$', right: '$', display: false }] }));
+    }
+  }
+  customElements.define('ti-diagonal', TiDiagonal);
+</script>

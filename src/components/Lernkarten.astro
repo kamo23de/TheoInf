@@ -26,6 +26,7 @@ if (!data) throw new Error(`Lernkarten-Deck "${deck}" nicht gefunden.`);
 
 <script>
   import renderMathInElement from 'katex/contrib/auto-render';
+  import { katexMacros } from '../katex-macros.mjs';
 
   type Karte = { frage: string; antwort: string };
 
@@ -70,7 +71,7 @@ if (!data) throw new Error(`Lernkarten-Deck "${deck}" nicht gefunden.`);
       this.q('[data-pos]').textContent = `noch ${this.queue.length} Karten`;
       front.textContent = k.frage;
       back.textContent = k.antwort;
-      renderMathInElement(this, { delimiters: [{ left: '$$', right: '$$', display: true }, { left: '$', right: '$', display: false }] });
+      renderMathInElement(this, { macros: { ...katexMacros }, delimiters: [{ left: '$$', right: '$$', display: true }, { left: '$', right: '$', display: false }] });
     }
     flip() {
       this.q('[data-back]').hidden = false;
