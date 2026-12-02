@@ -11,6 +11,8 @@ import Beweis from '../../../../components/Beweis.astro';
 import Wozu from '../../../../components/Wozu.astro';
 import Einfach from '../../../../components/Einfach.astro';
 import Automat from '../../../../components/Automat.astro';
+import Erreichbarkeit from '../../../../components/Erreichbarkeit.astro';
+import Produktautomat from '../../../../components/Produktautomat.astro';
 
 ## Entscheidbare Probleme für ℒ₃
 
@@ -45,6 +47,14 @@ $$L(A_=) = \big(L(A_1) \cap \overline{L(A_2)}\big) \cup \big(\overline{L(A_1)} \
 
 Es ist $L(A_1) = L(A_2) \iff L(A_=) = \varnothing$, und das lässt sich nach 1. entscheiden. Ein anderer Weg: Beide Automaten minimieren und prüfen, ob die Minimalautomaten isomorph sind.
 </Beweis>
+
+Der Leerheitstest aus 1. ist nichts anderes als die Suche nach den [erreichbaren Zuständen](../ndea/#erreichbare-zustände-und-teilautomaten): Findet die Suche einen Endzustand, ist die Sprache nicht leer, und das Wort, mit dem man ihn erreicht, ist gleich ein Beispiel. In diesem Automaten sieht $q_2$ zwar wie ein Ziel aus, man kommt aber nie hin:
+
+<Erreichbarkeit
+  modus="leer"
+  zustaende="q0@60,80 s; q1@220,80; q2@380,80 e"
+  kanten="q0 >a> q1; q1 >a,b> q0; q0 >b> q0 | loop=oben; q2 >a,b> q1"
+/>
 
 <Box typ="bemerkung" titel="Gleichheit über die symmetrische Differenz">
 Der Beweis von 5. verwendet die **symmetrische Differenz** der beiden Sprachen:
@@ -91,6 +101,17 @@ Algorithmisch nimmt man dafür einen [Produktautomaten](../abschlusseigenschafte
 Zwei Automaten sind gleich, wenn es kein Wort gibt, bei dem sie sich uneinig sind. Man lässt beide parallel laufen und sucht nach einem Zustandspaar „einer sagt ja, der andere nein“. Findet man keins, sind sie gleich.
 </Einfach>
 </Box>
+
+Hier der Äquivalenztest zum Durchklicken. $A_1$ und $A_2$ akzeptieren beide die Wörter mit einer geraden Anzahl von $a$. $A_2$ ist nur umständlicher gebaut. Der Produktautomat findet kein Paar, bei dem genau einer der beiden Automaten in einem Endzustand ist. Mit den Knöpfen kannst du auch auf $\cap$, $\cup$ oder die Differenz umschalten.
+
+<Produktautomat
+  titel="Äquivalenztest mit dem Produktautomaten"
+  op="symdiff"
+  z1="g@60,70 s e; u@220,70"
+  k1="g >a> u; u >a> g; g >b> g | loop=unten; u >b> u | loop=unten"
+  z2="p0@60,70 s e; p1@200,70; p2@340,70 e"
+  k2="p0 >a> p1; p1 >a> p2; p2 >a> p1; p0 >b> p0 | loop=unten; p1 >b> p1 | loop=unten; p2 >b> p2 | loop=unten"
+/>
 
 <Box typ="lemma" titel="Wortproblem für rationale Sprachen">
 Es sei $L \subseteq \SigmaStar$ eine rationale Sprache und $w \in \SigmaStar$. Das **Wortproblem**, also die Frage, ob $w \in L$, ist entscheidbar.

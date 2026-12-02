@@ -11,6 +11,8 @@ import Wozu from '../../../../components/Wozu.astro';
 import Einfach from '../../../../components/Einfach.astro';
 import Automat from '../../../../components/Automat.astro';
 import RegexTester from '../../../../components/RegexTester.astro';
+import RegexAutomat from '../../../../components/RegexAutomat.astro';
+import KleeneTabelle from '../../../../components/KleeneTabelle.astro';
 
 Neben Grammatiken gibt es einen weiteren Formalismus zur Beschreibung von Sprachen: **reguläre Ausdrücke**. Sie erweisen sich als genauso mächtig wie rechtslineare Grammatiken, die Beschreibung einer Sprache ist aber deutlich kürzer und kompakter. Außerdem lassen sie sich von Maschinen leicht verarbeiten.
 
@@ -203,6 +205,10 @@ Es genügt also zu zeigen, dass alle Mengen $R_{1,f}^n$ in $\mathcal{REG}_\Sigma
   Rechts stehen nur Mengen der Stufe $k$, verknüpft mit Vereinigung, Konkatenation und Kleene-Stern. Also ist auch $R_{i,j}^{k+1} \in \mathcal{REG}_\Sigma$.
 </Beweis>
 
+Die Richtung „⊇“ ist ein Bauplan: Man zerlegt den Ausdruck in seine Bestandteile, baut für jedes Zeichen einen Mini-Automaten und setzt diese mit den Konstruktionen für [Vereinigung, Konkatenation und Stern](../abschlusseigenschaften/) zusammen, von innen nach außen. Gib einen eigenen Ausdruck ein und schau zu, wie der Automat wächst.
+
+<RegexAutomat ausdruck="(ab + aab)*" wort="abaab" />
+
 Der Satz von Kleene rechtfertigt, dass „rationale Sprache“ und „reguläre Sprache“ dasselbe bedeuten. Alle Sprachen der Klasse $\L_3$ sind sowohl rational als auch regulär:
 
 $$\L_3 = \mathcal{REG} = \RAT$$
@@ -254,6 +260,10 @@ Das Verfahren liefert oft unnötig lange Ausdrücke. Dieselbe Sprache beschreibt
 </Box>
 
 <RegexTester titel="Zwei Ausdrücke, eine Sprache?" ausdruck="a*b(a + ba*ba*b)*" woerter="b bab abbbab bb" />
+
+Die ganze Rechnung für alle Paare $i, j$ auf einmal: Die Tabelle zeigt die Ausdrücke $r_{i,j}^k$ für die Mengen $R_{i,j}^k$, Stufe für Stufe. In jeder Stufe darf der Weg einen Zustand mehr als Zwischenstation benutzen. Die Ausdrücke werden dabei gleich vereinfacht, sonst würden sie riesig.
+
+<KleeneTabelle zustaende="q1@60,170 s; q2@170,50 e; q3@280,170" kanten="q1 >a> q1 | loop=unten; q1 >b> q2; q2 >a> q2; q2 >b> q3; q3 >a> q3 | loop=unten; q3 >b> q1" />
 
 :::tip[Kurz nachgedacht]
 Warum darf im Induktionsanfang $R_{i,i}^0$ das leere Wort enthalten, $R_{i,j}^0$ mit $i \ne j$ aber nicht?

@@ -1,0 +1,103 @@
+---
+/**
+ * Satz von Kleene, Richtung regulärer Ausdruck → Automat: Baustein für Baustein.
+ *   <RegexAutomat ausdruck="(ab + aab)*" />
+ * Verwendet die Konstruktionen aus dem Skript (Vereinigung mit neuem Startzustand und ε-Kanten,
+ * Konkatenation über ε-Kanten, Kleene-Stern mit Rückkanten und neuem Start-/Endzustand).
+ */
+interface Props { ausdruck?: string; titel?: string; wort?: string }
+const { ausdruck = '(ab + aab)*', titel = 'Vom Ausdruck zum Automaten: Baustein für Baustein', wort = 'abaab' } = Astro.props;
+---
+<ti-regexautomat class="ti-card ti-algo ti-ra" data-wort={wort}>
+  <p style="margin-top:0"><strong>{titel}</strong></p>
+  <div class="ti-row" style="margin-top:0">
+    <label>Regulärer Ausdruck: <input type="text" data-ausdruck value={ausdruck} spellcheck="false" autocomplete="off" /></label>
+  </div>
+  <p class="ti-muted">Schreibweise: <code>+</code> für „oder“, <code>*</code> für den Stern, Klammern, <code>ε</code> (oder <code>eps</code>) und <code>∅</code>.</p>
+  <div class="ti-row">
+    <button class="ti-btn" data-zurueck>Von vorn</button>
+    <button class="ti-btn primary" data-weiter>Nächster Baustein</button>
+    <button class="ti-btn" data-alles>Alles auf einmal</button>
+    <span class="ti-schritt" data-zaehler></span>
+  </div>
+  <p class="ti-ra-ausdruck" data-zeige></p>
+  <p data-info aria-live="polite"></p>
+  <figure class="ti-figure" data-bild></figure>
+  <div data-test hidden>
+    <div class="ti-row">
+      <label>Wort testen: <input type="text" data-wort spellcheck="false" autocomplete="off" /></label>
+      <span data-urteil aria-live="polite"></span>
+    </div>
+  </div>
+</ti-regexautomat>
+
+<style is:global>
+  .ti-ra .ti-ra-ausdruck { font-family: var(--sl-font-mono); font-size: 1.2rem; margin-top: .8rem !important; }
+  .ti-ra mark { background: var(--ti-neu-low, rgba(232, 89, 12, .15)); color: inherit; outline: 1.5px solid var(--ti-neu, #e8590c); border-radius: .2rem; padding: 0 .1rem; }
+</style>
+
+<script>
+  import { parse, maschine, akzeptiert, svg } from '../lib/automat';
+  import { parseRegex, RegexFehler } from '../lib/regex';
+  import { bausteine, bausteinDsl, zeigeAst } from '../lib/kleene';
+  import type { Ast } from '../lib/regex';
+
+  class TiRegexAutomat extends HTMLElement {
+    ast: Ast | null = null;
+    schritte: ReturnType<typeof bausteine> = [];
+    n = 0;
+    connectedCallback() {
+      const e = this.q('[data-ausdruck]') as HTMLInputElement;
+      e.addEventListener('input', () => this.lade());
+      (this.q('[data-wort]') as HTMLInputElement).value = this.dataset.wort ?? '';
+      this.q('[data-wort]').addEventListener('input', () => this.teste());
+      this.q('[data-weiter]').addEventListener('click', () => { if (this.n < this.schritte.length - 1) { this.n++; this.zeige(); } });
+      this.q('[data-zurueck]').addEventListener('click', () => { this.n = 0; this.zeige(); });
+      this.q('[data-alles]').addEventListener('click', () => { this.n = Math.max(0, this.schritte.length - 1); this.zeige(); });
+      this.lade();
+    }
+    q(s: string) { return this.querySelector(s) as HTMLElement; }
+    lade() {
+      const text = (this.q('[data-ausdruck]') as HTMLInputElement).value;
+      try { this.ast = parseRegex(text); this.schritte = bausteine(this.ast); }
+      catch (err) {
+        this.ast = null; this.schritte = [];
+        this.q('[data-info]').innerHTML = `<span class="ti-bad">${err instanceof RegexFehler ? err.message : 'Der Ausdruck ist nicht lesbar.'}</span>`;
+      }
+      this.n = 0;
+      this.zeige();
+    }
+    zeige() {
+      const ok = !!this.ast && this.schritte.length > 0;
+      this.querySelectorAll<HTMLButtonElement>('.ti-btn').forEach((b) => (b.disabled = !ok));
+      if (!ok) { this.q('[data-bild]').innerHTML = ''; this.q('[data-zeige]').textContent = ''; this.q('[data-zaehler]').textContent = ''; (this.q('[data-test]')).hidden = true; return; }
+      if (this.schritte.length > 40) {
+        this.q('[data-info]').innerHTML = '<span class="ti-bad">Der Ausdruck ist für die Animation zu lang. Probiere einen kürzeren.</span>';
+        this.q('[data-bild]').innerHTML = ''; return;
+      }
+      const s = this.schritte[this.n];
+      const letzter = this.n === this.schritte.length - 1;
+      this.q('[data-zaehler]').textContent = `Baustein ${this.n + 1} von ${this.schritte.length}`;
+      this.q('[data-zeige]').innerHTML = zeigeAst(this.ast!, s.knoten, true);
+      this.q('[data-info]').innerHTML = `${s.text}` + (letzter
+        ? ' <strong>Fertig:</strong> Das ist der Automat für den ganzen Ausdruck. Er hat viele ε-Kanten, ist aber garantiert richtig. Mit der Potenzmengenkonstruktion und der Minimierung wird er klein und deterministisch.'
+        : ' Neue Teile sind orange.');
+      const { zustaende, kanten } = bausteinDsl(s);
+      this.q('[data-bild]').innerHTML = svg(parse(zustaende, kanten), { beschriftung: `Automat für ${zeigeAst(s.knoten)}` }) +
+        `<figcaption>Automat für <code>${zeigeAst(s.knoten)}</code></figcaption>`;
+      (this.q('[data-test]')).hidden = !letzter;
+      if (letzter) this.teste();
+    }
+    teste() {
+      if (!this.ast || !this.schritte.length) return;
+      const s = this.schritte[this.schritte.length - 1];
+      const { zustaende, kanten } = bausteinDsl(s);
+      const m = maschine(parse(zustaende, kanten));
+      const w = (this.q('[data-wort]') as HTMLInputElement).value.replace(/\s|ε/g, '');
+      this.q('[data-urteil]').innerHTML = akzeptiert(m, w)
+        ? `<span class="ti-ok">${w || 'ε'} wird akzeptiert ✓</span>`
+        : `<span class="ti-bad">${w || 'ε'} wird abgelehnt ✗</span>`;
+    }
+  }
+  customElements.define('ti-regexautomat', TiRegexAutomat);
+</script>

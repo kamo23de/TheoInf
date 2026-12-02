@@ -1,0 +1,160 @@
+---
+/**
+ * Endliche Automaten und rechtslineare Grammatiken ineinander umbauen, Regel für Regel.
+ *   <AutomatGrammatik zustaende="q0@60,80 s; q1@190,80 e" kanten="q0 >a> q1" />            Automat → Grammatik
+ *   <AutomatGrammatik regeln="S → abaS | aab | ε" wort="abaaab" />                          Grammatik → Automat
+ * Variablen sind Großbuchstaben (optional mit Ziffern), Terminale alle anderen Zeichen. ε auch als eps.
+ */
+import { parse, svg } from '../lib/automat';
+interface Props { zustaende?: string; kanten?: string; regeln?: string; titel?: string; wort?: string }
+const { zustaende, kanten = '', regeln, wort = '' } = Astro.props;
+const zurGrammatik = !regeln;
+const titel = Astro.props.titel ?? (zurGrammatik ? 'Vom Automaten zur Grammatik: Pfeil für Pfeil' : 'Von der Grammatik zum Automaten: Regel für Regel');
+const html = zurGrammatik ? svg(parse(zustaende!, kanten), { beschriftung: 'Automat' }) : '';
+---
+<ti-automatgrammatik class="ti-card ti-algo ti-ag" data-zu={zustaende} data-ka={kanten} data-regeln={regeln} data-wort={wort}>
+  <p style="margin-top:0"><strong>{titel}</strong></p>
+  {zurGrammatik && <figure class="ti-figure" data-bild set:html={html} />}
+  {!zurGrammatik && <p class="ti-ag-regeln" data-quelle></p>}
+  <div class="ti-row">
+    <button class="ti-btn" data-zurueck>Von vorn</button>
+    <button class="ti-btn primary" data-weiter>Nächster Schritt</button>
+    <button class="ti-btn" data-alles>Alles auf einmal</button>
+    <span class="ti-schritt" data-zaehler></span>
+  </div>
+  <p data-info aria-live="polite"></p>
+  {zurGrammatik && <div class="ti-ag-regeln" data-ausgabe></div>}
+  {!zurGrammatik && <figure class="ti-figure" data-bild></figure>}
+  {!zurGrammatik && (
+    <div class="ti-row" data-test hidden>
+      <label>Wort testen: <input type="text" data-wort spellcheck="false" autocomplete="off" /></label>
+      <span data-urteil aria-live="polite"></span>
+    </div>
+  )}
+</ti-automatgrammatik>
+
+<style is:global>
+  .ti-ag .ti-ag-regeln { font-family: var(--sl-font-mono); }
+  .ti-ag .ti-ag-regeln > div { margin-top: .15rem !important; }
+  .ti-ag .ti-ag-regeln .r { display: inline-block; padding: .05rem .3rem; border-radius: .25rem; margin: .1rem .05rem; }
+  .ti-ag .ti-ag-regeln .r.jetzt { background: var(--sl-color-accent-low); outline: 1px solid var(--sl-color-accent); }
+  .ti-ag .ti-ag-regeln .r.offen { opacity: .45; }
+</style>
+
+<script>
+  import { parse, maschine, akzeptiert, svg, teile } from '../lib/automat';
+  import { markiere } from '../lib/markierung';
+
+  interface Regel { links: string; terminale: string; variable: string | null }
+  const pfeil = '→';
+  const sub = (id: string) => { const { base, sub: s } = teile(id); return s ? `${base}<sub>${s}</sub>` : base; };
+
+  class TiAutomatGrammatik extends HTMLElement {
+    n = 0;
+    anzahl = 0;
+    zeigeSchritt: () => void = () => {};
+    connectedCallback() {
+      if (this.dataset.regeln) this.initGrammatik(); else this.initAutomat();
+      this.q('[data-weiter]').addEventListener('click', () => { if (this.n < this.anzahl) { this.n++; this.zeigeSchritt(); } });
+      this.q('[data-zurueck]').addEventListener('click', () => { this.n = 0; this.zeigeSchritt(); });
+      this.q('[data-alles]').addEventListener('click', () => { this.n = this.anzahl; this.zeigeSchritt(); });
+      this.zeigeSchritt();
+    }
+    q(s: string) { return this.querySelector(s) as HTMLElement; }
+
+    /* ---------- Automat → Grammatik ---------- */
+    initAutomat() {
+      const m = maschine(parse(this.dataset.zu!, this.dataset.ka!));
+      const regeln: { r: Regel; kante?: [string, string] }[] = [];
+      for (const p of m.zustaende) for (const [w, z] of m.delta.get(p) ?? []) regeln.push({ r: { links: p, terminale: w, variable: z }, kante: [p, z] });
+      for (const q of m.zustaende) if (m.final.has(q)) regeln.push({ r: { links: q, terminale: '', variable: null } });
+      this.anzahl = regeln.length;
+      const start = m.start[0];
+      this.zeigeSchritt = () => {
+        const fertig = this.n >= this.anzahl;
+        const akt = this.n > 0 ? regeln[this.n - 1] : null;
+        const z: Record<string, string> = {};
+        if (akt) { z[akt.r.links] = 'aktiv'; if (akt.r.variable) z[akt.r.variable] = (z[akt.r.variable] ?? '') + ' ziel'; }
+        markiere(this.q('[data-bild]'), { zustaende: akt ? z : {}, aktiv: akt?.kante ? [akt.kante] : [] });
+        this.q('[data-zaehler]').textContent = `Schritt ${this.n} von ${this.anzahl}`;
+        const txt = (r: Regel) => `${sub(r.links)} ${pfeil} ${r.terminale || (r.variable ? '' : 'ε')}${r.variable ? sub(r.variable) : ''}`;
+        const info = this.q('[data-info]');
+        if (!akt) info.innerHTML = `Start: Jeder Zustand wird zu einer Variablen, der Startzustand <code>${start}</code> zur Startvariablen. Jetzt wird jeder Pfeil zu einer Regel.`;
+        else if (akt.kante) info.innerHTML = `Pfeil von <code>${akt.r.links}</code> mit <code>${akt.r.terminale || 'ε'}</code> nach <code>${akt.r.variable}</code> wird zur Regel <strong>${txt(akt.r)}</strong>: „Schreibe ${akt.r.terminale || 'nichts'} und mach in ${sub(akt.r.variable!)} weiter.“`;
+        else info.innerHTML = `<code>${akt.r.links}</code> ist ein Endzustand. Hier darf das Wort aufhören, also kommt die Regel <strong>${txt(akt.r)}</strong> dazu.`;
+        if (fertig) info.innerHTML += ` <strong>Fertig:</strong> Die Grammatik ist rechtslinear (rechts steht höchstens eine Variable, und zwar ganz am Ende) und erzeugt genau die Wörter, die der Automat akzeptiert.`;
+        // Regeln nach linker Seite gruppieren, in der Reihenfolge der Zustände
+        const zeilen = m.zustaende.map((p) => {
+          const teileP = regeln.map((x, i) => ({ x, i })).filter(({ x }) => x.r.links === p);
+          if (!teileP.length) return '';
+          const rechts = teileP.map(({ x, i }) => {
+            const t = `${x.r.terminale || (x.r.variable ? '' : 'ε')}${x.r.variable ? sub(x.r.variable) : ''}`;
+            return `<span class="r ${i === this.n - 1 ? 'jetzt' : i >= this.n ? 'offen' : ''}">${i >= this.n ? '…' : t}</span>`;
+          }).join(' | ');
+          return `<div>${p === start ? '<strong>' : ''}${sub(p)}${p === start ? '</strong>' : ''} ${pfeil} ${rechts}</div>`;
+        }).join('');
+        this.q('[data-ausgabe]').innerHTML = zeilen + `<p class="ti-muted" style="font-family:inherit">Startvariable: ${sub(start)}</p>`;
+      };
+    }
+
+    /* ---------- Grammatik → Automat ---------- */
+    initGrammatik() {
+      const regeln: Regel[] = [];
+      const vars: string[] = [];
+      let fehler = '';
+      for (const zeile of this.dataset.regeln!.split(/[;\n]/).map((s) => s.trim()).filter(Boolean)) {
+        const [l, r] = zeile.split(/→|->/).map((s) => s?.trim());
+        if (!l || r === undefined) { fehler = `Regel nicht lesbar: ${zeile}`; continue; }
+        if (!vars.includes(l)) vars.push(l);
+        for (const alt of r.split('|').map((s) => s.trim())) {
+          const toks = alt.replace(/eps|ε/g, '').match(/[A-Z][0-9']*|[^A-Z\s]/g) ?? [];
+          const vi = toks.findIndex((t) => /^[A-Z]/.test(t));
+          if (vi >= 0 && vi !== toks.length - 1) fehler = `${l} → ${alt} ist nicht rechtslinear.`;
+          const variable = vi >= 0 ? toks[vi] : null;
+          if (variable && !vars.includes(variable)) vars.push(variable);
+          regeln.push({ links: l, terminale: toks.filter((t) => !/^[A-Z]/.test(t)).join(''), variable });
+        }
+      }
+      this.anzahl = regeln.length;
+      const stop = 'q_{stop}';
+      const pos = (i: number) => `${70 + i * 170},70`;
+      const zu = [...vars.map((v, i) => `${v}@${pos(i)}${i === 0 ? ' s' : ''}`), `STOP|${stop}@${70 + ((vars.length - 1) * 170) / 2},210 e r=27`].join('; ');
+      const kantenBis = (n: number) => {
+        const gruppen = new Map<string, { labels: string[]; neu: boolean }>();
+        regeln.slice(0, n).forEach((r, i) => {
+          const k = `${r.links} ${r.variable ?? 'STOP'}`;
+          const g = gruppen.get(k) ?? { labels: [], neu: false };
+          g.labels.push(r.terminale || 'ε');
+          if (i === n - 1) g.neu = true;
+          gruppen.set(k, g);
+        });
+        return [...gruppen].map(([k, g]) => { const [v, z] = k.split(' '); return `${v} >${g.labels.join(', ')}> ${z}${g.neu ? ' | neu' : ''}`; }).join('; ');
+      };
+      const quelle = this.q('[data-quelle]');
+      const wortFeld = this.q('[data-wort]') as HTMLInputElement;
+      wortFeld.value = this.dataset.wort ?? '';
+      const teste = () => {
+        const m = maschine(parse(zu, kantenBis(this.anzahl).replace(/ \| neu/g, '')));
+        const w = wortFeld.value.replace(/\s|ε/g, '');
+        this.q('[data-urteil]').innerHTML = akzeptiert(m, w) ? `<span class="ti-ok">${w || 'ε'} wird akzeptiert ✓</span>` : `<span class="ti-bad">${w || 'ε'} wird abgelehnt ✗</span>`;
+      };
+      wortFeld.addEventListener('input', teste);
+      this.zeigeSchritt = () => {
+        const fertig = this.n >= this.anzahl;
+        const akt = this.n > 0 ? regeln[this.n - 1] : null;
+        this.q('[data-zaehler]').textContent = `Schritt ${this.n} von ${this.anzahl}`;
+        quelle.innerHTML = regeln.map((r, i) => `<span class="r ${i === this.n - 1 ? 'jetzt' : ''}">${r.links} ${pfeil} ${r.terminale}${r.variable ?? ''}${!r.terminale && !r.variable ? 'ε' : ''}</span>`).join(' ');
+        const info = this.q('[data-info]');
+        if (fehler) { info.innerHTML = `<span class="ti-bad">${fehler}</span>`; return; }
+        if (!akt) info.innerHTML = `Start: Jede Variable wird ein Zustand, die Startvariable <code>${vars[0]}</code> der Startzustand. Dazu kommt ein neuer Endzustand q<sub>stop</sub>. Jetzt wird jede Regel zu einem Pfeil.`;
+        else if (akt.variable) info.innerHTML = `Regel <strong>${akt.links} → ${akt.terminale}${akt.variable}</strong> wird zum Pfeil von ${akt.links} nach ${akt.variable}, beschriftet mit <code>${akt.terminale || 'ε'}</code>.` + (akt.terminale.length > 1 ? ' Ein Wort auf einem Pfeil ist erlaubt (Wortkante), man kann es später in Einzelschritte zerlegen.' : '');
+        else info.innerHTML = `Regel <strong>${akt.links} → ${akt.terminale || 'ε'}</strong> beendet die Ableitung. Sie wird zum Pfeil von ${akt.links} nach q<sub>stop</sub>, beschriftet mit <code>${akt.terminale || 'ε'}</code>.`;
+        if (fertig) info.innerHTML += ' <strong>Fertig:</strong> Ein Wort wird genau dann akzeptiert, wenn es eine Ableitung dafür gibt.';
+        this.q('[data-bild]').innerHTML = svg(parse(zu, kantenBis(this.n)), { beschriftung: 'konstruierter Automat' }) + '<figcaption>Konstruierter Automat (neue Pfeile orange)</figcaption>';
+        (this.q('[data-test]')).hidden = !fertig;
+        if (fertig) teste();
+      };
+    }
+  }
+  customElements.define('ti-automatgrammatik', TiAutomatGrammatik);
+</script>

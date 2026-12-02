@@ -11,6 +11,7 @@ import Beweis from '../../../../components/Beweis.astro';
 import Wozu from '../../../../components/Wozu.astro';
 import Einfach from '../../../../components/Einfach.astro';
 import Automat from '../../../../components/Automat.astro';
+import AutomatGrammatik from '../../../../components/AutomatGrammatik.astro';
 
 In diesem Abschnitt geht es um den Zusammenhang zwischen endlichen Automaten und rechtslinearen Grammatiken (Typ 3, siehe [Chomsky-Hierarchie](../../formale-sprachen/chomsky-hierarchie/)). Zu jedem endlichen Automaten $A$ lässt sich eine äquivalente Grammatik $G$ konstruieren, die von $G$ erzeugte Sprache ist also gerade die von $A$ akzeptierte. Umgekehrt gibt es zu jeder rechtslinearen Grammatik einen äquivalenten Automaten.
 
@@ -68,12 +69,18 @@ Die Grammatik mit den Regeln $S \to abaS \mid aab \mid \epsilon$ wird zu diesem 
 <Automat zustaende="S|s_0@70,80 s; stop|q_{stop}@270,80 e" kanten="S >aba> S; S >aab, ε> stop" simulieren wort="abaaab" />
 
 [In der ToolBox TI ausprobieren](http://toolboxti.hs-osnabrueck.de/grammar/rightlinear/definition/(S,A,T)(a,b)(S-abaS:aab:e_)(S))
+
+Dieselbe Übersetzung Regel für Regel:
+
+<AutomatGrammatik regeln="S → abaS | aab | ε" wort="abaaab" />
 </Box>
 
 <Box typ="beispiel" titel="Vom Automaten zur Grammatik">
 Für den Automaten aus dem Beispiel [Präfix ab](../dea/#automaten-konstruieren) ergibt sich diese Grammatik:
 
-<Automat zustaende="q0@60,80 s; q1@190,80; q2@320,80 e; q3@190,200" kanten="q0 >a> q1; q1 >b> q2; q2 >a, b> q2; q0 >b> q3; q1 >a> q3; q3 >a, b> q3" />
+<AutomatGrammatik zustaende="q0@60,80 s; q1@190,80; q2@320,80 e; q3@190,200" kanten="q0 >a> q1; q1 >b> q2; q2 >a, b> q2; q0 >b> q3; q1 >a> q3; q3 >a, b> q3" />
+
+Klicke dich Pfeil für Pfeil durch. Zusammengefasst:
 
 - Für jeden Übergang $\delta(p, a) = q$ eine Regel $p \to aq$:
   $q_0 \to aq_1$, $q_0 \to bq_3$, $q_1 \to aq_3$, $q_1 \to bq_2$, $q_2 \to aq_2$, $q_2 \to bq_2$, $q_3 \to aq_3$, $q_3 \to bq_3$.

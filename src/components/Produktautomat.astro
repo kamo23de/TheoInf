@@ -1,0 +1,159 @@
+---
+/**
+ * Produktautomat Schritt für Schritt: zwei DEA laufen parallel.
+ *   <Produktautomat z1="g@60,60 s e; u@200,60" k1="g >a> u; …" z2="…" k2="…" op="schnitt" />
+ * op: schnitt | vereinigung | differenz | symdiff (Startauswahl; umschaltbar).
+ * Fehlende Übergänge führen in einen Fangzustand ⊥. Es werden nur erreichbare Paare erzeugt.
+ * Bei symdiff wird das Ergebnis als Äquivalenztest gedeutet (Gegenbeispiel oder „äquivalent“).
+ */
+import { parse, svg } from '../lib/automat';
+interface Props { z1: string; k1: string; z2: string; k2: string; op?: string; titel?: string; name1?: string; name2?: string }
+const { z1, k1, z2, k2, op = 'schnitt', titel = 'Produktautomat Schritt für Schritt', name1 = 'A₁', name2 = 'A₂' } = Astro.props;
+const bild1 = svg(parse(z1, k1), { beschriftung: name1 });
+const bild2 = svg(parse(z2, k2), { beschriftung: name2 });
+const OPS: [string, string][] = [['schnitt', 'L₁ ∩ L₂'], ['vereinigung', 'L₁ ∪ L₂'], ['differenz', 'L₁ − L₂'], ['symdiff', 'L₁ △ L₂ (Äquivalenztest)']];
+---
+<ti-produkt class="ti-card ti-algo" data-z1={z1} data-k1={k1} data-z2={z2} data-k2={k2} data-op={op} data-n1={name1} data-n2={name2}>
+  <p style="margin-top:0"><strong>{titel}</strong></p>
+  <div class="ti-zwei">
+    <figure class="ti-figure" data-a1><Fragment set:html={bild1} /><figcaption>{name1}</figcaption></figure>
+    <figure class="ti-figure" data-a2><Fragment set:html={bild2} /><figcaption>{name2}</figcaption></figure>
+  </div>
+  <div class="ti-row" role="group" aria-label="Operation">
+    <span>Gesucht:</span>
+    {OPS.map(([id, t]) => <button class="ti-btn" data-wahl={id}>{t}</button>)}
+  </div>
+  <div class="ti-row">
+    <button class="ti-btn" data-zurueck>Von vorn</button>
+    <button class="ti-btn primary" data-weiter>Nächster Schritt</button>
+    <button class="ti-btn" data-alles>Alles auf einmal</button>
+    <span class="ti-schritt" data-zaehler></span>
+  </div>
+  <p data-info aria-live="polite"></p>
+  <div class="ti-scroll" data-tabelle></div>
+  <figure class="ti-figure" data-ergebnis></figure>
+</ti-produkt>
+
+<script>
+  import { parse, maschine, svg } from '../lib/automat';
+  import { markiere } from '../lib/markierung';
+
+  type M = ReturnType<typeof maschine>;
+  const FANG = '⊥';
+  const OPTEXT: Record<string, { zeichen: string; regel: string }> = {
+    schnitt: { zeichen: '∩', regel: 'beide Komponenten final sind' },
+    vereinigung: { zeichen: '∪', regel: 'mindestens eine Komponente final ist' },
+    differenz: { zeichen: '−', regel: 'die erste Komponente final ist, die zweite nicht' },
+    symdiff: { zeichen: '△', regel: 'genau eine Komponente final ist' },
+  };
+  interface Schritt { paar: [string, string]; ziele: Record<string, [string, string]>; neu: string[] }
+
+  class TiProdukt extends HTMLElement {
+    m1!: M; m2!: M;
+    alpha: string[] = [];
+    schritte: Schritt[] = [];
+    wort = new Map<string, string>();
+    n = 0;
+    op = 'schnitt';
+    connectedCallback() {
+      this.m1 = maschine(parse(this.dataset.z1!, this.dataset.k1!));
+      this.m2 = maschine(parse(this.dataset.z2!, this.dataset.k2!));
+      this.op = this.dataset.op ?? 'schnitt';
+      this.alpha = [...new Set([...this.m1.alphabet, ...this.m2.alphabet])].sort();
+      const start: [string, string] = [this.m1.start[0], this.m2.start[0]];
+      const gesehen = new Set([this.nm(start)]);
+      this.wort.set(this.nm(start), '');
+      const queue = [start];
+      while (queue.length) {
+        const paar = queue.shift()!;
+        const ziele: Record<string, [string, string]> = {};
+        const neu: string[] = [];
+        for (const a of this.alpha) {
+          const t: [string, string] = [this.d(this.m1, paar[0], a), this.d(this.m2, paar[1], a)];
+          ziele[a] = t;
+          if (!gesehen.has(this.nm(t))) { gesehen.add(this.nm(t)); neu.push(this.nm(t)); queue.push(t); this.wort.set(this.nm(t), this.wort.get(this.nm(paar))! + a); }
+        }
+        this.schritte.push({ paar, ziele, neu });
+      }
+      this.querySelectorAll<HTMLButtonElement>('[data-wahl]').forEach((b) => b.addEventListener('click', () => { this.op = b.dataset.wahl!; this.zeige(); }));
+      this.q('[data-weiter]').addEventListener('click', () => { if (this.n < this.schritte.length) { this.n++; this.zeige(); } });
+      this.q('[data-zurueck]').addEventListener('click', () => { this.n = 0; this.zeige(); });
+      this.q('[data-alles]').addEventListener('click', () => { this.n = this.schritte.length; this.zeige(); });
+      this.zeige();
+    }
+    q(s: string) { return this.querySelector(s) as HTMLElement; }
+    d(m: M, p: string, a: string) { return p === FANG ? FANG : ((m.delta.get(p) ?? []).find(([w]) => w === a)?.[1] ?? FANG); }
+    nm(p: [string, string]) { return `(${p[0]},${p[1]})`; }
+    fin(p: [string, string]) {
+      const f1 = this.m1.final.has(p[0]), f2 = this.m2.final.has(p[1]);
+      return { schnitt: f1 && f2, vereinigung: f1 || f2, differenz: f1 && !f2, symdiff: f1 !== f2 }[this.op] ?? false;
+    }
+    w(x: string) { return x === '' ? 'ε' : x; }
+    zeige() {
+      this.querySelectorAll<HTMLButtonElement>('[data-wahl]').forEach((b) => b.classList.toggle('primary', b.dataset.wahl === this.op));
+      const fertig = this.n >= this.schritte.length;
+      const s = this.schritte[Math.min(this.n, this.schritte.length - 1)];
+      const aktuell = !fertig ? s : null;
+      const n1 = this.dataset.n1!, n2 = this.dataset.n2!;
+      const opt = OPTEXT[this.op];
+      for (const [sel, i] of [['[data-a1]', 0], ['[data-a2]', 1]] as const) {
+        const z: Record<string, string> = {};
+        const kanten: [string, string][] = [];
+        if (aktuell) {
+          const p = aktuell.paar[i];
+          z[p] = 'aktiv';
+          for (const a of this.alpha) { const t = aktuell.ziele[a][i]; if (p !== FANG && t !== FANG) kanten.push([p, t]); }
+        }
+        markiere(this.q(sel), { zustaende: z, aktiv: kanten });
+      }
+      this.q('[data-zaehler]').textContent = `Schritt ${Math.min(this.n + (fertig ? 0 : 1), this.schritte.length)} von ${this.schritte.length}`;
+      const info = this.q('[data-info]');
+      const bearbeitet = this.schritte.slice(0, fertig ? this.n : this.n + 1);
+      if (aktuell) {
+        const p = aktuell.paar;
+        const teil = this.alpha.map((a) => `mit <code>${a}</code>: ${n1} geht nach <code>${aktuell.ziele[a][0]}</code>, ${n2} nach <code>${aktuell.ziele[a][1]}</code>`).join('; ');
+        info.innerHTML = (this.n === 0 ? `Start: Beide Automaten beginnen in ihrem Startzustand, der Produktautomat also im Paar <code>${this.nm(p)}</code>. ` : `Nächstes Paar aus der Warteschlange: <code>${this.nm(p)}</code>. `) +
+          `Beide Automaten lesen gleichzeitig dasselbe Zeichen: ${teil}.` +
+          (aktuell.neu.length ? ` Neu entdeckt: ${aktuell.neu.map((x) => `<code>${x}</code>`).join(', ')}.` : ' Keine neuen Paare.') +
+          (this.alpha.some((a) => aktuell.ziele[a].includes('⊥')) ? ' (⊥ ist ein Fangzustand für fehlende Übergänge.)' : '');
+      } else {
+        const finale = this.schritte.filter((x) => this.fin(x.paar));
+        const anzahl = this.schritte.length, alle = this.m1.zustaende.length * this.m2.zustaende.length;
+        let fazit = '';
+        const bsp = finale.length ? this.w(this.wort.get(this.nm(finale[0].paar))!) : '';
+        if (this.op === 'symdiff') {
+          fazit = finale.length
+            ? `<strong>Nicht äquivalent.</strong> Das Paar <code>${this.nm(finale[0].paar)}</code> ist erreichbar mit dem Wort <code>${bsp}</code>. Dort ist genau einer der beiden Automaten in einem Endzustand: ${n1} ${this.m1.final.has(finale[0].paar[0]) ? 'akzeptiert' : 'lehnt ab'}, ${n2} ${this.m2.final.has(finale[0].paar[1]) ? 'akzeptiert' : 'lehnt ab'}. Das ist ein Gegenbeispiel.`
+            : '<strong>Äquivalent.</strong> Kein erreichbares Paar hat genau eine finale Komponente. Es gibt also kein Wort, bei dem sich die beiden Automaten uneinig sind: L₁ = L₂.';
+        } else {
+          fazit = finale.length
+            ? `Die Sprache L₁ ${opt.zeichen} L₂ ist nicht leer, das kürzeste Wort darin ist <code>${bsp}</code>.`
+            : `Kein Endzustand ist erreichbar: L₁ ${opt.zeichen} L₂ = ∅.`;
+        }
+        info.innerHTML = `Fertig: Die Warteschlange ist leer. Der Produktautomat hat ${anzahl} erreichbare Paare (von ${alle} möglichen). ` +
+          `Final sind die Paare, bei denen ${opt.regel} (fett). ${fazit}`;
+      }
+      const kopf = `<tr><th>Paar</th>${this.alpha.map((a) => `<th>${a}</th>`).join('')}<th>final für ${opt.zeichen}?</th></tr>`;
+      const zeilen = bearbeitet.map((x, i) => `<tr class="${!fertig && i === bearbeitet.length - 1 ? 'neu-zeile' : ''}"><td class="${this.fin(x.paar) ? 'final' : ''}">${i === 0 ? '→ ' : ''}${this.nm(x.paar)}</td>` +
+        this.alpha.map((a) => `<td class="${this.fin(x.ziele[a]) ? 'final' : ''}">${this.nm(x.ziele[a])}</td>`).join('') + `<td>${this.fin(x.paar) ? 'ja' : 'nein'}</td></tr>`).join('');
+      this.q('[data-tabelle]').innerHTML = `<table>${kopf}${zeilen}</table>`;
+      const erg = this.q('[data-ergebnis]');
+      if (!fertig) { erg.innerHTML = ''; return; }
+      const ids = this.schritte.map((x) => this.nm(x.paar));
+      // Anordnung wie ein Gitter: Spalte = Zustand von A₂, Zeile = Zustand von A₁ (⊥ jeweils zuletzt)
+      const idx = (m: M, p: string) => (p === FANG ? m.zustaende.length : m.zustaende.indexOf(p));
+      const r = Math.max(22, ...ids.map((s) => [...s].length * 4.2 + 4));
+      const pos = (p: [string, string]) => [60 + idx(this.m2, p[1]) * Math.max(170, 4 * r + 60), 60 + idx(this.m1, p[0]) * 130];
+      const id = (s: string) => 'P' + ids.indexOf(s);
+      const zu = this.schritte.map((x, i) => `${id(ids[i])}|${ids[i]}@${pos(x.paar)[0]},${pos(x.paar)[1]} r=${Math.round(r)}${i === 0 ? ' s' : ''}${this.fin(x.paar) ? ' e' : ''}`).join('; ');
+      const gruppen = new Map<string, string[]>();
+      this.schritte.forEach((x) => this.alpha.forEach((a) => { const k = `${id(this.nm(x.paar))} ${id(this.nm(x.ziele[a]))}`; gruppen.set(k, [...(gruppen.get(k) ?? []), a]); }));
+      const ka = [...gruppen].map(([k, as]) => { const [v, n] = k.split(' '); return `${v} >${as.join(',')}> ${n}`; }).join('; ');
+      erg.innerHTML = svg(parse(zu, ka), { beschriftung: `Produktautomat für L₁ ${opt.zeichen} L₂` }) + `<figcaption>Produktautomat für L₁ ${opt.zeichen} L₂ (nur erreichbare Paare; Spalte = Zustand von ${n2}, Zeile = Zustand von ${n1})</figcaption>`;
+      // das erste (kürzeste) erreichbare finale Paar hervorheben
+      const erstes = this.schritte.find((x) => this.fin(x.paar));
+      markiere(erg, { zustaende: erstes ? { [id(this.nm(erstes.paar))]: 'ziel' } : {} });
+    }
+  }
+  customElements.define('ti-produkt', TiProdukt);
+</script>
