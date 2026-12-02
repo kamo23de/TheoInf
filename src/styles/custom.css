@@ -68,3 +68,22 @@ ti-relation, ti-diagonal, ti-selbsttest { display: block; }
 .ti-bad { color: #c92a2a; font-weight: 600; }
 .katex { white-space: nowrap; }
 .ti-btn.ti-falsch { border-color: #c92a2a; color: #c92a2a; opacity: 1; }
+
+/* Hervorhebungen in Automaten-Animationen (Klassen werden per Skript gesetzt) */
+.ta-z.gefunden .ta-k { fill: var(--sl-color-accent-low) !important; stroke: var(--sl-color-accent) !important; }
+.ta-z.blass { opacity: .3; }
+.ta-z.ziel .ta-k { fill: color-mix(in srgb, #2f9e44 28%, transparent) !important; stroke: #2f9e44 !important; stroke-width: 3px; }
+.ta-e.aktiv { stroke: var(--sl-color-accent) !important; stroke-width: 3.2px; }
+.ta-e.blass, .ta-kl.blass { opacity: .25; }
+.ta-kl.aktiv { fill: var(--sl-color-accent-high) !important; font-weight: 700; }
+.ti-algo [data-info] { margin-top: .8rem !important; }
+.ti-algo table { margin-inline: auto; width: auto; }
+.ti-algo td, .ti-algo th { font-family: var(--sl-font-mono); font-size: .85rem; }
+.ti-algo tr.neu-zeile, .ti-algo td.neu-zelle { background: var(--sl-color-accent-low); }
+.ti-algo .final { font-weight: 700; }
+.ti-algo .ti-schritt { font-size: var(--sl-text-sm); color: var(--sl-color-gray-3); }
+.ti-algo input[type='text'] { font-family: var(--sl-font-mono); padding: .2rem .4rem; width: 14rem; max-width: 100%; }
+.ti-algo .ti-zwei { display: flex; flex-wrap: wrap; gap: 1rem; justify-content: center; }
+.ti-algo .ti-zwei figure { margin-block: .5rem; flex: 1 1 14rem; }
+.ti-algo .ti-scroll { overflow-x: auto; }
+.ti-algo code.hl { background: var(--sl-color-accent-low); outline: 1px solid var(--sl-color-accent); }

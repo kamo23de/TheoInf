@@ -11,6 +11,7 @@ import Beweis from '../../../../components/Beweis.astro';
 import Wozu from '../../../../components/Wozu.astro';
 import Einfach from '../../../../components/Einfach.astro';
 import Automat from '../../../../components/Automat.astro';
+import Erreichbarkeit from '../../../../components/Erreichbarkeit.astro';
 
 Die Automaten im [vorigen Abschnitt](../dea/) waren **determiniert**: In jedem Zustand $q$ gibt es beim Lesen von $a$ genau einen Folgezustand $q' = \delta(q, a)$. Ein **indeterminierter** (auch nichtdeterministischer) endlicher Automat darf dagegen mehrere Folgezustände haben, oder auch gar keinen.
 
@@ -197,6 +198,13 @@ Das ist gerade eine Tiefen- oder Breitensuche im Graphen (je nachdem, wie man de
 </Beweis>
 
 Damit hat man einen Algorithmus, um zu einem Automaten den Teilautomaten $A^{err}$ zu bestimmen: erst die erreichbaren Zustände berechnen, dann $A$ auf diese Zustände reduzieren.
+
+Probiere den Algorithmus Schritt für Schritt aus. Man startet beim Startzustand und schaut sich nacheinander jeden Pfeil an, der aus einem schon gefundenen Zustand herausführt. Führt er zu einem neuen Zustand, merkt man sich diesen. So färbt sich der Automat von links nach rechts ein. Was am Ende blass bleibt, ist nicht erreichbar.
+
+<Erreichbarkeit
+  zustaende="q0@60,70 s; q1@200,70; q2@340,70 e; q3@200,200; q4@340,200; q5@480,200 e"
+  kanten="q0 >a> q1; q0 >b> q3; q1 >a> q1 | loop=oben; q1 >b> q2; q2 >a> q1; q2 >b> q2 | loop=oben; q3 >a,b> q3 | loop=unten; q4 >a> q2; q4 >b> q5; q5 >a,b> q4"
+/>
 
 ## DEA vs. NDEA: Warum überhaupt Nichtdeterminismus?
 

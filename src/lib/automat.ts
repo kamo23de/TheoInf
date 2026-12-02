@@ -196,8 +196,9 @@ export function svg(a: Automat, o: SvgOptionen = {}): string {
       lx = mx + nx * off * seite; ly = my + ny * off * seite;
     }
     box(lx - textBreite(lab) / 2, ly - 10); box(lx + textBreite(lab) / 2, ly + 10);
-    teileSvg.push(`<path d="${d}" ${stroke}/>`);
-    if (lab) labelsSvg.push(labelSvg(lab, lx, ly, `fill="${farbe(k)}" class="ta-kl" paint-order="stroke" stroke="var(--sl-color-bg, #fff)" stroke-width="5" stroke-linejoin="round"`, 14, true));
+    const kd = `data-von="${esc(k.von)}" data-nach="${esc(k.nach)}"`;
+    teileSvg.push(`<path class="ta-e" ${kd} d="${d}" ${stroke}/>`);
+    if (lab) labelsSvg.push(labelSvg(lab, lx, ly, `fill="${farbe(k)}" class="ta-kl" ${kd} paint-order="stroke" stroke="var(--sl-color-bg, #fff)" stroke-width="5" stroke-linejoin="round"`, 14, true));
   }
 
   const knoten: string[] = [];
