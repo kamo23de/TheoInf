@@ -1,0 +1,241 @@
+---
+title: Indeterminierte Turing-Maschinen
+description: Nichtdeterministische Turing-Maschinen mit Übergangsrelation, Rechnung, Halten und Akzeptieren. Beispiel Teilwort aba mit Konfigurationsbaum, Nicht-Primzahlen durch Raten, und der Satz, dass jede NTM durch eine deterministische TM simuliert werden kann.
+sidebar:
+  label: Indeterminierte TM
+  order: 7
+---
+
+import Box from '../../../../components/Box.astro';
+import Wozu from '../../../../components/Wozu.astro';
+import Einfach from '../../../../components/Einfach.astro';
+import Beweis from '../../../../components/Beweis.astro';
+import Turingmaschine from '../../../../components/Turingmaschine.astro';
+import NtmBaum from '../../../../components/NtmBaum.astro';
+
+Die letzte Variante ist die **indeterminierte** oder **nichtdeterministische** Turing-Maschine. Wie bei den [nichtdeterministischen endlichen Automaten](../../endliche-automaten/ndea/) und den [Kellerautomaten](../../kontextfreie-sprachen/kellerautomaten/) hat sie eine Übergangs**relation** $\Delta$ statt einer Übergangsfunktion $\delta$.
+
+<Wozu>
+Nichtdeterminismus ist ein Werkzeug zum **Beschreiben**: Statt mühsam alle Möglichkeiten durchzuprobieren, darf die Maschine „raten“. Bei Turing-Maschinen gewinnt man dadurch keine zusätzliche Berechnungskraft, das zeigt der Satz am Ende dieser Seite. Bei der **Laufzeit** ist das eine ganz andere Frage: Ob raten Zeit spart, ist das berühmte offene Problem $P = NP$ (Kapitel 9).
+</Wozu>
+
+## Definition
+
+<Box typ="definition" titel="Nichtdeterministische Turing-Maschine" video="PPzzptbvgGU">
+Eine **nichtdeterministische Turing-Maschine** $M$ ist ein Tupel $M = (K, \Sigma, \Delta, s)$ mit $K$, $\Sigma$ und $s$ wie bei der Standard-TM und der Übergangsrelation
+
+$$
+\Delta \subseteq (K \times \Sigma) \times (K \cup \{h\}) \times (\Sigma \cup \{L, R\})
+$$
+
+Abkürzend schreiben wir **NTM**.
+
+<Einfach>
+Bei der deterministischen Maschine gibt es für jede Situation „Zustand $q$, Zeichen $a$“ genau **eine** Anweisung. Bei der NTM darf es **mehrere** geben (oder keine). Die Maschine hat dann die Wahl. Im Zustandsdiagramm erkennt man das an zwei Pfeilen mit demselben gelesenen Zeichen, die vom selben Zustand ausgehen.
+</Einfach>
+</Box>
+
+Konfigurationen definiert man wie bei der deterministischen Maschine. Eine Konfiguration kann jetzt aber **mehrere** Nachfolgekonfigurationen haben, immer nur endlich viele.
+
+<Box typ="definition" titel="Nachfolgekonfiguration, Rechnung einer NTM" video="cNZTrdEJk9U">
+- Eine Konfiguration $C_2$ heißt **Nachfolgekonfiguration** von $C_1$, in Zeichen $C_1 \vdash_M C_2$, falls $C_i = q_i, w_i\underline{a_i}u_i$ für $i \in \{1, 2\}$ gilt und es einen Übergang $((q_1, a_1), q_2, b) \in \Delta$ gibt, so dass einer der drei Fälle aus der [Definition der Nachfolgekonfiguration](../dtm/#konfigurationen) gilt.
+- $C_0, \ldots, C_n$ heißt **Rechnung** der NTM $M$, falls $C_i \vdash_M C_{i+1}$ für alle $i < n$ gilt.
+
+<Einfach>
+Eine Rechnung ist ein möglicher **Weg**: In jedem Schritt wird eine der erlaubten Möglichkeiten genommen. Zu einem Startwort gibt es also nicht mehr nur eine Rechnung, sondern viele.
+</Einfach>
+</Box>
+
+:::note[Korrektur gegenüber dem Skript]
+Im Skript steht $\forall i < n: \exists C_i$ mit $C_i \vdash_M C_{i+1}$. Die $C_i$ sind aber schon gegeben, ein Existenzquantor davor ist falsch. Gemeint ist einfach, dass jede Konfiguration eine Nachfolgekonfiguration der vorigen ist.
+:::
+
+Für Halten, Hängen und Akzeptieren muss man genauer sagen, was bei mehreren möglichen Rechnungen gemeint ist.
+
+<Box typ="definition" titel="Halten, Hängen, Akzeptieren bei NTM" video="v9zx9N4JPlw">
+Sei $M = (K, \Sigma, \Delta, s)$ eine NTM.
+
+- $M$ **hält** bei Eingabe $w$, falls es unter den möglichen Rechnungen von $s, \#w\underline{\#}$ aus **eine** gibt, die eine Haltekonfiguration erreicht.
+- $M$ **hängt** in einer Konfiguration, wenn es keine Nachfolgekonfiguration gibt.
+- $M$ **akzeptiert** ein Wort $w$, falls sie von $s, \#w\underline{\#}$ aus einen Haltezustand erreichen kann. $M$ **akzeptiert** eine Sprache $L$, wenn sie genau die Wörter aus $L$ akzeptiert.
+
+<Einfach>
+Es reicht **ein** erfolgreicher Weg. Die Maschine akzeptiert $w$, wenn es irgendeine Folge von Entscheidungen gibt, die zum Halten führt. Wege, die hängen, stecken bleiben oder endlos laufen, schaden nicht, solange es einen guten Weg gibt.
+</Einfach>
+</Box>
+
+:::caution[Hängen bei der NTM]
+Bei der deterministischen Maschine heißt „hängen“: Sie versucht, über das linke Bandende hinauszulaufen. Hier umfasst „hängen“ jede Konfiguration ohne Nachfolger, also auch das [Steckenbleiben](../dtm/#fehlende-übergänge) bei fehlenden Übergängen. Für das Akzeptieren macht das keinen Unterschied, denn es kommt nur darauf an, ob **irgendein** Weg hält.
+:::
+
+Wie bei den bisherigen indeterminierten Automaten gibt es zwei Vorstellungen:
+
+- Die Maschine **rät** in jedem Schritt, welche Nachfolgekonfiguration sie wählt, und rät immer richtig, wenn es einen richtigen Weg gibt.
+- Die Maschine verfolgt **alle** möglichen Rechnungswege **parallel**. Sie akzeptiert, wenn wenigstens einer der Wege in einer Haltekonfiguration endet.
+
+## Beispiele
+
+<Box typ="beispiel" titel="Teilwort aba" video="MbqiLoWGKNA">
+Die Sprache $L = \{ w \in \{a, b\}^* \mid w \text{ hat das Teilwort } aba \}$ wird von der folgenden NTM akzeptiert. Sie läuft von rechts nach links über das Wort. Bei jedem $a$ darf sie **raten**, dass hier das letzte $a$ von $aba$ steht ($q_1 \to q_2$). Dann prüft sie, ob davor $b$ und $a$ stehen. Hat sie falsch geraten oder ist kein $aba$ zu finden, gerät sie in den Fehlerzustand $f$ und läuft dort endlos.
+
+<Einfach>
+Beim Suchen eines Teilworts muss eine deterministische Maschine sich merken, wie viel vom Muster sie schon gefunden hat. Die NTM macht es sich einfach: Sie tippt auf eine Stelle („hier fängt es an“) und prüft nur diese. Gibt es überhaupt ein $aba$, dann gibt es auch einen Tipp, der richtig ist.
+</Einfach>
+</Box>
+
+<Turingmaschine titel="NTM für das Teilwort aba" wort="abab" tm={`start: q0
+layout: q0@50,80 q1@180,80 q2@320,80 q3@460,80 h@590,80 f@320,220
+q0 # -> q1 L
+q1 a -> q1 L
+q1 b -> q1 L
+q1 a -> q2 L
+q2 b -> q3 L
+q3 a -> h a
+q1 # -> f #
+q2 # -> f #
+q2 a -> f #
+q3 # -> f #
+q3 b -> f #
+f # -> f #`} />
+
+Der Simulator sucht einen Weg zum Halten und spielt ihn dir vor. Welche Wege es insgesamt gibt, zeigt der **Konfigurationsbaum**: Die Wurzel ist die Startkonfiguration, die Kinder eines Knotens sind seine Nachfolgekonfigurationen. Der Baum wird Ebene für Ebene aufgebaut, genau wie im Beweis unten. Die Wegwörter $1, 2, 11, \ldots$ sagen, welche Wahl auf jeder Ebene getroffen wurde.
+
+<NtmBaum titel="Konfigurationsbaum für das Teilwort aba" wort="abab" tiefe={7} tm={`start: q0
+q0 # -> q1 L
+q1 a -> q1 L
+q1 b -> q1 L
+q1 a -> q2 L
+q2 b -> q3 L
+q3 a -> h a
+q1 # -> f #
+q2 # -> f #
+q2 a -> f #
+q3 # -> f #
+q3 b -> f #
+f # -> f #`} />
+
+<Box typ="beispiel" titel="Menge der Nicht-Primzahlen" video="HVEvrz9Nv24">
+Die Sprache $L = \{ |^n \mid n \ge 2, n \text{ ist keine Primzahl} \}$ wird von einer NTM akzeptiert, die zwei Zahlen **rät**, sie multipliziert und das Produkt mit der Eingabe vergleicht:
+
+$$
+> \mathtt{Guess}\ \mathtt{Guess}\ \mathtt{Mult}\ \mathtt{Compare}
+$$
+
+Dabei sind:
+
+- $\mathtt{Guess}$ eine NTM, die eine Zahl $n \ge 2$ rät: $s, \underline{\#} \vdash^*_{\mathtt{Guess}} h, \#|^n\underline{\#}$.
+- $\mathtt{Mult}$ eine Maschine, die zwei Zahlen multipliziert: $s, \#|^n\#|^m\underline{\#} \vdash^*_{\mathtt{Mult}} h, \#|^{n \cdot m}\underline{\#}$ (wie bei den [Beispielen](../beispiele/#multiplikation)).
+- $\mathtt{Compare}$ eine Maschine, die zwei Zahlen vergleicht und nur dann hält, wenn sie gleich sind: $s, \#|^n\#|^m\underline{\#} \vdash^*_{\mathtt{Compare}} h, \#|^n\#|^m\underline{\#} \gdw n = m$.
+
+Gestartet wird mit $s, \#|^n\underline{\#}$. Danach stehen die Eingabe und die beiden geratenen Zahlen hintereinander auf dem Band, $\mathtt{Mult}$ ersetzt die beiden geratenen durch ihr Produkt, und $\mathtt{Compare}$ vergleicht es mit der Eingabe. Die drei Teilmaschinen konstruierst du in [Aufgabe C6_1A2](../../../uebungen/kapitel-6/#aufgabe-c6_1a2-).
+
+<Einfach>
+$n$ ist keine Primzahl, wenn $n = p \cdot q$ mit $p, q \ge 2$. Statt alle Teiler durchzuprobieren, rät die Maschine $p$ und $q$ einfach. Für eine zusammengesetzte Zahl gibt es eine richtige Wahl, und auf diesem Weg hält die Maschine. Für eine Primzahl gibt es keine, also hält sie nie.
+</Einfach>
+</Box>
+
+:::note[Korrektur gegenüber dem Skript]
+Im Skript steht $> R\ \mathtt{Guess}\ R\ \mathtt{Guess}\ \mathtt{Mult}\ \mathtt{Compare}$. $\mathtt{Guess}$ startet aber auf einem $\#$ und erzeugt selbst $\#|^n\underline{\#}$. Mit dem zusätzlichen $R$ stünden zwei $\#$ zwischen den Zahlen, $\mathtt{Mult}$ und $\mathtt{Compare}$ erwarten aber nur eines.
+:::
+
+## NTM = TM
+
+<Box typ="satz" titel="TM simuliert NTM" video="acuUg6DdIQA">
+Jede Sprache, die von einer nichtdeterministischen Turing-Maschine akzeptiert wird, wird auch von einer deterministischen Standard-TM akzeptiert.
+
+<Einfach>
+Raten bringt einer Turing-Maschine keine neuen Fähigkeiten. Eine deterministische Maschine kann alle Möglichkeiten der Reihe nach durchprobieren: erst alle Wege der Länge 1, dann alle der Länge 2, und so weiter. Gibt es einen Weg zum Halten, findet sie ihn irgendwann. Das kann sehr lange dauern (exponentiell viele Wege), aber es geht.
+</Einfach>
+</Box>
+
+<Beweis>
+**Der Konfigurationsbaum.** Von der Startkonfiguration $C_0$ aus kann es bei einer NTM mehrere Rechnungswege geben. Man stellt sie sich als gerichteten Baum vor, dessen Wurzel $C_0$ ist. Die Kinder einer Konfiguration $C$ sind ihre Nachfolgekonfigurationen. Eine Rechnung ist ein Weg in diesem Baum, der bei der Wurzel beginnt. Hat eine Konfiguration keinen Nachfolger, ist ein Blatt erreicht und die Rechnung endet. Der Baum kann unendlich tief werden.
+
+<figure class="ti-figure">
+<svg viewBox="0 0 520 210" width="520" style="max-width:100%;height:auto" role="img" aria-label="Konfigurationsbaum: Wurzel C0 mit Kindern C1, C2 bis Cr, darunter deren Kinder">
+  <defs><marker id="kbpf" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="currentColor"/></marker></defs>
+  <g stroke="currentColor" stroke-width="1.2" fill="none" marker-end="url(#kbpf)">
+    <line x1="245" y1="38" x2="100" y2="82"/><line x1="255" y1="40" x2="250" y2="80"/><line x1="268" y1="38" x2="410" y2="82"/>
+    <line x1="85" y1="112" x2="40" y2="150"/><line x1="95" y1="112" x2="95" y2="150"/><line x1="105" y1="112" x2="150" y2="150"/>
+    <line x1="245" y1="112" x2="225" y2="146"/><line x1="255" y1="112" x2="275" y2="146"/>
+    <line x1="400" y1="112" x2="360" y2="150"/><line x1="410" y1="112" x2="410" y2="150"/><line x1="420" y1="112" x2="460" y2="150"/>
+  </g>
+  <g fill="var(--sl-color-accent-low)" stroke="var(--sl-color-accent)" stroke-width="1.4">
+    <rect x="228" y="10" width="54" height="28" rx="10"/>
+    <rect x="70" y="84" width="54" height="28" rx="10"/><rect x="225" y="84" width="54" height="28" rx="10"/><rect x="383" y="84" width="54" height="28" rx="10"/>
+    <rect x="10" y="152" width="58" height="28" rx="10"/><rect x="68" y="152" width="58" height="28" rx="10" fill="none" stroke="none"/><rect x="126" y="152" width="58" height="28" rx="10"/>
+    <rect x="330" y="152" width="58" height="28" rx="10"/><rect x="436" y="152" width="58" height="28" rx="10"/>
+  </g>
+  <g font-size="14" text-anchor="middle" fill="currentColor" font-style="italic">
+    <text x="255" y="29">C₀</text>
+    <text x="97" y="103">C₁</text><text x="252" y="103">C₂</text><text x="410" y="103">C_r</text>
+    <text x="39" y="171">C₁,₁</text><text x="97" y="171">…</text><text x="155" y="171">C₁,r</text>
+    <text x="252" y="164">…</text>
+    <text x="359" y="171">C_r,1</text><text x="410" y="171">…</text><text x="465" y="171">C_r,r</text>
+    <text x="330" y="103">…</text>
+    <text x="39" y="200">⋮</text><text x="155" y="200">⋮</text><text x="359" y="200">⋮</text><text x="465" y="200">⋮</text>
+  </g>
+</svg>
+<figcaption>Konfigurations- oder Rechnungsbaum, ausgehend von $C_0$. Jeder Knoten hat höchstens $r$ Kinder.</figcaption>
+</figure>
+
+Sei $L$ eine Sprache und $M = (K, \Sigma, \Delta, s)$ eine NTM, die $L$ akzeptiert. Wir konstruieren eine Standard-TM $M'$, die den Baum systematisch nach einer Haltekonfiguration von $M$ durchsucht und genau dann hält, wenn sie eine findet. Einzelne Rechnungen einfach nacheinander zu simulieren geht nicht, denn eine Rechnung kann unendlich lang sein, und dann käme die nächste nie dran.
+
+**Endlicher Verzweigungsgrad.** Obwohl es unendlich viele Rechnungen geben kann, hat jede Konfiguration nur endlich viele Nachfolger, höchstens $(|K| + 1) \cdot (|\Sigma| + 2)$: Es gibt höchstens $|K| + 1$ Folgezustände, und die Maschine kann eines von $|\Sigma|$ Zeichen schreiben oder nach links oder rechts gehen. Sei
+
+$$
+r = \max\{ |\Delta(q, a)| \mid q \in K, a \in \Sigma \}
+$$
+
+die größte Zahl möglicher Nachfolger. Sie hängt nur von $M$ ab, nicht von der Eingabe. Für jedes Paar $(q, a)$ nummerieren wir die möglichen Aktionen fest mit $1, \ldots, r$ durch. Gibt es weniger als $r$, wiederholen wir einige, so dass es immer genau $r$ sind. Dann ist $r$ der größte Verzweigungsgrad im Baum, und mit dieser Nummerierung ist der Baum eindeutig festgelegt.
+
+**Breitensuche.** Den Baum muss man **in der Breite** durchsuchen: erst alle Wege der Länge $0$, dann alle der Länge $1$ und so weiter (*iterative deepening*). $M'$ hält, sobald sie eine Haltekonfiguration findet.
+
+**Die Hilfsmaschine $M_d$.** Sie ist eine deterministische Version von $M$ mit derselben Zustandsmenge und zwei Bändern:
+
+- Auf dem **Arbeitsband** (in $M'$ Band 2) steht anfangs die Eingabe $w$, hier rechnet $M_d$ wie $M$.
+- Auf dem **Wegband** (in $M'$ Band 3) steht ein **Wegwort** $i_1 \ldots i_n \in \{1, \ldots, r\}^*$, das einen Weg im Baum beschreibt.
+
+$M_d$ wählt im ersten Schritt unter den $r$ möglichen Aktionen $(p_1, b_1), \ldots, (p_r, b_r)$ die mit der Nummer $i_1$, auf die der Kopf des Wegbandes zeigt, führt sie auf dem Arbeitsband aus und rückt auf dem Wegband eine Zelle nach rechts. Dann wählt sie die Aktion $i_2$, dann $i_3$ und so weiter. Trifft sie auf dem Wegband auf $\#$, ist das Wegwort abgearbeitet und $M_d$ hält, ohne dass $M$ gehalten hätte. Erreicht die simulierte Maschine $M$ den Zustand $h$, hält $M_d$ ebenfalls, und zwar im Haltezustand von $M$.
+
+**Die Maschine $M'$** hat drei Bänder:
+
+- Auf **Band 1** steht während der ganzen Rechnung unverändert die Eingabe $w$, denn jeder Weg wird neu von der Startkonfiguration aus simuliert.
+- **Band 2** ist das Arbeitsband, **Band 3** enthält das Wegwort, anfangs $\varepsilon$.
+
+<figure class="ti-figure">
+<svg viewBox="0 0 500 140" width="500" style="max-width:100%;height:auto" role="img" aria-label="Flussdiagramm: C1-2, dann B3, dann Md2,3; falls Md in h hielt, Halt, sonst zurück zu C1-2">
+  <defs><marker id="simpf" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="currentColor"/></marker></defs>
+  <g font-size="16" fill="currentColor" font-style="italic">
+    <text x="14" y="46">&gt;</text>
+    <text x="34" y="46">C<tspan baseline-shift="super" font-size="11">1–2</tspan></text>
+    <text x="150" y="46">B<tspan baseline-shift="super" font-size="11">3</tspan></text>
+    <text x="250" y="46">M<tspan baseline-shift="sub" font-size="11">d</tspan><tspan baseline-shift="super" font-size="11">2,3</tspan></text>
+    <text x="430" y="46" font-style="normal">Halt</text>
+  </g>
+  <g stroke="currentColor" stroke-width="1.3" fill="none" marker-end="url(#simpf)">
+    <line x1="88" y1="41" x2="142" y2="41"/>
+    <line x1="172" y1="41" x2="242" y2="41"/>
+    <line x1="312" y1="41" x2="422" y2="41"/>
+    <path d="M280 52 L280 110 L60 110 L60 56"/>
+  </g>
+  <g font-size="12.5" fill="currentColor">
+    <text x="318" y="32">M hat in h gehalten</text>
+    <text x="110" y="128">sonst (Wegwort abgearbeitet oder Weg endet)</text>
+  </g>
+</svg>
+<figcaption>Die Maschine $M'$ zur Simulation der NTM $M$. Ohne den Ausgang nach rechts hielte $M'$ nie.</figcaption>
+</figure>
+
+- $C^{1-2}$ löscht Band 2 und kopiert die Eingabe $w$ von Band 1 auf Band 2.
+- $B^3$ erzeugt auf Band 3 das **längenlexikographisch** nächste Wegwort. Vom leeren Wort aus entstehen so nacheinander $1, 2, \ldots, r, 11, 12, \ldots, rr, 111, \ldots$. Jedes Wort steht für genau einen Weg im Baum.
+- $M_d^{2,3}$ simuliert $M$ auf Band 2 entlang des Wegworts auf Band 3. Hat $M$ dabei den Haltezustand erreicht, hält $M'$. Sonst beginnt der nächste Versuch bei $C^{1-2}$.
+
+**$M'$ hält genau dann, wenn $M$ hält.** Hält $M'$, so hat $M_d$ entlang eines Wegworts $i_1 \ldots i_n$ von der Startkonfiguration $s, \#w\underline{\#}$ aus den Haltezustand von $M$ erreicht. Das ist eine haltende Rechnung von $M$. Gibt es umgekehrt eine Rechnung von $M$, die nach $n$ Schritten hält, dann gehört dazu ein Wegwort der Länge $n$. Spätestens nach den $r + r^2 + \cdots + r^n$ kürzeren oder gleich langen, aber früher erzeugten Wegwörtern wählt $B$ dieses Wort, $M_d$ erreicht die Haltekonfiguration, und $M'$ hält.
+
+Weil $k$-Band-Maschinen nach dem Satz [k-Band-TM = TM](../varianten/#mehrere-bänder) durch Standard-TMs simuliert werden können, gibt es auch eine Standard-TM, die $L$ akzeptiert.
+</Beweis>
+
+:::note[Korrekturen im Beweis gegenüber dem Skript]
+Die Wegwörter $1, 2, \ldots, r, 11, \ldots$ sind **längenlexikographisch** geordnet (rein lexikographisch käme $11$ vor $2$). Im Bild des Skripts führt von $M_d^{2,3}$ nur ein Pfeil zurück, es gibt keinen Ausgang, $M'$ hielte also nie. Außerdem wechseln die Bandnummern für $M_d$ (erst Band 1/2, dann Band 2/3). Hier sind sie einheitlich, und der Ausgang „$M$ hat gehalten“ ist ergänzt.
+:::

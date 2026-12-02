@@ -1,0 +1,160 @@
+{
+ "titel": "Kapitel 6: Turing-Maschinen",
+ "karten": [
+  {
+   "frage": "Wie ist eine (Standard-)Turing-Maschine definiert?",
+   "antwort": "Als Tupel $M = (K, \\Sigma, \\delta, s)$ mit endlicher Zustandsmenge $K$ ($h \\notin K$), Alphabet $\\Sigma$ mit $\\# \\in \\Sigma$ und $L, R \\notin \\Sigma$, Startzustand $s \\in K$ und Übergangsfunktion $\\delta : K \\times \\Sigma \\to (K \\cup \\{h\\}) \\times (\\Sigma \\cup \\{L, R\\})$.",
+   "abschnitt": "dtm"
+  },
+  {
+   "frage": "Was kann eine Turing-Maschine in einem Schritt tun?",
+   "antwort": "Abhängig vom Zustand und vom gelesenen Zeichen genau eines von dreien: ein Zeichen in die aktuelle Zelle schreiben, einen Schritt nach links gehen oder einen Schritt nach rechts gehen. Dazu wechselt sie den Zustand.",
+   "abschnitt": "dtm"
+  },
+  {
+   "frage": "Wie sieht eine Konfiguration einer Turing-Maschine aus?",
+   "antwort": "$q, w\\underline{a}u$: aktueller Zustand $q$, Bandinhalt $w$ links vom Kopf, Zeichen $a$ unter dem Kopf und Bandinhalt $u$ rechts vom Kopf bis zum letzten Nicht-Blank. Die Blanks danach schreibt man nicht hin.",
+   "abschnitt": "dtm"
+  },
+  {
+   "frage": "Was ist der Unterschied zwischen Halten und Hängen?",
+   "antwort": "Eine TM hält, wenn sie den Haltezustand $h$ erreicht. Sie hängt, wenn sie am linken Bandende einen Schritt nach links machen soll. Eine hängende Maschine hat keine Nachfolgekonfiguration, hält aber nicht.",
+   "abschnitt": "dtm"
+  },
+  {
+   "frage": "Was ist die Standard-Startkonfiguration bei Eingabe $w$?",
+   "antwort": "$s, \\#w\\underline{\\#}$: ganz links ein Blank, dann die Eingabe, der Kopf steht auf dem Blank direkt rechts neben der Eingabe. Mehrere Eingabewörter werden durch $\\#$ getrennt.",
+   "abschnitt": "dtm"
+  },
+  {
+   "frage": "Wann heißt eine Funktion TM-berechenbar?",
+   "antwort": "Wenn es eine TM gibt, die aus $s, \\#w_1\\#\\ldots\\#w_m\\underline{\\#}$ genau dann $h, \\#u_1\\#\\ldots\\#u_n\\underline{\\#}$ erreicht, wenn $f(w_1, \\ldots, w_m) = (u_1, \\ldots, u_n)$ ist, und die nicht hält, wo $f$ undefiniert ist.",
+   "abschnitt": "berechenbar"
+  },
+  {
+   "frage": "Wie werden natürliche Zahlen in der Unärdarstellung auf das Band geschrieben?",
+   "antwort": "Die Zahl $n$ als $n$ Striche $|^n$. Die $0$ ist das leere Wort. Mehrere Zahlen werden durch $\\#$ getrennt, z. B. $\\#|||\\#||\\#$ für $(3, 2)$.",
+   "abschnitt": "berechenbar"
+  },
+  {
+   "frage": "Wann entscheidet eine TM eine Sprache $L$?",
+   "antwort": "Wenn sie bei jeder Eingabe $w$ hält, und zwar mit $h, \\#Y\\underline{\\#}$ für $w \\in L$ und mit $h, \\#N\\underline{\\#}$ für $w \\notin L$.",
+   "abschnitt": "berechenbar"
+  },
+  {
+   "frage": "Wann akzeptiert eine TM eine Sprache $L$?",
+   "antwort": "Wenn sie bei Eingabe $w$ genau dann hält, wenn $w \\in L$ ist. Für $w \\notin L$ rechnet sie endlos, hängt oder bleibt stecken.",
+   "abschnitt": "berechenbar"
+  },
+  {
+   "frage": "Wie hängen entscheidbare und akzeptierbare Sprachen zusammen?",
+   "antwort": "Jede entscheidbare Sprache ist akzeptierbar (an die Antwort $N$ hängt man eine Endlosschleife). Die Umkehrung gilt nicht, das Halteproblem ist akzeptierbar, aber nicht entscheidbar. $L$ ist genau dann entscheidbar, wenn $L$ und $\\overline{L}$ akzeptierbar sind.",
+   "abschnitt": "berechenbar"
+  },
+  {
+   "frage": "Was ist ein Flussdiagramm für Turing-Maschinen?",
+   "antwort": "Eine Darstellung ohne Zustände: Knoten sind kleine Maschinen ($L$, $R$, Zeichen schreiben, $R_\\#$, …), die nacheinander ausgeführt werden. Ein mit $a$ beschrifteter Pfeil wird genommen, wenn danach $a$ unter dem Kopf steht. Passt kein Pfeil, hält die Maschine.",
+   "abschnitt": "flussdiagramme"
+  },
+  {
+   "frage": "Was machen die Suchmaschinen $R_\\#$ und $L_{\\overline{\\#}}$?",
+   "antwort": "$R_\\#$ geht mindestens einen Schritt nach rechts und dann so lange weiter, bis ein $\\#$ unter dem Kopf steht. $L_{\\overline{\\#}}$ geht nach links, bis ein Zeichen ungleich $\\#$ unter dem Kopf steht.",
+   "abschnitt": "flussdiagramme"
+  },
+  {
+   "frage": "Wofür steht $\\sigma$ in einem Flussdiagramm?",
+   "antwort": "Für ein gelesenes Zeichen, das sich die Maschine merkt und später wieder schreibt. Es ist nur eine Abkürzung: Hinter $\\sigma$ steckt für jedes Zeichen des Alphabets ein eigener Zweig mit eigenen Zuständen.",
+   "abschnitt": "flussdiagramme"
+  },
+  {
+   "frage": "Wie wird eine Turing-Maschine als Zustandsdiagramm dargestellt?",
+   "antwort": "Zustände sind Knoten, $\\delta(q, a) = (q', b)$ ist eine Kante von $q$ nach $q'$ mit der Beschriftung $a, b$ (gelesen, dann Aktion). Der Startzustand hat einen kleinen Pfeil, der Haltezustand $h$ einen Doppelkreis.",
+   "abschnitt": "zustandsdiagramme"
+  },
+  {
+   "frage": "Wie prüft eine TM, ob die Anzahl der $a$ eine Zweierpotenz ist?",
+   "antwort": "Sie halbiert die Anzahl in jedem Durchlauf, indem sie jedes zweite $a$ zu $x$ macht. Bleibt genau ein $a$ übrig, akzeptiert sie. Ist die Anzahl unterwegs ungerade und größer als 1, bleibt sie stecken.",
+   "abschnitt": "beispiele"
+  },
+  {
+   "frage": "Welche Grundtechnik verwenden viele TM-Konstruktionen wie für $a^nb^n$ oder $wcw$?",
+   "antwort": "Markieren (Abhaken): Ein Zeichen wird durch ein Hilfszeichen wie $X$ oder $x$ ersetzt, die Maschine läuft zum passenden Gegenstück, hakt es ebenfalls ab und läuft zurück. So werden Zeichen paarweise verglichen.",
+   "abschnitt": "beispiele"
+  },
+  {
+   "frage": "Warum ist eine TM mit modifizierter Übergangsfunktion $\\delta : K \\times \\Sigma \\to (K \\cup \\{h\\}) \\times \\Sigma \\times \\{L, R\\}$ nicht stärker?",
+   "antwort": "Beide Modelle simulieren sich gegenseitig: „schreiben und gehen“ wird zu zwei Standard-Schritten, „nur schreiben“ wird zu „schreiben, rechts, zurück nach links“.",
+   "abschnitt": "varianten"
+  },
+  {
+   "frage": "Wie simuliert eine Standard-TM eine TM mit beidseitig unbeschränktem Band?",
+   "antwort": "Sie klappt das Band an einer Stelle links der Eingabe um und arbeitet auf zwei Spuren. Ein Zeichen $\\alpha$ markiert die Knickstelle. Auf der unteren Spur (rechter Teil) läuft sie wie die zw-TM, auf der oberen (linker Teil, rückwärts) in Gegenrichtung. Bei $\\alpha$ wechselt sie die Spur.",
+   "abschnitt": "varianten"
+  },
+  {
+   "frage": "Was ist eine $k$-Band-TM?",
+   "antwort": "Eine TM mit $k$ Halbbändern und je einem eigenen, unabhängigen Kopf. $\\delta$ liest $k$ Zeichen und gibt für jedes Band eine Aktion (schreiben, $L$, $R$) an.",
+   "abschnitt": "varianten"
+  },
+  {
+   "frage": "Wie simuliert eine Standard-TM eine $k$-Band-TM, und was kostet das?",
+   "antwort": "Mit $2k$ Spuren: Spuren mit ungerader Nummer enthalten die Bandinhalte, Spuren mit gerader Nummer ein $\\uparrow$ an der Kopfposition. Pro Schritt zwei Durchläufe (Zeichen lesen, dann Aktion ausführen). Aus $t$ Schritten werden $\\mathcal{O}(t(|w| + t))$.",
+   "abschnitt": "varianten"
+  },
+  {
+   "frage": "Was ist eine nichtdeterministische Turing-Maschine (NTM)?",
+   "antwort": "Eine TM $M = (K, \\Sigma, \\Delta, s)$ mit Übergangsrelation $\\Delta \\subseteq (K \\times \\Sigma) \\times (K \\cup \\{h\\}) \\times (\\Sigma \\cup \\{L, R\\})$. Eine Konfiguration kann mehrere (endlich viele) Nachfolger haben.",
+   "abschnitt": "ntm"
+  },
+  {
+   "frage": "Wann akzeptiert eine NTM ein Wort $w$?",
+   "antwort": "Wenn es mindestens eine Rechnung von $s, \\#w\\underline{\\#}$ aus gibt, die den Haltezustand erreicht. Andere Wege dürfen hängen, stecken bleiben oder endlos laufen.",
+   "abschnitt": "ntm"
+  },
+  {
+   "frage": "Wie zeigt man, dass NTMs nicht mehr Sprachen akzeptieren als deterministische TMs?",
+   "antwort": "Eine deterministische 3-Band-TM durchsucht den Konfigurationsbaum der NTM in der Breite: Sie erzeugt die Wegwörter $1, 2, \\ldots, r, 11, \\ldots$ längenlexikographisch und simuliert jeden Weg von vorn. Gibt es einen haltenden Weg, findet sie ihn.",
+   "abschnitt": "ntm"
+  },
+  {
+   "frage": "Warum muss die Simulation einer NTM in die Breite suchen und nicht in die Tiefe?",
+   "antwort": "Ein einzelner Weg kann unendlich lang sein. Bei Tiefensuche käme die Simulation dann nie zu einem anderen Weg, der vielleicht hält.",
+   "abschnitt": "ntm"
+  },
+  {
+   "frage": "Was ist eine universelle Turing-Maschine?",
+   "antwort": "Eine TM $U$, die als Eingabe die Kodierung $g(M)$ einer beliebigen TM $M$ und ein Wort $w$ bekommt und die Arbeit von $M$ auf $w$ simuliert. Sie hält genau dann, wenn $M$ auf $w$ hält, mit dem kodierten Ergebnis.",
+   "abschnitt": "universelle-tm"
+  },
+  {
+   "frage": "Wie ist das Gödelwort $g(M)$ einer TM aufgebaut?",
+   "antwort": "Zeile für Zeile, eine Zeile $Z_i = \\alpha\\beta E_{i,0}\\beta E_{i,1}\\ldots$ pro Zustand $q_i$. Ein Eintrag $E_{i,j}$ kodiert $\\delta(q_i, a_j)$ als $|^t a|^{r+1}$ (schreibe $a_r$), $|^t\\rho$ (rechts) oder $|^t\\lambda$ (links), wobei $q_t$ der Folgezustand ist. Start ist $q_1$, $h$ ist $q_0$.",
+   "abschnitt": "universelle-tm"
+  },
+  {
+   "frage": "Warum kodiert man Zustände und Zeichen für die universelle TM unär?",
+   "antwort": "Die universelle TM hat selbst nur ein festes, endliches Alphabet, muss aber Maschinen mit beliebig vielen Zuständen und Zeichen simulieren. Mit Strichen passt jede Nummer in dasselbe kleine Alphabet $\\{\\alpha, \\beta, \\rho, \\lambda, a, |\\}$.",
+   "abschnitt": "universelle-tm"
+  },
+  {
+   "frage": "Wie arbeitet die universelle TM als 3-Band-Maschine?",
+   "antwort": "Band 1: gödelisierter Bandinhalt von $M$ (Kopf auf dem $a$ des aktuellen Zeichens). Band 2: $g(M)$, unverändert. Band 3: aktueller Zustand. Pro Schritt liest sie Zeichen und Zustand, sucht $E_{i,j}$ auf Band 2 und führt den Eintrag auf Band 1 und 3 aus.",
+   "abschnitt": "universelle-tm"
+  },
+  {
+   "frage": "Warum gibt es nur abzählbar viele Turing-Maschinen?",
+   "antwort": "Jede TM hat ein Gödelwort und damit eine Gödelnummer $n \\in \\N$. Die Abbildung $n \\mapsto M_n$ (mit einer Ersatzmaschine für Nummern ohne TM) ist surjektiv von $\\N$ auf die Menge aller TMs.",
+   "abschnitt": "universelle-tm"
+  },
+  {
+   "frage": "Warum gibt es Sprachen, die keine Turing-Maschine akzeptiert?",
+   "antwort": "Es gibt nur abzählbar viele TMs, also nur abzählbar viele akzeptierbare Sprachen. Die Menge aller Sprachen $2^{\\Sigma^*}$ ist aber überabzählbar. Also bleiben (überabzählbar viele) Sprachen ohne akzeptierende Maschine übrig.",
+   "abschnitt": "universelle-tm"
+  },
+  {
+   "frage": "Was besagt die Church-Turing-These?",
+   "antwort": "Jede im intuitiven Sinne berechenbare Funktion ist Turing-berechenbar. Sie ist nicht beweisbar, weil „intuitiv berechenbar“ kein mathematischer Begriff ist, wird aber durch die Gleichwertigkeit aller bekannten Rechenmodelle gestützt.",
+   "abschnitt": "universelle-tm"
+  }
+ ]
+}

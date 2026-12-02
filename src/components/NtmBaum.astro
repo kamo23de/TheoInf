@@ -1,0 +1,129 @@
+---
+/**
+ * Konfigurationsbaum einer nichtdeterministischen TM, Ebene für Ebene (iterative deepening wie im Beweis „TM simuliert NTM“).
+ *   <NtmBaum tm={`…`} wort="abab" tiefe={7} />
+ */
+interface Props { tm: string; wort?: string; tiefe?: number; titel?: string }
+const { wort = '', tiefe = 7 } = Astro.props;
+const text = Astro.props.tm.replace(/^\n+|\s+$/g, '');
+const titel = Astro.props.titel ?? 'Konfigurationsbaum durchsuchen';
+---
+<ti-ntmbaum class="ti-card ti-algo ti-ntmbaum" data-tm={text} data-wort={wort} data-tiefe={tiefe}>
+  <p style="margin-top:0"><strong>{titel}</strong></p>
+  <div class="ti-row" style="margin-top:0">
+    <label>Eingabe <input type="text" data-wort value={wort} spellcheck="false" autocomplete="off" size="10" /></label>
+    <button class="ti-btn" data-start>Neu aufbauen</button>
+  </div>
+  <div class="ti-row">
+    <button class="ti-btn" data-zurueck>Von vorn</button>
+    <button class="ti-btn primary" data-weiter>Eine Ebene tiefer</button>
+    <button class="ti-btn" data-alles>Bis zum Halt</button>
+    <span class="ti-schritt" data-zaehler></span>
+  </div>
+  <p data-info aria-live="polite"></p>
+  <div class="tt-baum ti-scroll" data-baum></div>
+  <details>
+    <summary>Welche Wegwörter die Maschine B bis hierher erzeugt hat</summary>
+    <p class="ti-muted">Jedes Wort aus Ziffern 1 … r beschreibt einen Weg von der Wurzel: Ziffer i heißt „nimm den i-ten möglichen Übergang“. B erzeugt die Wörter der Länge nach (längenlexikographisch). Fett: der Weg zur Haltekonfiguration.</p>
+    <p class="tt-wege" data-wege></p>
+  </details>
+</ti-ntmbaum>
+
+<script>
+  import { lies, baum, verzweigung, eingabeZeichen, symHtml, HALT, type TM, type Knoten } from '../lib/turing';
+
+  const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+  function konfSvg(k: Knoten['k']): string {
+    const i = k.kopf - k.basis;
+    let u = k.band.slice(i + 1); while (u.length && u[u.length - 1] === '#') u = u.slice(0, -1);
+    const q = k.q === HALT ? 'h' : symHtml(k.q, true);
+    return `${q}, ${esc(k.band.slice(0, i).join(''))}<tspan text-decoration="underline" font-weight="700">${esc(k.band[i] ?? '#')}</tspan>${esc(u.join(''))}`;
+  }
+
+  class TiNtmBaum extends HTMLElement {
+    M!: TM;
+    B: Knoten[] = [];
+    d = 0;
+    max = 7;
+    halt = -1;
+    connectedCallback() {
+      this.M = lies(this.dataset.tm!);
+      this.max = +(this.dataset.tiefe ?? 7);
+      this.q('[data-start]').addEventListener('click', () => this.baue());
+      this.q('[data-wort]').addEventListener('keydown', (e) => { if ((e as KeyboardEvent).key === 'Enter') this.baue(); });
+      this.q('[data-weiter]').addEventListener('click', () => this.geh(this.d + 1));
+      this.q('[data-zurueck]').addEventListener('click', () => this.geh(0));
+      this.q('[data-alles]').addEventListener('click', () => this.geh(this.halt >= 0 ? this.B[this.halt].tiefe : this.max));
+      this.baue();
+    }
+    q(s: string) { return this.querySelector(s) as HTMLElement; }
+    baue() {
+      const w = eingabeZeichen((this.q('[data-wort]') as HTMLInputElement).value, this.M.alphabet);
+      this.B = baum(this.M, w, this.max, { maxKnoten: 300 });
+      this.halt = this.B.findIndex((k) => k.ende === 'halt');
+      this.geh(0);
+    }
+    svg(d: number): string {
+      const sichtbar = this.B.map((k, i) => ({ k, i })).filter((x) => x.k.tiefe <= d);
+      const kinder = new Map<number, number[]>();
+      for (const { k, i } of sichtbar) if (k.eltern !== undefined) kinder.set(k.eltern, [...(kinder.get(k.eltern) ?? []), i]);
+      const x = new Map<number, number>();
+      let blatt = 0;
+      const W = 132, Hh = 74;
+      const setze = (i: number): number => {
+        const ks = kinder.get(i) ?? [];
+        if (!ks.length) { x.set(i, blatt++ * W); return x.get(i)!; }
+        const xs = ks.map(setze);
+        x.set(i, (xs[0] + xs[xs.length - 1]) / 2); return x.get(i)!;
+      };
+      setze(0);
+      const pfad = new Set<number>();
+      if (this.halt >= 0 && this.B[this.halt].tiefe <= d) for (let i: number | undefined = this.halt; i !== undefined; i = this.B[i].eltern) pfad.add(i);
+      const teile: string[] = [];
+      for (const { k, i } of sichtbar) {
+        if (k.eltern === undefined) continue;
+        const x1 = x.get(k.eltern)!, y1 = this.B[k.eltern].tiefe * Hh, x2 = x.get(i)!, y2 = k.tiefe * Hh;
+        const hl = pfad.has(i);
+        teile.push(`<line x1="${x1}" y1="${y1 + 12}" x2="${x2}" y2="${y2 - 14}" stroke="${hl ? 'var(--ti-neu)' : 'currentColor'}" stroke-width="${hl ? 2.4 : 1.1}"/>`);
+        teile.push(`<text x="${(x1 + x2) / 2 + 6}" y="${(y1 + y2) / 2 + 2}" font-size="11" fill="var(--sl-color-gray-3)">${k.weg[k.weg.length - 1]}</text>`);
+      }
+      for (const { k, i } of sichtbar) {
+        const xx = x.get(i)!, yy = k.tiefe * Hh;
+        const hl = pfad.has(i), h = k.ende === 'halt', neu = k.tiefe === d;
+        const fill = h ? 'var(--ti-neu-bg)' : neu ? 'var(--sl-color-accent-low)' : 'var(--sl-color-bg)';
+        teile.push(`<rect x="${xx - 60}" y="${yy - 13}" width="120" height="25" rx="12" fill="${fill}" stroke="${hl ? 'var(--ti-neu)' : 'currentColor'}" stroke-width="${hl || h ? 2.2 : 1}"/>`);
+        teile.push(`<text x="${xx}" y="${yy + 4}" text-anchor="middle" font-size="12.5" fill="currentColor" font-family="var(--sl-font-mono)">${konfSvg(k.k)}</text>`);
+        if (k.ende === 'stecken' || k.ende === 'haengt') teile.push(`<text x="${xx}" y="${yy + 28}" text-anchor="middle" font-size="11" fill="var(--sl-color-gray-3)">${k.ende === 'stecken' ? 'kein Übergang' : 'hängt'}</text>`);
+      }
+      const breite = Math.max(1, blatt) * W, hoehe = (d + 1) * Hh;
+      return `<svg viewBox="-70 -22 ${breite + 20} ${hoehe + 20}" width="${breite + 20}" role="img" aria-label="Konfigurationsbaum bis Tiefe ${d}">${teile.join('')}</svg>`;
+    }
+    geh(d: number) {
+      const tiefste = Math.max(...this.B.map((k) => k.tiefe));
+      this.d = Math.max(0, Math.min(d, tiefste));
+      this.q('[data-baum]').innerHTML = this.svg(this.d);
+      const r = verzweigung(this.M);
+      const ebene = this.B.filter((k) => k.tiefe === this.d).length;
+      const gefunden = this.halt >= 0 && this.B[this.halt].tiefe <= this.d;
+      this.q('[data-zaehler]').textContent = `Tiefe ${this.d}`;
+      let info = this.d === 0
+        ? `Die Wurzel ist die Startkonfiguration. Jede Konfiguration hat höchstens r = ${r} Nachfolger. Die Suche geht <strong>in die Breite</strong>: erst alle Rechnungen der Länge 1, dann alle der Länge 2 usw.`
+        : `Auf Tiefe ${this.d} gibt es ${ebene} Konfiguration${ebene === 1 ? '' : 'en'} (blau). Die deterministische Maschine prüft dafür alle Wegwörter der Länge ${this.d}.`;
+      if (gefunden) info += ` <strong>Haltekonfiguration gefunden</strong> über das Wegwort ${this.B[this.halt].weg.join('')}: Die NTM akzeptiert die Eingabe, also hält auch die simulierende Maschine.`;
+      else if (this.d === tiefste) info += ' Bis hierher keine Haltekonfiguration. Eine Tiefensuche, die nur einem Weg folgt, könnte hier in einer Endlosschleife hängen bleiben; die Breitensuche nicht.';
+      this.q('[data-info]').innerHTML = info;
+      // Wegwörter bis zur aktuellen Tiefe
+      const woerter: string[] = [];
+      const ziel = this.halt >= 0 ? this.B[this.halt].weg.join('') : '';
+      outer: for (let l = 1; l <= this.d; l++) {
+        const alle: string[] = [];
+        const rek = (p: string) => { if (p.length === l) { alle.push(p); return; } for (let j = 1; j <= r; j++) rek(p + j); };
+        rek('');
+        for (const s of alle) { woerter.push(s === ziel ? `<span class="hl">${s}</span>` : s); if (woerter.length > 300) break outer; }
+      }
+      this.q('[data-wege]').innerHTML = woerter.length ? woerter.join(', ') : 'ε';
+      (this.q('[data-weiter]') as HTMLButtonElement).disabled = this.d >= tiefste;
+    }
+  }
+  customElements.define('ti-ntmbaum', TiNtmBaum);
+</script>

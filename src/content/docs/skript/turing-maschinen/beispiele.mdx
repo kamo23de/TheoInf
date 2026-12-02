@@ -1,0 +1,280 @@
+---
+title: Einige Beispiele
+description: Turing-Maschinen für monus und Multiplikation in Unärdarstellung, für die Zweierpotenzen, für die Wortwiederholung wcw und für aⁱbʲcᵏ mit i·j = k. Alle Maschinen außer der Multiplikation laufen im Simulator.
+sidebar:
+  label: Beispiele
+  order: 5
+---
+
+import Box from '../../../../components/Box.astro';
+import Einfach from '../../../../components/Einfach.astro';
+import Wozu from '../../../../components/Wozu.astro';
+import YouTube from '../../../../components/YouTube.astro';
+import Turingmaschine from '../../../../components/Turingmaschine.astro';
+import Flussdiagramm from '../../../../components/Flussdiagramm.astro';
+
+In diesem Abschnitt konstruieren wir Turing-Maschinen für konkrete Aufgaben: zwei Maschinen **berechnen** eine Funktion, drei **akzeptieren** eine Sprache. Zu einer gegebenen Sprache $L$ muss man jeweils eine Maschine bauen, die für ein Eingabewort $w$ herausfindet, ob $w \in L$ gilt. Bei einer Funktion muss die Maschine zur Eingabe den Funktionswert auf das Band schreiben.
+
+<Wozu>
+Turing-Maschinen zu bauen ist Programmieren mit sehr wenigen Befehlen. Die Tricks, die hier vorkommen, tauchen immer wieder auf: Zeichen **markieren** (abhaken), mit einem Hilfszeichen eine Stelle **merken**, hin- und herlaufen und dabei **zählen**. Wer diese Muster einmal gesehen hat, glaubt leichter, dass man mit Turing-Maschinen wirklich alles berechnen kann, was ein Computer kann.
+</Wozu>
+
+## Subtraktion: monus
+
+<Box typ="beispiel" titel="TM für die Subtraktion">
+Die Subtraktion ist auf $\No$ nicht überall definiert, denn die Differenz zweier Zahlen kann negativ sein. Stattdessen betrachten wir die modifizierte Subtraktion
+
+$$
+monus(n, m) = \begin{cases} n - m & \text{falls } n \ge m \\ 0 & \text{sonst} \end{cases}
+$$
+
+Das folgende Flussdiagramm berechnet $monus$ in Unärdarstellung. Das Zeichen $a$ dient als **Markierung**, $L_a$ und $R_a$ sind die Suchmaschinen für $a$ (siehe [Flussdiagramme](../flussdiagramme/#suchen-kopieren-verschieben)).
+
+Die Maschine überführt die Startkonfiguration $s, \#|^n\#|^m\underline{\#}$ zuerst in $q, \underline{a}|^n a|^m\#$. Die beiden $a$ markieren den Anfang der beiden Zahlen. Dann entfernt sie in einer Schleife jeweils den **letzten** Strich beider Zahlen (überschreibt ihn mit $\#$), bis eine der Zahlen bei null angekommen ist. Schließlich löscht sie die $a$ wieder, stellt den Kopf richtig und hält mit $h, \#|^{monus(n,m)}\underline{\#}$.
+
+<Einfach>
+Wie beim Abstreichen auf zwei Bierdeckeln: Von beiden Zahlen wird immer gleichzeitig ein Strich weggenommen. Ist die zweite Zahl zuerst leer, bleibt der Rest der ersten stehen, und das ist $n - m$. Ist die erste zuerst leer, wird auch der Rest der zweiten gelöscht, und das Ergebnis ist $0$.
+</Einfach>
+</Box>
+
+<Flussdiagramm titel="monus als Flussdiagramm" eingabe="|||||#||" fluss={`A: L_# a L_# a R_a R @20,40
+B: R_# L # L_a L_!# @250,40
+C: # @450,40
+D: L # L_a # R @150,120
+E: R_a # R @350,120
+F: # @480,120
+G: L_a # R @350,200
+A -|-> B
+B -|-> C
+C -> A bogen=-45 zu=4
+A -#-> D von=5
+D -|-> D zu=4
+B -a-> E von=4
+E -|-> F
+F -> E bogen=-35 zu=2
+E -#-> G von=2`} />
+
+Probier auch $n < m$ (etwa `||#|||`) und $n = 0$ oder $m = 0$ aus. Mit „Einzelschritte“ siehst du, wie die Suchmaschinen $L_a$ und $R_a$ Zelle für Zelle laufen.
+
+## Multiplikation
+
+<Box typ="beispiel" titel="TM für die Multiplikation">
+Die Multiplikation $f(n, m) = n \cdot m$ zweier natürlicher Zahlen (mit $0$) in Unärdarstellung berechnet das folgende Flussdiagramm. Die Maschine prüft zuerst, ob eines der beiden Argumente null ist. Dann hält sie mit leerem Band. Sonst hängt sie die zweite Zahl so oft hinten an, wie die erste angibt. Es müssen also $n - 1$ weitere Kopien der Zahl $m$ auf das Band geschrieben werden (Schleife ①). Danach schiebt sie die Kopien zu einer einzigen Zahl zusammen (②, ③). Das Zeichen $a$ ist wie bei monus eine Markierung, `Copy` ist die [Kopiermaschine](../flussdiagramme/#suchen-kopieren-verschieben).
+
+<Einfach>
+Malnehmen ist wiederholtes Addieren: $2 \cdot 3 = 3 + 3$. Die Maschine nimmt dafür von der ersten Zahl immer einen Strich weg und hängt jedes Mal eine Kopie der zweiten Zahl an. Am Ende stehen lauter Kopien mit Lücken auf dem Band, die noch zusammengeschoben werden.
+</Einfach>
+</Box>
+
+<div style="text-align:center">
+<Flussdiagramm statisch beschriftung="Multiplikation: Schleife 1 erzeugt die Kopien, 2 und 3 schieben sie zusammen" fluss={`A: a L_# L @20,30
+B: # @190,30
+C: L @260,30
+D: a R_a # Copy a L_a # @360,30 "①"
+E: a R_a # @260,110 "②"
+F: L_!| @400,110
+G: | R_# L # @520,110 "③"
+H: # R_# @400,180
+I: R a @20,110
+J: R @57,200
+K: # @160,200
+M: # L_a # @230,290
+A -|-> B
+B -> C
+C -|-> D
+D -> C bogen=-40
+C -#-> E
+E -> F
+F -#-> G
+G -> F bogen=-40
+F -a-> H
+A -#-> I
+I -> J
+J -|-> K
+K -> J bogen=35
+J -a-> M`} />
+</div>
+
+Die Bandinhalte bei der Eingabe $2 \cdot 3$. Wie bei der Addition sieht man dem Flussdiagramm die Zustände nicht an, deshalb steht hier nur der Bandinhalt:
+
+$$
+\begin{array}{lll}
+& \#||\#|||\underline{\#} & \text{Startkonfiguration} \\[3pt]
+\vdash^* & \#||\underline{\#}|||a & \text{schreibe } a \text{, laufe nach links bis } \# \\[3pt]
+\vdash^* & \#|\underline{\#}\#|||a & \text{einen Schritt nach links, } | \text{ mit } \# \text{ überschreiben} \\[3pt]
+& \multicolumn{2}{l}{\text{Schleife ①: hier entstehen die Kopien}} \\[3pt]
+\vdash^* & \#\underline{a}\#\#|||a & \text{nach links, mit } a \text{ überschreiben} \\[3pt]
+\vdash^* & \#a\#\#|||\underline{\#} & \text{nach rechts bis } a \text{, mit } \# \text{ überschreiben} \\[3pt]
+\vdash^* & \#a\#\#|||\#|||\underline{\#} & \texttt{Copy}\text{: zweite Zahl hinten anhängen} \\[3pt]
+\vdash^* & \#\underline{a}\#\#|||\#|||a & a \text{ schreiben, nach links bis } a \\[3pt]
+\vdash^* & \underline{\#}\#\#\#|||\#|||a & \text{mit } \# \text{ überschreiben, nach links} \\[3pt]
+& \multicolumn{2}{l}{\text{genug Kopien, weiter bei ②}} \\[3pt]
+\vdash^* & a\#\#\#|||\#|||\underline{\#} & a \text{ schreiben, nach rechts bis } a \text{, mit } \# \text{ überschreiben} \\[3pt]
+& \multicolumn{2}{l}{\text{Schleife ③: Kopien zu einer Zahl zusammenschieben}} \\[3pt]
+\vdash^* & a\#\#\#||||||\underline{\#}\# & \text{Lücke füllen, letzten Strich löschen} \\[3pt]
+\vdash^* & \underline{a}||||||\#\ldots & \text{dabei auch nach links schieben} \\[3pt]
+\vdash^* & h, \#||||||\underline{\#} & a \text{ mit } \# \text{ überschreiben, nach rechts bis } \#
+\end{array}
+$$
+
+:::note[Korrektur gegenüber dem Skript]
+Im Skript steht der Kopf nach „$a\,R_a\,\#$“ auf dem $a$. Laut Flussdiagramm wird das $a$ aber gerade mit $\#$ überschrieben, der Kopf steht also auf diesem $\#$.
+:::
+
+## Zweierpotenzen
+
+<Box typ="beispiel" titel="TM für die Zweierpotenzen">
+Gesucht ist eine Turing-Maschine $M_1$, die die Sprache der Zweierpotenzen akzeptiert:
+
+$$
+L_{2^n} = \{ a^{2^n} \mid n \ge 0 \}
+$$
+
+Die Maschine arbeitet nach folgender Idee:
+
+1. Durchlaufe das Band mehrmals und **halbiere** dabei in jedem Durchlauf die Anzahl der $a$.
+2. Steht in einem Durchlauf nur noch genau ein $a$ auf dem Band, akzeptiere: gehe in den Haltezustand (das geschieht in Zustand $q_1$).
+3. Ist die Anzahl der $a$ ungerade und größer als $1$, verwirf die Eingabe: Die Maschine bleibt stecken (in Zustand $q_3$).
+4. Laufe zurück zum Anfang der Eingabe und wiederhole.
+
+Halbiert wird, indem man **jedes zweite** $a$ mit $x$ überschreibt und gelesene $x$ später einfach überspringt. Ob die Anzahl gerade oder ungerade ist, merkt sich die Maschine in ihren Zuständen. Ist die Anzahl ungerade und größer als $1$, kann die Zahl keine Zweierpotenz sein: Zweierpotenzen enthalten in ihrer Primfaktorzerlegung nur den Faktor $2$, und jeder Durchlauf zieht einen Faktor $2$ heraus.
+
+<Einfach>
+Teile so lange durch 2, wie es geht. Kommst du bei $1$ an, war es eine Zweierpotenz ($16 \to 8 \to 4 \to 2 \to 1$). Bleibt unterwegs eine ungerade Zahl größer als $1$ übrig, nicht ($12 \to 6 \to 3$). Die Maschine „teilt“, indem sie jedes zweite $a$ abhakt.
+</Einfach>
+</Box>
+
+Die Maschine startet abweichend in $q_0, \#\underline{a}a\ldots a\#$, also mit dem Kopf auf dem **ersten** Zeichen. Das ist keine Einschränkung, denn eine kleine Maschine kann die Standardstartkonfiguration vorher in diese Form bringen. Das $\#$ links der Eingabe zeigt beim Rücklauf (Schritt 4) das linke Ende an. Fehlende Übergänge bedeuten wie [vereinbart](../dtm/#fehlende-übergänge), dass die Maschine stecken bleibt, also nicht hält.
+
+<Turingmaschine titel="Zweierpotenzen" wort="aaaa" kopf="erstes" tempo={350} tm={`start: q0
+layout: q4@60,200 q0@60,90 q1@200,90 h@200,20 q6@340,90 q3@480,90 q2@340,200 q5@480,200
+q0 a -> q1 R
+q1 x -> q1 R
+q1 # -> h L
+q1 a -> q6 x
+q6 x -> q2 R
+q2 x -> q2 R
+q2 a -> q3 R
+q3 x -> q3 R
+q3 a -> q5 x
+q5 x -> q2 R
+q2 # -> q4 L
+q4 x -> q4 L
+q4 a -> q4 L
+q4 # -> q0 R`} />
+
+Bei $aaaa$ braucht die Maschine 28 Schritte und hält in $h, \#axx\underline{x}\#$. Mit $aaa$, $aaaaa$ oder $aaaaaa$ bleibt sie in $q_3$ stecken. Wer die Eingabe **entscheiden** will, hängt noch Aufräummaschinen an, die $\#Y\underline{\#}$ oder $\#N\underline{\#}$ auf das Band schreiben.
+
+## Wortwiederholung
+
+<Box typ="beispiel" titel="TM für die Wortwiederholung" video="v6kT9Sy7DwU">
+Gesucht ist eine Turing-Maschine $M_2$, die die Sprache
+
+$$
+L_{wcw} = \{ w c w \mid w \in \{a, b\}^* \}
+$$
+
+akzeptiert. Das Skript schreibt $\{w\#w\}$. Weil $\#$ aber das Blank ist und nach der [Definition](../berechenbar/#entscheiden-und-akzeptieren) nicht im Eingabealphabet vorkommen darf, verwenden wir hier ein eigenes Trennzeichen $c$. Die Maschine startet wie bei den Zweierpotenzen mit dem Kopf auf dem ersten Zeichen.
+
+Arbeitsweise: Das erste noch nicht abgehakte Zeichen links wird mit $x$ abgehakt. Ob es ein $a$ war (oberer Ast $q_1, q_2, q_3$) oder ein $b$ (unterer Ast $q_4, q_5, q_6$), merkt sich die Maschine im Zustand. Sie läuft über das $c$ hinweg zum ersten noch nicht abgehakten Zeichen rechts und prüft, ob es dasselbe ist. Dann hakt sie es ab und läuft zurück ($q_7, q_8$). Sind links alle Zeichen abgehakt ($q_0$ liest $c$), prüft $q_9$, ob auch rechts alles abgehakt ist.
+
+<Einfach>
+So vergleicht man zwei Wörter mit einem Finger: Zeichen links abhaken, rüber zur passenden Stelle rechts, gleiches Zeichen? Auch abhaken. Zurück, nächstes Zeichen. Passt einmal etwas nicht, bleibt die Maschine stecken und akzeptiert nicht.
+</Einfach>
+</Box>
+
+<Turingmaschine titel="Wortwiederholung wcw" wort="abcab" kopf="erstes" tempo={300} tm={`start: q0
+layout: q0@50,150 q1@170,50 q2@300,50 q3@430,50 q4@170,250 q5@300,250 q6@430,250 q7@560,150 q8@680,150 q9@190,150 h@320,150
+q0 a -> q1 x
+q1 x -> q2 R
+q2 a -> q2 R
+q2 b -> q2 R
+q2 c -> q3 R
+q3 x -> q3 R
+q3 a -> q7 x
+q0 b -> q4 x
+q4 x -> q5 R
+q5 a -> q5 R
+q5 b -> q5 R
+q5 c -> q6 R
+q6 x -> q6 R
+q6 b -> q7 x
+q7 x -> q7 L
+q7 a -> q7 L
+q7 b -> q7 L
+q7 c -> q8 L
+q8 a -> q8 L
+q8 b -> q8 L
+q8 x -> q0 R
+q0 c -> q9 R
+q9 x -> q9 R
+q9 # -> h #`} />
+
+Probier $abcba$ (bleibt in $q_3$ stecken), $abcabb$ (in $q_9$) und $c$ (das leere Wort zweimal, wird akzeptiert).
+
+## Die Sprache aⁱbʲcᵏ mit i · j = k
+
+<Box typ="beispiel" titel="TM für aⁱbʲcᵏ" video="kRZXF1cG7QU">
+Gesucht ist eine Turing-Maschine $M_3$, die die Sprache
+
+$$
+L = \{ a^i b^j c^k \mid i \cdot j = k \text{ mit } i, j, k \ge 1 \}
+$$
+
+akzeptiert. Das Flussdiagramm unten arbeitet in zwei Phasen:
+
+1. **Form prüfen** (obere Zeile): Steht auf dem Band überhaupt etwas der Form $a^+b^+c^+$? Wenn nicht, geht es in den Knoten „Fehler“.
+2. **Multiplikation prüfen:** Für jedes $a$ (abgehakt als $x_a$) laufen alle $b$ einmal durch. Für jedes $b$ (abgehakt als $x_b$) wird ein $c$ abgehakt (als $x_c$). Danach werden die $x_b$ wieder zu $b$, und das nächste $a$ ist dran. Sind alle $a$ abgehakt, darf kein $c$ mehr übrig sein.
+
+Damit „nicht akzeptieren“ auch wirklich „nicht halten“ bedeutet, ist „Fehler“ eine Endlosschleife.
+
+<Einfach>
+$i \cdot j = k$ heißt: Zu jedem Paar aus einem $a$ und einem $b$ gehört genau ein $c$. Die Maschine geht alle Paare durch, wie zwei geschachtelte Schleifen in einem Programm, und streicht für jedes Paar ein $c$ ab. Bleiben am Ende $c$ übrig oder fehlen welche, gehört das Wort nicht dazu.
+</Einfach>
+</Box>
+
+<Flussdiagramm titel="aⁱbʲcᵏ mit i · j = k" eingabe="aabbcccc" fluss={`A: L_# R @20,40
+P1: R @150,40
+P2: R @230,40
+P3: R @310,40
+Z: L_# R @410,40
+N: L_x_a R @380,220
+MA: x_a R_b @560,130
+MB: x_b @720,130
+W: R @820,130
+RS: L @530,220
+MC: x_c L_x_b R @660,220
+RB: b @620,300
+E: R @200,300
+F: R L @20,420 "Fehler: endlos"
+A -a-> P1
+A -> F
+P1 -a-> P1
+P1 -b-> P2
+P1 -> F
+P2 -b-> P2
+P2 -c-> P3
+P2 -> F
+P3 -c-> P3
+P3 -#-> Z
+P3 -> F
+Z -> MA
+MA -> MB
+MB -> W
+W -b,x_c-> W
+W -c-> MC
+W -#-> F
+MC -b-> MB bogen=-25
+MC -> RS bogen=35
+RS -x_b-> RB
+RS -a-> N bogen=-30
+RS -x_a-> E bogen=60
+RB -> RS
+N -> MA
+E -b,x_c-> E
+E -c-> F
+F -> F`} />
+
+:::caution[Korrektur gegenüber dem Skript]
+Die Maschine im Skript hakt die $b$ als $x_b$ ab, setzt sie aber nie zurück. Ab dem zweiten $a$ findet sie deshalb kein $b$ mehr, und für $i \ge 2$ arbeitet sie nicht richtig. Außerdem **halten** dort die Ausgänge „Fehler“. Nach dem Akzeptanzbegriff hieße das: Die Maschine akzeptiert genau die falschen Wörter. Die Maschine hier ist neu konstruiert: Die Schleife aus $L$ und $b$ in der Mitte setzt die $x_b$ zurück, und „Fehler“ läuft endlos hin und her. Probier $aabbccc$ oder $abcabc$: Der Simulator meldet, dass sich die Maschine in einer Schleife befindet.
+:::

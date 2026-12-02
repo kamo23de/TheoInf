@@ -1,0 +1,96 @@
+---
+title: Turing-Werkstatt
+description: Eigene Turing-Maschinen als Übergangstabelle oder Flussdiagramm eingeben und Schritt für Schritt laufen lassen, nichtdeterministische Maschinen im Konfigurationsbaum untersuchen und Maschinen gödelisieren.
+sidebar:
+  label: Werkstatt
+  order: 9
+---
+
+import Turingmaschine from '../../../../components/Turingmaschine.astro';
+import Flussdiagramm from '../../../../components/Flussdiagramm.astro';
+import NtmBaum from '../../../../components/NtmBaum.astro';
+import Goedel from '../../../../components/Goedel.astro';
+
+Hier kannst du alle Werkzeuge des Kapitels mit eigenen Maschinen benutzen, zum Beispiel um deine Lösungen der [Übungsaufgaben](../../../uebungen/kapitel-6/) zu überprüfen. Öffne jeweils „Maschine bearbeiten“ oder „Diagramm bearbeiten“, gib deine Maschine ein und lade sie.
+
+## Turing-Maschine als Übergangstabelle
+
+Pro Zeile ein Übergang in der Form `q0 a -> q1 R`: Zustand, gelesenes Zeichen, Pfeil, neuer Zustand, und dann `L`, `R` oder das Zeichen, das geschrieben wird. Das Blank ist `#`, der Haltezustand heißt `h`. Statt `->` darfst du auch `δ(q0,a)=(q1,R)` schreiben. Mit `start: q0` legst du den Startzustand fest (sonst ist es der Zustand der ersten Zeile), mit `layout: q0@50,80 q1@180,80` die Lage der Zustände im Diagramm. Fehlt ein Übergang, bleibt die Maschine stecken. Gibt es zu einem Paar aus Zustand und Zeichen mehrere Übergänge, ist die Maschine nichtdeterministisch, und der Simulator sucht einen Weg zum Halten.
+
+Die Eingabe ist der Bandinhalt zwischen dem ersten `#` und dem Kopf. Mehrere Wörter trennst du durch `#`, also etwa `|||#||` für die Eingabe $(3, 2)$.
+
+<Turingmaschine titel="Eigene Turing-Maschine" wort="aabb" editierbar tm={`start: q0
+q0 # -> q1 L
+q1 b -> q1 L
+q1 a -> q1 L
+q1 # -> q2 R
+q2 a -> q2 X
+q2 X -> q3 R
+q3 a -> q3 R
+q3 Y -> q3 R
+q3 b -> q4 Y
+q4 Y -> q4 L
+q4 a -> q4 L
+q4 X -> q2 R
+q2 Y -> q5 R
+q5 Y -> q5 R
+q5 # -> h #`} />
+
+Eine Maschine auf einem **beidseitig unbeschränkten Band**, mit der umgeklappten Darstellung auf zwei Spuren:
+
+<Turingmaschine titel="Eigene zw-TM" wort="ba" editierbar zweiseitig spuren tm={`start: q0
+q0 # -> q1 L
+q1 a -> q1 L
+q1 b -> q1 L
+q1 # -> q2 b
+q2 b -> q3 L
+q3 # -> q4 a
+q4 a -> q5 R
+q5 a -> q5 R
+q5 b -> q5 R
+q5 # -> h #`} />
+
+## Flussdiagramme
+
+Ein Knoten pro Zeile: `Name: Bausteine @x,y`. Bausteine sind `L`, `R`, ein Zeichen zum Schreiben, die Suchmaschinen `R_#`, `L_a` und `R_!#` (für $R_{\overline{\#}}$) sowie `σ` für „das gemerkte Zeichen schreiben“. Pfeile schreibst du als `A -a-> B` (nur wenn ein $a$ unter dem Kopf steht), `A -σ≠#-> B` (merkt sich das Zeichen in σ) oder `A -> B` (ohne Bedingung, wenn kein anderer Pfeil passt). Mit `bogen=-40` wird ein Pfeil gebogen, mit `zu=2` endet er beim dritten Baustein des Zielknotens (gezählt ab 0). Bei mehreren Bändern steht oben `baender: 2`, und die Bandnummer kommt als `^2` an den Baustein: `R^2`, `σ^1`, `-#^2->`.
+
+<Flussdiagramm titel="Eigenes Flussdiagramm" eingabe="abc" editierbar fluss={`A: L_# @20,40
+B: R @80,40
+C: # R_# R_# σ L_# L_# σ @170,40
+D: R_# @80,110
+A -> B
+B -σ≠#-> C
+C -> B bogen=-40 zu=0
+B -#-> D`} />
+
+## Konfigurationsbaum einer NTM
+
+Bei einer nichtdeterministischen Maschine siehst du hier alle Wege, Ebene für Ebene. Das Format ist dasselbe wie oben.
+
+<NtmBaum titel="Eigener Konfigurationsbaum" wort="abab" tiefe={7} tm={`start: q0
+q0 # -> q1 L
+q1 a -> q1 L
+q1 b -> q1 L
+q1 a -> q2 L
+q2 b -> q3 L
+q3 a -> h a
+q1 # -> f #
+q2 # -> f #
+q2 a -> f #
+q3 # -> f #
+q3 b -> f #
+f # -> f #`} />
+
+## Gödelisierung
+
+Öffne „Eigene Maschine kodieren“. Die Zeichen bekommen ihre Nummern über die Zeile „Nummern der Zeichen“, etwa `# = a0, | = a1, a = a3`.
+
+<Goedel titel="Eigene Maschine gödelisieren" zeichen="# = a0, | = a1, a = a3" wort="|a|" utm tm={`q1 # -> q2 L
+q1 | -> q2 L
+q1 a -> q2 L
+q2 # -> h #
+q2 | -> q3 a
+q2 a -> q3 |
+q3 # -> q3 #
+q3 | -> q2 L
+q3 a -> q2 L`} />

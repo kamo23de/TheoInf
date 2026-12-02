@@ -1,0 +1,57 @@
+---
+title: 6 Turing-Maschinen
+description: Das einfachste Modell eines Computers – ein Band, ein Kopf, endlich viele Zustände. Berechenbar, entscheidbar, akzeptierbar, Flussdiagramme, Varianten, universelle Turing-Maschine und Gödelisierung.
+sidebar:
+  label: Überblick
+  order: 0
+---
+
+import { LinkCard, CardGrid } from '@astrojs/starlight/components';
+import Wozu from '../../../../components/Wozu.astro';
+import Selbsttest from '../../../../components/Selbsttest.astro';
+import YouTube from '../../../../components/YouTube.astro';
+
+Endliche Automaten erkennen die regulären Sprachen, Kellerautomaten die kontextfreien. Beide lesen ihre Eingabe genau einmal von links nach rechts. Schon $\{a^nb^nc^n \mid n \in \N\}$ ist aber [nicht kontextfrei](../kontextfreie-sprachen/pumping-lemma/). Welches Maschinenmodell braucht man für solche Sprachen? Reicht ein anderer Speicher, etwa eine Warteschlange statt eines Stapels?
+
+Die Antwort ist überraschend einfach. Die **Turing-Maschine**, 1936 von Alan Turing erdacht, hat ein Band aus Zellen, einen Schreib-/Lesekopf, der sich frei nach links und rechts bewegen darf, und endlich viele Zustände. Mehr nicht. Trotzdem kann sie alles berechnen, was irgendein Computer berechnen kann. Darum eignet sie sich, um die **Grenzen** des Berechenbaren zu zeigen: Es gibt Probleme, die kein Computer löst, egal in welcher Sprache er programmiert ist und wie viel Zeit und Speicher er hat.
+
+<YouTube id="bsqgKk3f098" title="Erläuterung Turing-Maschine" />
+
+<Wozu titel="Worum es in diesem Kapitel geht">
+- Wie arbeitet eine **Turing-Maschine**, was ist eine Konfiguration, wann hält sie, wann hängt sie?
+- Was heißt es, dass eine Funktion **berechenbar** oder eine Sprache **entscheidbar** bzw. **akzeptierbar** ist?
+- Wie beschreibt man Turing-Maschinen übersichtlich als **Flussdiagramm** oder **Zustandsdiagramm**?
+- Machen ein beidseitig unendliches Band, mehrere Bänder oder **Nichtdeterminismus** die Maschine stärker? (Nein, nur bequemer.)
+- Wie kann eine **universelle** Turing-Maschine jede andere simulieren, und warum gibt es nur **abzählbar viele** Turing-Maschinen, aber Sprachen, die keine von ihnen akzeptiert?
+</Wozu>
+
+## Erst testen, dann lesen
+
+Acht kurze Fragen quer durch das Kapitel. Wer alles sicher weiß, kann gleich in die [Werkstatt](werkstatt/) springen, sonst führen die Links zum passenden Abschnitt.
+
+<Selbsttest name="turing-maschinen" />
+
+## Die Abschnitte
+
+<CardGrid>
+  <LinkCard title="Deterministische Turing-Maschinen" description="Band, Kopf, Zustände; Konfiguration, halten und hängen, Rechnung; erste Beispiele im Simulator" href="dtm/" />
+  <LinkCard title="Berechenbar, entscheidbar, akzeptierbar" description="Was eine Turing-Maschine als Ergebnis liefert, Unärdarstellung, der Unterschied zwischen Entscheiden und Akzeptieren" href="berechenbar/" />
+  <LinkCard title="Flussdiagramme" description="Maschinen aus Bausteinen zusammensetzen: L, R, Suchen, Kopieren, Verschieben – alle Diagramme zum Ausführen" href="flussdiagramme/" />
+  <LinkCard title="Zustandsdiagramme" description="Turing-Maschinen als Graph, Addition und aⁿbⁿ" href="zustandsdiagramme/" />
+  <LinkCard title="Beispiele" description="Subtraktion, Multiplikation, Zweierpotenzen, Wortwiederholung und aⁱbʲcᵏ mit i·j = k" href="beispiele/" />
+  <LinkCard title="Varianten" description="Andere Übergangsfunktion, beidseitig unendliches Band, k Bänder – mit Animation der Simulation auf Spuren" href="varianten/" />
+  <LinkCard title="Nichtdeterministische Turing-Maschinen" description="Raten, Konfigurationsbaum, Breitensuche: warum NTM nicht mehr können als TM" href="ntm/" />
+  <LinkCard title="Universelle Turing-Maschine" description="Gödelisierung, eine Maschine für alle Programme, Abzählbarkeit und Church-Turing-These" href="universelle-tm/" />
+  <LinkCard title="Turing-Werkstatt" description="Eigene Turing-Maschinen und Flussdiagramme bauen und testen" href="werkstatt/" />
+</CardGrid>
+
+Zum Üben: [Aufgaben zu Kapitel 6](../../uebungen/kapitel-6/), [Lernkarten Kapitel 6](../../lernkarten/turing-maschinen/) und Prüfungsfragen in der [Prüfungssimulation](../../pruefung/).
+
+## Gute Quellen zum Nachlesen
+
+- **A. M. Turing: On Computable Numbers, with an Application to the Entscheidungsproblem** (Proceedings of the London Mathematical Society, 1936): der Originalaufsatz. Erstaunlich gut lesbar, vor allem die Abschnitte 1 und 9, in denen Turing begründet, warum seine Maschine alles kann, was ein rechnender Mensch kann.
+- **K. Erk, L. Priese: Theoretische Informatik** (Springer): Die Schreibweise im Skript (Konfigurationen, Flussdiagramme, Gödelisierung) folgt diesem Buch. Dort steht auch die vollständige Konstruktion der universellen Turing-Maschine.
+- **J. E. Hopcroft, R. Motwani, J. D. Ullman: Einführung in die Automatentheorie, formale Sprachen und Berechenbarkeit** (Pearson): Turing-Maschinen mit der Übergangsfunktion „schreiben und bewegen in einem Schritt“, viele Programmiertechniken.
+- **M. Sipser: Introduction to the Theory of Computation** (Cengage): sehr anschaulich, besonders zu Varianten und zur Church-Turing-These.
+- **D. W. Hoffmann: Theoretische Informatik** (Hanser): kompakt, mit vielen Übungsaufgaben.
+- **[Turing Machine Simulator](https://turingmachinesimulator.com/)** und **[FLACI](https://flaci.com/)**: weitere Simulatoren im Netz (mit leicht anderer Schreibweise).

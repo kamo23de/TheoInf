@@ -1,0 +1,100 @@
+{
+  "fragen": [
+    {
+      "frage": "Was kann eine Standard-Turing-Maschine (nach unserer Definition) in <strong>einem</strong> Schritt tun?",
+      "optionen": [
+        "Ein Zeichen schreiben <em>oder</em> den Kopf um eine Zelle bewegen",
+        "Ein Zeichen schreiben <em>und</em> den Kopf um eine Zelle bewegen",
+        "Den Kopf an eine beliebige Stelle des Bandes setzen",
+        "Ein Zeichen einfügen und den Rest des Bandes verschieben"
+      ],
+      "richtig": 0,
+      "erklaerung": "$\\delta(q, a) = (q', b)$ mit $b \\in \\Sigma \\cup \\{L, R\\}$: entweder schreiben oder ein Schritt nach links oder rechts. Die Variante, die beides in einem Schritt tut, ist gleich mächtig, steht aber bei Hopcroft/Ullman und Sipser.",
+      "abschnitt": { "titel": "Deterministische TM", "link": "/skript/turing-maschinen/dtm/" }
+    },
+    {
+      "frage": "Die Maschine ist in der Konfiguration $q, \\underline{a}bb$ und es gilt $\\delta(q, a) = (p, L)$. Was passiert?",
+      "optionen": [
+        "Die Maschine hängt",
+        "Die Maschine hält",
+        "Der Kopf bleibt stehen, die Maschine geht nach $p$",
+        "Links wird ein neues Blank angefügt"
+      ],
+      "richtig": 0,
+      "erklaerung": "Der Kopf steht auf der ersten Zelle des einseitig beschränkten Bandes. Ein Schritt nach links ist nicht möglich: Die Maschine hängt. Sie hält aber nicht, denn halten heißt, den Zustand $h$ zu erreichen. Bei der zw-TM gäbe es dieses Problem nicht.",
+      "abschnitt": { "titel": "Deterministische TM", "link": "/skript/turing-maschinen/dtm/#konfigurationen" }
+    },
+    {
+      "frage": "Eine Turing-Maschine hält bei jedem Wort aus $L$ und läuft bei jedem Wort außerhalb von $L$ endlos. Was gilt sicher?",
+      "optionen": [
+        "Sie akzeptiert $L$",
+        "Sie entscheidet $L$",
+        "$L$ ist nicht entscheidbar",
+        "$\\overline{L}$ ist akzeptierbar"
+      ],
+      "richtig": 0,
+      "erklaerung": "Genau das ist die Definition von „akzeptieren“. Entscheiden würde verlangen, dass sie immer hält und $Y$ oder $N$ ausgibt. Ob $L$ entscheidbar ist, sagt diese eine Maschine nicht: Es könnte eine andere Maschine geben, die immer hält.",
+      "abschnitt": { "titel": "Berechenbar, entscheidbar, akzeptierbar", "link": "/skript/turing-maschinen/berechenbar/" }
+    },
+    {
+      "frage": "Was macht die Maschine $R_\\#$ im Flussdiagramm, wenn der Kopf schon auf einem $\\#$ steht?",
+      "optionen": [
+        "Sie geht mindestens einen Schritt nach rechts und sucht dann das nächste $\\#$",
+        "Sie tut nichts, denn es steht schon ein $\\#$ unter dem Kopf",
+        "Sie geht nach links zum vorigen $\\#$",
+        "Sie hängt"
+      ],
+      "richtig": 0,
+      "erklaerung": "$R_\\#$ ist die Schleife „$R$, und solange kein $\\#$ unter dem Kopf steht, noch einmal $R$“. Der erste Schritt nach rechts passiert immer. Deshalb springt $R_\\#$ von einem Wortende zum nächsten.",
+      "abschnitt": { "titel": "Flussdiagramme", "link": "/skript/turing-maschinen/flussdiagramme/" }
+    },
+    {
+      "frage": "Welche dieser Erweiterungen macht die Turing-Maschine <strong>schneller</strong>, aber nicht mächtiger?",
+      "optionen": [
+        "Mehrere Bänder",
+        "Eine Übergangsfunktion, die nur nach rechts gehen darf",
+        "Ein Band, das nur gelesen werden kann",
+        "Ein Keller statt eines Bandes"
+      ],
+      "richtig": 0,
+      "erklaerung": "Eine $k$-Band-TM akzeptiert dieselben Sprachen wie eine Standard-TM, die Simulation kostet aber bis zu $\\mathcal{O}(t(|w| + t))$ statt $t$ Schritten. Die anderen Optionen machen die Maschine schwächer (im Wesentlichen zum endlichen Automaten oder Kellerautomaten).",
+      "abschnitt": { "titel": "Varianten", "link": "/skript/turing-maschinen/varianten/#mehrere-bänder" }
+    },
+    {
+      "frage": "Eine NTM hat bei Eingabe $w$ einen Weg, der hält, und viele Wege, die endlos laufen. Akzeptiert sie $w$?",
+      "optionen": [
+        "Ja, ein haltender Weg genügt",
+        "Nein, alle Wege müssen halten",
+        "Nur, wenn mehr Wege halten als endlos laufen",
+        "Das hängt davon ab, welcher Weg zuerst gewählt wird"
+      ],
+      "richtig": 0,
+      "erklaerung": "Eine NTM akzeptiert $w$, wenn es <em>eine</em> Rechnung gibt, die den Haltezustand erreicht. Die deterministische Simulation findet diesen Weg durch Breitensuche im Konfigurationsbaum.",
+      "abschnitt": { "titel": "Indeterminierte TM", "link": "/skript/turing-maschinen/ntm/" }
+    },
+    {
+      "frage": "Warum werden in der Gödelisierung Zustände und Zeichen durch Striche kodiert?",
+      "optionen": [
+        "Damit die universelle TM mit einem festen, endlichen Alphabet jede Maschine verarbeiten kann",
+        "Weil Turing-Maschinen nur Striche lesen können",
+        "Damit das Gödelwort möglichst kurz wird",
+        "Weil die Unärdarstellung schneller zu verarbeiten ist als die Binärdarstellung"
+      ],
+      "richtig": 0,
+      "erklaerung": "Simulierte Maschinen können beliebig viele Zustände und Zeichen haben. Die universelle TM selbst hat aber ein festes Alphabet. Mit $\\{\\alpha, \\beta, \\rho, \\lambda, a, |\\}$ lässt sich jede Nummer darstellen. Kurz ist das Gödelwort dadurch gerade nicht.",
+      "abschnitt": { "titel": "Universelle TM", "link": "/skript/turing-maschinen/universelle-tm/#gödelisierung" }
+    },
+    {
+      "frage": "Warum gibt es Sprachen, die von keiner Turing-Maschine akzeptiert werden?",
+      "optionen": [
+        "Es gibt nur abzählbar viele Turing-Maschinen, aber überabzählbar viele Sprachen",
+        "Manche Sprachen sind unendlich",
+        "Turing-Maschinen können nur kontextfreie Sprachen akzeptieren",
+        "Weil das Band einer Turing-Maschine endlich ist"
+      ],
+      "richtig": 0,
+      "erklaerung": "Jede TM hat eine Gödelnummer, also gibt es abzählbar viele. Die Potenzmenge $2^{\\Sigma^*}$ ist nach dem Diagonalargument überabzählbar. Unendliche Sprachen wie $a^nb^nc^n$ akzeptiert eine TM problemlos.",
+      "abschnitt": { "titel": "Universelle TM", "link": "/skript/turing-maschinen/universelle-tm/#es-gibt-sprachen-die-keine-turing-maschine-akzeptiert" }
+    }
+  ]
+}

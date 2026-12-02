@@ -1,0 +1,200 @@
+---
+title: Flussdiagramme
+description: Turing-Maschinen aus Bausteinen zusammensetzen – L, R, Schreiben, Verzweigen, Schleifen. Addition, Suchen, Kopieren und Verschieben als ausführbare Flussdiagramme.
+sidebar:
+  label: Flussdiagramme
+  order: 3
+---
+
+import Box from '../../../../components/Box.astro';
+import Einfach from '../../../../components/Einfach.astro';
+import Wozu from '../../../../components/Wozu.astro';
+import Flussdiagramm from '../../../../components/Flussdiagramm.astro';
+import YouTube from '../../../../components/YouTube.astro';
+
+Eine Turing-Maschine als Liste von $\delta$-Übergängen wird schnell unübersichtlich. Anschaulicher ist, wie bei den bisherigen Automaten, eine grafische Darstellung. Es gibt zwei Arten:
+
+- als **Flussdiagramm** (diese Seite) und
+- als **Zustandsdiagramm** ([nächste Seite](../zustandsdiagramme/)).
+
+In einem Flussdiagramm lässt man die Zustände weg und zeichnet nur die aufeinanderfolgenden **Arbeitsschritte**. Jeder Arbeitsschritt ist selbst eine kleine Turing-Maschine. So entsteht ein Baukasten, aus dem man große Maschinen wie Programme zusammensetzt.
+
+<YouTube id="5D6Uj6_Z0yw" title="Flussdiagramme für Turing-Maschinen" />
+
+<Box typ="vereinbarung" titel="Bausteine von Flussdiagrammen">
+- **$L$, $R$, $a$:** Die Maschine $L$ geht genau einen Schritt nach links und hält, $R$ genau einen Schritt nach rechts. Die Maschine $a$ (für $a \in \Sigma$) schreibt $a$ in die aktuelle Zelle und hält.
+- **Unterprogramme:** Ist $M$ das Flussdiagramm einer Turing-Maschine, darf das Symbol $M$ selbst wieder in einem anderen Flussdiagramm vorkommen.
+- **Hintereinander $M_1M_2$:** $M_1 \to M_2$ oder kürzer $M_1M_2$ arbeitet zuerst wie $M_1$ und, falls $M_1$ hält, danach wie $M_2$. Wenn $M_1$ fertig ist, ist $M_1M_2$ also nicht im Haltezustand, sondern im Startzustand von $M_2$.
+- **Start $>$:** Der erste Arbeitsschritt wird mit einer Pfeilspitze $>$ markiert.
+- **Bedingter Pfeil $M_1 \xrightarrow{x} M_2$:** $M_2$ wird nur ausgeführt, wenn $M_1$ hält und unter dem Kopf das Zeichen $x$ steht. $M_1 \xrightarrow{a,b} M_2$ heißt „wenn $a$ oder $b$ unter dem Kopf steht“.
+- **Variable $\sigma$:** $M_1 \xrightarrow{\sigma} M_2$ merkt sich das gelesene Zeichen als $\sigma$; später kann $\sigma$ wieder geschrieben werden. $M_1 \xrightarrow{\sigma \ne \#} M_2$ geht nur weiter, wenn das Zeichen kein Blank ist. Braucht man das Zeichen später nicht, schreibt man kurz $M_1 \xrightarrow{\overline{\#}} M_2$ („von $\#$ verschieden“).
+- **Sprünge und Schleifen** zeichnet man als Pfeile zurück zu einem früheren Schritt.
+- Passt nach einem Schritt **kein** Pfeil zum gelesenen Zeichen, **hält** die Maschine.
+
+<Einfach>
+Ein Flussdiagramm ist ein Programm aus fertigen Bausteinen: „gehe links“, „gehe rechts“, „schreibe a“, „laufe bis zum nächsten Blank“ und so weiter. Die Pfeile sind die Kontrollstruktur: Ein beschrifteter Pfeil ist ein `if` auf das Zeichen unter dem Kopf, ein Pfeil zurück ist eine Schleife. $\sigma$ ist eine Variable, die sich genau ein Zeichen merkt. Sie ist nur eine Abkürzung: Hinter $\sigma$ steckt für jedes mögliche Zeichen ein eigener Zweig (siehe Bild unten rechts). Und wo kein Pfeil passt, ist das Programm zu Ende.
+</Einfach>
+</Box>
+
+Zwei der Abkürzungen ausgeschrieben: Links arbeitet die Maschine zunächst wie $M_0$; hält $M_0$ mit dem Zeichen $a_i$ unter dem Kopf, geht es mit $M_i$ weiter. Rechts steht, was $M \xrightarrow{\sigma} \ldots\sigma$ bei $\Sigma = \{a_1, \ldots, a_n\}$ bedeutet: ein eigener Zweig für jedes Zeichen.
+
+<div style="display:flex;flex-wrap:wrap;gap:1rem;justify-content:center;align-items:center">
+<Flussdiagramm statisch beschriftung="Bedingte Ausführung: von M0 je nach Zeichen a1 bis an zu M1 bis Mn" fluss={`A: M_0 @20,70
+B: M_1 @150,15
+C: M_2 @150,60
+D: ⋮ @150,95
+E: M_n @150,135
+A -a_1-> B
+A -a_2-> C
+A -a_n-> E`} />
+<Flussdiagramm statisch beschriftung="Die Variable sigma als Abkürzung: ein Zweig je Zeichen" fluss={`A: M @20,70
+B: … a_1 @150,15
+C: … a_2 @150,60
+D: ⋮ @150,95
+E: … a_n @150,135
+A -a_1-> B
+A -a_2-> C
+A -a_n-> E`} />
+</div>
+
+<Box typ="bemerkung" titel="Bezug zu imperativen Programmiersprachen">
+Flussdiagramme enthalten alle Elemente einer imperativen Programmiersprache: Anweisungsfolgen, bedingte Verzweigungen und Schleifen. Man sieht ihnen also sofort an, dass Turing-Maschinen die üblichen Kontrollstrukturen von Programmen nachbilden können.
+</Box>
+
+<Box typ="beispiel" titel="Zeichen kopieren" video="zDyl7C36lq0">
+Die Maschine $> L \xrightarrow{\sigma} R\,\sigma\,R$ geht zunächst einen Schritt nach links. Steht dort ein Zeichen, merkt sie es sich als $\sigma$, geht einen Schritt nach rechts, schreibt $\sigma$ und geht noch einen Schritt nach rechts. Sie rechnet zum Beispiel $s, \#abc\underline{\#} \vdash^* h, \#abcc\underline{\#}$.
+</Box>
+
+<Flussdiagramm titel="Zeichen kopieren" eingabe="abc" fluss={`A: L @20,40
+B: R σ R @110,40
+A -σ-> B`} />
+
+## Die Additionsmaschine
+
+<Box typ="beispiel" titel="Additionsmaschine" video="3DsQWVrhcV4">
+Die Turing-Maschine $M_+ = (\{q_0, q_1, q_2, q_3, q_4\}, \{|, \#\}, \delta, q_0)$ mit den Übergängen
+
+| $q_0, \# \to q_1, L$ | $q_1, \# \to h, \#$ | $q_1, \vert \to q_2, L$ | $q_2, \# \to q_3, \vert$ |
+| --- | --- | --- | --- |
+| $q_2, \vert \to q_2, L$ | $q_3, \vert \to q_3, R$ | $q_3, \# \to q_4, L$ | $q_4, \vert \to h, \#$ |
+
+addiert zwei Zahlen in Unärdarstellung, sie berechnet also
+
+$$
+s, \#|^n\#|^m\underline{\#} \vdash_{M_+}^* h, \#|^{n+m}\underline{\#}
+$$
+
+Dazu füllt sie die Lücke zwischen $|^n$ und $|^m$ mit einem Strich und löscht dafür den letzten Strich von $|^m$. Ist $m = 0$, ist nichts zu tun. Die fehlenden Übergänge (etwa $\delta(q_0, |)$) werden bei richtigen Eingaben nie gebraucht. Das Flussdiagramm dazu ist kurz:
+</Box>
+
+<Flussdiagramm titel="Addition als Flussdiagramm" eingabe="|||#||||" fluss={`A: L @20,40
+B: L @90,40
+C: | R @170,40
+E: L # @280,40
+F: # @20,110
+A -|-> B
+B -|-> B
+B -#-> C
+C -|-> C zu=1
+C -#-> E
+A -#-> F`} />
+
+Die Bandinhalte bei der Eingabe $3 + 4$, wie sie sich aus dem Flussdiagramm ergeben (die Zustände sieht man dem Flussdiagramm nicht an, sie stehen deshalb nicht dabei):
+
+$$
+\begin{aligned}
+&\#|||\#||||\underline{\#} && \text{Start} \\
+\vdash\ &\#|||\#|||\underline{|} && \text{ein Schritt nach links} \\
+\vdash^*\ &\#|||\underline{\#}|||| && \text{Schleife: nach links bis } \# \\
+\vdash\ &\#|||\underline{|}|||| && \# \text{ mit } | \text{ überschreiben} \\
+\vdash^*\ &\#||||||||\underline{\#} && \text{Schleife: nach rechts bis } \# \\
+\vdash\ &\#|||||||\underline{|} && \text{nach links} \\
+\vdash\ &\#|||||||\underline{\#} && \text{mit } \# \text{ überschreiben, anhalten}
+\end{aligned}
+$$
+
+Diese Maschine ist ein erstes Beispiel für eine berechenbare Funktion: $f : \No \times \No \to \No$, $f(n, m) = n + m$.
+
+## Suchen, Kopieren, Verschieben
+
+Einige Bausteine braucht man immer wieder. Sie bekommen eigene Namen.
+
+<Box typ="beispiel" titel="Maschinen zum Suchen bestimmter Zeichen">
+Oft soll der Kopf in eine Richtung laufen, bis ein bestimmtes Zeichen kommt.
+
+1. $R_\#$ findet das erste Blank **rechts** von der aktuellen Position.
+2. $L_\#$ findet das erste Blank **links** von der aktuellen Position.
+3. $R_{\overline{\#}}$ findet das erste von $\#$ verschiedene Zeichen rechts.
+4. $L_{\overline{\#}}$ findet das erste von $\#$ verschiedene Zeichen links.
+
+Zum Beispiel rechnet $R_\#$: $s, \underline{\#}w\# \vdash^* h, \#w\underline{\#}$ für $w$ ohne Blanks. Statt $\#$ kann man jedes andere Zeichen nehmen, etwa $R_a$ oder $L_a$. Wichtig: Die Suche beginnt **immer mit einem Schritt**. Steht der Kopf schon auf einem $\#$, findet $R_\#$ das nächste.
+
+<Einfach>
+Das ist „laufe weiter, bis du X siehst“. Als Flussdiagramm ist es eine Schleife: einen Schritt gehen, nachsehen, und solange das Zeichen nicht passt, noch einen Schritt.
+</Einfach>
+</Box>
+
+<div style="display:flex;flex-wrap:wrap;gap:1rem;justify-content:center;align-items:center">
+<div style="text-align:center"><Flussdiagramm statisch beschriftung="R_# als Schleife" fluss={`A: R @20,50
+A -!#-> A`} /><p class="ti-muted" style="margin:0">R<sub>#</sub></p></div>
+<div style="text-align:center"><Flussdiagramm statisch beschriftung="L_# als Schleife" fluss={`A: L @20,50
+A -!#-> A`} /><p class="ti-muted" style="margin:0">L<sub>#</sub></p></div>
+<div style="text-align:center"><Flussdiagramm statisch beschriftung="R mit überstrichenem # als Schleife" fluss={`A: R @20,50
+A -#-> A`} /><p class="ti-muted" style="margin:0">R<sub><span style="text-decoration:overline">#</span></sub></p></div>
+<div style="text-align:center"><Flussdiagramm statisch beschriftung="L mit überstrichenem # als Schleife" fluss={`A: L @20,50
+A -#-> A`} /><p class="ti-muted" style="margin:0">L<sub><span style="text-decoration:overline">#</span></sub></p></div>
+</div>
+
+<YouTube id="6yjH1aXJEio" title="Beispiele zur grafischen Darstellung von Turing-Maschinen" />
+
+<Box typ="beispiel" titel="Turing-Maschine zum Kopieren">
+Die Maschine **Copy** kopiert das Eingabewort $w$ einmal rechts neben sich:
+
+$$
+s, \#w\underline{\#} \vdash_{\text{Copy}}^* h, \#w\#w\underline{\#} \qquad \text{für alle } w \in (\Sigma - \{\#\})^*
+$$
+
+Sie geht das Wort von links nach rechts durch. Jedes Zeichen merkt sie sich als $\sigma$, markiert seine Stelle mit einem $\#$, läuft mit $R_\#R_\#$ ans Ende der Kopie, schreibt $\sigma$ dort hin, läuft mit $L_\#L_\#$ zurück zur Markierung und schreibt $\sigma$ wieder an seinen Platz. Ist das ganze Wort kopiert, läuft sie mit $R_\#$ ans Ende.
+
+<Einfach>
+Das Blank als Lesezeichen: Die Maschine „leiht“ sich die Zelle des gerade kopierten Zeichens, damit sie auf dem Rückweg weiß, wo sie war. $L_\#L_\#$ heißt: erst zurück über die Kopie bis zur Lücke zwischen Original und Kopie, dann weiter bis zum Lesezeichen.
+</Einfach>
+</Box>
+
+Schalte auf **Einzelschritte**, um jede Kopfbewegung zu sehen, oder auf **ganze Maschinen**, um wie im Skript nur nach jedem Baustein hinzuschauen. Unter „Bandinhalte der ganzen Rechnung“ steht die Folge, die im Skript für $w = abc$ abgedruckt ist.
+
+<Flussdiagramm titel="Copy" eingabe="abc" fluss={`A: L_# @20,40
+B: R @90,40
+C: # R_# R_# σ L_# L_# σ @180,40
+D: R_# @90,110
+A -> B
+B -σ≠#-> C
+C -> B bogen=-40 zu=0
+B -#-> D`} />
+
+<Box typ="beispiel" titel="Turing-Maschine für Shift nach rechts">
+Die Maschine $S_R$ schafft Platz auf dem Band, indem sie den Inhalt rechts vom Kopf bis zum nächsten Doppel-Blank um eine Zelle nach rechts verschiebt. Sie rechnet
+
+$$
+s, w_1\underline{\#}w_2\#\#w_3 \vdash_{S_R}^* h, w_1\#\underline{\#}w_2\#w_3 \qquad \text{für } w_2 \text{ ohne Blanks.}
+$$
+
+Dazu läuft sie mit $R_\#$ ans Ende von $w_2$ und schiebt dann von rechts nach links jedes Zeichen eine Zelle weiter.
+
+<Einfach>
+Wie beim Aufrücken in einer Warteschlange fängt man hinten an: Das letzte Zeichen rückt in die freie Zelle, dann das vorletzte in die frei gewordene, und so weiter. Würde man vorne anfangen, würde man das nächste Zeichen überschreiben, bevor es verschoben ist.
+</Einfach>
+</Box>
+
+Hier steht der Kopf am Anfang ausnahmsweise **nicht** rechts neben der Eingabe, sondern auf dem Blank vor $w_2 = cd$ (Zelle 3).
+
+<Flussdiagramm titel="Shift nach rechts" eingabe="ab#cd##ef" kopf={3} fluss={`A: R_# @20,40
+B: L @90,40
+C: R σ L @170,40
+D: R # @90,110
+A -> B
+B -σ≠#-> C
+C -> B bogen=-40
+B -#-> D`} />
+
+Später braucht man auch das Gegenstück $S_L$ (Shift nach links). Es zu konstruieren ist [Aufgabe C6_1A1](../../../uebungen/kapitel-6/#aufgabe-c6_1a1-).

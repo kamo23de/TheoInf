@@ -50,6 +50,11 @@ export default defineConfig({
               collapsed: false,
               items: [{ autogenerate: { directory: 'skript/kontextfreie-sprachen' } }],
             },
+            {
+              label: '6 Turing-Maschinen',
+              collapsed: false,
+              items: [{ autogenerate: { directory: 'skript/turing-maschinen' } }],
+            },
           ],
         },
         { label: 'Lernkarten', items: [{ autogenerate: { directory: 'lernkarten' } }] },
