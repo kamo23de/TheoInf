@@ -1,9 +1,12 @@
 ---
-/** Beweis, standardmäßig aufgeklappt, mit ∎ am Ende. Verwendung: <Beweis> ... </Beweis> */
-interface Props { titel?: string; zu?: boolean }
-const { titel = 'Beweis', zu = false } = Astro.props;
+/**
+ * Beweis, standardmäßig zugeklappt (Aufklappen zählt zum „vertieften Lernen“), mit ∎ am Ende.
+ * Verwendung: <Beweis> ... </Beweis>, aufgeklappt anzeigen: <Beweis offen> ... </Beweis>
+ */
+interface Props { titel?: string; offen?: boolean; /** veraltet, Beweise sind ohnehin zu */ zu?: boolean }
+const { titel = 'Beweis', offen = false } = Astro.props;
 ---
-<details class="ti-beweis" open={!zu}>
+<details class="ti-beweis" open={offen}>
   <summary>{titel}</summary>
   <div class="ti-beweis-body"><slot /><p class="ti-qed">∎</p></div>
 </details>

@@ -19,6 +19,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 <script>
   import renderMathInElement from 'katex/contrib/auto-render';
   import { katexMacros } from '../katex-macros.mjs';
+  import { meldeErgebnis } from '../lib/fortschritt';
   type Frage = { frage: string; optionen: string[]; richtig: number; erklaerung: string; abschnitt?: { titel: string; link: string } };
 
   class TiSelbsttest extends HTMLElement {
@@ -61,6 +62,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
       this.antworten[i] = j;
       const f = this.fragen[i];
       const ok = j === f.richtig;
+      meldeErgebnis('selbsttest', `${location.pathname}:${i}`, ok ? 1 : 0);
       fs.querySelectorAll('button').forEach((b, k) => {
         (b as HTMLButtonElement).disabled = true;
         if (k === f.richtig) b.classList.add('primary');

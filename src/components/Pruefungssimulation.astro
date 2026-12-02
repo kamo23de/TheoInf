@@ -48,6 +48,7 @@ for (const name of pool.split(',').map((n) => n.trim())) {
 <script>
   import renderMathInElement from 'katex/contrib/auto-render';
   import { katexMacros } from '../katex-macros.mjs';
+  import { meldeErgebnis } from '../lib/fortschritt';
 
   type Frage = { thema: string; frage: string; nachfragen: string[]; stichpunkte: string[] };
 
@@ -69,6 +70,7 @@ for (const name of pool.split(',').map((n) => n.trim())) {
       this.querySelectorAll('[data-r]').forEach((b) =>
         b.addEventListener('click', () => {
           this.ratings[this.idx] = { thema: this.fragen[this.order[this.idx]].thema, r: Number((b as HTMLElement).dataset.r) };
+          meldeErgebnis('pruefung', `${location.pathname}:${this.fragen[this.order[this.idx]].frage}`, this.ratings[this.idx].r / 2);
           this.next();
         }),
       );

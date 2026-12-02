@@ -54,6 +54,7 @@ const { titel = 'Pumping-Spiel für ℒ₂: Du gegen den Computer' } = Astro.pro
 </style>
 
 <script>
+  import { meldeErgebnis } from '../lib/fortschritt';
   type Pruef = (w: string) => boolean;
   const zaehle = (w: string, c: string) => [...w].filter((x) => x === c).length;
   const SPRACHEN: Record<string, { pruef: Pruef; tipp: (n: number) => string; kf: boolean }> = {
@@ -142,6 +143,8 @@ const { titel = 'Pumping-Spiel für ℒ₂: Du gegen den Computer' } = Astro.pro
       const i = Math.max(0, Math.min(20, Number(this.q('[data-m]').value) || 0));
       const v = pump(this.zer, i);
       const drin = this.sprache.pruef(v);
+      // Runde gewonnen (Wort aus L herausgepumpt) zählt als gelöste Übung
+      meldeErgebnis('pumping-kf', `${location.pathname}:${this.q<HTMLSelectElement>('[data-sprache]').value}`, drin ? 0 : 1);
       const kurz = v.length > 70 ? v.slice(0, 70) + '…' : v;
       this.q('[data-m-info]').innerHTML = `uv<sup>${i}</sup>wx<sup>${i}</sup>y = <code>${kurz || 'ε'}</code> (Länge ${v.length}) ` +
         (drin ? '<span class="nein">liegt in L. Das widerspricht dem Pumping-Lemma nicht. Versuche ein anderes i.</span>'

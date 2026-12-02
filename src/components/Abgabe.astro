@@ -99,6 +99,7 @@ const platzhalter: Record<string, string> = {
   import { AUFGABEN } from '../lib/aufgaben';
   import { erkennt, pruefeAbleitung, pruefeDea, pruefePda, pruefeGrammatik, leseSprache, sternZerlegbar, type Meldung } from '../lib/abgabe';
   import { parse, tokens } from '../lib/grammatik';
+  import { meldeErgebnis } from '../lib/fortschritt';
 
   const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
   const ICON = { ok: '✓', fehler: '✗', hinweis: '💡', info: 'ℹ' };
@@ -106,6 +107,7 @@ const platzhalter: Record<string, string> = {
 
   class TiAbgabe extends HTMLElement {
     id_ = '';
+    gesammelt: Meldung[] = [];
     connectedCallback() {
       this.id_ = this.dataset.tiAufgabe!;
       this.laden();
@@ -116,6 +118,7 @@ const platzhalter: Record<string, string> = {
     zeige(gruppe: number | string, m: Meldung[]) {
       const ul = this.querySelector(`[data-ti-meldungen="${gruppe}"]`);
       if (!ul) return;
+      this.gesammelt.push(...m);
       ul.innerHTML = m.map((x) => `<li class="m-${x.art}"><span aria-label="${LABEL[x.art]}">${ICON[x.art]}</span> ${esc(x.text).replace(/«([^»]*)»/g, '<code>$1</code>')}</li>`).join('');
     }
     // Eingaben bleiben im eigenen Browser erhalten (bequem beim Neuladen), sonst nirgends.
@@ -130,7 +133,16 @@ const platzhalter: Record<string, string> = {
       this.querySelectorAll<HTMLInputElement>('[data-ti-feld]').forEach((f) => { if (daten[f.dataset.tiFeld!] !== undefined) f.value = daten[f.dataset.tiFeld!]; });
     }
 
+    // Ergebnis für den Lernfortschritt der Sitzung: Anteil der Meldungen „richtig“ unter richtig + Fehler
     pruefen() {
+      this.gesammelt = [];
+      this.pruefeAlles();
+      const ok = this.gesammelt.filter((m) => m.art === 'ok').length;
+      const fehler = this.gesammelt.filter((m) => m.art === 'fehler').length;
+      if (ok + fehler > 0) meldeErgebnis('abgabe', this.id_, ok / (ok + fehler));
+    }
+
+    pruefeAlles() {
       const a = AUFGABEN[this.id_];
       const leer = (s: string) => s.trim() === '';
       switch (a.art) {

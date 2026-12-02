@@ -60,6 +60,7 @@ const beschr = woerter.map((w) => `${w.name} ${w.richtung === 'w' ? 'waagerecht'
   import { KREUZWORT } from '../lib/aufgaben';
   import { erkennt } from '../lib/abgabe';
   import { parse, tokens } from '../lib/grammatik';
+  import { meldeErgebnis } from '../lib/fortschritt';
 
   type Wort = { name: string; zeile: number; spalte: number; richtung: 'w' | 's'; laenge: number };
 
@@ -103,6 +104,8 @@ const beschr = woerter.map((w) => `${w.name} ${w.richtung === 'w' ? 'waagerecht'
           : r.drin ? `<li><span class="ti-ok">✓</span> ${n}: <code>${r.wort}</code> ∈ ${n}</li>`
           : `<li><span class="ti-bad">✗</span> ${n}: <code>${r.wort}</code> ∉ ${n}</li>`);
       }
+      const richtig = ergebnis.filter((r) => r.drin === true).length;
+      if (ergebnis.some((r) => r.drin !== null)) meldeErgebnis('kreuzwort', `${location.pathname}:${this.dataset.tiSprachen}`, richtig / ergebnis.length);
       if (alleRichtig) zeilen.push('<li><strong>Alle Wörter passen zu ihren Sprachen.</strong> Ob die Lösung eindeutig ist, musst du selbst begründen.</li>');
       this.querySelector('[data-ti-kw-meldungen]')!.innerHTML = zeilen.join('');
     }

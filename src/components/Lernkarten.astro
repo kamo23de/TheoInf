@@ -122,6 +122,7 @@ for (const k of data.karten) {
 <script>
   import renderMathInElement from 'katex/contrib/auto-render';
   import { katexMacros } from '../katex-macros.mjs';
+  import { meldeErgebnis } from '../lib/fortschritt';
 
   type Karte = { frage: string; antwort: string; abschnitt?: string };
   type Bewertung = 0 | 1 | 2;
@@ -288,6 +289,7 @@ for (const k of data.karten) {
       this.ergebnis.push({ i, b });
       this.stand.karten[this.ids[i]] = { b, t: Date.now() };
       this.speichern();
+      meldeErgebnis('lernkarten', `${this.dataset.deck}:${this.ids[i]}`, b / 2);
       if (this.queue.length === 0) { this.auswerten(); return; }
       this.karte();
       this.q('[data-flip]').focus();
