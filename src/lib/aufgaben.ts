@@ -5,6 +5,8 @@
 // Einbinden in einer .mdx-Seite:  <Abgabe aufgabe="C3_1A8" />
 // Neue Aufgabe: Eintrag mit passender `art` ergänzen (siehe Typ `Aufgabe`).
 
+import { akzeptiert, maschine, parse as parseAutomat } from './automat';
+import automaten4 from '../data/kreuzwort/kapitel-4-automaten.json';
 import { konkat, type DeaSpec, type GrammatikSpec, type Meldung, zeigeSprache } from './abgabe';
 
 export type Aufgabe =
@@ -50,6 +52,19 @@ function warumKeinAusdruck(w: string): string {
   if (/\d\(|\)\d|\)\(/.test(w)) return 'Zwischen zwei Operanden fehlt ein Operator.';
   return 'Das ist kein korrekt aufgebauter Ausdruck.';
 }
+
+
+// --- Kapitel 4: Sprachen direkt aus der Aufgabenstellung ---
+const binMod = (w: string, k: number) => [...w].reduce((r, c) => (2 * r + Number(c)) % k, 0);
+const ab = ['a', 'b'], abc = ['a', 'b', 'c'], bits = ['0', '1'];
+const dea = (alphabet: string[], gehoert: (w: string) => boolean, grund: (w: string, soll: boolean) => string, bisLaenge: number, teil = ''): Aufgabe => ({
+  art: 'dea',
+  aufforderung: `${teil}Gib deinen vollständigen DEA ein: „Start: …“, „Ende: …“ und pro Übergang eine Zeile „Zustand Zeichen Folgezustand“. Er wird mit allen Wörtern über {${alphabet.join(', ')}} bis zur Länge ${bisLaenge} verglichen.`,
+  spec: { alphabet, gehoert, grund, bisLaenge },
+});
+const regex = (r: RegExp, text: string) => (w: string, soll: boolean) => `«${w || 'ε'}» ${soll ? 'liegt in' : 'liegt nicht in'} ${text}`;
+const rev = (w: string) => [...w].reverse().join('');
+const r3A3 = /^(ab*c|(ab)*c)$/, r3A4 = /^a(ab)*ba*b*$/, r3A5 = /^(b|ab)*aa(abb|b)*$/, r3A6 = /^[01]*101$/;
 
 export const AUFGABEN: Record<string, Aufgabe> = {
   // ------------------------------------------------------------------ Kapitel 2
@@ -145,6 +160,34 @@ export const AUFGABEN: Record<string, Aufgabe> = {
     ableitung: { wort: 'aabbbaabbaaabbbaa', aufforderung: 'Ableitung von aabbbaabbaaabbbaa mit deiner Grammatik (eine Satzform pro Zeile oder getrennt durch ⇒):' },
   },
 
+  // ------------------------------------------------------------------ Kapitel 4
+  C4_1A1: dea(bits, (w) => w.length === 5 && anzahl(w, '1') % 2 === 0,
+    (w, soll) => (w.length !== 5 ? `«${w || 'ε'}» hat nicht 5 Bit` : soll ? `«${w}» ist ein Codewort (gerade viele Einsen)` : `«${w}» hat ungerade viele Einsen`), 7,
+    'Teil 1, für die 5-Bit-Codewörter aus der Tabelle. '),
+  C4_1A8: dea(bits, (w) => anzahl(w, '0') % 2 === 0 && anzahl(w, '1') % 2 === 0,
+    (w) => `«${w || 'ε'}» enthält ${anzahl(w, '0')} Nullen und ${anzahl(w, '1')} Einsen`, 8),
+  C4_1A10_A2: dea(bits, (w) => w.length > 0 && binMod(w, 2) === 0,
+    (w) => (w === '' ? 'ε gehört nicht zu {0,1}⁺' : `bin(${w}) mod 2 = ${binMod(w, 2)}`), 8, 'Teil 1, Automat A₂. '),
+  C4_1A10_A4: dea(bits, (w) => w.length > 0 && binMod(w, 4) === 0,
+    (w) => (w === '' ? 'ε gehört nicht zu {0,1}⁺' : `bin(${w}) mod 4 = ${binMod(w, 4)}`), 8, 'Teil 2, Automat A₄. '),
+  C4_1A10a: dea(bits, (w) => w.length > 0 && binMod(w, 5) === 0,
+    (w) => (w === '' ? 'ε gehört nicht zu {0,1}⁺' : `bin(${w}) mod 5 = ${binMod(w, 5)}`), 9),
+  C4_1A51_1: dea(ab, (w) => w.length % 3 === 1, (w) => `|${w || 'ε'}| = ${w.length}, und ${w.length} mod 3 = ${w.length % 3}`, 8, 'Teil 1, Sprache L₁. '),
+  C4_1A51_2: dea(ab, (w) => anzahl(w, 'a') % 2 === 0 && anzahl(w, 'b') % 2 === 0,
+    (w) => `«${w || 'ε'}» enthält ${anzahl(w, 'a')}-mal a und ${anzahl(w, 'b')}-mal b`, 8, 'Teil 2, Sprache L₂. '),
+  C4_1A51_3: dea(ab, (w) => anzahl(w, 'a') % 2 === 0 && anzahl(w, 'b') % 3 === 0,
+    (w) => `«${w || 'ε'}» enthält ${anzahl(w, 'a')}-mal a und ${anzahl(w, 'b')}-mal b`, 8, 'Teil 3, Sprache L₃. '),
+  C4_1A52: dea(abc, (w) => anzahl(w, 'a') % 2 === 0 && anzahl(w, 'b') % 3 === 0 && anzahl(w, 'c') % 2 === 0,
+    (w) => `«${w || 'ε'}» enthält ${anzahl(w, 'a')}-mal a, ${anzahl(w, 'b')}-mal b und ${anzahl(w, 'c')}-mal c`, 6),
+  C4_3A3: dea(abc, (w) => r3A3.test(w), regex(r3A3, 'L((ab*c) + ((ab)*c))'), 7, 'Zweiter Teil, der deterministische Automat. '),
+  C4_3A4_1: dea(ab, (w) => r3A4.test(w), regex(r3A4, 'L(α)'), 8, 'Teil 1, DEA M für α = a(ab)*ba*b*. '),
+  C4_3A4_4: dea(ab, (w) => !r3A4.test(w), (w, soll) => `«${w || 'ε'}» ${soll ? 'liegt nicht in' : 'liegt in'} L(α), also ${soll ? 'im' : 'nicht im'} Komplement`, 8, 'Teil 4, Automat für das Komplement. '),
+  C4_3A5_1: dea(ab, (w) => r3A5.test(w), regex(r3A5, 'L(α)'), 8, 'Teil 1, DEA A für α = (b + ab)*aa(abb + b)*. '),
+  C4_3A5_2: dea(ab, (w) => w === '' || r3A5.test(w), (w, soll) => (w === '' ? 'ε soll jetzt dazugehören' : regex(r3A5, 'L(α)')(w, soll)), 8, 'Teil 2, DEA A′ mit zusätzlich ε. '),
+  C4_3A5_3: dea(ab, (w) => r3A5.test(rev(w)), (w, soll) => `das Spiegelwort «${rev(w) || 'ε'}» ${soll ? 'liegt in' : 'liegt nicht in'} L(α)`, 8, 'Teil 3, DEA für L(α)ᴿ. '),
+  C4_3A6_1: dea(bits, (w) => r3A6.test(w), (w, soll) => `«${w || 'ε'}» endet ${soll ? '' : 'nicht '}auf 101`, 9, 'Teil 1, als DEA. '),
+  C4_3A6_2: dea(bits, (w) => !r3A6.test(w), (w, soll) => `«${w || 'ε'}» endet ${soll ? 'nicht ' : ''}auf 101`, 9, 'Teil 2, als DEA für das Komplement. '),
+  C4_6A6_1: dea(bits, (w) => /^0[01]*0$/.test(w), (w, soll) => (soll ? `«${w}» beginnt und endet mit 0 und ist mindestens 2 lang` : `«${w || 'ε'}» hat nicht die Form 0w0`), 8, 'Teil 1. '),
   // ------------------------------------------------------------------ Übersicht (Beispielaufgabe)
   'DEA-endet-ab': {
     art: 'dea',
@@ -167,4 +210,9 @@ const kreuzwort3: KreuzwortSprachen = {
   L5: { gehoert: (w) => /^(aab*|ababa|(ab)+c*ba)$/.test(w) },
   L6: { gehoert: (w) => /^a[bc]a[bc]a[bc]$/.test(w) && /^aba(bbb|bac|cab)$/.test(w) },
 };
-export const KREUZWORT: Record<string, KreuzwortSprachen> = { C3_1A10: kreuzwort3, C3_1A11: kreuzwort3 };
+// Sprachen der Kreuzworträtsel in C4_1A54: die in der Aufgabe gezeichneten Automaten L1 bis L9
+const kreuzwort4: KreuzwortSprachen = Object.fromEntries(Object.entries(automaten4).map(([name, a]) => {
+  const m = maschine(parseAutomat(a.zustaende, a.kanten));
+  return [name, { gehoert: (w: string) => akzeptiert(m, w) }];
+}));
+export const KREUZWORT: Record<string, KreuzwortSprachen> = { C3_1A10: kreuzwort3, C3_1A11: kreuzwort3, C4_1A54: kreuzwort4 };
