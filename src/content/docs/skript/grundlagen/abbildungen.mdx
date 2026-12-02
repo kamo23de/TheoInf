@@ -8,6 +8,7 @@ sidebar:
 import Box from '../../../../components/Box.astro';
 import Wozu from '../../../../components/Wozu.astro';
 import CantorQ from '../../../../components/CantorQ.astro';
+import Einfach from '../../../../components/Einfach.astro';
 
 ## Abbildungen
 
@@ -18,6 +19,10 @@ Eine **Abbildung** $f: A \to B$ für zwei Mengen $A$ und $B$ ist eine Relation $
    (jedem Wert aus $A$ wird höchstens ein Wert aus $B$ zugeordnet, der *Funktionswert* von $f$ an der Stelle $a$),
 2. $\forall a \in A \; \exists b \in B: (a,b) \in f$<br />
    (jedem Wert aus $A$ wird ein Funktionswert zugeordnet).
+
+<Einfach>
+Eine Abbildung ist eine feste Zuordnungsvorschrift, wie ein Getränkeautomat: Du drückst eine Taste aus $A$ und bekommst **genau ein** Getränk aus $B$. Jede Taste muss funktionieren (Bedingung 2), und keine Taste darf mal dieses, mal jenes Getränk liefern (Bedingung 1). Dass zwei Tasten dasselbe Getränk liefern, ist dagegen erlaubt.
+</Einfach>
 </Box>
 
 <Box typ="bemerkung">
@@ -40,6 +45,14 @@ Eine Abbildung $f: A \to B$ heißt
 - **injektiv**, falls für alle $a_1, a_2 \in A$ gilt: $f(a_1) = f(a_2) \Rightarrow a_1 = a_2$<br />(keine zwei Werte aus $A$ haben denselben Funktionswert),
 - **surjektiv**, falls $\forall b \in B \; \exists a \in A: f(a) = b$<br />(jeder Wert aus $B$ wird mindestens einmal getroffen),
 - **bijektiv**, falls $f$ injektiv und surjektiv ist.
+
+<Einfach>
+Stell dir vor, die Elemente von $A$ werfen jeweils einen Ball in einen Korb aus $B$.
+
+- **Injektiv:** In keinem Korb landen zwei Bälle. Man kann also vom Korb eindeutig auf den Werfer zurückschließen.
+- **Surjektiv:** Kein Korb bleibt leer.
+- **Bijektiv:** Beides zugleich. Jeder Korb bekommt genau einen Ball, die beiden Mengen passen perfekt zueinander. Bei endlichen Mengen heißt das: Sie sind gleich groß.
+</Einfach>
 </Box>
 
 Von besonderer Bedeutung sind die *Polynome*.
@@ -50,6 +63,10 @@ Eine Funktion $f: \R \to \R$ mit
 $$ \exists k \in \N, \; a_0, \ldots, a_k \in \R: \; \forall x \in \R: \; f(x) = a_0 + a_1 x + \cdots + a_k x^k $$
 
 heißt **Polynom**. Die Menge aller Polynome wird mit $\mathcal{POLY}$ bezeichnet.
+
+<Einfach>
+Ein Polynom ist eine Funktion, die man nur mit Plus und Mal aus $x$ und festen Zahlen bauen kann, zum Beispiel $3x^2 + 2x - 5$. Der höchste vorkommende Exponent $k$ ist der Grad. In der Komplexitätstheorie heißen Laufzeiten wie $n^2$ oder $n^3$ deshalb „polynomiell“ und gelten als gut beherrschbar.
+</Einfach>
 </Box>
 
 <Wozu>
@@ -74,6 +91,10 @@ Man arbeitet deshalb mit den Begriffen **Abzählbarkeit** und **Mächtigkeit**. 
 
 <Box typ="definition" titel="abzählbare und überabzählbare Menge">
 Eine Menge $M$ heißt **abzählbar**, wenn sie endlich ist oder wenn es eine surjektive Abbildung $f: \N \to M$ gibt. Ist eine unendliche Menge nicht abzählbar, heißt sie **überabzählbar**.
+
+<Einfach>
+Abzählbar heißt: Man kann die Elemente durchnummerieren, 1., 2., 3., …, sodass jedes Element irgendwann drankommt. Die Nummerierung darf ewig dauern, aber kein Element darf übrig bleiben. Bei einer überabzählbaren Menge geht das nicht: Egal wie du nummerierst, es fehlen immer Elemente. Es gibt also verschiedene Größen von Unendlich.
+</Einfach>
 </Box>
 
 Ist $M$ abzählbar, kann man jedem Element eine natürliche Zahl als Urbild zuordnen und die Elemente als $m_1, m_2, m_3, \ldots$ aufzählen. $\N$ selbst ist trivialerweise abzählbar. Auch die geraden Zahlen $0, 2, 4, \ldots$ sind abzählbar: Der Zahl $2n$ wird $n$ zugeordnet.

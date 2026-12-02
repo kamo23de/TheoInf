@@ -8,6 +8,7 @@ sidebar:
 import Box from '../../../../components/Box.astro';
 import Wozu from '../../../../components/Wozu.astro';
 import GraphBild from '../../../../components/GraphBild.astro';
+import Einfach from '../../../../components/Einfach.astro';
 
 In der Informatik spielt die Struktur des **Graphen** eine wichtige Rolle. Viele Problemstellungen der realen Welt lassen sich abstrahieren und als Problem auf Graphen formulieren. Wer eine Rundreise durch mehrere Städte plant, braucht eine Landkarte. Die enthält neben den relevanten Informationen (Verbindungen und Entfernungen) aber auch vieles, was für die Aufgabe keine Rolle spielt. Die Abstraktion auf einen Graphen macht die Frage algorithmisch behandelbar. Praktisch relevant ist das etwa beim Bohren von Löchern in Platinen, wo ein Roboter möglichst kurze Wege fahren soll, oder bei jeder Fahrt mit dem Navigationsgerät.
 
@@ -18,6 +19,10 @@ Ein **Graph** $G = (V, E)$ besteht aus
 - einer Menge $E \subseteq V \times V$ von Kanten.
 
 $G$ heißt **ungerichtet**, wenn für alle Knoten $a, b \in V$ gilt: $(a,b) \in E \Rightarrow (b,a) \in E$. Sonst heißt $G$ **gerichtet**.
+
+<Einfach>
+Ein Graph ist ein Netz aus Punkten (Knoten) und Verbindungen (Kanten), wie ein U-Bahn-Plan oder ein soziales Netzwerk. Bei einem **gerichteten** Graphen sind die Kanten Einbahnstraßen, wie „folgt“ auf Instagram. Bei einem **ungerichteten** gehen sie in beide Richtungen, wie „ist befreundet mit“.
+</Einfach>
 </Box>
 
 Graphen werden typischerweise grafisch dargestellt: Knoten als Kreise, Kanten als Verbindungslinien, bei gerichteten Graphen mit Pfeil.
@@ -58,6 +63,10 @@ Eine besondere Rolle in der Informatik spielen Bäume, spezielle gerichtete Grap
 
 <Box typ="definition" titel="Baum">
 Ein **Baum** $B = (V, E, v_0)$ ist ein gerichteter Graph $(V, E)$ ohne Kreise mit einem ausgezeichneten Knoten $v_0$, der **Wurzel**, sodass es von der Wurzel zu jedem anderen Knoten genau einen Pfad gibt.
+
+<Einfach>
+Ein Baum ist ein Graph, der sich von einer Wurzel aus nur verzweigt und nie wieder zusammenwächst, wie ein Stammbaum von oben nach unten oder die Ordnerstruktur auf deinem Rechner. Zu jedem Knoten führt von der Wurzel genau ein Weg, es gibt also keine Abkürzungen und keine Kreise.
+</Einfach>
 </Box>
 
 Daraus folgt: Die Wurzel hat keine Eingangskante, und es gibt Knoten ohne Ausgangskanten. Diese heißen **Blätter**. Gibt es eine Kante von $v_i$ nach $v_j$, so ist $v_i$ der **Elternknoten** von $v_j$ und $v_j$ ein **Kindknoten** von $v_i$. Die **Tiefe** eines Knotens ist die Anzahl der Kanten auf dem Pfad von der Wurzel zu ihm. Die **Höhe** eines Baums ist die maximale Tiefe eines Knotens.

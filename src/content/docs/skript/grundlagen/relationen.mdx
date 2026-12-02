@@ -8,9 +8,14 @@ sidebar:
 import Box from '../../../../components/Box.astro';
 import Wozu from '../../../../components/Wozu.astro';
 import RelationenChecker from '../../../../components/RelationenChecker.astro';
+import Einfach from '../../../../components/Einfach.astro';
 
 <Box typ="definition" titel="Relation">
 Sei $M$ eine Menge. Jede Menge $R$ mit $R \subseteq M \times M$ heißt **Relation** in $M$. Wir schreiben $x \sim_R y$ für $(x,y) \in R$ und $x \not\sim_R y$ für $(x,y) \notin R$.
+
+<Einfach>
+Eine Relation ist eine Beziehung zwischen Elementen, zum Beispiel „ist kleiner als“ oder „kennt“. Formal ist sie einfach die Liste aller Paare, die in dieser Beziehung zueinander stehen. Ob $x \sim y$ gilt, schlägst du in dieser Liste nach.
+</Einfach>
 </Box>
 
 Für einige Eigenschaften von Relationen haben sich feste Begriffe etabliert.
@@ -31,6 +36,10 @@ Eine Relation $\sim$ in der Menge $M$ heißt
 | **linkstotal** | zu jedem $x$ gibt es ein $y$ mit $x \sim y$ |
 | **rechtstotal** | zu jedem $y$ gibt es ein $x$ mit $x \sim y$ |
 | **alternativ** | $x \sim y$ oder $y \sim x$ |
+
+<Einfach>
+Die Eigenschaften beschreiben, wie sich eine Beziehung verhält. **Reflexiv**: Jeder steht mit sich selbst in Beziehung, wie „ist so groß wie“. **Symmetrisch**: Die Beziehung gilt in beide Richtungen, wie „ist verheiratet mit“. **Antisymmetrisch**: In beide Richtungen nur, wenn es dasselbe Element ist, wie „$\leq$“. **Transitiv**: Man kann sie weiterreichen, wie „ist Vorfahre von“. Im Relationen-Checker auf dieser Seite kannst du das ausprobieren.
+</Einfach>
 </Box>
 
 Um nachzuweisen, dass eine Relation eine dieser Eigenschaften hat, muss man die Regel für **alle** Elemente zeigen. Um sie zu widerlegen, genügt **ein einziges Gegenbeispiel**. Soll etwa gezeigt werden, dass $R$ reflexiv ist, muss $x \sim x$ für jedes $x \in M$ gelten. Gibt es auch nur ein Element, für das das nicht stimmt, ist $R$ nicht reflexiv.
@@ -64,6 +73,10 @@ Für $=$ der Nachweis im Einzelnen:
 1. Eine **Äquivalenzrelation** ist eine reflexive, symmetrische und transitive Relation.
 2. Eine **Ordnung** ist eine reflexive, antisymmetrische und transitive Relation.
 3. Eine **lineare Ordnung** ist eine alternative Ordnung.
+
+<Einfach>
+Eine **Äquivalenzrelation** verhält sich wie „ist gleich“, nur gröber, zum Beispiel „hat am selben Tag Geburtstag“. Sie sortiert Dinge in Gruppen von Gleichwertigen. Eine **Ordnung** verhält sich wie „$\leq$“: Sie bringt Dinge in eine Rangfolge. Bei einer **linearen** Ordnung lassen sich alle Paare vergleichen, wie bei Zahlen auf dem Zahlenstrahl.
+</Einfach>
 </Box>
 
 <Box typ="beispiel" titel="Eigenschaften von Relationen" video="HldQVc2N79c">
@@ -94,6 +107,10 @@ die **Äquivalenzklasse** von $a$, und $a$ heißt **Repräsentant** dieser Klass
 $$ M/_\sim := \{ [a]_\sim \mid a \in M \} $$
 
 heißt **Partitionierung** von $M$. Die Anzahl $\abs{M/_\sim}$ der Äquivalenzklassen heißt **Index** von $\sim$.
+
+<Einfach>
+Eine Äquivalenzklasse ist eine Gruppe von Gleichwertigen, zum Beispiel alle Personen, die im März Geburtstag haben. Jedes Mitglied kann die Gruppe als Repräsentant vertreten. Die Klassen zusammen zerlegen die ganze Menge, und der Index zählt, wie viele Gruppen es gibt, bei Geburtsmonaten also 12.
+</Einfach>
 </Box>
 
 <Box typ="bemerkung" titel="Äquivalenzklassen">
@@ -108,6 +125,10 @@ Für eine Äquivalenzrelation $\sim$ gilt:
 Es seien $\sim$ und $\approx$ zwei Äquivalenzrelationen über $M$. $\approx$ heißt **Verfeinerung** von $\sim$, wenn für alle $x, y \in M$ gilt:
 
 $$ x \approx y \;\Longrightarrow\; x \sim y. $$
+
+<Einfach>
+Eine Verfeinerung teilt noch feiner ein. Wer am selben **Tag** Geburtstag hat, hat auch im selben **Monat** Geburtstag. „Gleicher Tag“ ist also eine Verfeinerung von „gleicher Monat“: Jede Monatsgruppe zerfällt in mehrere Tagesgruppen.
+</Einfach>
 </Box>
 
 <Box typ="bemerkung" titel="Verfeinerung von Äquivalenzklassen">
@@ -125,6 +146,10 @@ Manchmal möchte man eine Relation mit einer Operation verknüpfen: Wenn $a$ und
 Es sei $\sim \subseteq M \times M$ und $\circ$ eine Operation auf $M$. $\sim$ heißt **Rechtskongruenz**, wenn $\sim$ eine Äquivalenzrelation ist und zusätzlich gilt:
 
 $$ \forall a, b, c \in M: \; a \sim b \Longrightarrow a \circ c \sim b \circ c. $$
+
+<Einfach>
+Eine Rechtskongruenz ist eine Äquivalenzrelation, die das Anhängen übersteht: Sind $a$ und $b$ gleichwertig, dann bleiben sie es, wenn man an beide dasselbe $c$ hängt. Das brauchen wir in Kapitel 4, um zu verstehen, wie viele Zustände ein endlicher Automat mindestens braucht.
+</Einfach>
 </Box>
 
 <Wozu>

@@ -1,0 +1,23 @@
+---
+/**
+ * „Einfach erklärt“: intuitive Erklärung in einfacher Sprache, innerhalb einer Box.
+ * Verwendung in .mdx (als letztes Kind einer <Box>):
+ *   <Einfach>
+ *   Eine Teilmenge ist wie eine Auswahl aus einer Kiste …
+ *   </Einfach>
+ * Regel: Jede Definition, jeder Satz, jedes Lemma und jede Vereinbarung bekommt eine solche Erklärung.
+ */
+---
+<details class="ti-einfach">
+  <summary>Einfach erklärt</summary>
+  <slot />
+</details>
+
+<style is:global>
+  .sl-markdown-content details.ti-einfach {
+    --sl-details-border-color: color-mix(in srgb, var(--sl-color-accent) 45%, transparent);
+    background: color-mix(in srgb, var(--sl-color-accent) 7%, transparent);
+    border-radius: 0 .4rem .4rem 0;
+    padding-block: .35rem;
+  }
+</style>

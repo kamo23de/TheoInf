@@ -8,6 +8,7 @@ sidebar:
 import Box from '../../../../components/Box.astro';
 import Wozu from '../../../../components/Wozu.astro';
 import YouTube from '../../../../components/YouTube.astro';
+import Einfach from '../../../../components/Einfach.astro';
 
 Nachdem das Konzept der Grammatik vorgestellt wurde, werden Grammatiken nun **klassifiziert**. Die Unterscheidung erfolgt nach dem Aufbau der Regeln: Je strenger die Regeln eingeschränkt sind, desto einfacher lassen sich die Sprachen später von Maschinen verarbeiten.
 
@@ -19,24 +20,40 @@ Eine Grammatik $G=(V,T,R,S)$ heißt …
 genau dann, wenn
 $$ \forall P \rightarrow Q \in R:\quad P \in V \ \text{ und } \ Q \in T^* \cup T^+ V. $$
 In jeder Regel wird eine einzelne Variable ersetzt. Bei jeder Regelanwendung entsteht höchstens eine Variable, und die steht ganz rechts im Wort.
+
+<Einfach>
+Rechtslinear ist die einfachste Form: Die Grammatik schreibt das Wort von links nach rechts, Zeichen für Zeichen, und hat immer höchstens eine offene Stelle ganz am Ende. Man muss sich dabei nur merken, „wo man gerade ist“, nichts weiter. Genau das kann auch ein endlicher Automat.
+</Einfach>
 </Box>
 
 <Box typ="definition" titel="kontextfrei" video="GiMvCcZ7Y0M">
 genau dann, wenn
 $$ \forall P \rightarrow Q \in R:\quad P \in V \ \text{ und } \ Q \in (V \cup T)^*. $$
 Es wird eine einzelne Variable ersetzt. Die rechte Seite kann Variablen und Terminale in beliebiger Mischung enthalten.
+
+<Einfach>
+Kontextfrei heißt: Eine Variable darf ersetzt werden, **egal was links und rechts von ihr steht**. Die Regeln können auf beiden Seiten gleichzeitig etwas erzeugen, zum Beispiel zusammengehörende Klammern oder $a^nb^n$. Damit beschreibt man die Syntax von Programmiersprachen.
+</Einfach>
 </Box>
 
 <Box typ="definition" titel="kontextsensitiv" video="Axc5epAxcbA">
 genau dann, wenn für alle $P \rightarrow Q \in R$ gilt:
 $$ \exists\ u, v, \alpha \in (V \cup T)^*,\ \exists\ A \in V:\quad P = uAv \ \text{ und } \ Q = u\alpha v \ \text{ mit } \ \abs{\alpha} \geq 1. $$
 Eine Variable $A$ wird **im Kontext** zweier Symbolfolgen $u$ und $v$ in eine Symbolfolge $\alpha$ der Länge mindestens $1$ überführt. Das Wort wird durch eine Regelanwendung also niemals kürzer.
+
+<Einfach>
+Kontextsensitiv heißt: Eine Variable darf nur ersetzt werden, wenn die Nachbarn passen, also „in diesem Zusammenhang“. Die Nachbarn $u$ und $v$ bleiben dabei stehen. Und weil $\alpha$ mindestens ein Zeichen lang ist, wird das Wort beim Ableiten nie kürzer.
+</Einfach>
 </Box>
 
 <Box typ="definition" titel="beschränkt" video="DiyCzx-IIRs">
 genau dann, wenn
 $$ \forall P \rightarrow Q \in R:\quad \abs{P} \leq \abs{Q}. $$
 Die linke Seite einer Regel ist nicht länger als die rechte. Ein Wort kann im Verlauf einer Ableitung also nur wachsen, nie kürzer werden.
+
+<Einfach>
+Beschränkt heißt nur: Keine Regel macht das Wort kürzer. Man darf also Zeichen umsortieren oder vermehren, aber nicht löschen. Das ist praktischer aufzuschreiben als kontextsensitiv, beschreibt aber dieselben Sprachen.
+</Einfach>
 </Box>
 
 Daneben gibt es die **unbeschränkten** Grammatiken, deren Regeln keiner dieser Einschränkungen folgen.
@@ -165,6 +182,10 @@ Sie heißt **beschränkt** genau dann, wenn für alle $P \rightarrow Q \in R$ gi
 
 - entweder $\abs{P} \leq \abs{Q}$,
 - oder die Regel hat die Form $S \rightarrow\epsilon$ und $S$ kommt auf keiner rechten Seite einer Regel vor.
+
+<Einfach>
+Die kleine Ausnahme $S \to \epsilon$ erlaubt, dass auch das leere Wort zur Sprache gehören darf. Damit das nicht als Hintertür zum Löschen missbraucht wird, darf $S$ danach nirgends mehr neu entstehen. So passt jede kontextfreie Sprache wieder in die nächsthöhere Stufe.
+</Einfach>
 </Box>
 
 <Box typ="bemerkung" titel="Neue Startvariable">
