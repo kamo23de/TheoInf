@@ -1,0 +1,24 @@
+/* Eigene Anpassungen der Lernumgebung */
+.ti-card {
+  border: 1px solid var(--sl-color-gray-5);
+  border-radius: 0.75rem;
+  padding: 1.25rem;
+  background: var(--sl-color-bg-nav);
+}
+.ti-row { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; margin-top: 1rem; }
+.ti-btn {
+  font: inherit;
+  padding: 0.4rem 0.9rem;
+  border-radius: 0.5rem;
+  border: 1px solid var(--sl-color-accent);
+  background: transparent;
+  color: var(--sl-color-text);
+  cursor: pointer;
+}
+.ti-btn.primary { background: var(--sl-color-accent); color: var(--sl-color-black); }
+.ti-btn:disabled { opacity: 0.5; cursor: default; }
+.ti-muted { color: var(--sl-color-gray-3); font-size: var(--sl-text-sm); }
+.ti-video { position: relative; aspect-ratio: 16 / 9; margin-block: 1rem; }
+.ti-video iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; border-radius: 0.5rem; }
+ti-lernkarten, ti-dfa, ti-pruefung { display: block; }
+.ti-row > * { margin-top: 0 !important; }

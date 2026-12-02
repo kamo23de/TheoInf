@@ -1,0 +1,34 @@
+// @ts-check
+import { defineConfig } from 'astro/config';
+import starlight from '@astrojs/starlight';
+import remarkMath from 'remark-math';
+import rehypeKatex from 'rehype-katex';
+
+export default defineConfig({
+  // Adresse der Seite auf GitHub Pages
+  site: 'https://kamo23de.github.io',
+  base: '/TheoInf',
+  markdown: {
+    remarkPlugins: [remarkMath],
+    rehypePlugins: [rehypeKatex],
+  },
+  integrations: [
+    starlight({
+      title: 'Theoretische Informatik',
+      description: 'Interaktive Lernumgebung: Skript, Lernvideos, Lernkarten, Simulatoren, Übungen und Prüfungssimulation.',
+      defaultLocale: 'root',
+      locales: { root: { label: 'Deutsch', lang: 'de' } },
+      social: [
+        { icon: 'github', label: 'GitHub', href: 'https://github.com/kamo23de/TheoInf' },
+      ],
+      customCss: ['katex/dist/katex.min.css', './src/styles/custom.css'],
+      sidebar: [
+        { label: 'Skript', items: [{ autogenerate: { directory: 'skript' } }] },
+        { label: 'Lernkarten', items: [{ autogenerate: { directory: 'lernkarten' } }] },
+        { label: 'Simulatoren', items: [{ autogenerate: { directory: 'simulatoren' } }] },
+        { label: 'Übungen', items: [{ autogenerate: { directory: 'uebungen' } }] },
+        { label: 'Prüfungssimulation', items: [{ autogenerate: { directory: 'pruefung' } }] },
+      ],
+    }),
+  ],
+});

@@ -1,0 +1,19 @@
+---
+title: DEA-Simulator
+description: Einen deterministischen endlichen Automaten Schritt für Schritt ausführen.
+---
+
+import DfaSimulator from '../../../components/DfaSimulator.astro';
+
+Der folgende Automat akzeptiert alle Wörter über $\{0, 1\}$ mit einer **geraden Anzahl von Einsen**. Gib ein Wort ein und verfolge den Lauf Schritt für Schritt.
+
+<DfaSimulator
+  states={['q0', 'q1']}
+  alphabet={['0', '1']}
+  start="q0"
+  accept={['q0']}
+  delta={{ q0: { '0': 'q0', '1': 'q1' }, q1: { '0': 'q1', '1': 'q0' } }}
+  word="10110"
+/>
+
+**Zum Nachdenken:** Wie musst du den Automaten ändern, damit er Wörter mit einer *ungeraden* Anzahl von Einsen akzeptiert?

@@ -1,0 +1,87 @@
+---
+/**
+ * Lernkarten-Modus. Die Karten liegen als JSON in src/data/lernkarten/<deck>.json
+ * Verwendung in .mdx:  <Lernkarten deck="grundlagen" />
+ * Der Lernstand wird nur lokal im Browser gespeichert.
+ */
+interface Props { deck: string }
+const { deck } = Astro.props;
+const decks = import.meta.glob('../data/lernkarten/*.json', { eager: true, import: 'default' });
+const data = decks[`../data/lernkarten/${deck}.json`] as
+  | { titel: string; karten: { frage: string; antwort: string }[] }
+  | undefined;
+if (!data) throw new Error(`Lernkarten-Deck "${deck}" nicht gefunden.`);
+---
+<ti-lernkarten class="ti-card" data-deck={deck} data-karten={JSON.stringify(data.karten)}>
+  <p class="ti-muted"><span data-pos></span> · gewusst: <span data-known></span></p>
+  <div data-front style="font-size: 1.15rem"></div>
+  <div data-back hidden style="margin-top: 1rem; border-top: 1px solid var(--sl-color-gray-5); padding-top: 1rem"></div>
+  <div class="ti-row">
+    <button class="ti-btn primary" data-flip>Antwort zeigen</button>
+    <button class="ti-btn" data-ok hidden>Gewusst</button>
+    <button class="ti-btn" data-nok hidden>Nochmal</button>
+    <button class="ti-btn" data-reset style="margin-left: auto">Zurücksetzen</button>
+  </div>
+</ti-lernkarten>
+
+<script>
+  import renderMathInElement from 'katex/contrib/auto-render';
+
+  type Karte = { frage: string; antwort: string };
+
+  class TiLernkarten extends HTMLElement {
+    karten: Karte[] = [];
+    known = new Set<number>();
+    queue: number[] = [];
+    key = '';
+
+    connectedCallback() {
+      this.karten = JSON.parse(this.dataset.karten ?? '[]');
+      this.key = `ti-lernkarten-${this.dataset.deck}`;
+      try { this.known = new Set(JSON.parse(localStorage.getItem(this.key) ?? '[]')); } catch {}
+      this.q('[data-flip]').addEventListener('click', () => this.flip());
+      this.q('[data-ok]').addEventListener('click', () => this.answer(true));
+      this.q('[data-nok]').addEventListener('click', () => this.answer(false));
+      this.q('[data-reset]').addEventListener('click', () => { this.known.clear(); this.save(); this.build(); });
+      this.build();
+    }
+    q(sel: string) { return this.querySelector(sel) as HTMLElement; }
+    save() { try { localStorage.setItem(this.key, JSON.stringify([...this.known])); } catch {} }
+    build() {
+      this.queue = this.karten.map((_, i) => i).filter((i) => !this.known.has(i));
+      this.queue.sort(() => Math.random() - 0.5);
+      this.show();
+    }
+    show() {
+      const front = this.q('[data-front]');
+      const back = this.q('[data-back]');
+      this.q('[data-known]').textContent = `${this.known.size} / ${this.karten.length}`;
+      back.hidden = true;
+      this.q('[data-ok]').hidden = true;
+      this.q('[data-nok]').hidden = true;
+      if (this.queue.length === 0) {
+        this.q('[data-pos]').textContent = 'fertig';
+        front.textContent = 'Alle Karten gewusst. Zurücksetzen, um von vorn zu beginnen.';
+        (this.q('[data-flip]') as HTMLButtonElement).disabled = true;
+        return;
+      }
+      (this.q('[data-flip]') as HTMLButtonElement).disabled = false;
+      const k = this.karten[this.queue[0]];
+      this.q('[data-pos]').textContent = `noch ${this.queue.length} Karten`;
+      front.textContent = k.frage;
+      back.textContent = k.antwort;
+      renderMathInElement(this, { delimiters: [{ left: '$$', right: '$$', display: true }, { left: '$', right: '$', display: false }] });
+    }
+    flip() {
+      this.q('[data-back]').hidden = false;
+      this.q('[data-ok]').hidden = false;
+      this.q('[data-nok]').hidden = false;
+    }
+    answer(ok: boolean) {
+      const i = this.queue.shift()!;
+      if (ok) { this.known.add(i); this.save(); } else { this.queue.push(i); }
+      this.show();
+    }
+  }
+  customElements.define('ti-lernkarten', TiLernkarten);
+</script>

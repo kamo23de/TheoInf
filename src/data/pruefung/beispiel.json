@@ -1,0 +1,49 @@
+{
+  "fragen": [
+    {
+      "thema": "Endliche Automaten",
+      "frage": "Erklären Sie, was ein deterministischer endlicher Automat ist.",
+      "nachfragen": [
+        "Worin unterscheidet sich ein NEA davon?",
+        "Sind NEAs mächtiger als DEAs? Begründen Sie.",
+        "Wie viele Zustände kann die Potenzmengenkonstruktion im schlimmsten Fall erzeugen?"
+      ],
+      "stichpunkte": [
+        "Formale Definition als 5-Tupel $(Q, \\Sigma, \\delta, q_0, F)$",
+        "Akzeptanz über erweiterte Übergangsfunktion",
+        "NEA: Übergangsrelation bzw. Mengen von Folgezuständen",
+        "Gleiche Ausdrucksstärke, Potenzmengenkonstruktion, bis zu $2^{|Q|}$ Zustände"
+      ]
+    },
+    {
+      "thema": "Pumping-Lemma",
+      "frage": "Wozu dient das Pumping-Lemma für reguläre Sprachen?",
+      "nachfragen": [
+        "Formulieren Sie die Aussage.",
+        "Zeigen Sie damit, dass $\\{a^n b^n \\mid n \\ge 0\\}$ nicht regulär ist.",
+        "Kann man mit dem Pumping-Lemma Regularität beweisen?"
+      ],
+      "stichpunkte": [
+        "Notwendige Bedingung für Regularität",
+        "Zerlegung $w = xyz$ mit $|xy| \\le n$, $|y| \\ge 1$, $xy^iz \\in L$ für alle $i$",
+        "Widerspruchsbeweis durch geeignete Wortwahl",
+        "Nein, nur zum Nachweis der Nicht-Regularität"
+      ]
+    },
+    {
+      "thema": "Berechenbarkeit",
+      "frage": "Was besagt die Church-Turing-These?",
+      "nachfragen": [
+        "Warum ist sie kein mathematischer Satz?",
+        "Nennen Sie ein unentscheidbares Problem.",
+        "Skizzieren Sie die Beweisidee für dessen Unentscheidbarkeit."
+      ],
+      "stichpunkte": [
+        "Intuitiv berechenbar = Turing-berechenbar",
+        "Intuitiver Berechenbarkeitsbegriff ist nicht formal fassbar",
+        "Halteproblem",
+        "Diagonalisierung bzw. Widerspruch über eine Maschine, die sich selbst analysiert"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+# Build
+dist/
+.astro/
+node_modules/
+
+# Umgebung
+.env
+.env.*
+.DS_Store
+
+# Schutz: Lehrendenmaterial niemals ins öffentliche Repo
+Script_TI/
+privat/
+**/*loesung*.tex
+**/*Loesung*.tex
+*.aux
+*.log
+*.synctex.gz
+*.pdf

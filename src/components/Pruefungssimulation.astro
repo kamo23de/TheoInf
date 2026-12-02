@@ -1,0 +1,142 @@
+---
+/**
+ * Simulation der mündlichen Prüfung.
+ * Fragen liegen in src/data/pruefung/<pool>.json. Jede Frage hat Leitfrage,
+ * mögliche Nachfragen und Stichpunkte, die eine gute Antwort enthalten sollte.
+ * Verwendung in .mdx:  <Pruefungssimulation pool="beispiel" minuten={20} />
+ */
+interface Props { pool: string; minuten?: number }
+const { pool, minuten = 20 } = Astro.props;
+const pools = import.meta.glob('../data/pruefung/*.json', { eager: true, import: 'default' });
+const data = pools[`../data/pruefung/${pool}.json`] as
+  | { fragen: { thema: string; frage: string; nachfragen: string[]; stichpunkte: string[] }[] }
+  | undefined;
+if (!data) throw new Error(`Fragenpool "${pool}" nicht gefunden.`);
+---
+<ti-pruefung class="ti-card" data-fragen={JSON.stringify(data.fragen)} data-minuten={minuten}>
+  <div class="ti-row" style="margin-top: 0">
+    <button class="ti-btn primary" data-start>Prüfung starten</button>
+    <span data-timer style="font-family: var(--sl-font-mono); margin-left: auto"></span>
+  </div>
+  <div data-body hidden>
+    <p class="ti-muted" data-thema></p>
+    <p data-frage style="font-size: 1.2rem; font-weight: 600"></p>
+    <ul data-nachfragen></ul>
+    <div class="ti-row">
+      <button class="ti-btn" data-more>Nachfrage stellen</button>
+      <button class="ti-btn" data-reveal>Erwartungshorizont zeigen</button>
+      <button class="ti-btn primary" data-next>Nächste Frage</button>
+    </div>
+    <div data-stichpunkte hidden style="margin-top: 1rem">
+      <p><strong>Das sollte eine gute Antwort enthalten:</strong></p>
+      <ul></ul>
+      <p class="ti-muted">Wie gut war deine Antwort?</p>
+      <div class="ti-row" data-rating>
+        <button class="ti-btn" data-r="2">Vollständig</button>
+        <button class="ti-btn" data-r="1">Teilweise</button>
+        <button class="ti-btn" data-r="0">Kaum</button>
+      </div>
+    </div>
+  </div>
+  <div data-summary hidden></div>
+</ti-pruefung>
+
+<script>
+  import renderMathInElement from 'katex/contrib/auto-render';
+
+  type Frage = { thema: string; frage: string; nachfragen: string[]; stichpunkte: string[] };
+
+  class TiPruefung extends HTMLElement {
+    fragen: Frage[] = [];
+    order: number[] = [];
+    idx = 0;
+    shownFollowUps = 0;
+    ratings: { thema: string; r: number }[] = [];
+    endsAt = 0;
+    timer?: number;
+
+    connectedCallback() {
+      this.fragen = JSON.parse(this.dataset.fragen!);
+      this.q('[data-start]').addEventListener('click', () => this.start());
+      this.q('[data-more]').addEventListener('click', () => this.more());
+      this.q('[data-reveal]').addEventListener('click', () => (this.q('[data-stichpunkte]').hidden = false));
+      this.q('[data-next]').addEventListener('click', () => this.next());
+      this.querySelectorAll('[data-r]').forEach((b) =>
+        b.addEventListener('click', () => {
+          this.ratings[this.idx] = { thema: this.fragen[this.order[this.idx]].thema, r: Number((b as HTMLElement).dataset.r) };
+          this.next();
+        }),
+      );
+    }
+    q(sel: string) { return this.querySelector(sel) as HTMLElement; }
+    math(el: HTMLElement) {
+      renderMathInElement(el, { delimiters: [{ left: '$$', right: '$$', display: true }, { left: '$', right: '$', display: false }] });
+    }
+
+    start() {
+      this.order = this.fragen.map((_, i) => i).sort(() => Math.random() - 0.5);
+      this.idx = 0;
+      this.ratings = [];
+      this.endsAt = Date.now() + Number(this.dataset.minuten) * 60_000;
+      clearInterval(this.timer);
+      this.timer = window.setInterval(() => this.tick(), 1000);
+      this.tick();
+      this.q('[data-start]').textContent = 'Neu starten';
+      this.q('[data-summary]').hidden = true;
+      this.q('[data-body]').hidden = false;
+      this.show();
+    }
+    tick() {
+      const rest = Math.max(0, Math.round((this.endsAt - Date.now()) / 1000));
+      this.q('[data-timer]').textContent = `⏱ ${Math.floor(rest / 60)}:${String(rest % 60).padStart(2, '0')}`;
+      if (rest === 0) this.finish('Die Zeit ist um.');
+    }
+    show() {
+      const f = this.fragen[this.order[this.idx]];
+      this.shownFollowUps = 0;
+      this.q('[data-thema]').textContent = `Frage ${this.idx + 1} von ${this.order.length} · ${f.thema}`;
+      this.q('[data-frage]').textContent = f.frage;
+      this.q('[data-nachfragen]').innerHTML = '';
+      (this.q('[data-more]') as HTMLButtonElement).disabled = f.nachfragen.length === 0;
+      const sp = this.q('[data-stichpunkte]');
+      sp.hidden = true;
+      const ul = sp.querySelector('ul')!;
+      ul.innerHTML = '';
+      f.stichpunkte.forEach((s) => { const li = document.createElement('li'); li.textContent = s; ul.append(li); });
+      this.math(this.q('[data-body]'));
+    }
+    more() {
+      const f = this.fragen[this.order[this.idx]];
+      if (this.shownFollowUps >= f.nachfragen.length) return;
+      const li = document.createElement('li');
+      li.textContent = f.nachfragen[this.shownFollowUps++];
+      this.q('[data-nachfragen]').append(li);
+      this.math(li);
+      (this.q('[data-more]') as HTMLButtonElement).disabled = this.shownFollowUps >= f.nachfragen.length;
+    }
+    next() {
+      if (this.idx + 1 >= this.order.length) return this.finish('Alle Fragen beantwortet.');
+      this.idx++;
+      this.show();
+    }
+    finish(reason: string) {
+      clearInterval(this.timer);
+      this.q('[data-body]').hidden = true;
+      const rated = this.ratings.filter(Boolean);
+      const punkte = rated.reduce((s, x) => s + x.r, 0);
+      const schwach = [...new Set(rated.filter((x) => x.r === 0).map((x) => x.thema))];
+      const sum = this.q('[data-summary]');
+      sum.hidden = false;
+      sum.innerHTML = '';
+      const p = document.createElement('p');
+      p.textContent = `${reason} Selbsteinschätzung: ${punkte} von ${rated.length * 2} Punkten bei ${rated.length} bewerteten Fragen.`;
+      sum.append(p);
+      if (schwach.length) {
+        const p2 = document.createElement('p');
+        p2.textContent = `Diese Themen solltest du wiederholen: ${schwach.join(', ')}.`;
+        sum.append(p2);
+      }
+    }
+  }
+  customElements.define('ti-pruefung', TiPruefung);
+</script>

@@ -1,0 +1,109 @@
+---
+/**
+ * Schrittweiser Simulator für deterministische endliche Automaten (DEA).
+ * Verwendung in .mdx:
+ *   <DfaSimulator
+ *     states={['q0','q1']} alphabet={['0','1']} start="q0" accept={['q0']}
+ *     delta={{ q0: { '0': 'q0', '1': 'q1' }, q1: { '0': 'q1', '1': 'q0' } }} />
+ * Fehlende Übergänge gelten als Übergang in einen (impliziten) Fehlerzustand.
+ */
+interface Props {
+  states: string[];
+  alphabet: string[];
+  start: string;
+  accept: string[];
+  delta: Record<string, Record<string, string>>;
+  word?: string;
+}
+const { states, alphabet, start, accept, delta, word = '' } = Astro.props;
+---
+<ti-dfa class="ti-card" data-dfa={JSON.stringify({ states, alphabet, start, accept, delta })}>
+  <label>Eingabewort über &#123;{alphabet.join(', ')}&#125;:
+    <input data-word value={word} style="font-family: var(--sl-font-mono); margin-left: .5rem; padding: .2rem .4rem" />
+  </label>
+  <div class="ti-row">
+    <button class="ti-btn" data-reset>Von vorn</button>
+    <button class="ti-btn primary" data-step>Schritt</button>
+    <button class="ti-btn" data-run>Bis zum Ende</button>
+  </div>
+  <p data-tape style="font-family: var(--sl-font-mono); font-size: 1.3rem; letter-spacing: .2em; margin-top: 1rem"></p>
+  <p data-status></p>
+  <table>
+    <thead><tr><th>δ</th>{alphabet.map((a) => <th>{a}</th>)}</tr></thead>
+    <tbody>
+      {states.map((s) => (
+        <tr data-state={s}>
+          <th>{s === start ? '→ ' : ''}{accept.includes(s) ? `(${s})` : s}</th>
+          {alphabet.map((a) => <td>{delta[s]?.[a] ?? '–'}</td>)}
+        </tr>
+      ))}
+    </tbody>
+  </table>
+  <p class="ti-muted">→ Startzustand, (q) akzeptierender Zustand.</p>
+</ti-dfa>
+
+<script>
+  type Dfa = { states: string[]; alphabet: string[]; start: string; accept: string[]; delta: Record<string, Record<string, string>> };
+
+  class TiDfa extends HTMLElement {
+    dfa!: Dfa;
+    pos = 0;
+    state: string | null = null;
+    trace: string[] = [];
+
+    connectedCallback() {
+      this.dfa = JSON.parse(this.dataset.dfa!);
+      this.input.addEventListener('input', () => this.reset());
+      this.q('[data-reset]').addEventListener('click', () => this.reset());
+      this.q('[data-step]').addEventListener('click', () => this.step());
+      this.q('[data-run]').addEventListener('click', () => { while (this.step()); });
+      this.reset();
+    }
+    q(sel: string) { return this.querySelector(sel) as HTMLElement; }
+    get input() { return this.q('[data-word]') as HTMLInputElement; }
+    get word() { return this.input.value.trim(); }
+
+    reset() {
+      this.pos = 0;
+      this.state = this.dfa.start;
+      this.trace = [this.dfa.start];
+      this.render();
+    }
+    step(): boolean {
+      if (this.state === null || this.pos >= this.word.length) return false;
+      const a = this.word[this.pos];
+      if (!this.dfa.alphabet.includes(a)) {
+        this.state = null;
+        this.render(`Zeichen „${a}“ gehört nicht zum Alphabet.`);
+        return false;
+      }
+      this.state = this.dfa.delta[this.state]?.[a] ?? null;
+      this.pos++;
+      this.trace.push(this.state ?? '⊥');
+      this.render();
+      return this.state !== null;
+    }
+    render(error?: string) {
+      const w = this.word;
+      const tape = this.q('[data-tape]');
+      tape.innerHTML = '';
+      [...(w || 'ε')].forEach((c, i) => {
+        const span = document.createElement('span');
+        span.textContent = c;
+        if (w && i === this.pos) span.style.textDecoration = 'underline';
+        if (w && i < this.pos) span.style.opacity = '0.4';
+        tape.append(span);
+      });
+      this.querySelectorAll('tr[data-state]').forEach((tr) => {
+        (tr as HTMLElement).style.background = tr.getAttribute('data-state') === this.state ? 'var(--sl-color-accent-low)' : '';
+      });
+      const done = this.pos >= w.length || this.state === null;
+      let msg = `Lauf: ${this.trace.join(' → ')}`;
+      if (error) msg = error;
+      else if (this.state === null) msg += ' · kein Übergang definiert: abgelehnt';
+      else if (done) msg += this.dfa.accept.includes(this.state) ? ' · Wort wird akzeptiert ✓' : ' · Wort wird abgelehnt ✗';
+      this.q('[data-status]').textContent = msg;
+    }
+  }
+  customElements.define('ti-dfa', TiDfa);
+</script>
