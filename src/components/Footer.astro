@@ -1,0 +1,104 @@
+---
+/**
+ * Fußzeile der Seiten: Starlight-Standard plus Rückmeldung zur ganzen Seite.
+ * Das Skript unten hängt außerdem an jedes Element mit [data-feedback], an jedes interaktive
+ * Element (.ti-card) und an jede Aufgabenüberschrift einen kleinen Rückmelde-Knopf.
+ * Die Links öffnen ein vorausgefülltes GitHub-Issue (Vorlagen in .github/ISSUE_TEMPLATE).
+ */
+import Default from '@astrojs/starlight/components/Footer.astro';
+const titel = Astro.locals.starlightRoute.entry.data.title;
+---
+<div class="ti-fb-seite" data-feedback={`Seite „${titel}“`} data-feedback-seite>
+  <span>Fehler gefunden, etwas unklar oder eine Idee?</span>
+</div>
+<Default><slot /></Default>
+
+<style>
+  .ti-fb-seite { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; margin-block: 2rem 1rem; padding: .75rem 1rem;
+    border: 1px dashed var(--sl-color-gray-4); border-radius: .5rem; font-size: var(--sl-text-sm); color: var(--sl-color-gray-2); }
+</style>
+
+<style is:global>
+  .sl-markdown-content .ti-fb, .ti-fb { border: 0 !important; padding: 0 !important; margin: 0; background: none; }
+  .ti-fb { position: relative; display: inline-block; font-size: var(--sl-text-xs); font-weight: normal; line-height: 1.4; }
+  .ti-fb > summary { list-style: none; cursor: pointer; color: var(--sl-color-gray-3); padding: .1rem .45rem; border-radius: .35rem;
+    border: 1px solid transparent; white-space: nowrap; user-select: none; }
+  .ti-fb > summary::-webkit-details-marker { display: none; }
+  .ti-fb > summary:hover, .ti-fb[open] > summary { color: var(--sl-color-text); border-color: var(--sl-color-gray-4); }
+  .ti-fb-menue { position: absolute; right: 0; z-index: 20; margin-top: .25rem; min-width: 15rem; padding: .35rem;
+    background: var(--sl-color-bg); border: 1px solid var(--sl-color-gray-4); border-radius: .5rem; box-shadow: 0 4px 16px rgb(0 0 0 / .15); }
+  .ti-fb-seite .ti-fb-menue { right: auto; left: 0; }
+  .ti-fb-menue a { display: block; padding: .35rem .6rem; border-radius: .3rem; color: var(--sl-color-text); text-decoration: none; margin: 0 !important; }
+  .ti-fb-menue a:hover { background: var(--sl-color-accent-low); }
+  .ti-fb-menue p { margin: .3rem .6rem 0 !important; color: var(--sl-color-gray-3); font-size: .7rem; }
+  .ti-box-head { display: flex; justify-content: space-between; align-items: center; gap: .5rem; }
+  .ti-card { position: relative; }
+  .ti-card > .ti-fb { position: absolute; top: .35rem; right: .5rem; }
+  .ti-fb-aufgabe { margin-left: .5rem; vertical-align: middle; }
+</style>
+
+<script>
+  const REPO = 'https://github.com/kamo23de/TheoInf/issues/new';
+  const TYPEN = [
+    ['1-fehler.yml', '⚠ Fehler melden'],
+    ['2-undeutlich.yml', '❓ Undeutlich'],
+    ['3-verbesserung.yml', '💡 Verbesserungsvorschlag'],
+    ['4-frage.yml', '✋ Frage stellen'],
+  ] as const;
+  const NAMEN: Record<string, string> = {
+    'TI-GRAMMATIK': 'Grammatik-Spielplatz', 'TI-SPRACHEN': 'Sprachen-Rechner', 'TI-LSYSTEM': 'L-System-Zeichner',
+    'TI-KREUZWORT': 'Kreuzworträtsel', 'TI-DFA': 'DEA-Simulator', 'TI-LERNKARTEN': 'Lernkarten', 'TI-PRUEFUNG': 'Prüfungssimulation',
+    'TI-SELBSTTEST': 'Selbsttest', 'TI-RELATION': 'Relationen-Checker', 'TI-DIAGONAL': 'Diagonalisierung',
+  };
+
+  function menue(element: string, kurz: boolean) {
+    const d = document.createElement('details');
+    d.className = 'ti-fb not-content';
+    const s = document.createElement('summary');
+    s.textContent = kurz ? '✎' : '✎ Rückmeldung';
+    s.title = `Rückmeldung zu: ${element}`;
+    s.setAttribute('aria-label', `Rückmeldung zu ${element}`);
+    const m = document.createElement('div');
+    m.className = 'ti-fb-menue';
+    const seite = location.origin + location.pathname;
+    for (const [vorlage, text] of TYPEN) {
+      const a = document.createElement('a');
+      const titel = `${element}: `;
+      a.href = `${REPO}?template=${vorlage}&seite=${encodeURIComponent(seite)}&element=${encodeURIComponent(element)}&title=${encodeURIComponent(
+        { '1-fehler.yml': '[Fehler] ', '2-undeutlich.yml': '[Undeutlich] ', '3-verbesserung.yml': '[Vorschlag] ', '4-frage.yml': '[Frage] ' }[vorlage] + titel)}`;
+      a.target = '_blank';
+      a.rel = 'noopener';
+      a.textContent = text;
+      m.append(a);
+    }
+    const p = document.createElement('p');
+    p.textContent = 'Öffnet GitHub (Konto nötig). Rückmeldungen sind öffentlich.';
+    m.append(p);
+    d.append(s, m);
+    // Menü schließen, wenn außerhalb geklickt wird
+    document.addEventListener('click', (e) => { if (d.open && !d.contains(e.target as Node)) d.open = false; });
+    return d;
+  }
+
+  function einbauen() {
+    // Seite
+    document.querySelectorAll<HTMLElement>('[data-feedback-seite]').forEach((el) => el.append(menue(el.dataset.feedback!, false)));
+    // Boxen (Definition, Satz, Beispiel …)
+    document.querySelectorAll<HTMLElement>('.ti-box-head[data-feedback]').forEach((el) => el.append(menue(el.dataset.feedback!, true)));
+    // Interaktive Elemente
+    document.querySelectorAll<HTMLElement>('.ti-card').forEach((el) => {
+      if (el.querySelector(':scope > .ti-fb')) return;
+      el.append(menue(NAMEN[el.tagName] ?? 'Interaktives Element', true));
+    });
+    // Aufgaben auf den Übungsseiten
+    document.querySelectorAll<HTMLElement>('.sl-markdown-content h3').forEach((h) => {
+      const t = h.textContent?.trim() ?? '';
+      const m = /^Aufgabe\s+(\S+)/.exec(t);
+      if (!m) return;
+      const fb = menue(`Aufgabe ${m[1]}`, true);
+      fb.classList.add('ti-fb-aufgabe');
+      h.append(fb);
+    });
+  }
+  einbauen();
+</script>

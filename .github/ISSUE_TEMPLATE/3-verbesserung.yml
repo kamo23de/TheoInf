@@ -1,0 +1,31 @@
+name: Verbesserungsvorschlag
+description: Eine Idee, wie man etwas besser erklären oder gestalten kann
+title: "[Vorschlag] "
+labels: ["verbesserungsvorschlag", "rückmeldung"]
+assignees: ["kamo23de"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Danke für deine Rückmeldung! Bitte keine Lösungen zu Übungsaufgaben posten, Issues sind öffentlich sichtbar.
+  - type: input
+    id: seite
+    attributes:
+      label: Seite
+      description: Adresse der Seite (wird über den Rückmelde-Knopf automatisch eingetragen)
+      placeholder: https://kamo23de.github.io/TheoInf/skript/...
+    validations:
+      required: true
+  - type: input
+    id: element
+    attributes:
+      label: Element
+      description: Welche Box, Aufgabe oder welches interaktive Element ist gemeint?
+      placeholder: z. B. Definition (Grammatik) oder Aufgabe C3_1A6
+  - type: textarea
+    id: beschreibung
+    attributes:
+      label: Dein Vorschlag
+      description: Was würdest du ändern oder ergänzen, und warum hilft das?
+    validations:
+      required: true

@@ -1,0 +1,17 @@
+# Sicherheitsnetz: Jede neue Rückmeldung (Issue) wird Karsten zugewiesen,
+# auch wenn sie ohne Vorlage angelegt wurde.
+name: Rückmeldungen zuweisen
+on:
+  issues:
+    types: [opened]
+permissions:
+  issues: write
+jobs:
+  zuweisen:
+    runs-on: ubuntu-latest
+    steps:
+      - name: kamo23de zuweisen
+        if: ${{ !contains(github.event.issue.assignees.*.login, 'kamo23de') }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X POST "repos/${{ github.repository }}/issues/${{ github.event.issue.number }}/assignees" -f 'assignees[]=kamo23de'
