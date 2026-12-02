@@ -19,7 +19,7 @@ Gebaut mit [Astro](https://astro.build) und [Starlight](https://starlight.astro.
 | `src/data/pruefung/*.json` | Fragenpools für die Prüfungssimulation |
 | `src/components/` | Bausteine: `Box` (Definition, Satz, Beispiel … mit Video), `Beweis`, `Wozu`, `YouTube`, `Lernkarten`, `Selbsttest`, `RelationenChecker`, `Diagonalisierung`, `GraphBild`, `DfaSimulator`, `Pruefungssimulation` |
 | `src/data/selbsttest/*.json` | Selbsttests mit Sofort-Rückmeldung |
-| `src/katex-macros.mjs` | LaTeX-Makros aus dem Skript (`\\N`, `\\abs`, `\\gdw` …) für KaTeX |
+| `src/katex-macros.mjs` | LaTeX-Makros aus dem Skript (`\N`, `\abs`, `\gdw` …) für KaTeX |
 
 ## Inhalte ergänzen
 
