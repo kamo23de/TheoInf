@@ -1,4 +1,7 @@
 /* Eigene Anpassungen der Lernumgebung */
+/* Interaktive Elemente sind oft Custom Elements (standardmäßig inline) – immer als Block darstellen,
+   sonst zerfällt Rahmen/Hintergrund in Zeilenstücke (graues Feld mit ✎). :where() = Spezifität 0, Komponenten dürfen überschreiben. */
+:where(.ti-card) { display: block; }
 .ti-card {
   border: 1px solid var(--sl-color-gray-5);
   border-radius: 0.75rem;
