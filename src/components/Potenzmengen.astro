@@ -32,6 +32,7 @@ const html = svg(parse(zustaende, kanten), { beschriftung: 'Ausgangsautomat (NDE
 
 <script>
   import { parse, maschine, potenzmenge, mengenName, svg, layout } from '../lib/automat';
+  import { markiere } from '../lib/markierung';
 
   class TiPotenzmenge extends HTMLElement {
     pmk!: ReturnType<typeof potenzmenge>;
@@ -53,9 +54,16 @@ const html = svg(parse(zustaende, kanten), { beschriftung: 'Ausgangsautomat (NDE
       const bekannt: string[][] = [start];
       for (let i = 0; i < this.n; i++) for (const a of alphabet) { const t = schritte[i].ziele[a]; if (!bekannt.some((b) => mengenName(b) === mengenName(t))) bekannt.push(t); }
       const queue = bekannt.slice(this.n).map(mengenName);
+      // im NDEA die Zustände der gerade bearbeiteten Menge hervorheben, ihre Ziele grün
+      const aktuell = this.n === 0 ? start : !fertig ? schritte[this.n - 1].menge : [];
+      const ziele = this.n > 0 && !fertig ? alphabet.flatMap((a) => schritte[this.n - 1].ziele[a]) : [];
+      const z: Record<string, string> = {};
+      ziele.forEach((q) => (z[q] = 'ziel'));
+      aktuell.forEach((q) => (z[q] = 'aktiv'));
+      markiere(this.querySelector('figure')!, { zustaende: z });
       const info = this.q('[data-info]');
       if (this.n === 0) info.innerHTML = `Start: Der neue Startzustand ist die Menge der Startzustände (mit ihrer ε-Hülle), also <code>${mengenName(start)}</code>. Queue: [${queue.join(', ')}]`;
-      else if (!fertig) info.innerHTML = `Bearbeitet: <code>${mengenName(schritte[this.n - 1].menge)}</code>. Neue Mengen kommen hinten in die Queue. Queue: [${queue.join(', ')}]`;
+      else if (!fertig) info.innerHTML = `Bearbeitet: <code>${mengenName(schritte[this.n - 1].menge)}</code> (im NDEA hervorgehoben, die Folgezustände grün). Neue Mengen kommen hinten in die Queue. Queue: [${queue.join(', ')}]`;
       else info.innerHTML = `Fertig: Die Queue ist leer. Der DEA hat ${schritte.length} Zustände (von ${2 ** this.m.zustaende.length} möglichen Teilmengen). Fett gedruckte Mengen enthalten einen Endzustand und sind deshalb final.`;
       const kopf = `<tr><th>Zustand</th>${alphabet.map((a) => `<th>${a}</th>`).join('')}</tr>`;
       const zeilen = schritte.slice(0, this.n).map((s, i) => {

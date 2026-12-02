@@ -1,0 +1,108 @@
+---
+/**
+ * Erreichbare Zustände Schritt für Schritt (Breitensuche im Zustandsgraphen).
+ *   <Erreichbarkeit zustaende="q0@60,60 s; q1@200,60 e" kanten="q0 >a> q1" />
+ *   <Erreichbarkeit … modus="leer" />   Leerheitstest: Ist ein Endzustand erreichbar?
+ * Für jeden gefundenen Zustand wird das kürzeste Wort angezeigt, mit dem man ihn erreicht.
+ */
+import { parse, svg } from '../lib/automat';
+interface Props { zustaende: string; kanten: string; titel?: string; modus?: 'erreichbar' | 'leer' }
+const { zustaende, kanten, modus = 'erreichbar' } = Astro.props;
+const titel = Astro.props.titel ?? (modus === 'leer' ? 'Leerheitstest Schritt für Schritt' : 'Erreichbare Zustände Schritt für Schritt');
+const html = svg(parse(zustaende, kanten), { beschriftung: 'Automat' });
+---
+<ti-erreichbar class="ti-card ti-algo" data-zu={zustaende} data-ka={kanten} data-modus={modus}>
+  <p style="margin-top:0"><strong>{titel}</strong></p>
+  <figure class="ti-figure" set:html={html} />
+  <div class="ti-row">
+    <button class="ti-btn" data-zurueck>Von vorn</button>
+    <button class="ti-btn primary" data-weiter>Nächster Schritt</button>
+    <button class="ti-btn" data-alles>Alles auf einmal</button>
+    <span class="ti-schritt" data-zaehler></span>
+  </div>
+  <p data-info aria-live="polite"></p>
+  <p data-stand></p>
+  <div data-tabelle></div>
+</ti-erreichbar>
+
+<script>
+  import { parse, maschine } from '../lib/automat';
+  import { markiere } from '../lib/markierung';
+
+  interface Schritt { p: string; w: string; z: string; neu: boolean; R: string[]; queue: string[] }
+
+  class TiErreichbar extends HTMLElement {
+    m!: ReturnType<typeof maschine>;
+    schritte: Schritt[] = [];
+    wort = new Map<string, string>();
+    reihenfolge: string[] = [];
+    n = 0;
+    connectedCallback() {
+      this.m = maschine(parse(this.dataset.zu!, this.dataset.ka!));
+      const R = [...this.m.start];
+      R.forEach((q) => this.wort.set(q, ''));
+      const queue = [...R];
+      while (queue.length) {
+        const p = queue.shift()!;
+        for (const [w, z] of this.m.delta.get(p) ?? []) {
+          const neu = !R.includes(z);
+          if (neu) { R.push(z); queue.push(z); this.wort.set(z, this.wort.get(p)! + w); }
+          this.schritte.push({ p, w, z, neu, R: [...R], queue: [...queue] });
+        }
+      }
+      this.reihenfolge = R;
+      this.q('[data-weiter]').addEventListener('click', () => { if (this.n < this.schritte.length) { this.n++; this.zeige(); } });
+      this.q('[data-zurueck]').addEventListener('click', () => { this.n = 0; this.zeige(); });
+      this.q('[data-alles]').addEventListener('click', () => { this.n = this.schritte.length; this.zeige(); });
+      this.zeige();
+    }
+    q(s: string) { return this.querySelector(s) as HTMLElement; }
+    menge(M: string[]) { return M.length ? `{${M.join(', ')}}` : '∅'; }
+    w(x: string) { return x === '' ? 'ε' : x; }
+    zeige() {
+      const leer = this.dataset.modus === 'leer';
+      const fertig = this.n >= this.schritte.length;
+      const s = this.schritte[this.n - 1];
+      const R = s ? s.R : [...this.m.start];
+      const queue = s ? s.queue : [...this.m.start];
+      const finalErreicht = R.filter((q) => this.m.final.has(q));
+      const klassen: Record<string, string> = {};
+      for (const q of this.m.zustaende) {
+        if (R.includes(q)) klassen[q] = 'gefunden';
+        else if (fertig) klassen[q] = 'blass';
+      }
+      if (s && !fertig) { klassen[s.p] = 'aktiv'; if (s.neu) klassen[s.z] = 'ziel'; }
+      if (fertig && leer) finalErreicht.forEach((q) => (klassen[q] = 'ziel'));
+      const blass: [string, string][] = fertig ? this.m.zustaende.filter((q) => !R.includes(q)).flatMap((q) => (this.m.delta.get(q) ?? []).map(([, z]) => [q, z] as [string, string])) : [];
+      markiere(this, { zustaende: klassen, aktiv: s && !fertig ? [[s.p, s.z]] : [], blass });
+
+      this.q('[data-zaehler]').textContent = `Schritt ${this.n} von ${this.schritte.length}`;
+      const info = this.q('[data-info]');
+      if (this.n === 0) {
+        info.innerHTML = `Start: R := ${this.menge(this.m.start)}. Der Startzustand ist auf jeden Fall erreichbar (mit dem leeren Wort ε). ` +
+          'Jetzt schauen wir uns nacheinander alle Pfeile an, die aus einem Zustand in R herausführen.';
+      } else if (!fertig) {
+        const kante = `<code>${s.p}</code> —${this.w(s.w)}→ <code>${s.z}</code>`;
+        info.innerHTML = s.neu
+          ? `Pfeil ${kante}: <code>${s.z}</code> ist <strong>neu</strong>. Er kommt in R und hinten in die Warteschlange. Erreicht mit dem Wort <code>${this.w(this.wort.get(s.z)!)}</code>.`
+          : `Pfeil ${kante}: <code>${s.z}</code> liegt schon in R. Nichts zu tun.`;
+      } else if (!leer) {
+        const nicht = this.m.zustaende.filter((q) => !R.includes(q));
+        info.innerHTML = `Fertig: Die Warteschlange ist leer, jeder Pfeil wurde genau einmal angeschaut. ` +
+          `Erreichbar sind ${this.menge(R)}. ` +
+          (nicht.length ? `Nicht erreichbar (blass): ${this.menge(nicht)}. Diese Zustände kann man streichen, ohne dass sich die Sprache ändert. Übrig bleibt der Teilautomat A<sup>err</sup>.`
+            : 'Alle Zustände sind erreichbar, der Automat ist schon gleich A<sup>err</sup>.');
+      } else if (finalErreicht.length) {
+        const f = finalErreicht[0];
+        info.innerHTML = `Fertig: Der Endzustand <code>${f}</code> ist erreichbar, zum Beispiel mit dem Wort <code>${this.w(this.wort.get(f)!)}</code>. ` +
+          `Also ist <strong>L(A) ≠ ∅</strong>. (Man hätte schon beim ersten gefundenen Endzustand aufhören können.)`;
+      } else {
+        info.innerHTML = 'Fertig: Kein Endzustand ist vom Start aus erreichbar. Kein Wort führt zum Ziel, also ist <strong>L(A) = ∅</strong>.';
+      }
+      this.q('[data-stand]').innerHTML = `R = ${this.menge(R)} · Warteschlange: [${queue.join(', ')}]`;
+      const zeilen = R.map((q) => `<tr class="${s && s.neu && s.z === q && !fertig ? 'neu-zeile' : ''}"><td class="${this.m.final.has(q) ? 'final' : ''}">${q}${this.m.final.has(q) ? ' (Endzustand)' : ''}</td><td>${this.w(this.wort.get(q)!)}</td></tr>`).join('');
+      this.q('[data-tabelle]').innerHTML = `<table><tr><th>gefundener Zustand</th><th>kürzestes Wort dorthin</th></tr>${zeilen}</table>`;
+    }
+  }
+  customElements.define('ti-erreichbar', TiErreichbar);
+</script>
