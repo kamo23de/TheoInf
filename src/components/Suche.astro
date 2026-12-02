@@ -1,0 +1,10 @@
+---
+/** Kopfzeile: Starlight-Suche plus Anzeige des Lernfortschritts dieser Sitzung. */
+import Default from '@astrojs/starlight/components/Search.astro';
+import Fortschritt from './Fortschritt.astro';
+---
+<div class="ti-suche-zeile"><Default /><Fortschritt /></div>
+
+<style>
+  .ti-suche-zeile { display: flex; align-items: center; gap: .75rem; }
+</style>

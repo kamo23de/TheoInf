@@ -22,7 +22,7 @@ export default defineConfig({
       social: [
         { icon: 'github', label: 'GitHub', href: 'https://github.com/kamo23de/TheoInf' },
       ],
-      components: { Footer: './src/components/Footer.astro' },
+      components: { Footer: './src/components/Footer.astro', Search: './src/components/Suche.astro' },
       customCss: ['katex/dist/katex.min.css', './src/styles/custom.css'],
       sidebar: [
         {

@@ -1,0 +1,188 @@
+---
+/**
+ * Lernfortschritt der aktuellen Sitzung: Anzeige in der Kopfzeile (neben der Suche)
+ * und zentrale Erfassung für alle Seiten. Logik und Punkte: src/lib/fortschritt.ts.
+ * Neue interaktive Elemente zählen automatisch mit, wenn sie class="ti-card" (oder "ti-algo") haben.
+ * Bausteine, die Antworten prüfen oder Selbstbewertungen erfassen, rufen zusätzlich meldeErgebnis() auf.
+ */
+---
+<details class="ti-fs not-content" data-ti-fortschritt>
+  <summary aria-label="Lernfortschritt dieser Sitzung anzeigen">
+    <span class="ti-fs-wort">Diese Sitzung</span>
+    <span class="ti-fs-ring" data-ring="lern" title="Lernfortschritt"><span data-zahl="lern">0</span></span>
+    <span class="ti-fs-ring tief" data-ring="tief" title="Vertieftes Lernen"><span data-zahl="tief">0</span></span>
+  </summary>
+  <div class="ti-fs-panel" role="dialog" aria-label="Lernfortschritt dieser Sitzung">
+    <p class="ti-fs-titel">Dein Lernfortschritt in dieser Sitzung</p>
+    <p class="ti-fs-hinweis">
+      <strong>Gilt nur für die aktuelle Sitzung</strong> (diesen Browser-Tab<span data-seit></span>).
+      Der Stand bleibt nur in deinem Browser, wird nicht übertragen und ist weg, sobald du den Tab schließt.
+      Er sagt nichts über deine Note aus.
+    </p>
+
+    <div class="ti-fs-wert">
+      <div class="ti-fs-kopf"><span>📖 Lernfortschritt</span><strong><span data-zahl="lern">0</span> %</strong></div>
+      <div class="ti-fs-balken"><i data-balken="lern"></i></div>
+      <p class="ti-fs-stufe" data-stufe="lern"></p>
+      <ul>
+        <li>Seiten geöffnet: <b data-n="geoeffnet">0</b>, davon bis zum Ende gelesen: <b data-n="durch">0</b></li>
+        <li>Übungen mit Bewertung: <b data-n="uebungen">0</b><span data-quote></span></li>
+      </ul>
+    </div>
+
+    <div class="ti-fs-wert">
+      <div class="ti-fs-kopf"><span>🔬 Vertieftes Lernen</span><strong><span data-zahl="tief">0</span> %</strong></div>
+      <div class="ti-fs-balken tief"><i data-balken="tief"></i></div>
+      <p class="ti-fs-stufe" data-stufe="tief"></p>
+      <ul>
+        <li>Übungen bearbeitet: <b data-n="uebungen">0</b></li>
+        <li>Beweise aufgeklappt: <b data-n="beweise">0</b></li>
+        <li>Interaktive Elemente benutzt: <b data-n="elemente">0</b> (<span data-n="aktionen">0</span> Aktionen)</li>
+        <li>Erklärungen und Videos aufgeklappt: <b data-n="aufgeklappt">0</b></li>
+      </ul>
+    </div>
+
+    <details class="ti-fs-wie">
+      <summary>Wie wird gezählt?</summary>
+      <p><b>Lernfortschritt:</b> Jede geöffnete Seite zählt, eine Seite, die du bis zum Ende gelesen hast, zählt dreifach. Dazu kommen deine Übungsergebnisse: Lösungsprüfungen, Lernkarten, Selbsttests, Kreuzworträtsel und Prüfungssimulation. Je besser das Ergebnis, desto mehr zählt es.</p>
+      <p><b>Vertieftes Lernen:</b> Steigt umso schneller, je mehr Übungen du bearbeitest, je mehr Beweise du aufklappst und je mehr du mit Simulatoren und Animationen ausprobierst.</p>
+      <p>Beide Werte steigen anfangs schnell und nähern sich dann langsam 100 % an.</p>
+    </details>
+
+    <button class="ti-btn" type="button" data-neu>Neue Sitzung beginnen (auf 0 setzen)</button>
+  </div>
+</details>
+
+<style is:global>
+  .ti-fs { position: relative; font-size: var(--sl-text-sm); }
+  .ti-fs > summary { list-style: none; display: flex; align-items: center; gap: .4rem; cursor: pointer; user-select: none;
+    padding: .2rem .5rem; border-radius: 2rem; border: 1px solid var(--sl-color-gray-5); color: var(--sl-color-gray-2); white-space: nowrap; }
+  .ti-fs > summary::-webkit-details-marker { display: none; }
+  .ti-fs > summary:hover, .ti-fs[open] > summary { border-color: var(--sl-color-accent); color: var(--sl-color-text); }
+  .ti-fs-wort { font-size: var(--sl-text-xs); }
+  .ti-fs-ring { --p: 0; --f: var(--sl-color-accent); position: relative; display: inline-grid; place-items: center; width: 1.9rem; height: 1.9rem;
+    border-radius: 50%; background: conic-gradient(var(--f) calc(var(--p) * 1%), var(--sl-color-gray-5) 0); font-size: .62rem; font-weight: 700;
+    color: var(--sl-color-text); font-variant-numeric: tabular-nums; }
+  .ti-fs-ring::before { content: ''; position: absolute; inset: 3px; border-radius: 50%; background: var(--sl-color-bg-nav); }
+  .ti-fs-ring > span { position: relative; }
+  .ti-fs-ring.tief, .ti-fs-balken.tief { --f: #2f9e44; }
+  .ti-fs-panel { position: fixed; z-index: 30; top: calc(var(--sl-nav-height) - .25rem); right: .5rem; width: min(23rem, calc(100vw - 1rem));
+    max-height: calc(100vh - var(--sl-nav-height)); overflow: auto; padding: .9rem 1rem; background: var(--sl-color-bg);
+    border: 1px solid var(--sl-color-gray-4); border-radius: .6rem; box-shadow: 0 6px 24px rgb(0 0 0 / .2); color: var(--sl-color-text); white-space: normal; }
+  .ti-fs-panel p, .ti-fs-panel ul { margin: 0; }
+  .ti-fs-titel { font-weight: 700; font-size: var(--sl-text-base); }
+  .ti-fs-hinweis { margin-top: .4rem !important; padding: .45rem .6rem; border-radius: .4rem; font-size: var(--sl-text-xs);
+    background: var(--sl-color-accent-low); border: 1px solid var(--sl-color-accent); }
+  .ti-fs-wert { margin-top: .9rem; }
+  .ti-fs-kopf { display: flex; justify-content: space-between; }
+  .ti-fs-balken { --f: var(--sl-color-accent); height: .5rem; border-radius: .5rem; background: var(--sl-color-gray-5); overflow: hidden; margin-top: .25rem; }
+  .ti-fs-balken > i { display: block; height: 100%; width: 0; background: var(--f); transition: width .4s; }
+  .ti-fs-stufe { font-size: var(--sl-text-xs); color: var(--sl-color-gray-3); margin-top: .15rem !important; }
+  .ti-fs-wert ul { padding-left: 1.1rem; font-size: var(--sl-text-xs); color: var(--sl-color-gray-2); margin-top: .25rem; }
+  .ti-fs-wie { margin-top: .9rem; font-size: var(--sl-text-xs); color: var(--sl-color-gray-2); }
+  .ti-fs-wie summary { cursor: pointer; color: var(--sl-color-text); }
+  .ti-fs-wie p { margin-top: .35rem !important; }
+  .ti-fs .ti-btn { margin-top: .9rem; font-size: var(--sl-text-xs); }
+  @media (max-width: 50rem) { .ti-fs-wort { display: none; } }
+</style>
+
+<script>
+  import { aendere, auswertung, lese, stufe, zuruecksetzen, EREIGNIS } from '../lib/fortschritt';
+
+  const pfad = location.pathname.replace(/\/?$/, '/');
+
+  // ---------- Anzeige ----------
+  function zeigen() {
+    const s = lese();
+    const a = auswertung(s);
+    for (const box of document.querySelectorAll<HTMLElement>('[data-ti-fortschritt]')) {
+      for (const art of ['lern', 'tief'] as const) {
+        box.querySelectorAll(`[data-zahl="${art}"]`).forEach((e) => (e.textContent = String(a[art])));
+        box.querySelector<HTMLElement>(`[data-ring="${art}"]`)?.style.setProperty('--p', String(a[art]));
+        const b = box.querySelector<HTMLElement>(`[data-balken="${art}"]`);
+        if (b) b.style.width = `${a[art]}%`;
+        const st = box.querySelector(`[data-stufe="${art}"]`);
+        if (st) st.textContent = `Bewertung: ${stufe(a[art])}`;
+      }
+      const n: Record<string, number> = a as never;
+      box.querySelectorAll<HTMLElement>('[data-n]').forEach((e) => (e.textContent = String(n[e.dataset.n!])));
+      const q = box.querySelector('[data-quote]');
+      if (q) q.textContent = a.uebungen ? `, Ergebnis im Schnitt ${Math.round(a.quote * 100)} %` : '';
+      const seit = box.querySelector('[data-seit]');
+      if (seit) seit.textContent = `, seit ${new Date(s.start).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })} Uhr`;
+      const sum = box.querySelector('summary');
+      sum?.setAttribute('title', `Diese Sitzung: Lernfortschritt ${a.lern} %, vertieftes Lernen ${a.tief} %`);
+    }
+  }
+  window.addEventListener(EREIGNIS, zeigen);
+  zeigen();
+
+  document.querySelectorAll<HTMLDetailsElement>('[data-ti-fortschritt]').forEach((d) => {
+    d.querySelector('[data-neu]')?.addEventListener('click', () => {
+      if (confirm('Den Fortschritt dieser Sitzung auf 0 setzen?')) zuruecksetzen();
+    });
+    document.addEventListener('click', (e) => { if (d.open && !d.contains(e.target as Node)) d.open = false; });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && d.open) { d.open = false; d.querySelector('summary')?.focus(); } });
+  });
+
+  // ---------- Erfassung ----------
+  // Seite geöffnet
+  aendere((s) => { if (s.seiten[pfad]) return false; s.seiten[pfad] = 1; });
+
+  // Seite bis zum Ende gelesen: Ende des Inhalts war sichtbar und die Seite war mindestens 15 s offen.
+  const geladen = Date.now();
+  let endeGesehen = false;
+  let erledigt = lese().seiten[pfad] === 2;
+  function lesen() {
+    if (erledigt) return;
+    const inhalt = document.querySelector('.sl-markdown-content') ?? document.querySelector('main');
+    if (inhalt && inhalt.getBoundingClientRect().bottom <= window.innerHeight + 80) endeGesehen = true;
+    if (endeGesehen && Date.now() - geladen >= 15000) {
+      erledigt = true;
+      aendere((s) => { s.seiten[pfad] = 2; });
+    }
+  }
+  window.addEventListener('scroll', lesen, { passive: true });
+  const takt = window.setInterval(() => { lesen(); if (erledigt) clearInterval(takt); }, 3000);
+  lesen();
+
+  // Erst echte Bedienung zählt (der Browser meldet vorab geöffnete <details> sonst schon beim Laden).
+  let bedient = false;
+  const an = () => { bedient = true; };
+  document.addEventListener('pointerdown', an, true);
+  document.addEventListener('keydown', an, true);
+
+  // Beweise, Erklärungen und Videos aufgeklappt (toggle blubbert nicht, daher capture)
+  document.addEventListener('toggle', (e) => {
+    const d = e.target as HTMLDetailsElement;
+    if (!bedient || !(d instanceof HTMLDetailsElement) || !d.open) return;
+    if (d.closest('.ti-fb, [data-ti-fortschritt]')) return;
+    if (d.classList.contains('ti-beweis')) {
+      const i = [...document.querySelectorAll('details.ti-beweis')].indexOf(d);
+      aendere((s) => { const k = `${pfad}#${i}`; if (s.beweise[k]) return false; s.beweise[k] = 1; });
+    } else if (d.closest('.sl-markdown-content')) {
+      const i = [...document.querySelectorAll('.sl-markdown-content details')].indexOf(d);
+      aendere((s) => { const k = `${pfad}#${i}`; if (s.aufgeklappt[k]) return false; s.aufgeklappt[k] = 1; });
+    }
+  }, true);
+
+  // Interaktion mit interaktiven Elementen und Animationen
+  const zuletzt = new Map<string, number>();
+  function aktion(e: Event) {
+    const t = e.target as Element | null;
+    if (!(t instanceof Element) || t.closest('.ti-fb, [data-ti-fortschritt]')) return;
+    const el = t.closest('.ti-card, .ti-algo');
+    if (!el) return;
+    const i = [...document.querySelectorAll('.ti-card, .ti-algo')].indexOf(el);
+    const k = `${pfad}#${i}`;
+    const jetzt = Date.now();
+    if (jetzt - (zuletzt.get(k) ?? 0) < 600) return; // Tippen und Doppelklicks nicht mehrfach zählen
+    zuletzt.set(k, jetzt);
+    aendere((s) => { s.elemente[k] = (s.elemente[k] ?? 0) + 1; });
+  }
+  document.addEventListener('click', aktion, true);
+  document.addEventListener('input', aktion, true);
+
+  // Stand aus anderem Tab/Fenster derselben Sitzung gibt es bei sessionStorage nicht; Rückkehr per Zurück-Knopf aber schon.
+  window.addEventListener('pageshow', zeigen);
+</script>
