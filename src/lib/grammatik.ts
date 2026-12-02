@@ -1,5 +1,5 @@
 // Kleine Grammatik-Engine für den Grammatik-Spielplatz.
-// Symbole: Großbuchstabe mit optionalen Ziffern (X, X1, Z0) = Variable, jedes andere Zeichen = Terminal.
+// Symbole: Großbuchstabe mit optionalen Ziffern oder Index (X, X1, Z0, V_a, A') = Variable, jedes andere Zeichen = Terminal.
 // ε schreibt man als „ε“, „eps“ oder lässt die rechte Seite leer.
 
 export type Sym = string;
@@ -12,8 +12,8 @@ export function tokens(text: string): Sym[] {
   const t = text.replace(/ε|\beps\b/g, '').replace(/\s+/g, '');
   const out: Sym[] = [];
   for (let i = 0; i < t.length; ) {
-    const m = /^[A-Z](_?\d+|')?/.exec(t.slice(i));
-    if (m) { out.push(m[0].replace('_', '')); i += m[0].length; }
+    const m = /^[A-Z](_?\d+|_[a-z]|')?/.exec(t.slice(i));
+    if (m) { out.push(/_\d/.test(m[0]) ? m[0].replace('_', '') : m[0]); i += m[0].length; }
     else { out.push(t[i]); i++; }
   }
   return out;

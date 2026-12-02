@@ -1,0 +1,159 @@
+---
+title: Abschlusseigenschaften von ℒ₂
+description: ℒ₂ ist abgeschlossen unter Vereinigung, Konkatenation, Stern und Homomorphismus, nicht aber unter Durchschnitt und Komplement. Durchschnitt mit einer regulären Sprache bleibt kontextfrei (Produktautomat).
+sidebar:
+  label: Abschlusseigenschaften
+  order: 8
+---
+
+import Box from '../../../../components/Box.astro';
+import Beweis from '../../../../components/Beweis.astro';
+import Wozu from '../../../../components/Wozu.astro';
+import Einfach from '../../../../components/Einfach.astro';
+import Kellerautomat from '../../../../components/Kellerautomat.astro';
+
+Wie bei den [regulären Sprachen](../../endliche-automaten/abschlusseigenschaften/) fragen wir, welche Operationen aus der Klasse $\L_2$ nicht herausführen. Die Antwort ist diesmal gemischt.
+
+<Box typ="satz" titel="Abschluss gegen ∪, ∘, * und hom" video="tY1VYbXfP0Y">
+$\L_2$ ist abgeschlossen gegen Vereinigung $\cup$, Konkatenation $\circ$, Kleene-Stern $*$ und Homomorphismen $\hom$.
+
+<Einfach>
+Grammatiken lassen sich leicht zusammenstecken: Ein neues Startsymbol, das sich für die eine **oder** die andere Grammatik entscheidet (Vereinigung), das erst die eine und **dann** die andere startet (Konkatenation) oder sich **beliebig oft** wiederholt (Stern). Bei einem Homomorphismus ersetzt man einfach jeden Buchstaben in den Regeln durch sein Bild.
+</Einfach>
+</Box>
+
+<Beweis zu>
+Es seien $G_i = (V_i, T_i, R_i, S_i)$, $i = 1, 2$, kontextfreie Grammatiken mit $L_i = L(G_i)$ und $V_1 \cap V_2 = \emptyset$ (sonst benennt man Variablen um).
+
+- **Vereinigung:** $G = (V_1 \cup V_2 \cup \{S_{neu}\}, T_1 \cup T_2, R_1 \cup R_2 \cup \{S_{neu} \to S_1 \mid S_2\}, S_{neu})$ erzeugt genau $L_1 \cup L_2$. Mit den Regeln aus $R_1$ entstehen Wörter aus $L_1$, also $S_{neu} \Rightarrow S_1 \Rightarrow^*_{G_1} w$, mit denen aus $R_2$ Wörter aus $L_2$.
+- **Konkatenation:** $G = (V_1 \cup V_2 \cup \{S_{neu}\}, T_1 \cup T_2, R_1 \cup R_2 \cup \{S_{neu} \to S_1S_2\}, S_{neu})$ erzeugt genau $L_1 \circ L_2$, da
+$$
+S_{neu} \Rightarrow S_1S_2 \Rightarrow^*_{G_1} vS_2 \Rightarrow^*_{G_2} vw \in L(G_1) \circ L(G_2)
+$$
+- **Stern:** $G = (V_1 \cup \{S_{neu}\}, T_1, R_1 \cup \{S_{neu} \to S_1S_{neu} \mid \epsilon\}, S_{neu})$ erzeugt genau $L_1^*$.
+- **Homomorphismus:** Es sei $h: T_1^* \to \Gamma^*$ ein Homomorphismus und $G := (V_1, \Gamma, R_1', S_1)$, wobei $A \to \hat\alpha \in R_1'$ genau dann, wenn $A \to \alpha \in R_1$ und $\hat\alpha$ aus $\alpha$ entsteht, indem man jedes Terminal $a$ durch $h(a)$ ersetzt. Dann erzeugt $G$ genau $h(L_1)$.
+</Beweis>
+
+<Box typ="satz" titel="Kein Abschluss gegen ∩ und Komplement" video="tY1VYbXfP0Y">
+$\L_2$ ist **nicht** abgeschlossen gegen Durchschnitt $\cap$ und Komplement $\lnot$.
+
+<Einfach>
+Zwei kontextfreie Sprachen können je **eine** Gleichheit prüfen, etwa „so viele $a$ wie $b$“ und „so viele $b$ wie $c$“. Ihr Durchschnitt verlangt aber **beide** Gleichheiten gleichzeitig, und dafür reicht ein einzelner Keller nicht mehr.
+</Einfach>
+</Box>
+
+<Beweis zu>
+- **Durchschnitt:** $L_1 = \{a^nb^nc^m \mid n, m \in \N\}$ wird erzeugt von $G_1 = (\{S, S', T\}, \{a, b, c\}, R_1, S)$ mit $R_1 = \{S \to S'T,\ S' \to aS'b \mid ab,\ T \to cT \mid c\}$. $L_2 = \{a^mb^nc^n \mid n, m \in \N\}$ wird erzeugt von $G_2 = (\{S, S', T\}, \{a, b, c\}, R_2, S)$ mit $R_2 = \{S \to TS',\ S' \to bS'c \mid bc,\ T \to aT \mid a\}$. Beide Sprachen sind kontextfrei, aber nach dem [Pumping-Lemma](../pumping-lemma/) ist
+$$
+L_1 \cap L_2 = L_{abc} \notin \L_2
+$$
+- **Komplement:** Angenommen, $\L_2$ wäre abgeschlossen gegen Komplement. Wegen $L_1 \cap L_2 = \lnot(\lnot L_1 \cup \lnot L_2)$ und des Abschlusses gegen Vereinigung wäre $\L_2$ dann auch gegen Durchschnitt abgeschlossen. Widerspruch.
+</Beweis>
+
+## Durchschnitt mit einer regulären Sprache
+
+Im Allgemeinen ist der Durchschnitt zweier kontextfreier Sprachen also nicht kontextfrei. Ist eine der beiden aber **regulär**, klappt es doch.
+
+<Box typ="satz" titel="Durchschnitt einer kontextfreien mit einer regulären Sprache">
+Es seien $L_k \in \L_2$ und $L_r \in \L_3$ über einem gemeinsamen Alphabet $\Sigma$. Dann gilt:
+
+$$
+L_k \cap L_r \in \L_2
+$$
+
+<Einfach>
+Ein Kellerautomat kann nebenbei einen endlichen Automaten mitlaufen lassen: Er merkt sich dessen Zustand einfach zusätzlich in seinem eigenen Zustand. Den Keller braucht nur der Kellerautomat, der endliche Automat kommt ohne aus. Am Ende müssen beide zufrieden sein.
+</Einfach>
+</Box>
+
+<Beweis zu>
+Es seien $M$ ein PDA und $A$ ein DEA mit
+
+$$
+\begin{array}{lcl}
+L_k = L_f(M), & & M = (K_M, \Sigma, \Gamma, \Delta, s_M, Z_0, F_M) \\
+L_r = L(A), & & A = (K_A, \Sigma, \delta, s_A, F_A)
+\end{array}
+$$
+
+Daraus bauen wir den **Produktautomaten** $\hat M := (\hat K, \Sigma, \Gamma, \hat\Delta, \hat s, Z_0, \hat F)$ mit $\hat K := K_M \times K_A$, $\hat s := (s_M, s_A)$, $\hat F := F_M \times F_A$ und
+
+$$
+((q_M, q_A), a, X)\ \hat\Delta\ ((p_M, p_A), \gamma) \gdw (q_M, a, X)\ \Delta\ (p_M, \gamma) \text{ und } \begin{cases} \delta(q_A, a) = p_A & \text{falls } a \in \Sigma \\ p_A = q_A & \text{falls } a = \epsilon \end{cases}
+$$
+
+$\hat M$ ist beim Lesen gleichzeitig in den Zuständen, die $M$ und $A$ gerade einnehmen. Per Induktion zeigt man für $w = w_1w_2$:
+
+$$
+((q_M, q_A), w, \gamma) \vdash_{\hat M}^* ((p_M, p_A), w_2, \nu) \gdw (q_M, w, \gamma) \vdash_M^* (p_M, w_2, \nu) \text{ und } \delta^*(q_A, w_1) = p_A
+$$
+
+Ein Wort wird akzeptiert, wenn am Wortende $M$ und $A$ beide in einem Endzustand sind:
+
+$$
+\begin{array}{rcl}
+w \in L_f(\hat M) & \gdw & \exists (q_M, q_A) \in \hat F,\ \exists \gamma \in \Gamma^*: ((s_M, s_A), w, Z_0) \vdash_{\hat M}^* ((q_M, q_A), \epsilon, \gamma) \\
+& \gdw & \exists q_M \in F_M, q_A \in F_A,\ \exists \gamma \in \Gamma^*: (s_M, w, Z_0) \vdash_M^* (q_M, \epsilon, \gamma) \text{ und } \delta^*(s_A, w) = q_A \\
+& \gdw & w \in L_f(M) \cap L(A)
+\end{array}
+$$
+
+Also ist $L_k \cap L_r$ kontextfrei, denn wir haben einen PDA dafür konstruiert.
+</Beweis>
+
+<Box typ="beispiel" titel="Ein Produktautomat">
+Der PDA für $\{a^nb^n \mid n \in \N\}$ mit Endzustand $q_f$ (aus dem Abschnitt [Kellerautomaten](../kellerautomaten/)) wird mit einem DEA für $L((aa)^*b^*)$ kombiniert. Der DEA hat die Zustände $e$ (gerade viele $a$), $o$ (ungerade viele $a$) und $f$ (im $b$-Teil); $e$ und $f$ sind final. Der Produktautomat merkt sich in jedem Zustand beide Komponenten. Er akzeptiert $\{a^nb^n \mid n \in \N\} \cap L((aa)^*b^*) = \{a^{2k}b^{2k} \mid k \in \N\}$. Übergänge, die in eine Sackgasse führen, sind weggelassen.
+
+<Kellerautomat
+  pda={`start: (q0,e)
+keller: Z0
+final: (qf,f)
+layout: (q0,e)@90,330 (q0,o)@90,110 (q1,f)@360,330 (qf,f)@600,330
+(q0,e) a Z0 -> (q0,o) AZ0
+(q0,o) a A -> (q0,e) AA
+(q0,e) a A -> (q0,o) AA
+(q0,e) b A -> (q1,f) eps
+(q1,f) b A -> (q1,f) eps
+(q1,f) eps Z0 -> (qf,f) eps`}
+  wort="aaaabbbb"
+  beschriftung="Produkt aus PDA für aⁿbⁿ und DEA für (aa)*b*"
+/>
+</Box>
+
+Diese Sätze helfen bei der Frage $L \in \L_2$, ohne dass man explizit einen Kellerautomaten oder eine Grammatik konstruieren muss.
+
+<Box typ="beispiel" titel="Nachweis der Kontextfreiheit">
+Die Sprache
+
+$$
+L_{\ne 23} = \{a^nb^n \mid n \in \N,\ n \ne 23\}
+$$
+
+ist kontextfrei. Statt mühsam eine Grammatik zu bauen, nutzen wir den Satz oben. Es sei $L_{23} = \{a^{23}b^{23}\}$. Als endliche Sprache ist $L_{23}$ regulär. Reguläre Sprachen sind unter [Komplement abgeschlossen](../../endliche-automaten/abschlusseigenschaften/), also ist auch $\overline{L_{23}}$ regulär. Wegen
+
+$$
+L_{\ne 23} = L_{ab} \cap \overline{L_{23}}
+$$
+
+ist $L_{\ne 23}$ kontextfrei.
+</Box>
+
+<Box typ="beispiel" titel="Nachweis der Nicht-Kontextfreiheit">
+Die Sprache
+
+$$
+L_{a=b=c} = \{w \in \{a, b, c\}^* \mid \#_a(w) = \#_b(w) = \#_c(w)\}
+$$
+
+ist nicht kontextfrei. Das Pumping-Lemma funktioniert hier auch, ist aber mühsam. Einfacher: Angenommen, $L_{a=b=c}$ wäre kontextfrei. Dann wäre wegen
+
+$$
+L_{a=b=c} \cap L(a^+b^+c^+) = L_{abc}
+$$
+
+auch $L_{abc}$ kontextfrei, denn $L(a^+b^+c^+)$ ist regulär. Nach dem [Pumping-Lemma](../pumping-lemma/) ist $L_{abc}$ aber nicht kontextfrei. Also war die Annahme falsch.
+</Box>
+
+<Wozu titel="Wozu brauche ich das?">
+Die Abschlusseigenschaften sind ein Baukasten für Beweise: Eine komplizierte Sprache zerlegt man in einfache Bausteine, deren Klasse man kennt. Der Durchschnitt mit regulären Sprachen ist dabei das wichtigste Werkzeug, weil man damit „uninteressante“ Wörter herausfiltern kann. In der Praxis taucht dasselbe Prinzip bei Compilern auf: Der Scanner (regulär) und der Parser (kontextfrei) arbeiten zusammen, und Bedingungen, die über beides hinausgehen, wandern in die semantische Analyse.
+</Wozu>

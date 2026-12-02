@@ -1,0 +1,420 @@
+---
+title: Umformung von Grammatiken
+description: Variablensubstitution, nutzlose Symbole, ε-Regeln und nullbare Variablen, Kettenproduktionen. Jede Umformung als Schritt-für-Schritt-Animation.
+sidebar:
+  label: Umformungen
+  order: 3
+---
+
+import Box from '../../../../components/Box.astro';
+import Beweis from '../../../../components/Beweis.astro';
+import Wozu from '../../../../components/Wozu.astro';
+import Einfach from '../../../../components/Einfach.astro';
+import Umformer from '../../../../components/Umformer.astro';
+
+Auch Grammatiken können überflüssige Teile enthalten. Diese lassen sich mit verschiedenen Ansätzen beseitigen:
+
+- Kann aus einer Variablen nie ein Terminalwort abgeleitet werden, trägt sie nichts zur Sprache bei und ist **nutzlos**. Dasselbe gilt für Variablen, die vom Startsymbol $S$ aus gar nicht erreicht werden.
+- Wird in einer Ableitung eine Variable $A$ erst erzeugt, um sie dann mit $A \to \epsilon$ wieder zu löschen, kann man $A$ auch gleich weglassen.
+- Wird eine Variable $A$ erzeugt und danach mit $A \to B$ in eine andere Variable $B$ umgewandelt, hätte man auch gleich $B$ erzeugen können.
+
+Im Folgenden lernst du Umformungen kennen, die solche überflüssigen Teile entfernen. Im [nächsten Abschnitt](../normalformen/) führen sie zu einer **Normalform**, mit der man bei Beweisen und Algorithmen weniger Sonderfälle beachten muss. Die einfachste Umformung ist das Einsetzen von Regeln.
+
+<Box typ="satz" titel="Variablensubstitution">
+Es sei $G = (V, T, R, S)$ eine kontextfreie Grammatik. Die Regelmenge $R$ enthalte eine Regel der Form
+
+$$
+A \to x_1 B x_2
+$$
+
+mit $A \ne B$, und $B \to y_1 \mid y_2 \mid \cdots \mid y_n$ seien alle Regeln mit $B$ auf der linken Seite. Entsteht $R'$ aus $R$, indem man $A \to x_1 B x_2$ entfernt und
+
+$$
+A \to x_1 y_1 x_2 \mid x_1 y_2 x_2 \mid \cdots \mid x_1 y_n x_2
+$$
+
+hinzufügt, so gilt für $G' = (V, T, R', S)$:
+
+$$
+L(G') = L(G)
+$$
+
+<Einfach>
+Wenn $B$ sowieso irgendwann durch eine seiner rechten Seiten ersetzt werden muss, kann man das gleich in die Regel für $A$ hineinschreiben. Das ist wie das Einsetzen einer Definition: Statt „$A$ ist $x_1$, dann ein $B$, dann $x_2$“ schreibt man alle Möglichkeiten für $B$ direkt aus.
+</Einfach>
+</Box>
+
+<Beweis zu>
+Zu zeigen ist, dass alle in $G$ ableitbaren Wörter $w$ auch in $G'$ ableitbar sind und umgekehrt. Es sei $w \in L(G)$, also $S \Rightarrow^*_G w$. Wird in dieser Ableitung die Regel $A \to x_1 B x_2$ verwendet, so gibt es $u_1, u_2 \in (V \cup T)^*$ mit
+
+$$
+S \Rightarrow^*_G u_1 A u_2 \Rightarrow_G u_1 x_1 B x_2 u_2
+$$
+
+und das $B$ wird später mit einer Regel $B \to y_i$ ersetzt. Da die Reihenfolge bei kontextfreien Ableitungen keine Rolle spielt, kann man diesen Schritt direkt danach ausführen: $\ldots \Rightarrow_G u_1 x_1 y_i x_2 u_2$. In $G'$ erreicht man dasselbe in einem Schritt:
+
+$$
+S \Rightarrow^*_{G'} u_1 A u_2 \Rightarrow_{G'} u_1 x_1 y_i x_2 u_2
+$$
+
+Kommt die Regel nicht vor, gilt $S \Rightarrow^*_{G'} w$ trivialerweise. Kommt sie mehrfach vor, wendet man das Argument wiederholt an (Induktion über die Anzahl der Anwendungen). Also ist $w \in L(G')$. Umgekehrt zerlegt man jeden Schritt mit einer neuen Regel $A \to x_1 y_i x_2$ in die beiden Schritte $A \to x_1 B x_2$ und $B \to y_i$ in $G$.
+</Beweis>
+
+<Box typ="beispiel" titel="Variablensubstitution">
+Es sei $G = (\{S, A\}, \{a, b, c\}, R, S)$ mit
+
+$$
+R = \{S \to a \mid aaS \mid abAc,\ A \to abbS \mid b\}
+$$
+
+Wendet man den Satz für die Variable $A$ an, erhält man $G'$ mit
+
+$$
+R' = \{S \to a \mid aaS \mid ababbSc \mid abbc,\ A \to abbS \mid b\}
+$$
+
+und es gilt $L(G) = L(G')$. Das Wort $aaabbc$ entsteht in $G$ durch $S \Rightarrow_G aaS \Rightarrow_G aaabAc \Rightarrow_G aaabbc$, in $G'$ ohne $A$ durch $S \Rightarrow_{G'} aaS \Rightarrow_{G'} aaabbc$.
+
+[In der ToolBox TI ausprobieren](http://toolboxti.hs-osnabrueck.de/formallanguage/grammar/definition/(S,A)(a,b,c)(S--aaS:abAc:a,A--abbS:b)(S))
+</Box>
+
+Im Beispiel sind die Regeln für $A$ noch in der Grammatik. Sie sind aber nutzlos, denn $A$ wird nie mehr erzeugt. Darum geht es als Nächstes.
+
+## Nutzlose Symbole
+
+<Box typ="definition" titel="erreichbar, co-erreichbar, nutzlos">
+Sei $G = (V, T, R, S)$ eine Grammatik. Ein Symbol $x \in V \cup T$ heißt
+
+- **erreichbar** $\gdw$ es gibt $\alpha, \beta \in (V \cup T)^*$ mit $S \Rightarrow^*_G \alpha x \beta$, d. h. $x$ kommt in einem Wort vor, das aus $S$ erzeugt werden kann;
+- **co-erreichbar** (oder **erzeugend**) $\gdw$ es gibt ein $w \in T^*$ mit $x \Rightarrow^*_G w$, d. h. aus $x$ lässt sich eine Folge von Terminalen ableiten;
+- **nutzlos** $\gdw$ $x$ ist nicht erreichbar oder nicht co-erreichbar.
+
+<Einfach>
+Ein Symbol ist nützlich, wenn es an einer echten Ableitung eines Wortes mitwirken kann. Dazu muss man von $S$ aus zu ihm **hinkommen** (erreichbar) und von ihm aus wieder zu einem fertigen Wort **wegkommen** (co-erreichbar). Fehlt eins von beiden, ist es Ballast.
+</Einfach>
+</Box>
+
+Ist eine Variable $A$ nicht nutzlos, heißt sie **nützlich**. Dann gibt es mindestens ein Wort $w \in T^*$ mit $S \Rightarrow^* xAy \Rightarrow^* w$ für $x, y \in (V \cup T)^*$: $A$ kommt in mindestens einer Ableitung eines Terminalwortes vor.
+
+<Box typ="beispiel" titel="Nicht erreichbare Variable">
+Es sei $G_1 = (\{S, A, B\}, \{a, b\}, R, S)$ mit $R = \{S \to A,\ A \to aA \mid \epsilon,\ B \to bA\}$. Die Variable $B$ und damit die Regel $B \to bA$ sind nutzlos, denn $B$ ist nicht erreichbar. Co-erreichbar ist $B$ allerdings, denn aus $B$ lässt sich ein Terminalwort ableiten.
+</Box>
+
+<Box typ="beispiel" titel="Co-erreichbare Variablen">
+Es sei $G_2 = (\{S, A, B, C\}, \{a, b\}, R, S)$ mit
+
+$$
+R = \{S \to aS \mid A \mid C,\ A \to a,\ B \to aa,\ C \to aCb\}
+$$
+
+$A$ und $B$ sind co-erreichbar, denn $A \to a$ und $B \to aa$ liefern direkt Terminalwörter. Wegen $S \Rightarrow A \Rightarrow a$ ist auch $S$ co-erreichbar. $C$ ist nicht co-erreichbar (aus $C$ entsteht immer wieder ein $C$) und damit nutzlos. Die Regeln mit $C$ fallen weg.
+
+$B$ ist nicht erreichbar: Keine Ableitung ab $S$ enthält $B$. Also fallen auch die Regeln mit $B$ weg. Es bleibt $G_2' = (\{S, A\}, \{a, b\}, R', S)$ mit
+
+$$
+R' = \{S \to aS \mid A,\ A \to a\}
+$$
+
+<Umformer grammatik="S -> aS | A | C; A -> a; B -> aa; C -> aCb" modus="nutzlos" editierbar />
+</Box>
+
+<Box typ="satz" titel="Entfernen nutzloser Variablen">
+Ist $G = (V, T, R, S)$ eine kontextfreie Grammatik mit $L(G) \ne \emptyset$, so gibt es eine zu $G$ äquivalente kontextfreie Grammatik $G' = (V', T', R', S')$, in der jedes Symbol $x \in V' \cup T'$ erreichbar und co-erreichbar ist. $G'$ lässt sich effektiv aus $G$ konstruieren.
+
+<Einfach>
+Man kann den Ballast immer automatisch finden und wegwerfen, ohne dass sich die Sprache ändert. Dafür gibt es zwei kleine Sammel-Algorithmen, die so lange Symbole einsammeln, bis nichts Neues mehr dazukommt.
+</Einfach>
+</Box>
+
+<Beweis zu>
+Die Konstruktion läuft in zwei Schritten: erst die co-erreichbaren Variablen bestimmen und die Grammatik darauf beschränken, dann diese Grammatik auf die erreichbaren Symbole beschränken.
+
+**Schritt 1.** Eine Variable ist co-erreichbar, wenn es eine Regel $A \to$ [Kette aus Terminalen] oder $A \to$ [Kette aus Terminalen und co-erreichbaren Variablen] gibt. Die Menge Neu1 der co-erreichbaren Variablen sammelt dieser Algorithmus:
+
+```
+Alt1 := ∅
+Neu1 := { A ∈ V | ∃ w ∈ T*: A → w ∈ R }
+while Alt1 ≠ Neu1 {
+    Alt1 := Neu1
+    Neu1 := Alt1 ∪ { A ∈ V | ∃ α ∈ (T ∪ Alt1)*: A → α ∈ R }
+}
+```
+
+Ist $S$ co-erreichbar, setzt man $G'' = (V'', T'', R'', S'')$ mit $V'' := \text{Neu1}$, $T'' := T$, $R'' := R \cap (V'' \times (V'' \cup T'')^*)$ und $S'' := S$.
+
+**Schritt 2.** Erreichbar sind $S$ und alle Symbole $x$, für die es eine Regel $A \to$ [irgendwas] $x$ [irgendwas] mit einer erreichbaren Variablen $A$ gibt:
+
+```
+Alt2 := ∅
+Neu2 := { S }
+while Alt2 ≠ Neu2 {
+    Alt2 := Neu2
+    Neu2 := Alt2 ∪ { x ∈ V'' ∪ T'' | ∃ A ∈ Alt2, ∃ α, β ∈ (V'' ∪ T'')*: A → αxβ ∈ R'' }
+}
+```
+
+Die Grammatik ohne nutzlose Symbole ist dann $G' = (V', T', R', S')$ mit $V' := \text{Neu2} \cap V''$, $T' := \text{Neu2} \cap T$, $R' := R'' \cap (V' \times (V' \cup T')^*)$ und $S' := S$. Mit dieser Konstruktion gilt $L(G') = L(G)$, und $G'$ enthält keine nutzlosen Symbole.
+</Beweis>
+
+<Box typ="bemerkung" titel="Die Reihenfolge ist wichtig">
+Erst co-erreichbar, dann erreichbar. Umgekehrt kann es schiefgehen: Bei $S \to AB \mid a$, $A \to a$ ist $B$ nicht co-erreichbar. Streicht man zuerst die nicht erreichbaren Symbole, bleibt alles stehen (auch $A$ ist ja erreichbar). Streicht man danach $B$ und damit die Regel $S \to AB$, ist $A$ plötzlich nicht mehr erreichbar, bleibt aber in der Grammatik. In der richtigen Reihenfolge verschwinden $B$ und $A$ beide.
+
+<Umformer grammatik="S -> AB | a; A -> a" modus="nutzlos" titel="Probe: S → AB | a, A → a" />
+</Box>
+
+## Terminale nur noch allein
+
+Mit dem folgenden Satz werden die Regeln einer Grammatik auf eine bestimmte Form gebracht. Das vereinfacht einige Algorithmen auf Grammatiken.
+
+<Box typ="satz" titel="Umformung">
+Für die Sprachklassen $\L_0$ bis $\L_3$ gilt: Zu jeder Grammatik $G$ gibt es eine äquivalente Grammatik $G'$, bei der für alle Regeln $P \to Q \in R'$ gilt:
+
+- $Q \in V^*$ (ohne Beschränkung für $P$) oder
+- $Q \in T$ und $P \in V$.
+
+Für alle Sprachklassen außer $\L_3$ hat $G'$ dabei denselben Typ wie $G$.
+
+<Einfach>
+Terminale stehen danach nur noch ganz allein auf einer rechten Seite, wie in $V_a \to a$. Überall sonst stehen nur Variablen. Man ersetzt einfach jedes Terminal $a$ durch eine neue Variable $V_a$, die nichts anderes kann, als $a$ zu erzeugen.
+</Einfach>
+</Box>
+
+<Beweis zu>
+Für jedes Terminal $t \in T$ erzeugt man eine neue Variable $V_t$. Es sei $V' := V \cup \{V_t \mid t \in T\}$. $R'$ entsteht aus $R$, indem man in jeder Regel $P \to Q$, die noch nicht die Form $Q \in T$, $P \in V$ hat, auf beiden Seiten jedes Terminal $t$ durch $V_t$ ersetzt. Zusätzlich nimmt man für jedes $t \in T$ die Regel $V_t \to t$ auf. Dann gilt $L(G) = L(G')$, und für alle Sprachklassen außer $\L_3$ hat $G'$ denselben Typ wie $G$. In $\L_3$ sind Regeln mit mehreren Variablen auf der rechten Seite nicht erlaubt.
+</Beweis>
+
+<Box typ="beispiel" titel="Umformung der Grammatik für L_abc">
+Für $L_{abc} = \{a^nb^nc^n \mid n \in \N\}$ hatten wir in Kapitel 3 eine beschränkte Grammatik mit diesen Regeln:
+
+$$
+\begin{array}{rcl}
+R_1 & = & S \to abc \\
+R_2 & = & S \to aX_1bc \\
+R_3 & = & X_1b \to bX_1 \\
+R_4 & = & X_1c \to X_2bcc \\
+R_5 & = & bX_2 \to X_2b \\
+R_6 & = & aX_2 \to aa \\
+R_7 & = & aX_2 \to aaX_1
+\end{array}
+$$
+
+Wir ersetzen die Terminale auf beiden Seiten durch neue Variablen $A, B, C$ und leiten diese mit eigenen Regeln zu $a, b, c$ ab:
+
+$$
+\begin{array}{rcl}
+R_1' & = & S \to ABC \\
+R_2' & = & S \to AX_1BC \\
+R_3' & = & X_1B \to BX_1 \\
+R_4' & = & X_1C \to X_2BCC \\
+R_5' & = & BX_2 \to X_2B \\
+R_6' & = & AX_2 \to AA \\
+R_7' & = & AX_2 \to AAX_1 \\
+R_8' & = & A \to a \\
+R_9' & = & B \to b \\
+R_{10}' & = & C \to c
+\end{array}
+$$
+</Box>
+
+## ε-Regeln und nullbare Variablen
+
+<Box typ="definition" titel="ε-Regel, nullbar">
+Eine Regel der Form $P \to \epsilon$ mit einer Variablen $P$ heißt **$\epsilon$-Regel**. Eine Variable $A$ heißt **nullbar**, falls $A \Rightarrow^* \epsilon$ möglich ist.
+
+<Einfach>
+Eine nullbare Variable kann sich in Luft auflösen, entweder direkt mit $A \to \epsilon$ oder auf Umwegen, etwa wenn $A \to BC$ und sowohl $B$ als auch $C$ verschwinden können.
+</Einfach>
+</Box>
+
+<Box typ="satz" titel="Kontextfreie Grammatik ohne nullbare Variablen">
+Zu jeder kontextfreien Grammatik $G$ gibt es eine äquivalente kontextfreie Grammatik $G'$
+
+- ohne $\epsilon$-Regeln und nullbare Variablen, falls $\epsilon \notin L(G)$,
+- mit der einzigen $\epsilon$-Regel $S \to \epsilon$ und der einzigen nullbaren Variablen $S$, falls $\epsilon \in L(G)$ und $S$ das Startsymbol ist.
+
+<Einfach>
+Man kann jede Grammatik so umbauen, dass nichts mehr „verschwindet“. Statt eine Variable erst hinzuschreiben und später zu löschen, gibt es für jede Regel gleich eine Variante ohne diese Variable. Nur wenn das leere Wort selbst zur Sprache gehört, braucht man noch $S \to \epsilon$.
+</Einfach>
+</Box>
+
+<Beweis zu>
+Sei $G = (V, T, R, S)$ kontextfrei. Ohne Beschränkung der Allgemeinheit komme $S$ auf keiner rechten Seite vor (sonst führt man ein neues Startsymbol $S_0$ mit $S_0 \to S$ ein), und die Grammatik habe die Form aus dem Satz „Umformung“, d. h. für jede Regel $P \to Q$ gilt $Q \in V^*$ oder $Q \in T$. Die Konstruktion hat zwei Schritte.
+
+**Schritt 1:** die nullbaren Variablen bestimmen.
+
+```
+Alt := ∅
+Neu := { A ∈ V | A → ε ∈ R }
+while Alt ≠ Neu {
+    Alt := Neu
+    forall (P → Q) ∈ R do {
+        if Q = A1 ⋯ An und Ai ∈ Neu für 1 ≤ i ≤ n und P ∉ Neu then
+            Neu := Neu ∪ { P }
+    }
+}
+```
+
+**Schritt 2:** Mit der Menge der nullbaren Variablen baut man die neue Regelmenge. Die Idee: Jede nullbare Variable wird in allen Vorkommen und in allen Kombinationen auch einmal weggelassen.
+
+```
+R' := R
+forall P → A1 ⋯ An ∈ R mit P, Ai ∈ V do {
+    erzeuge alle Regeln P → α1 ⋯ αn mit
+        αi := ε oder αi := Ai,  falls Ai ⇒* ε
+        αi := Ai,                sonst
+    if α1 ⋯ αn ≠ ε then R' := R' ∪ { P → α1 ⋯ αn }
+}
+Streiche aus R' alle Regeln A → ε mit A ≠ S.
+```
+
+Dann zeigt man
+
+$$
+\forall A \in V\ \forall w \in (V \cup T)^* - \{\epsilon\}: \quad A \Rightarrow^*_G w \gdw A \Rightarrow^*_{G'} w
+$$
+
+und erhält daraus sofort $L(G) = L(G')$, da es insbesondere für $S$ gilt. „⇒“ zeigt man durch Induktion über die Länge der Ableitung in $G$, „⇐“ durch Induktion über die Länge der Ableitung in $G'$.
+</Beweis>
+
+<Box typ="beispiel" titel="Entfernen nullbarer Variablen">
+Gegeben sei die Regelmenge
+
+$$
+\begin{array}{rcl}
+S & \to & ABD \\
+A & \to & ED \mid BB \\
+B & \to & AC \mid \epsilon \\
+C & \to & \epsilon \\
+D & \to & d \\
+E & \to & e
+\end{array}
+$$
+
+Nullbar sind $A$, $B$ und $C$. Ihre Vorkommen werden in allen Regeln in allen Kombinationen weggelassen. Aus $S \to ABD$ werden zum Beispiel $S \to BD$, $S \to AD$ und $S \to D$. Insgesamt:
+
+$$
+\begin{array}{rcl}
+S & \to & ABD \mid BD \mid AD \mid D \\
+A & \to & ED \mid BB \mid B \\
+B & \to & AC \mid A \mid C \\
+D & \to & d \\
+E & \to & e
+\end{array}
+$$
+
+Auch danach gibt es noch Variablen, die auf keiner linken Seite mehr vorkommen (hier $C$), und nutzlose Regeln (hier $B \to AC \mid C$). Die entfernt man anschließend wie oben.
+
+<Umformer grammatik="S -> ABD; A -> ED | BB; B -> AC | eps; C -> eps; D -> d; E -> e" modus="epsilon" editierbar />
+</Box>
+
+<Box typ="lemma" titel="ℒ₂ ⊆ ℒ₁">
+Es gilt $\L_2 \subseteq \L_1$.
+
+<Einfach>
+Jede kontextfreie Sprache ist auch kontextsensitiv. Das war in Kapitel 3 nicht offensichtlich, weil kontextfreie Regeln $A \to \epsilon$ erlauben und kontextsensitive nicht. Mit dem Satz oben kann man diese $\epsilon$-Regeln aber loswerden.
+</Einfach>
+</Box>
+
+<Beweis>
+Für die Regeln einer kontextsensitiven Grammatik gilt: Entweder haben sie die Form $uAv \to u\alpha v$ mit $u, v, \alpha \in (V \cup T)^*$, $A \in V$ und $\abs{\alpha} \ge 1$, oder sie haben die Form $S \to \epsilon$, und $S$ kommt auf keiner rechten Seite vor. Nach dem Satz oben gibt es zu jeder kontextfreien Grammatik $G$ eine äquivalente Grammatik $G'$ ohne $\epsilon$-Regeln (außer $S \to \epsilon$ für $\epsilon \in L(G)$), in der $S$ auf keiner rechten Seite vorkommt. $G'$ ist kontextfrei und kontextsensitiv (mit $u = v = \epsilon$). Also ist die von $G$ erzeugte Sprache kontextsensitiv.
+</Beweis>
+
+## Kettenproduktionen
+
+<Box typ="definition" titel="Kettenproduktion">
+Eine Regel der Form $A \to B$ mit $A, B \in V$ heißt **Kettenproduktion**.
+
+<Einfach>
+Eine Kettenproduktion benennt nur um: Aus $A$ wird $B$, ohne dass etwas Neues entsteht. Solche Umwege kann man abkürzen.
+</Einfach>
+</Box>
+
+<Box typ="satz" titel="Kontextfreie Grammatik ohne Kettenproduktionen">
+Zu jeder kontextfreien Grammatik gibt es eine äquivalente kontextfreie Grammatik ohne Kettenproduktionen.
+
+<Einfach>
+Statt erst $A \to B$ und dann $B \to \alpha$ zu benutzen, gibt man $A$ direkt die Regel $A \to \alpha$. Das macht man für alle Variablen, die $A$ über eine Kette von Umbenennungen erreicht. Danach braucht man die Ketten nicht mehr.
+</Einfach>
+</Box>
+
+<Beweis zu>
+Es sei $G = (V, T, R, S)$ kontextfrei ohne $\epsilon$-Regeln (außer $S \to \epsilon$ für $\epsilon \in L(G)$). Das folgende Verfahren erzeugt eine Regelmenge $R'$ ohne Kettenproduktionen:
+
+```
+R' := R
+forall A ∈ V do
+    forall B ∈ V, B ≠ A do
+        if test(A ⇒* B) then
+            forall Regeln B → α ∈ R, α ∉ V do
+                R' := R' ∪ { A → α }
+Streiche alle Kettenproduktionen aus R'.
+```
+
+Die Routine `test` geht genauso vor wie der Test auf co-erreichbare Variablen:
+
+```
+procedure test(A ⇒* B) {
+    Alt := ∅
+    Neu := { C ∈ V | C → B ∈ R }
+    while Alt ≠ Neu {
+        Alt := Neu
+        Neu := Alt ∪ { C ∈ V | ∃ D ∈ Alt: C → D ∈ R }
+    }
+    if A ∈ Neu then return TRUE else return FALSE
+}
+```
+</Beweis>
+
+<Box typ="beispiel" titel="Kettenproduktionen entfernen">
+Es sei $G = (\{S, A, B\}, \{a, b, c\}, R, S)$ mit
+
+$$
+R = \{S \to Aa \mid B,\ B \to A \mid bb,\ A \to a \mid bc \mid B\}
+$$
+
+Wegen $S \Rightarrow^* A$, $S \Rightarrow^* B$, $A \Rightarrow^* B$ und $B \Rightarrow^* A$ streicht man die Kettenproduktionen und fügt hinzu:
+
+$$
+\{S \to a \mid bc \mid bb,\ A \to bb,\ B \to a \mid bc\}
+$$
+
+Insgesamt ergibt das die äquivalente Regelmenge
+
+$$
+\{S \to Aa \mid a \mid bc \mid bb,\ A \to a \mid bc \mid bb,\ B \to a \mid bc \mid bb\}
+$$
+
+Die Variable $B$ ist durch das Entfernen der Kettenproduktionen nutzlos geworden (nicht mehr erreichbar). Ihre Regeln können entfernt werden.
+
+<Umformer grammatik="S -> Aa | B; B -> A | bb; A -> a | bc | B" modus="ketten" editierbar />
+</Box>
+
+## Alles zusammen
+
+<Box typ="satz" titel="Zusammenfassung" video="qQuwUTWwzZo">
+Zu jeder kontextfreien Grammatik gibt es eine äquivalente kontextfreie Grammatik
+
+- ohne $\epsilon$-Regeln (mit der Ausnahme $S \to \epsilon$, falls $\epsilon$ zur Sprache gehört),
+- ohne nutzlose Symbole,
+- ohne Kettenproduktionen,
+- so dass für jede Regel $P \to Q$ gilt: entweder $Q \in V^*$ oder $Q \in T$.
+
+<Einfach>
+Alle vier Aufräumarbeiten lassen sich hintereinander ausführen. Am Ende steht eine „saubere“ Grammatik ohne Ballast, ohne Verschwinden und ohne Umbenennen. Sie ist der Ausgangspunkt für die Chomsky-Normalform.
+</Einfach>
+</Box>
+
+<Beweis zu>
+Der Beweis reiht die vorherigen Ergebnisse aneinander:
+
+1. Teste, ob $S$ nullbar ist. Falls ja, nimm $S_{neu}$ als neues Startsymbol mit den Regeln $S_{neu} \to S \mid \epsilon$.
+2. Entferne nutzlose Symbole.
+3. Entferne alle $\epsilon$-Regeln außer $S_{neu} \to \epsilon$.
+4. Bringe die Grammatik in die Form des Satzes „Umformung“.
+5. Entferne die Kettenproduktionen.
+6. Entferne noch einmal alle nutzlosen Symbole, denn durch das Entfernen der Kettenproduktionen und $\epsilon$-Regeln können weitere nutzlos geworden sein.
+</Beweis>
+
+<Wozu titel="Wozu brauche ich das?">
+Dieselben Aufräumschritte stecken in jedem Parsergenerator: Werkzeuge wie ANTLR oder bison warnen vor nutzlosen Regeln und unerreichbaren Symbolen, weil sie fast immer auf einen Tippfehler in der Grammatik hinweisen. Und die Fixpunkt-Iteration „Alt/Neu, bis sich nichts mehr ändert“ ist ein Muster, das dir in der Informatik ständig begegnet: bei der Datenflussanalyse im Compiler, bei Erreichbarkeit in Graphen oder bei der Berechnung der FIRST- und FOLLOW-Mengen für Parser.
+</Wozu>

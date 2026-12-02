@@ -1,0 +1,263 @@
+---
+title: Ableitungen in Baumform
+description: Ableitungsbaum, Front, Links- und Rechtsableitung, Mehrdeutigkeit und inhärent mehrdeutige Sprachen. Mit einem Ableitungsbaum zum Mitbauen.
+sidebar:
+  label: Ableitungsbäume
+  order: 2
+---
+
+import Box from '../../../../components/Box.astro';
+import Beweis from '../../../../components/Beweis.astro';
+import Wozu from '../../../../components/Wozu.astro';
+import Einfach from '../../../../components/Einfach.astro';
+import YouTube from '../../../../components/YouTube.astro';
+import BaumBild from '../../../../components/BaumBild.astro';
+import Ableitungsbaum from '../../../../components/Ableitungsbaum.astro';
+
+Eine Ableitung (siehe [Grammatiken](../../formale-sprachen/grammatiken/)) einer kontextfreien Grammatik lässt sich als **Ableitungsbaum** darstellen. Er zeigt anschaulich, wie ein Wort ausgehend vom Startsymbol entsteht. Da kontextfreie Grammatiken links immer genau eine Variable haben, wird in jedem Ableitungsschritt genau eine Variable durch eine Symbolfolge ersetzt. Diese Variable bekommt im Baum die Symbole der rechten Seite als Kinder.
+
+Ist das momentan abgeleitete Wort zum Beispiel $AaBBcC$ und gibt es die Regel $B \to Cb$, so sieht die Anwendung dieser Regel (auf das erste $B$) im Baum so aus:
+
+<BaumBild baum="W[ A a B[ C b ] B c C ]" beschriftung="Regelanwendung B → Cb (W steht hier nur als Klammer um die Satzform AaBBcC)" />
+
+Gibt es zusätzlich die Regeln $A \to aa$ und $C \to cc$, kann man die Ableitung fortsetzen:
+
+<BaumBild baum="W[ A[ a a ] a B[ C[ c c ] b ] B c C ]" beschriftung="Regelanwendungen A → aa und C → cc" />
+
+In dieser Darstellung sieht man nicht mehr, in welcher **Reihenfolge** die Schritte ausgeführt wurden. Das ist meistens auch nicht wichtig. So entsteht eine Baumstruktur mit dem Startsymbol als Wurzel und den Terminalen des abgeleiteten Wortes als Blättern.
+
+<Box typ="definition" titel="Ableitungsbaum" video="TvuNZwICsaY">
+Sei $G = (V, T, R, S)$ eine kontextfreie Grammatik. Ein **Ableitungsbaum** (auch: Parse Tree, Syntaxbaum) zu $G$ ist ein angeordneter, knotenmarkierter Baum $B = (W, E, v_0)$, für den gilt:
+
+1. Jeder Knoten $v \in W$ ist mit einem Symbol aus $V \cup T \cup \{\epsilon\}$ markiert.
+2. Die Wurzel $v_0$ ist mit der Startvariablen $S$ markiert.
+3. Jeder innere Knoten ist mit einer Variablen aus $V$ markiert.
+4. Jedes Blatt ist mit einem Symbol aus $T \cup \{\epsilon\}$ markiert.
+5. Ist $v \in W$ ein innerer Knoten mit den Nachfolgern $v_1, \ldots, v_k$ in dieser Anordnung, ist $A$ die Markierung von $v$ und $A_i$ die Markierung von $v_i$, so ist $A \to A_1 \ldots A_k \in R$.
+6. Ein mit $\epsilon$ markiertes Blatt hat keine Geschwister (sonst entspräche das einer Regel wie $A \to ab\epsilon Bcd$).
+
+<Einfach>
+Ein Ableitungsbaum ist ein Stammbaum des Wortes: Oben steht das Startsymbol, jede Variable hat als Kinder genau die rechte Seite einer Regel, und unten an den Blättern stehen die Buchstaben des fertigen Wortes. Ein $\epsilon$-Blatt steht immer allein, denn es bedeutet „diese Variable verschwindet“.
+</Einfach>
+</Box>
+
+Diese Darstellung hat sich als sehr nützlich erwiesen. Der Ableitungsbaum zeigt genau, wie die Symbole eines Wortes zu Teilwörtern gruppiert werden, die jeweils aus einer Variablen abgeleitet werden. In einem Compiler ist der Ableitungsbaum die bevorzugte Datenstruktur für Quelltexte. Die Übersetzung in ausführbaren Code lässt sich dann leicht mit rekursiven Funktionsaufrufen erledigen.
+
+<Box typ="beispiel" titel="Ableitungsbaum für arithmetische Ausdrücke" video="JjNVo7FrFdQ">
+Es sei $G = (\{S\}, \{*, +, (, ), a\}, P, S)$ mit $P = \{S \to S+S \mid S*S \mid (S) \mid a\}$. $G$ ist kontextfrei und erzeugt alle verschachtelten Klammerausdrücke, die man mit den Operatoren $+$ und $*$ und dem Zeichen $a$ bilden kann. Eine Ableitung für das Wort $a+(a+a)*a$:
+
+$$
+\begin{array}{ccl}
+S & \Rightarrow & S + S \\
+  & \Rightarrow & S + S*S \\
+  & \Rightarrow & S + (S)*S \\
+  & \Rightarrow & S + (S+S)*S \\
+  & \Rightarrow & a + (S+S)*S \\
+  & \Rightarrow & a + (a+S)*S \\
+  & \Rightarrow & a + (a+a)*S \\
+  & \Rightarrow & a + (a+a)*a
+\end{array}
+$$
+
+<BaumBild baum="S[ S[a] + S[ S[ ( S[ S[a] + S[a] ] ) ] * S[a] ] ]" beschriftung="Ableitungsbaum für a+(a+a)*a" />
+
+[In der ToolBox TI ausprobieren](http://toolboxti.hs-osnabrueck.de/formallanguage/grammar/definition/(S)(*,+,(,),a)(S--S*S:S+S:(S):a)(S))
+</Box>
+
+Am Baum allein erkennt man nicht, in welcher Reihenfolge abgeleitet wurde:
+
+<Box typ="beispiel" titel="Zwei Ableitungen, ein Baum" video="OLDf7IZwMDQ">
+Es sei $G = (V, T, R, S)$ mit den Regeln $S \to A$, $A \to AbC$, $A \to a$, $C \to c$. Die beiden Ableitungen
+
+1. $S \Rightarrow A \Rightarrow AbC \Rightarrow abC \Rightarrow abc$
+2. $S \Rightarrow A \Rightarrow AbC \Rightarrow Abc \Rightarrow abc$
+
+haben denselben Ableitungsbaum:
+
+<BaumBild baum="S[ A[ A[a] b C[c] ] ]" />
+
+[In der ToolBox TI ausprobieren](http://toolboxti.hs-osnabrueck.de/formallanguage/grammar/definition/(S,A,C)(a,b,c)(S--A,A--AbC,A--a,C--c)(S))
+</Box>
+
+Um eine Ableitung mit einem Ableitungsbaum zu verbinden, muss man noch festlegen, wie man das **Ergebnis** eines Baumes abliest. Das Wort $w$ einer Ableitung $S \Rightarrow^* w$ liest man ab, indem man die Blätter von links nach rechts durchgeht. Das funktioniert nur, weil Ableitungsbäume angeordnet sind.
+
+<Box typ="definition" titel="Ordnung im Ableitungsbaum und Front" video="kGtpHQ9w8pE">
+Es sei $B = (W, E, v_0)$ ein Ableitungsbaum.
+
+- Für zwei Blätter $b_1, b_2 \in W$ gilt $b_1 < b_2$ genau dann, wenn
+  - $b_1$ und $b_2$ Geschwister sind und $b_1$ links von $b_2$ liegt, oder
+  - es $v, v_1, v_2 \in W$ gibt mit $v \to v_1, v \to v_2 \in E$, $v_1 < v_2$ und $v_i$ ist Vorfahre von $b_i$ für $i = 1, 2$, oder
+  - es $v, v_1 \in W$ gibt mit $v \to v_1, v \to b_2 \in E$, $v_1 < b_2$ und $v_1$ ist Vorfahre von $b_1$, oder
+  - es $v, v_2 \in W$ gibt mit $v \to b_1, v \to v_2 \in E$, $b_1 < v_2$ und $v_2$ ist Vorfahre von $b_2$.
+- Es sei $\{b_1, \ldots, b_k\}$ die Menge aller Blätter in $B$ mit $b_1 < \cdots < b_k$ und $A_i$ die Markierung von $b_i$. Das Wort $A_1 \ldots A_k$ heißt die **Front** von $B$.
+- Ein **$A$-Baum** in $B$ ist ein Unterbaum von $B$, dessen Wurzel mit $A$ markiert ist.
+
+<Einfach>
+Die vier Fälle sagen nur: Ein Blatt liegt „links“ von einem anderen, wenn es im Baum weiter links hängt, egal wie tief. Die **Front** ist das, was man liest, wenn man die Blätter von links nach rechts aufsammelt. Das ist genau das abgeleitete Wort.
+</Einfach>
+</Box>
+
+<Box typ="beispiel" titel="Front im Ableitungsbaum">
+Die Front des Ableitungsbaums für arithmetische Ausdrücke oben lautet $a+(a+a)*a$. Man liest die Blätter einfach von links nach rechts, ohne auf ihre Ebene zu achten.
+</Box>
+
+<Box typ="satz" titel="Front im Ableitungsbaum">
+Sei $G = (V, T, R, S)$ eine kontextfreie Grammatik. Dann gilt für jedes Wort $w \in T^*$:
+
+$$
+(S \Rightarrow^* w) \gdw \text{Es gibt einen Ableitungsbaum in } G \text{ mit Front } w
+$$
+
+<Einfach>
+Ableitungen und Ableitungsbäume sind zwei Darstellungen derselben Sache: Zu jeder Ableitung kann man einen Baum zeichnen, und aus jedem Baum kann man eine Ableitung ablesen. Ob man lieber mit Ketten $S \Rightarrow \ldots$ oder mit Bäumen arbeitet, ist Geschmackssache.
+</Einfach>
+</Box>
+
+<Beweis zu>
+Wir zeigen etwas allgemeiner: Zu einer Variablen $A$ und einem Wort $w \in (V \cup T)^*$ gilt
+
+$$
+(A \Rightarrow^*_G w) \gdw \text{Es gibt einen } A\text{-Baum mit Front } w
+$$
+
+**„⇒“:** Induktion über die Anzahl der Ableitungsschritte. Ist $w$ in einem Schritt aus $A$ ableitbar, so gibt es eine Regel $A \to w$, und der Baum mit Wurzel $A$ und den Symbolen von $w$ als Kindern ist nach Definition ein Ableitungsbaum. Induktionsannahme: Für jedes in $n$ Schritten aus $A$ erzeugte Wort gibt es einen passenden $A$-Baum. Sei nun $w$ in $n+1$ Schritten erzeugt, also $A \Rightarrow^*_G xXy$ in $n$ Schritten mit $x, y \in (V \cup T)^*$, $X \in V$, und $xXy \Rightarrow x a_1 a_2 \cdots a_m y = w$ mit $a_i \in V \cup T$. Nach Induktionsvoraussetzung gibt es einen $A$-Baum mit Front $xXy$. Da es die Regel $X \to a_1 \cdots a_m$ geben muss, hängt man an das Blatt $X$ die Kinder $a_1, \ldots, a_m$ und erhält einen Baum mit Front $w$.
+
+**„⇐“:** Induktion über die Höhe des Baumes. Für $A$-Bäume der Höhe $1$ mit Front $w$ gibt es nach Definition eine Regel $A \to w$. Hat ein $A$-Baum mit Front $w$ die Höhe $n+1$, so entsteht er aus einem $A$-Baum mit Front $xXy$, an dessen Blatt $X$ die Kinder $a_1 \cdots a_m$ hängen. Nach Induktionsvoraussetzung gibt es eine Ableitung $A \Rightarrow^*_G xXy$, und $X \to a_1 \cdots a_m$ ist eine Regel in $G$. Insgesamt ist $A \Rightarrow^*_G xXy \Rightarrow x a_1 \cdots a_m y = w$.
+
+Also ist jedes Wort aus $L(G)$ die Front eines Ableitungsbaums in $G$, und die Front jedes Ableitungsbaums liegt in $L(G)$.
+</Beweis>
+
+## Mehrere Bäume für ein Wort
+
+In einer kontextfreien Grammatik kann es für ein Wort mehrere verschiedene Ableitungsbäume geben. Das Wort $a+a*a$ hat in der Grammatik für arithmetische Ausdrücke diese beiden:
+
+<YouTube id="s8HtSV1DeEw" title="Alternative Ableitungsbäume" />
+
+<div class="ti-figure-row">
+<BaumBild baum="S[ S[a] + S[ S[a] * S[a] ] ]" beschriftung="Erster Baum: a + (a*a)" />
+<BaumBild baum="S[ S[ S[a] + S[a] ] * S[a] ]" beschriftung="Zweiter Baum: (a+a) * a" />
+</div>
+
+Ein Parser prüft die syntaktische Korrektheit eines Programms, indem er im Prinzip einen Ableitungsbaum für die Eingabe konstruiert. Das sollte eindeutig gehen, was hier nicht möglich ist. Im ersten Baum werden der zweite und dritte Ausdruck multipliziert und das Ergebnis zum ersten addiert. Im zweiten Baum werden zuerst die ersten beiden addiert und das Ergebnis mit dem dritten multipliziert. Ein Parser auf Basis dieser Grammatik kann also nicht entscheiden, ob zuerst multipliziert oder addiert werden soll. Dieses Problem heißt **Mehrdeutigkeit**.
+
+Probiere es selbst: Baue beide Bäume, oder lass dir die beiden verschiedenen Linksableitungen zeigen.
+
+<Ableitungsbaum grammatik="S -> S+S | S*S | (S) | a" wort="a+a*a" />
+
+<YouTube id="sefpgnHe07I" title="Alternative Ableitungen" />
+
+<Box typ="beispiel" titel="Alternative Ableitungen">
+Es sei $G = (\{S\}, \{a, b\}, \{S \to SS \mid a \mid b\}, S)$. Die Ableitung
+
+$$
+S \Rightarrow SS \Rightarrow SSS \Rightarrow aSS \Rightarrow abS \Rightarrow aba
+$$
+
+passt zu zwei verschiedenen Ableitungsbäumen:
+
+<div class="ti-figure-row">
+<BaumBild baum="S[ S[ S[a] S[b] ] S[a] ]" beschriftung="linksverzweigt" />
+<BaumBild baum="S[ S[a] S[ S[b] S[a] ] ]" beschriftung="rechtsverzweigt" />
+</div>
+
+[In der ToolBox TI ausprobieren](http://toolboxti.hs-osnabrueck.de/formallanguage/grammar/definition/(S)(a,b)(S--SS:a:b)(S))
+</Box>
+
+An der Ableitung sieht man nicht, welches der beiden $S$ im Schritt $SS \Rightarrow SSS$ ersetzt wurde. Um das zu beheben, legt man die Reihenfolge fest: Man ersetzt immer die am weitesten **links** stehende Variable oder immer die am weitesten **rechts** stehende.
+
+<Box typ="definition" titel="Links- und Rechtsableitung" video="vJ9Casfe9bg">
+- Eine Ableitung $w_1 \Rightarrow w_2 \Rightarrow \cdots \Rightarrow w_n$ heißt **Linksableitung**, falls $w_{i+1}$ für alle $i < n$ durch Ersetzen der am weitesten links stehenden Variablen in $w_i$ entsteht.
+- Eine Ableitung $w_1 \Rightarrow w_2 \Rightarrow \cdots \Rightarrow w_n$ heißt **Rechtsableitung**, falls $w_{i+1}$ für alle $i < n$ durch Ersetzen der am weitesten rechts stehenden Variablen in $w_i$ entsteht.
+
+<Einfach>
+Eine feste Spielregel für die Reihenfolge: Bei der Linksableitung arbeitet man immer an der vordersten Variablen, wie beim Lesen von links nach rechts. Dann gehört zu jedem Baum genau eine Ableitung, und man kann Bäume durch Ableitungen eindeutig beschreiben.
+</Einfach>
+</Box>
+
+Jede Linksableitung wird durch genau einen Ableitungsbaum dargestellt, und zu jedem Ableitungsbaum gehört genau eine Linksableitung. Für Rechtsableitungen gilt das ebenso.
+
+<Box typ="beispiel" titel="Unterschiedliche Linksableitungen">
+In der Grammatik $G = (\{S\}, \{a, b\}, \{S \to SS \mid a \mid b\}, S)$ hat das Wort $aba$ zwei verschiedene Linksableitungen. Der Index am Pfeil gibt die Nummer der verwendeten Regel an ($1$: $S \to SS$, $2$: $S \to a$, $3$: $S \to b$):
+
+$$
+S \Rightarrow_1 SS \Rightarrow_1 SSS \Rightarrow_2 aSS \Rightarrow_3 abS \Rightarrow_2 aba
+$$
+
+mit dem linksverzweigten Baum und
+
+$$
+S \Rightarrow_1 SS \Rightarrow_2 aS \Rightarrow_1 aSS \Rightarrow_3 abS \Rightarrow_2 aba
+$$
+
+mit dem rechtsverzweigten Baum.
+
+<Ableitungsbaum grammatik="S -> SS | a | b" wort="aba" titel="Selbst ausprobieren: zwei Linksableitungen für aba" />
+</Box>
+
+Eine Grammatik, die für ein Wort verschiedene Linksableitungen zulässt, heißt **mehrdeutig**.
+
+<Box typ="definition" titel="Mehrdeutigkeit" video="9GnJD6Y01sE">
+- Eine kontextfreie Grammatik $G$ heißt **mehrdeutig** genau dann, wenn es ein Wort $w \in L(G)$ gibt, zu dem $G$ zwei verschiedene Linksableitungen besitzt.
+- Eine Sprache $L \in \L_2$ heißt **inhärent mehrdeutig** genau dann, wenn alle kontextfreien Grammatiken für $L$ mehrdeutig sind.
+
+<Einfach>
+Mehrdeutig heißt: Es gibt ein Wort mit zwei verschiedenen Bäumen, also zwei verschiedenen „Lesarten“. Das ist eine Eigenschaft der **Grammatik** und lässt sich oft durch eine bessere Grammatik beheben. Inhärent mehrdeutig ist eine **Sprache** erst dann, wenn wirklich jede Grammatik für sie mehrdeutig ist.
+</Einfach>
+</Box>
+
+Mehrdeutigkeit ist unerwünscht. Für Programmiersprachen ist eine mehrdeutige Grammatik ungeeignet, weil ein Compiler dann nicht sicher entscheiden kann, welchen Code er erzeugen soll. Um zu zeigen, dass eine Sprache eindeutig ist, genügt eine eindeutige Grammatik. Inhärente Mehrdeutigkeit ist dagegen schwer zu zeigen, denn man muss zeigen, dass **alle** Grammatiken für die Sprache mehrdeutig sind.
+
+<Box typ="beispiel" titel="Eine eindeutige Grammatik">
+Die Grammatik $G = (\{S\}, \{a, b\}, \{S \to SS \mid a \mid b\}, S)$ ist mehrdeutig, denn $aba$ hat zwei verschiedene Ableitungsbäume (siehe oben).
+
+Die Grammatik $G' = (\{S\}, \{a, b\}, \{S \to aS \mid bS \mid a \mid b\}, S)$ erzeugt dieselbe Sprache und ist eindeutig. Alle Ableitungsbäume in $G'$ haben die Form eines Kamms:
+
+<BaumBild baum="S[ x_1 S[ x_2 S[ … S[ x_n ] ] ] ]" beschriftung="Jeder Ableitungsbaum in G′ ist ein Kamm" />
+
+Für jedes Wort $x = x_1 x_2 \ldots x_n \in L(G')$ gibt es also nur einen Ableitungsbaum. Die Sprache $L = L(G) = L(G') = \{a, b\}^+$ ist eindeutig.
+
+[In der ToolBox TI ausprobieren](http://toolboxti.hs-osnabrueck.de/formallanguage/grammar/definition/(S)(a,b)(S--aS:bS:a:b)(S))
+</Box>
+
+<Box typ="beispiel" titel="Eine inhärent mehrdeutige Sprache">
+Die Sprache
+
+$$
+L = \{a^i b^j c^k \mid i, j, k \ge 1,\ i = j \text{ oder } j = k\}
+$$
+
+ist inhärent mehrdeutig. Eine Grammatik für $L$:
+
+$$
+\begin{array}{rcl}
+S & \to & XC \mid AY \\
+X & \to & aXb \mid ab \\
+C & \to & cC \mid c \\
+Y & \to & bYc \mid bc \\
+A & \to & aA \mid a
+\end{array}
+$$
+
+Man kann zeigen, dass jede kontextfreie Grammatik für diese Sprache mehrdeutig ist (Beweis zum Beispiel bei Wegener). Die Argumentation nutzt, dass alle Wörter der Form $a^nb^nc^n$ zwei verschiedene Ableitungsbäume haben: einmal über „$i = j$“ und einmal über „$j = k$“. In der angegebenen Grammatik hat zum Beispiel $aabbcc$ diese beiden Bäume:
+
+<div class="ti-figure-row">
+<BaumBild baum="S[ X[ a X[ a b ] b ] C[ c C[c] ] ]" beschriftung="über S → XC (i = j)" />
+<BaumBild baum="S[ A[ a A[a] ] Y[ b Y[ b c ] c ] ]" beschriftung="über S → AY (j = k)" />
+</div>
+
+[In der ToolBox TI ausprobieren](http://toolboxti.hs-osnabrueck.de/formallanguage/grammar/definition/(S,A,C,X,Y)(a,b,c)(S--XC:AY,A--aA:a,C--cC:c,X--aXb:ab,Y--bYc:bc)(S))
+</Box>
+
+<Box typ="bemerkung" titel="Ableitungsbäume für reguläre Sprachen">
+Auch für rechtslineare Grammatiken (ohne $\epsilon$-Regeln) kann man Ableitungsbäume zeichnen. Jede Regel hat die Form $A \to aB$ oder $A \to a$, der Baum ist also immer ein **Kamm**: Jeder innere Knoten hat links ein Terminal und rechts höchstens eine Variable.
+
+<BaumBild baum="A_0[ a_0 A_1[ a_1 A_2[ … A_n[ a_n ] ] ] ]" beschriftung="Ableitungsbaum einer rechtslinearen Grammatik" />
+
+<Einfach>
+Bei regulären Grammatiken wächst der Baum nur nach rechts unten, wie eine Treppe. Erst kontextfreie Grammatiken erlauben echte Verzweigungen, und genau darin steckt ihre zusätzliche Ausdruckskraft.
+</Einfach>
+</Box>
+
+<Wozu titel="Wozu brauche ich das?">
+In jedem Compiler entsteht aus dem Quelltext ein Syntaxbaum, und alle weiteren Schritte (Typprüfung, Optimierung, Codeerzeugung) arbeiten darauf. Mehrdeutigkeit ist dabei ein echtes Praxisproblem: Das berühmte **„dangling else“** (zu welchem `if` gehört das `else` in `if a then if b then x else y`?) ist genau eine mehrdeutige Grammatik. Programmiersprachen lösen es mit einer Zusatzregel oder mit einer umgebauten, eindeutigen Grammatik, genau wie bei Punkt-vor-Strich in arithmetischen Ausdrücken.
+</Wozu>

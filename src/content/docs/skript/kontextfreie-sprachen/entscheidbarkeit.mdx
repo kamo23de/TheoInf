@@ -1,0 +1,266 @@
+---
+title: Entscheidungsprobleme für ℒ₂
+description: Das Wortproblem für kontextfreie Sprachen löst der CYK-Algorithmus mit dynamischer Programmierung. Leerheit und Endlichkeit sind ebenfalls entscheidbar.
+sidebar:
+  label: Entscheidungsprobleme
+  order: 9
+---
+
+import Box from '../../../../components/Box.astro';
+import Beweis from '../../../../components/Beweis.astro';
+import Wozu from '../../../../components/Wozu.astro';
+import Einfach from '../../../../components/Einfach.astro';
+import YouTube from '../../../../components/YouTube.astro';
+import Cyk from '../../../../components/Cyk.astro';
+import Endlichkeit from '../../../../components/Endlichkeit.astro';
+
+Wie schon für die Sprachklasse $\L_3$ fragen wir, welche Fragen über kontextfreie Sprachen sich algorithmisch beantworten lassen. Die wichtigste ist das **Wortproblem**: Liegt ein gegebenes Wort $w$ in der Sprache $L$?
+
+Bei $\L_3$ war das einfach: Man lässt einen deterministischen endlichen Automaten laufen und schaut, ob er akzeptiert. Für $\L_2$ gibt es zwar ebenfalls ein Automatenmodell, den [Kellerautomaten](../kellerautomaten/). Er ist aber **nichtdeterministisch**: Ein Wort wird akzeptiert, wenn es **irgendeine** akzeptierende Rechnung gibt, auch wenn viele andere Rechnungen scheitern. Wer den Automaten einfach laufen lässt und dabei rät, erfährt bei einer gescheiterten Rechnung also nichts. Man müsste alle Rechnungen durchprobieren, und ein deterministisches Gegenstück, das für alle kontextfreien Sprachen reicht, gibt es nicht. Für das Wortproblem nimmt man deshalb einen anderen Weg und arbeitet direkt mit der Grammatik.
+
+## Wortproblem
+
+<Box typ="satz" titel="Wortproblem für ℒ₂">
+Das Wortproblem für kontextfreie Sprachen ist entscheidbar: Zu einer kontextfreien Grammatik $G$ und einem Wort $w$ lässt sich algorithmisch feststellen, ob $w \in L(G)$ gilt. Mit den Mitteln der **dynamischen Programmierung** geht das sogar effizient.
+
+<Einfach>
+Es gibt ein festes Rechenverfahren, das für jede kontextfreie Grammatik und jedes Wort nach endlich vielen Schritten sicher „ja“ oder „nein“ sagt. Man muss also nicht raten und nicht hoffen.
+</Einfach>
+</Box>
+
+Ein Algorithmus dafür ist der **CYK-Algorithmus**, benannt nach John Cocke, Daniel Younger und Tadao Kasami. Er setzt voraus, dass die Grammatik in [Chomsky-Normalform](../normalformen/) vorliegt. Das ist keine Einschränkung, denn jede kontextfreie Grammatik lässt sich in diese Form bringen.
+
+<YouTube id="PbH9xVtyK84" title="CYK-Algorithmus" />
+
+### Die Idee
+
+Der Algorithmus beruht auf zwei Beobachtungen:
+
+- **Wörter der Länge 1:** Ist $w = a$ ein einzelnes Zeichen, so muss es mit einer Regel $S \to a$ erzeugt worden sein. Ob es diese Regel gibt, sieht man sofort.
+- **Längere Wörter:** Ist $w = a_1 \ldots a_n$ mit $n > 1$, so kann $w$ in Chomsky-Normalform aus einer Variablen $A$ nur über eine Regel $A \to BC$ entstanden sein. Ein vorderer Teil des Wortes stammt dann aus $B$, der Rest aus $C$. Es gibt also ein $k$ mit $1 \le k \le n-1$, sodass $B \Rightarrow^* a_1 \ldots a_k$ und $C \Rightarrow^* a_{k+1} \ldots a_n$.
+
+<figure class="ti-figure">
+<svg viewBox="0 0 360 190" width="360" role="img" aria-label="Ableitungsbaum: A verzweigt in B und C; aus B entsteht a1 bis ak, aus C entsteht ak+1 bis an" style="max-width:100%;height:auto">
+  <g fill="none" stroke="currentColor" stroke-width="1.3">
+    <line x1="180" y1="32" x2="110" y2="78" />
+    <line x1="180" y1="32" x2="250" y2="78" />
+    <path d="M110 96 L30 160 L190 160 Z" />
+    <path d="M250 96 L190 160 L330 160 Z" />
+  </g>
+  <g fill="currentColor" font-size="16" text-anchor="middle" font-style="italic">
+    <text x="180" y="26">A</text>
+    <text x="110" y="92">B</text>
+    <text x="250" y="92">C</text>
+  </g>
+  <g fill="currentColor" font-size="14" text-anchor="middle">
+    <text x="110" y="180"><tspan font-style="italic">a</tspan><tspan font-size="10" dy="3">1</tspan><tspan dy="-3"> … </tspan><tspan font-style="italic">a</tspan><tspan font-size="10" dy="3" font-style="italic">k</tspan></text>
+    <text x="260" y="180"><tspan font-style="italic">a</tspan><tspan font-size="10" dy="3" font-style="italic">k</tspan><tspan font-size="10">+1</tspan><tspan dy="-3"> … </tspan><tspan font-style="italic">a</tspan><tspan font-size="10" dy="3" font-style="italic">n</tspan></text>
+  </g>
+</svg>
+<figcaption>Aus A → BC: B erzeugt den Anfang, C den Rest des Wortes</figcaption>
+</figure>
+
+Daraus ergibt sich sofort ein **rekursiver** Algorithmus: Man probiert für alle Regeln $S \to XY$ und alle möglichen Trennstellen $w = uv$ aus, ob $X \Rightarrow^* u$ und $Y \Rightarrow^* v$ gilt, und prüft das wieder auf dieselbe Weise.
+
+```text
+ableitbar(w)                // prüft, ob w ∈ L(G)
+    return abl(S, w)
+
+abl(X, a1 … an)            // prüft, ob X ⇒* a1 … an
+    if n = 1 then
+        return (X → a1 ∈ R)
+    for k := 1 to n − 1
+        for alle Regeln X → AB ∈ R
+            if abl(A, a1 … ak) und abl(B, ak+1 … an) then
+                return true
+    return false
+```
+
+Dieser Ansatz ist korrekt, aber langsam: Dieselben Teilfragen „Lässt sich dieses Teilwort aus jener Variablen ableiten?“ werden immer wieder neu berechnet. Der CYK-Algorithmus speichert die Antworten deshalb in einer Tabelle und rechnet jede nur einmal aus.
+
+### Die Tabelle
+
+Für ein Wort $w = a_1 \ldots a_n$ baut der Algorithmus ein Feld $N$ der Größe $n \times n$ auf. Am Ende enthält $N_{i,j}$ alle Variablen, aus denen sich das Teilwort ableiten lässt, das **bei Position $i$ beginnt und $j$ Zeichen lang** ist, also $a_i \ldots a_{i+j-1}$. Zwei Dinge sind sofort klar:
+
+- Für $i + j > n + 1$ würde das Teilwort über das Wortende hinausragen. Diese Felder bleiben leer, es wird also nur gut die Hälfte der Tabelle gebraucht. Deshalb zeichnet man sie als Dreieck.
+- $w$ ist ableitbar genau dann, wenn das Startsymbol $S$ im Feld $N_{1,n}$ liegt, das für das ganze Wort steht.
+
+Gefüllt wird zeilenweise, von kurzen zu langen Teilwörtern. In Zeile $j = 1$ stehen die Variablen $A$ mit einer Regel $A \to a_i$. Für ein Feld $N_{i,j}$ mit $j > 1$ probiert man alle Trennstellen $k = 1, \ldots, j-1$ durch und nimmt jede Variable $A$ auf, für die es eine Regel $A \to BC$ gibt mit
+
+- $B \in N_{i,k}$ (der vordere Teil der Länge $k$) und
+- $C \in N_{i+k,\,j-k}$ (der hintere Teil der Länge $j-k$).
+
+Damit ist das Problem für Teilwörter der Länge $j$ auf Teilwörter der Längen $k$ und $j - k$ zurückgeführt, die schon in der Tabelle stehen. Genau das ist **dynamische Programmierung**.
+
+<Box typ="algorithmus" titel="CYK-Algorithmus">
+**Eingabe:** kontextfreie Grammatik $G = (V, T, R, S)$ in Chomsky-Normalform, Wort $w = a_1 \ldots a_n$
+**Ausgabe:** true, wenn $w \in L(G)$, sonst false
+
+```text
+boolean cyk(G, w) {
+    for (i = 1; i ≤ n; i++)
+        N[i,1] = { A | A → a_i ∈ R }
+
+    for (j = 2; j ≤ n; j++)
+        for (i = 1; i ≤ n + 1 − j; i++) {
+            N[i,j] = ∅
+            for (k = 1; k < j; k++)
+                N[i,j] = N[i,j] ∪ { A | A → BC ∈ R, B ∈ N[i,k], C ∈ N[i+k, j−k] }
+        }
+
+    return S ∈ N[1,n]
+}
+```
+
+Anfangs sind alle Felder leer. Sie werden dann entsprechend den Schleifen von oben nach unten (Zeile $j$) und innerhalb einer Zeile von links nach rechts (Spalte $i$) gefüllt. Bei $n$ Zeichen sind das drei geschachtelte Schleifen, die Laufzeit ist also $\mathcal{O}(n^3 \cdot \abs{R})$.
+
+<Einfach>
+Man schreibt das Wort hin und notiert unter jedem Buchstaben, aus welchen Variablen er entstehen kann. Dann geht man zu Zweierstücken, Dreierstücken und so weiter: Ein Stück lässt sich aus $A$ ableiten, wenn man es irgendwo in zwei kürzere Stücke zerschneiden kann, die schon in der Tabelle stehen, und es eine Regel $A \to BC$ gibt, die genau diese beiden zusammenklebt. Ganz unten steht dann das ganze Wort. Ist dort $S$ dabei, gehört das Wort zur Sprache.
+</Einfach>
+</Box>
+
+### Beispiel
+
+Es sei $G = (\{S, A, B, C\}, \{a, b\}, R, S)$ mit
+
+$$
+\begin{aligned}
+S &\to AB \mid BC \\
+A &\to BA \mid a \\
+B &\to CC \mid b \\
+C &\to AB \mid a
+\end{aligned}
+$$
+
+Wir prüfen das Wort $w = abaab$. Geh die Tabelle Zelle für Zelle durch. Bei jeder Zelle siehst du, welche Paare von Feldern zusammengesetzt werden und welche Regeln dabei passen.
+
+<Cyk grammatik="S -> AB | BC; A -> BA | a; B -> CC | b; C -> AB | a" wort="abaab" />
+
+[In der ToolBox TI ausprobieren](http://toolboxti.hs-osnabrueck.de/formallanguage/grammar/definition/(S,A,B,C)(a,b)(S--AB:BC,C--AB:a,A--BA:a,B--CC:b)(S))
+
+Zwei Felder zum Nachvollziehen:
+
+- In $N_{1,2}$ (Teilwort $ab$) kommt $S$, weil es die Regel $S \to AB$ gibt und $A \in N_{1,1}$ sowie $B \in N_{2,1}$. Aus demselben Grund kommt wegen $C \to AB$ auch $C$ hinein. Die ganze zweite Zeile lautet $N_{1,2} = \{S, C\}$, $N_{2,2} = \{S, A\}$, $N_{3,2} = \{B\}$, $N_{4,2} = \{S, C\}$.
+- Für $N_{2,4}$ (Teilwort $baab$) gibt es drei Trennstellen: $B \in N_{2,1}$ und $C \in N_{3,3}$, oder $B \in N_{2,2}$ und $C \in N_{4,2}$, oder $B \in N_{2,3}$ und $C \in N_{5,1}$. Keine davon passt zu einer Regel, das Feld bleibt leer.
+
+Am Ende steht $S$ in $N_{1,5}$. Also gilt $S \Rightarrow^* abaab$, das Wort gehört zur Sprache.
+
+<YouTube id="Q5TvCyu4RUo" title="CYK-Algorithmus: Beispiel" />
+
+### Noch ein Beispiel: ein Wort, das nicht dazugehört
+
+Die Grammatik
+
+$$
+\begin{aligned}
+S &\to AB \mid AC \\
+C &\to SB \\
+A &\to a \\
+B &\to b
+\end{aligned}
+$$
+
+erzeugt die Sprache $\{a^nb^n \mid n \in \N\}$. Für $w_1 = aabb$ steht am Ende $S$ in $N_{1,4}$, also $w_1 \in L(G)$. Für $w_2 = abbb$ bleibt $N_{1,4}$ leer, also $w_2 \notin L(G)$. Probiere beide Wörter aus, indem du das Wort im Feld änderst.
+
+<Cyk grammatik="S -> AB | AC; C -> SB; A -> a; B -> b" wort="abbb" editierbar titel="CYK-Algorithmus zum Ausprobieren" />
+
+[In der ToolBox TI ausprobieren](http://toolboxti.hs-osnabrueck.de/formallanguage/grammar/definition/(S,A,B,C)(a,b)(S--AB:AC,C--SB,A--a,B--b)(S))
+
+### Erweiterter CYK-Algorithmus
+
+Der CYK-Algorithmus beantwortet die Frage „Ist $w \in L(G)$?“ mit ja oder nein. Schön wäre es, bei einem Ja auch zu erfahren, **wie** das Wort abgeleitet wird. Dazu genügt eine kleine Erweiterung: Statt nur die Variable $A$ in $N_{i,j}$ einzutragen, speichert man die ganze Regel $A \to BC$ und dazu die Trennstelle $k$, also die Länge des Teilwortes, das aus $B$ entsteht:
+
+$$
+N_{i,j} = N_{i,j} \cup \{(A \to BC,\ k) \mid A \to BC \in R,\ B \in_{\text{left}} N_{i,k},\ C \in_{\text{left}} N_{i+k,\,j-k}\}
+$$
+
+Dabei bedeutet $B \in_{\text{left}} N_{i,k}$, dass $B$ die linke Seite einer Regel in $N_{i,k}$ ist.
+
+<Box typ="algorithmus" titel="Erweiterter CYK-Algorithmus">
+**Eingabe:** kontextfreie Grammatik $G = (V, T, R, S)$ in Chomsky-Normalform, Wort $w = a_1 \ldots a_n$
+**Ausgabe:** true, wenn $w \in L(G)$, sonst false; dazu die Tabelle, aus der man einen Ableitungsbaum abliest
+
+```text
+boolean cykErweitert(G, w) {
+    for (i = 1; i ≤ n; i++)
+        N[i,1] = { A → a_i | A → a_i ∈ R }
+
+    for (j = 2; j ≤ n; j++)
+        for (i = 1; i ≤ n + 1 − j; i++) {
+            N[i,j] = ∅
+            for (k = 1; k < j; k++)
+                N[i,j] = N[i,j] ∪ { (A → BC, k) | A → BC ∈ R,
+                                     B ∈left N[i,k], C ∈left N[i+k, j−k] }
+        }
+
+    return S ∈left N[1,n]
+}
+```
+
+<Einfach>
+Man schreibt in jedes Feld nicht nur, **welche** Variable passt, sondern auch, **warum**: welche Regel und an welcher Stelle geschnitten wurde. Danach kann man vom Feld unten rückwärts die Spur bis zu den einzelnen Buchstaben verfolgen. Diese Spur ist der Ableitungsbaum.
+</Einfach>
+</Box>
+
+Wir nehmen wieder die erste Grammatik und das Wort $abaab$. In $N_{1,5}$ stehen jetzt **zwei** Einträge mit $S$: $(S \to BC, 3)$ und $(S \to AB, 4)$. Das Wort hat also zwei verschiedene Ableitungsbäume, die Grammatik ist mehrdeutig. Verfolgen wir $(S \to BC, 3)$:
+
+- $(S \to BC, 3) \in N_{1,5}$ entstand aus $(B \to CC, 2) \in N_{1,3}$ (aus $B$ entstehen die ersten drei Zeichen) und $(C \to AB, 1) \in N_{4,2}$.
+- $(B \to CC, 2) \in N_{1,3}$ entstand aus $(C \to AB, 1) \in N_{1,2}$ und $C \to a$ in $N_{3,1}$.
+- $(C \to AB, 1) \in N_{1,2}$ entstand aus $A \to a$ in $N_{1,1}$ und $B \to b$ in $N_{2,1}$.
+- $(C \to AB, 1) \in N_{4,2}$ entstand aus $A \to a$ in $N_{4,1}$ und $B \to b$ in $N_{5,1}$.
+
+Die Animation macht genau das: Am Ende zeigt sie einen Ableitungsbaum und markiert die Felder, aus denen er stammt.
+
+<Cyk grammatik="S -> AB | BC; A -> BA | a; B -> CC | b; C -> AB | a" wort="abaab" erweitert />
+
+Ein Video zum erweiterten CYK-Algorithmus gibt es auf dem Kanal NLogSpace. Die grafische Darstellung ist dort etwas anders als hier, die Idee ist dieselbe.
+
+<YouTube id="FZTsN36wlpk" title="Erweiterter CYK-Algorithmus (NLogSpace)" />
+
+## Leerheits- und Endlichkeitsproblem
+
+<Box typ="satz" titel="Leerheits- und Endlichkeitsproblem für ℒ₂">
+1. Das **Leerheitsproblem** ist für kontextfreie Grammatiken algorithmisch lösbar.
+   **Eingabe:** eine kontextfreie Grammatik $G$. **Frage:** Ist $L(G) = \emptyset$?
+2. Das **Endlichkeitsproblem** ist für kontextfreie Grammatiken algorithmisch lösbar.
+   **Eingabe:** eine kontextfreie Grammatik $G$. **Frage:** Ist $L(G)$ endlich?
+
+<Einfach>
+Man kann einer Grammatik ansehen, ob sie überhaupt ein Wort erzeugt und ob es nur endlich viele sind. Für die erste Frage schaut man, ob das Startsymbol jemals bei einem fertigen Wort ankommt. Für die zweite schaut man, ob es eine **Schleife** gibt, also eine Variable, die über Umwege wieder sich selbst erzeugt. Nur mit einer Schleife kann man beliebig lange Wörter bauen.
+</Einfach>
+</Box>
+
+<Beweis zu>
+**Leerheit:** Es ist $L(G) \neq \emptyset$ genau dann, wenn das Startsymbol $S$ co-erreichbar ist, wenn sich also aus $S$ ein Wort aus Terminalen ableiten lässt. Die co-erreichbaren Variablen berechnet man mit dem Algorithmus aus dem Satz über das [Entfernen nutzloser Variablen](../umformungen/).
+
+**Endlichkeit:** Unendlich viele Wörter kann eine Grammatik nur erzeugen, wenn sie eine Schleife enthält, also eine Ableitung der Form $A \Rightarrow^+ \alpha A \beta$ möglich ist. Um das zu prüfen, geht man so vor:
+
+- Konstruiere zu $G$ eine äquivalente Grammatik $G' = (V, T, R, S)$ in Chomsky-Normalform ohne nutzlose Variablen.
+- Konstruiere dazu den gerichteten Graphen $F = (V, E)$ mit den Variablen als Knoten und
+$$
+(A, B) \in E \gdw \exists C \in V:\ A \to BC \in R \text{ oder } A \to CB \in R
+$$
+
+Dann gilt: $L(G)$ ist endlich genau dann, wenn $F$ keinen gerichteten Kreis enthält. (Ist $\epsilon \in L(G)$, so ändert das an der Endlichkeit nichts, wir betrachten $L(G) \setminus \{\epsilon\}$.)
+
+- **„Kreis ⇒ unendlich“:** Da $G'$ keine nutzlosen Variablen hat, ist jede Variable vom Startsymbol aus erreichbar und co-erreichbar. Liegt $A$ auf einem Kreis in $F$, so gibt es also eine Ableitung $S \Rightarrow^* uAy$ mit $u, y \in T^*$ und eine Ableitung $A \Rightarrow^+ vAx$ mit $v, x \in T^*$. Weil in Chomsky-Normalform jede Regel $A \to BC$ zwei Variablen erzeugt, aus denen jeweils mindestens ein Terminal entsteht, ist dabei $vx \neq \epsilon$. Mit $A \Rightarrow^* w$ für ein $w \in T^*$ erhält man genau wie im Beweis des [Pumping-Lemmas](../pumping-lemma/) $uv^iwx^iy \in L(G)$ für alle $i \in \No$. Das sind unendlich viele verschiedene Wörter.
+- **„Kein Kreis ⇒ endlich“:** Angenommen, $L(G)$ ist unendlich. Dann gibt es darin beliebig lange Wörter, insbesondere ein $w$ mit $\abs{w} > 2^{\abs{V}}$. Ein Ableitungsbaum in Chomsky-Normalform ist (bis auf die letzte Ebene) ein Binärbaum, also hat der Baum von $w$ einen Pfad mit mehr als $\abs{V}$ Variablen. Auf diesem Pfad kommt eine Variable $A$ doppelt vor: $A \Rightarrow BC \Rightarrow^* \alpha A \beta$. Jeder Schritt auf dem Pfad ist eine Kante in $F$, also liegt $A$ auf einem gerichteten Kreis.
+</Beweis>
+
+### Beispiele
+
+Für die Grammatik $G_1$ mit den Regeln $S \to AB$, $A \to BC \mid a$, $B \to CC \mid b$, $C \to a$ enthält der Graph keinen Kreis: Die Sprache ist endlich. Probiere aus, welche Wörter es sind.
+
+<Endlichkeit grammatik="S -> AB; A -> BC | a; B -> CC | b; C -> a" titel="Grammatik G₁: leer? endlich?" />
+
+Für $G_2$ mit $S \to AB \mid AC$, $C \to SB$, $A \to a$, $B \to b$ (die $a^nb^n$-Grammatik von oben) gibt es den Kreis $S \to C \to S$: Die Sprache ist unendlich.
+
+<Endlichkeit grammatik="S -> AB | AC; C -> SB; A -> a; B -> b" titel="Grammatik G₂: leer? endlich?" />
+
+:::note[Und die anderen Probleme?]
+Bei regulären Sprachen waren auch Äquivalenz, Universalität und Disjunktheit entscheidbar. Bei kontextfreien Sprachen ist das **nicht** mehr so: Ob zwei kontextfreie Grammatiken dieselbe Sprache erzeugen, lässt sich algorithmisch nicht entscheiden. Warum das so ist, sehen wir im Kapitel über Berechenbarkeit.
+:::
+
+<Wozu titel="Wozu brauche ich das?">
+Jeder Compiler und jeder Parser muss das Wortproblem lösen: Ist dieser Quelltext ein gültiges Programm? Der CYK-Algorithmus ist dafür das allgemeine Verfahren und funktioniert für **jede** kontextfreie Grammatik. Mit seiner kubischen Laufzeit ist er für große Programme zu langsam, deshalb verwenden Compiler speziellere Grammatiken (etwa LL oder LR), die sich in linearer Zeit parsen lassen. In der Computerlinguistik dagegen, wo natürliche Sprache oft mehrdeutig ist, ist CYK mit seinen Erweiterungen bis heute im Einsatz: Der erweiterte Algorithmus findet **alle** Ableitungsbäume eines Satzes auf einmal.
+</Wozu>

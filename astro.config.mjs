@@ -45,6 +45,11 @@ export default defineConfig({
               collapsed: false,
               items: [{ autogenerate: { directory: 'skript/endliche-automaten' } }],
             },
+            {
+              label: '5 Kontextfreie Sprachen',
+              collapsed: false,
+              items: [{ autogenerate: { directory: 'skript/kontextfreie-sprachen' } }],
+            },
           ],
         },
         { label: 'Lernkarten', items: [{ autogenerate: { directory: 'lernkarten' } }] },

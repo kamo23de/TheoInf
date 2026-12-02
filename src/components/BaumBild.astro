@@ -1,0 +1,35 @@
+---
+/**
+ * Statischer Ableitungsbaum in Klammerschreibweise mit eckigen Klammern:
+ *   <BaumBild baum="S[ A[a] b C[c] ]" beschriftung="…" />
+ * Ein Knoten ist ein Bezeichner (durch Leerzeichen getrennt), seine Kinder stehen in [ ].
+ * Großbuchstaben (auch X1, V_a, A_0) sind Variablen und werden umrandet, auch als Blatt (offene Variable).
+ */
+import { baumSvg, type Baum } from '../lib/kontextfrei';
+interface Props { baum: string; beschriftung?: string; spalte?: number; ebene?: number }
+const { baum, beschriftung, spalte, ebene } = Astro.props;
+
+function lies(text: string): Baum {
+  const t = text.replace(/\[/g, ' [ ').replace(/\]/g, ' ] ').trim().split(/\s+/);
+  let i = 0;
+  const knoten = (): Baum => {
+    const l = t[i++];
+    if (t[i] === '[') {
+      i++;
+      const c: Baum[] = [];
+      while (t[i] !== ']') { if (i >= t.length) throw new Error(`BaumBild: fehlende ] in ${text}`); c.push(knoten()); }
+      i++;
+      return { l, c };
+    }
+    return { l };
+  };
+  const b = knoten();
+  if (i !== t.length) throw new Error(`BaumBild: überzählige Zeichen in ${text}`);
+  return b;
+}
+const svg = baumSvg(lies(baum), { beschriftung, spalte, ebene });
+---
+<figure class="ti-figure" style="overflow-x:auto">
+  <Fragment set:html={svg} />
+  {beschriftung && <figcaption>{beschriftung}</figcaption>}
+</figure>
