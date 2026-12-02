@@ -1,0 +1,88 @@
+---
+// Große, ganz anklickbare Kacheln für die Startseite
+import { Icon } from '@astrojs/starlight/components';
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const kacheln = [
+  { titel: 'Skript & Videos', icon: 'open-book', link: 'skript/', text: 'Alle Kapitel der Vorlesung mit Lernvideos und Erklärungen in einfacher Sprache.' },
+  { titel: 'Lernkarten', icon: 'document', link: 'lernkarten/', text: 'Begriffe und Definitionen wiederholen. Dein Lernstand bleibt in deinem Browser.' },
+  { titel: 'Simulatoren', icon: 'puzzle', link: 'simulatoren/', text: 'Automaten, Grammatiken und Turingmaschinen selbst ausprobieren.' },
+  { titel: 'Übungen', icon: 'pencil', link: 'uebungen/', text: 'Aufgaben zu jedem Kapitel, zum Knobeln allein oder in der Gruppe.' },
+  { titel: 'Prüfungssimulation', icon: 'comment-alt', link: 'pruefung/', text: 'Typische Fragen der mündlichen Prüfung mit Nachfragen und Zeitvorgabe.' },
+] as const;
+---
+<div class="kacheln not-content">
+  {kacheln.map((k) => (
+    <a class="kachel" href={base + k.link}>
+      <span class="symbol"><Icon name={k.icon} size="1.5rem" /></span>
+      <span class="titel">{k.titel}</span>
+      <span class="text">{k.text}</span>
+      <span class="weiter" aria-hidden="true">→</span>
+    </a>
+  ))}
+</div>
+
+<style>
+  .kacheln {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+  @media (min-width: 40rem) {
+    .kacheln { grid-template-columns: repeat(2, 1fr); }
+    .kachel:first-child { grid-column: span 2; }
+  }
+  @media (min-width: 64rem) {
+    .kacheln { grid-template-columns: repeat(3, 1fr); }
+  }
+  .kachel {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    padding: 1.25rem 1.25rem 1.5rem;
+    border: 1px solid var(--sl-color-gray-5);
+    border-radius: 0.9rem;
+    background: var(--sl-color-bg-nav);
+    color: var(--sl-color-gray-2);
+    text-decoration: none;
+    transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+  .kachel:hover, .kachel:focus-visible {
+    transform: translateY(-3px);
+    border-color: var(--sl-color-accent);
+    box-shadow: 0 8px 24px -12px var(--sl-color-accent);
+  }
+  .symbol {
+    display: inline-grid;
+    place-items: center;
+    width: 2.6rem;
+    height: 2.6rem;
+    border-radius: 0.7rem;
+    background: var(--sl-color-accent-low);
+    color: var(--sl-color-text-accent);
+    margin-bottom: 0.3rem;
+  }
+  .titel { font-size: var(--sl-text-lg); font-weight: 600; color: var(--sl-color-white); }
+  .text { font-size: var(--sl-text-sm); line-height: 1.5; }
+  .weiter {
+    position: absolute;
+    top: 1.2rem;
+    right: 1.25rem;
+    color: var(--sl-color-text-accent);
+    transition: transform 0.15s ease;
+  }
+  .kachel:hover .weiter { transform: translateX(4px); }
+  @media (prefers-reduced-motion: reduce) {
+    .kachel, .weiter { transition: none; }
+    .kachel:hover, .kachel:focus-visible { transform: none; }
+  }
+</style>
+
+<style is:global>
+  /* Nur Startseite: Bannerbild im Kopfbereich größer darstellen */
+  .hero > img { width: min(100%, 30rem); }
+  @media (min-width: 50rem) {
+    .hero { grid-template-columns: 1fr 1fr; }
+    .hero > img { width: 100%; max-width: 36rem; }
+  }
+</style>
