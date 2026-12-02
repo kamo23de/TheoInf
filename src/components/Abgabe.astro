@@ -1,0 +1,224 @@
+---
+/**
+ * Eingabefeld für einen Lösungsvorschlag mit automatischer Prüfung im Browser.
+ * Die Prüfung kennt keine Musterlösung, sondern nur die Aufgabenstellung (siehe src/lib/aufgaben.ts).
+ * Verwendung: <Abgabe aufgabe="C3_1A8" />
+ */
+import { AUFGABEN } from '../lib/aufgaben';
+interface Props { aufgabe: string }
+const { aufgabe } = Astro.props;
+const a = AUFGABEN[aufgabe];
+if (!a) throw new Error(`Abgabe: Aufgabe ${aufgabe} ist in src/lib/aufgaben.ts nicht beschrieben.`);
+const textfeld = 'font-family: var(--sl-font-mono); width: 100%; padding: .4rem; display: block; margin-top: .3rem';
+const platzhalter: Record<string, string> = {
+  grammatik: 'S -> aSb | ε',
+  dea: 'Start: q0\nEnde: q1\nq0 a q1\nq0 b q0\n…',
+  partition: '{…}\n{…}',
+};
+---
+<ti-abgabe class="ti-card" data-ti-aufgabe={aufgabe}>
+  <p class="ti-abgabe-kopf">Lösungsvorschlag prüfen</p>
+  <p class="ti-abgabe-auf">{a.aufforderung}</p>
+
+  {(a.art === 'grammatik' || a.art === 'dea' || a.art === 'partition') && (
+    <textarea data-ti-feld="haupt" data-ti-gruppe="0" rows={a.art === 'partition' ? 4 : 6} spellcheck="false" placeholder={platzhalter[a.art]} aria-label="Dein Lösungsvorschlag" style={textfeld}></textarea>
+  )}
+  {a.art === 'grammatik' && (
+    <p class="ti-muted" style="margin-top:.3rem">Großbuchstaben (auch mit Ziffer, z. B. Z1) sind Variablen, alle anderen Zeichen Terminale. Alternativen mit |, das leere Wort als ε oder eps. Startsymbol ist die linke Seite der ersten Regel.</p>
+  )}
+  {a.art === 'grammatik' && a.ableitung && (
+    <label style="display:block; margin-top:1rem">{a.ableitung.aufforderung}
+      <textarea data-ti-feld="ableitung" data-ti-gruppe="1" rows="4" spellcheck="false" placeholder="S ⇒ aS ⇒ …" style={textfeld}></textarea>
+    </label>
+  )}
+  {a.art === 'dea' && (
+    <p class="ti-muted" style="margin-top:.3rem">Übergänge auch als „δ(q0, a) = q1“ oder „q0, a -> q1“. Mehrere akzeptierende Zustände durch Kommas trennen.</p>
+  )}
+
+  {a.art === 'sprachen' && (
+    <div class="ti-row">
+      {a.felder.map((f, i) => (
+        <label>{f} = <input data-ti-feld={`s${i}`} size="14" placeholder="{…}" style="font-family: var(--sl-font-mono); padding: .15rem .35rem" /></label>
+      ))}
+    </div>
+  )}
+
+  {(a.art === 'zerlegung' || a.art === 'ableitbar') && (
+    <ol class="ti-abgabe-liste">
+      {a.woerter.map((w, i) => (
+        <li data-ti-gruppe={i}>
+          <code>{w}</code>
+          {a.art === 'zerlegung' && (
+            <input data-ti-feld={`z${i}`} aria-label={`Zerlegung von ${w}`} placeholder="Zerlegung oder „nein“" style="font-family: var(--sl-font-mono); width: 100%; padding: .2rem .4rem; margin-top: .3rem" />
+          )}
+          {a.art === 'ableitbar' && (
+            <>
+              <select data-ti-feld={`e${i}`} aria-label={`Ist ${w} ableitbar?`} style="margin-left:.6rem">
+                <option value="">– bitte wählen –</option>
+                <option value="ja">ableitbar</option>
+                <option value="nein">nicht ableitbar</option>
+              </select>
+              <textarea data-ti-feld={`a${i}`} rows="2" spellcheck="false" aria-label={`Ableitung von ${w}`} placeholder="S ⇒ SS ⇒ …" style={textfeld}></textarea>
+            </>
+          )}
+          <ul class="ti-meldungen" data-ti-meldungen={i}></ul>
+        </li>
+      ))}
+    </ol>
+  )}
+
+  <div class="ti-row">
+    <button class="ti-btn primary" data-ti-pruefen>Prüfen</button>
+    <span class="ti-muted">Die Prüfung läuft nur in deinem Browser. Deine Eingabe wird nirgends hingeschickt.</span>
+  </div>
+  {!(a.art === 'zerlegung' || a.art === 'ableitbar') && <ul class="ti-meldungen" data-ti-meldungen="0"></ul>}
+  {a.art === 'grammatik' && a.ableitung && <ul class="ti-meldungen" data-ti-meldungen="1"></ul>}
+</ti-abgabe>
+
+<style>
+  ti-abgabe { display: block; margin-block: 1rem 1.5rem; }
+  .ti-abgabe-kopf { font-weight: 700; margin: 0; }
+  .ti-abgabe-auf { margin-top: .3rem; }
+  .ti-abgabe-liste { padding-left: 1.4rem; }
+  .ti-abgabe-liste > li { margin-top: .9rem; }
+  ti-abgabe :global(.ti-meldungen) { list-style: none; padding-left: 0; margin-top: .6rem; }
+  ti-abgabe :global(.ti-meldungen:empty) { display: none; }
+  ti-abgabe :global(.ti-meldungen li) { margin-top: .35rem; padding: .35rem .6rem; border-radius: .4rem; border-left: 3px solid var(--k); background: color-mix(in srgb, var(--k) 9%, transparent); overflow-wrap: anywhere; }
+  ti-abgabe :global(.m-ok) { --k: #2f9e44; }
+  ti-abgabe :global(.m-fehler) { --k: #c92a2a; }
+  ti-abgabe :global(.m-hinweis) { --k: #e8890c; }
+  ti-abgabe :global(.m-info) { --k: var(--sl-color-gray-3); }
+  ti-abgabe :global(.ti-meldungen code) { font-size: .95em; }
+</style>
+
+<script>
+  import { AUFGABEN } from '../lib/aufgaben';
+  import { erkennt, pruefeAbleitung, pruefeDea, pruefeGrammatik, leseSprache, sternZerlegbar, type Meldung } from '../lib/abgabe';
+  import { parse, tokens } from '../lib/grammatik';
+
+  const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
+  const ICON = { ok: '✓', fehler: '✗', hinweis: '💡', info: 'ℹ' };
+  const LABEL = { ok: 'Richtig', fehler: 'Fehler', hinweis: 'Hinweis', info: 'Info' };
+
+  class TiAbgabe extends HTMLElement {
+    id_ = '';
+    connectedCallback() {
+      this.id_ = this.dataset.tiAufgabe!;
+      this.laden();
+      this.querySelectorAll<HTMLInputElement>('[data-ti-feld]').forEach((f) => f.addEventListener('input', () => this.speichern()));
+      this.querySelector('[data-ti-pruefen]')!.addEventListener('click', () => this.pruefen());
+    }
+    feld(name: string) { return (this.querySelector(`[data-ti-feld="${name}"]`) as HTMLInputElement | null)?.value ?? ''; }
+    zeige(gruppe: number | string, m: Meldung[]) {
+      const ul = this.querySelector(`[data-ti-meldungen="${gruppe}"]`);
+      if (!ul) return;
+      ul.innerHTML = m.map((x) => `<li class="m-${x.art}"><span aria-label="${LABEL[x.art]}">${ICON[x.art]}</span> ${esc(x.text).replace(/«([^»]*)»/g, '<code>$1</code>')}</li>`).join('');
+    }
+    // Eingaben bleiben im eigenen Browser erhalten (bequem beim Neuladen), sonst nirgends.
+    speichern() {
+      const daten: Record<string, string> = {};
+      this.querySelectorAll<HTMLInputElement>('[data-ti-feld]').forEach((f) => { daten[f.dataset.tiFeld!] = f.value; });
+      try { localStorage.setItem(`ti-abgabe:${this.id_}`, JSON.stringify(daten)); } catch { /* egal */ }
+    }
+    laden() {
+      let daten: Record<string, string> = {};
+      try { daten = JSON.parse(localStorage.getItem(`ti-abgabe:${this.id_}`) ?? '{}'); } catch { /* egal */ }
+      this.querySelectorAll<HTMLInputElement>('[data-ti-feld]').forEach((f) => { if (daten[f.dataset.tiFeld!] !== undefined) f.value = daten[f.dataset.tiFeld!]; });
+    }
+
+    pruefen() {
+      const a = AUFGABEN[this.id_];
+      const leer = (s: string) => s.trim() === '';
+      switch (a.art) {
+        case 'grammatik': {
+          if (leer(this.feld('haupt'))) { this.zeige(0, [{ art: 'hinweis', text: 'Gib zuerst deine Grammatik ein.' }]); return; }
+          const r = pruefeGrammatik(this.feld('haupt'), a.spec);
+          this.zeige(0, r.meldungen);
+          if (a.ableitung) {
+            this.zeige(1, !r.g || leer(this.feld('ableitung')) ? [] : [
+              ...(r.meldungen.some((m) => m.art === 'fehler') ? [{ art: 'info' as const, text: 'Die Ableitung wird mit deiner Grammatik geprüft, so wie sie oben steht.' }] : []),
+              ...pruefeAbleitung(r.g, this.feld('ableitung'), a.ableitung.wort),
+            ]);
+          }
+          break;
+        }
+        case 'dea':
+          this.zeige(0, leer(this.feld('haupt')) ? [{ art: 'hinweis', text: 'Gib zuerst deinen Automaten ein.' }] : pruefeDea(this.feld('haupt'), a.spec));
+          break;
+        case 'sprachen':
+          this.zeige(0, a.bewerte(a.felder.map((_, i) => leseSprache(this.feld(`s${i}`)))));
+          break;
+        case 'partition':
+          this.zeige(0, this.partition(a));
+          break;
+        case 'zerlegung':
+          a.woerter.forEach((w, i) => {
+            const e = this.feld(`z${i}`).trim();
+            if (!e) { this.zeige(i, []); return; }
+            const z = sternZerlegbar(a.L, w);
+            if (/^(nein|n|∉|-|keine)$/i.test(e)) {
+              this.zeige(i, [z.drin
+                ? { art: 'fehler', text: 'Doch, dieses Wort lässt sich zerlegen. Probier am Anfang ein anderes Wort aus L, wenn du später nicht weiterkommst.' }
+                : { art: 'ok', text: `Richtig, ${w} ∉ L*. Von vorn kommt man mit Wörtern aus L höchstens bis «${w.slice(0, z.weitesteStelle)}», danach passt kein Wort aus L mehr.` }]);
+              return;
+            }
+            const teile = e.split(/[\s·|.,]+/).filter(Boolean);
+            const fremd = teile.filter((t) => !a.L.includes(t));
+            if (fremd.length) { this.zeige(i, [{ art: 'fehler', text: `«${fremd[0]}» ist kein Wort aus L = {${a.L.join(', ')}}.` }]); return; }
+            const zus = teile.join('');
+            if (zus !== w) { this.zeige(i, [{ art: 'fehler', text: `Deine Stücke ergeben zusammen «${zus}», gesucht ist «${w}».` }]); return; }
+            this.zeige(i, [{ art: 'ok', text: `Richtig: ${teile.length} Wörter aus L ergeben zusammen genau ${w}, also ${w} ∈ L*.` }]);
+          });
+          break;
+        case 'ableitbar': {
+          const g = parse(a.regeln);
+          a.woerter.forEach((w, i) => {
+            const e = this.feld(`e${i}`), abl = this.feld(`a${i}`);
+            if (!e) { this.zeige(i, leer(abl) ? [] : [{ art: 'hinweis', text: 'Wähle zuerst aus, ob das Wort ableitbar ist.' }]); return; }
+            const drin = erkennt(g, tokens(w));
+            if (e === 'nein') {
+              this.zeige(i, [drin
+                ? { art: 'fehler', text: 'Doch, das Wort ist ableitbar. Versuch, es in kleinere, korrekt geklammerte Teile zu zerlegen.' }
+                : { art: 'ok', text: 'Richtig, das Wort ist nicht ableitbar. Kannst du auch begründen, warum?' }]);
+              return;
+            }
+            if (!drin) { this.zeige(i, [{ art: 'fehler', text: `Dieses Wort ist nicht ableitbar.${a.tippNicht ? ' ' + a.tippNicht : ''}` }]); return; }
+            this.zeige(i, leer(abl)
+              ? [{ art: 'ok', text: 'Richtig, das Wort ist ableitbar.' }, { art: 'hinweis', text: 'Gib jetzt noch eine Ableitung an.' }]
+              : pruefeAbleitung(g, abl, w));
+          });
+          break;
+        }
+      }
+    }
+
+    partition(a: Extract<(typeof AUFGABEN)[string], { art: 'partition' }>): Meldung[] {
+      const zeilen = this.feld('haupt').split('\n').map((z) => z.replace(/[{}]/g, ' ').trim()).filter(Boolean);
+      if (!zeilen.length) return [{ art: 'hinweis', text: 'Schreib jede Klasse in eine eigene Zeile.' }];
+      const klassen = zeilen.map((z) => z.split(/[\s,;]+/).filter(Boolean).map(Number));
+      const kaputt = klassen.flat().find((x) => !Number.isInteger(x));
+      if (kaputt !== undefined) return [{ art: 'fehler', text: 'Bitte nur ganze Zahlen eingeben, durch Kommas getrennt.' }];
+      const alle = klassen.flat();
+      const m: Meldung[] = [];
+      const fremd = alle.filter((x) => !a.menge.includes(x));
+      if (fremd.length) m.push({ art: 'fehler', text: `${fremd.join(', ')} ${fremd.length > 1 ? 'gehören' : 'gehört'} nicht zur Menge.` });
+      const doppelt = alle.filter((x, i) => alle.indexOf(x) !== i);
+      if (doppelt.length) m.push({ art: 'fehler', text: `${[...new Set(doppelt)].join(', ')} ${doppelt.length > 1 ? 'kommen' : 'kommt'} mehrfach vor. In einer Partition liegt jedes Element in genau einer Klasse.` });
+      const fehlt = a.menge.filter((x) => !alle.includes(x));
+      if (fehlt.length) m.push({ art: 'fehler', text: `Es ${fehlt.length > 1 ? 'fehlen' : 'fehlt'} noch ${fehlt.join(', ')}. Jedes Element muss in einer Klasse liegen.` });
+      for (const k of klassen) {
+        const x = k.find((y) => a.klasse(y) !== a.klasse(k[0]));
+        if (x !== undefined) { m.push({ art: 'fehler', text: `${k[0]} und ${x} stehen in derselben Klasse, aber ${a.erklaere(k[0])} und ${a.erklaere(x)}.` }); break; }
+      }
+      for (let i = 0; i < klassen.length; i++) for (let j = i + 1; j < klassen.length; j++) {
+        if (klassen[i].length && klassen[j].length && a.klasse(klassen[i][0]) === a.klasse(klassen[j][0])) {
+          m.push({ art: 'fehler', text: `${klassen[i][0]} und ${klassen[j][0]} stehen in verschiedenen Klassen, gehören aber zusammen: ${a.erklaere(klassen[i][0])} und ${a.erklaere(klassen[j][0])}.` });
+          i = j = klassen.length;
+        }
+      }
+      if (!m.length) m.push({ art: 'ok', text: `Richtig: ${klassen.length} Klassen, jedes Element liegt in genau einer, und innerhalb jeder Klasse sind alle Elemente äquivalent.` });
+      return m;
+    }
+  }
+  customElements.define('ti-abgabe', TiAbgabe);
+</script>
