@@ -40,6 +40,11 @@ export default defineConfig({
               collapsed: false,
               items: [{ autogenerate: { directory: 'skript/formale-sprachen' } }],
             },
+            {
+              label: '4 Endliche Automaten',
+              collapsed: false,
+              items: [{ autogenerate: { directory: 'skript/endliche-automaten' } }],
+            },
           ],
         },
         { label: 'Lernkarten', items: [{ autogenerate: { directory: 'lernkarten' } }] },

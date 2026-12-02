@@ -1,0 +1,80 @@
+---
+/**
+ * Potenzmengenkonstruktion Schritt für Schritt (NDEA → DEA).
+ *   <Potenzmengen zustaende="q0@60,60 s; q1@200,60 e" kanten="q0 >a,b> q0; q0 >a> q1" />
+ * Zeigt Queue, Tabelle und am Ende den konstruierten DEA (automatisch angeordnet).
+ */
+import { parse, svg } from '../lib/automat';
+interface Props { zustaende: string; kanten: string; titel?: string }
+const { zustaende, kanten, titel = 'Potenzmengenkonstruktion Schritt für Schritt' } = Astro.props;
+const html = svg(parse(zustaende, kanten), { beschriftung: 'Ausgangsautomat (NDEA)' });
+---
+<ti-potenzmenge class="ti-card ti-pmk" data-zu={zustaende} data-ka={kanten}>
+  <p class="ti-pmk-titel"><strong>{titel}</strong></p>
+  <figure class="ti-figure" set:html={html} />
+  <div class="ti-row">
+    <button class="ti-btn" data-zurueck>Von vorn</button>
+    <button class="ti-btn primary" data-weiter>Nächster Schritt</button>
+    <button class="ti-btn" data-alles>Alles auf einmal</button>
+  </div>
+  <p data-info aria-live="polite"></p>
+  <div class="ti-pmk-tab" data-tabelle></div>
+  <figure class="ti-figure" data-ergebnis></figure>
+</ti-potenzmenge>
+
+<style is:global>
+  .ti-pmk table { margin-inline: auto; }
+  .ti-pmk td, .ti-pmk th { font-family: var(--sl-font-mono); font-size: .85rem; white-space: nowrap; }
+  .ti-pmk tr.neu-zeile { background: var(--sl-color-accent-low); }
+  .ti-pmk .final { font-weight: 700; }
+  .ti-pmk [data-info] { margin-top: .8rem !important; }
+</style>
+
+<script>
+  import { parse, maschine, potenzmenge, mengenName, svg, layout } from '../lib/automat';
+
+  class TiPotenzmenge extends HTMLElement {
+    pmk!: ReturnType<typeof potenzmenge>;
+    m!: ReturnType<typeof maschine>;
+    n = 0;
+    connectedCallback() {
+      this.m = maschine(parse(this.dataset.zu!, this.dataset.ka!));
+      this.pmk = potenzmenge(this.m);
+      this.q('[data-weiter]').addEventListener('click', () => { if (this.n < this.pmk.schritte.length) { this.n++; this.zeige(); } });
+      this.q('[data-zurueck]').addEventListener('click', () => { this.n = 0; this.zeige(); });
+      this.q('[data-alles]').addEventListener('click', () => { this.n = this.pmk.schritte.length; this.zeige(); });
+      this.zeige();
+    }
+    q(s: string) { return this.querySelector(s) as HTMLElement; }
+    istFinal(M: string[]) { return M.some((x) => this.m.final.has(x)); }
+    zeige() {
+      const { schritte, alphabet, start } = this.pmk;
+      const fertig = this.n >= schritte.length;
+      const bekannt: string[][] = [start];
+      for (let i = 0; i < this.n; i++) for (const a of alphabet) { const t = schritte[i].ziele[a]; if (!bekannt.some((b) => mengenName(b) === mengenName(t))) bekannt.push(t); }
+      const queue = bekannt.slice(this.n).map(mengenName);
+      const info = this.q('[data-info]');
+      if (this.n === 0) info.innerHTML = `Start: Der neue Startzustand ist die Menge der Startzustände (mit ihrer ε-Hülle), also <code>${mengenName(start)}</code>. Queue: [${queue.join(', ')}]`;
+      else if (!fertig) info.innerHTML = `Bearbeitet: <code>${mengenName(schritte[this.n - 1].menge)}</code>. Neue Mengen kommen hinten in die Queue. Queue: [${queue.join(', ')}]`;
+      else info.innerHTML = `Fertig: Die Queue ist leer. Der DEA hat ${schritte.length} Zustände (von ${2 ** this.m.zustaende.length} möglichen Teilmengen). Fett gedruckte Mengen enthalten einen Endzustand und sind deshalb final.`;
+      const kopf = `<tr><th>Zustand</th>${alphabet.map((a) => `<th>${a}</th>`).join('')}</tr>`;
+      const zeilen = schritte.slice(0, this.n).map((s, i) => {
+        const name = mengenName(s.menge);
+        const zelle = (M: string[]) => `<td class="${this.istFinal(M) ? 'final' : ''}">${mengenName(M)}</td>`;
+        return `<tr class="${i === this.n - 1 && !fertig ? 'neu-zeile' : ''}"><th class="${this.istFinal(s.menge) ? 'final' : ''}">${i === 0 ? '→ ' : ''}${name}</th>${alphabet.map((a) => zelle(s.ziele[a])).join('')}</tr>`;
+      });
+      this.q('[data-tabelle]').innerHTML = this.n ? `<table>${kopf}${zeilen.join('')}</table>` : '';
+      const erg = this.q('[data-ergebnis]');
+      if (!fertig) { erg.innerHTML = ''; return; }
+      const ids = schritte.map((s) => mengenName(s.menge));
+      const kanten: [string, string][] = [];
+      schritte.forEach((s) => alphabet.forEach((a) => kanten.push([mengenName(s.menge), mengenName(s.ziele[a])])));
+      const pos = layout(ids, kanten, ids[0], 150, 85);
+      const id = (s: string) => 'Z' + ids.indexOf(s);
+      const zu = ids.map((n, i) => `${id(n)}|${n}@${pos[n][0]},${pos[n][1]}${i === 0 ? ' s' : ''}${this.istFinal(schritte[i].menge) ? ' e' : ''}`).join('; ');
+      const ka = schritte.flatMap((s) => alphabet.map((a) => `${id(mengenName(s.menge))} >${a}> ${id(mengenName(s.ziele[a]))}`)).join('; ');
+      erg.innerHTML = svg(parse(zu, ka), { beschriftung: 'Konstruierter DEA' }) + '<figcaption>Konstruierter DEA (automatisch angeordnet)</figcaption>';
+    }
+  }
+  customElements.define('ti-potenzmenge', TiPotenzmenge);
+</script>

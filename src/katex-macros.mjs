@@ -18,5 +18,12 @@ export const katexMacros = {
   '\\DeltaStar': '\\Delta^{*}',
   '\\GammaStar': '\\Gamma^{*}',
   '\\ableitung': '\\Rightarrow^{*}_{#1}',
+  '\\deaAut': '#1 = (K, \\Sigma, \\delta, s_0, F)',
+  '\\ndeaAut': 'A = (K, \\Sigma, \\Delta, I, F)',
+  '\\classL': '[#1]_{\\sim_L}',
+  '\\ehull': 'E(#1)',
+  '\\ableitungs': '\\Rightarrow^{*}_{#1}',
+  '\\K': '\\mathcal{K}',
+  '\\RAT': '\\mathcal{RAT}',
   '\\dcup': '\\mathbin{\\dot{\\cup}}',
 };

@@ -1,0 +1,339 @@
+---
+title: Nerode-Relation und Satz von Myhill-Nerode
+description: Wie viele Zustände braucht ein Automat mindestens? Die Relationen ∼_L und ≈_A, der Satz von Myhill-Nerode und der Standardautomat M_L.
+sidebar:
+  label: Satz von Myhill-Nerode
+  order: 10
+---
+
+import Box from '../../../../components/Box.astro';
+import Beweis from '../../../../components/Beweis.astro';
+import Wozu from '../../../../components/Wozu.astro';
+import Einfach from '../../../../components/Einfach.astro';
+import Automat from '../../../../components/Automat.astro';
+import YouTube from '../../../../components/YouTube.astro';
+
+## Zustandsminimierung: Motivation
+
+Endliche Automaten sind keine mächtigen Berechnungsmodelle, aber nützliche Grundwerkzeuge für Computer und Algorithmen. Beim Einsatz ist es hilfreich, wenn ihre Komplexität möglichst gering ist. Die Komplexität eines Automaten drückt sich in der **Anzahl seiner Zustände** aus. Ziel ist es also, Automaten mit minimaler Zustandszahl zu konstruieren.
+
+<YouTube id="ItbIgxDsdes" title="Zustandsminimierung: Motivation" />
+
+<Automat zustaende="q1@60,60 s e; q2@190,60; q3@320,60 e; q8@450,60 grau; q4@60,190; q5@190,190; q6@320,190; q7@450,190 e grau" kanten="q1 >a> q2; q1 >b> q4; q2 >b> q3; q2 >a> q5; q3 >a> q2; q3 >b> q6; q4 >a> q1; q4 >b> q5; q5 >a,b> q5 | loop=unten; q6 >a> q3; q6 >b> q5; q7 >a> q6 | grau; q7 >b> q8 | grau; q8 >a> q7 | grau; q8 >b> q3 | grau" beschriftung="Automat für L = (ab + ba)*. Die grauen Zustände q₇ und q₈ sind nicht erreichbar." simulieren wort="abba" />
+
+Die einfachste Optimierung ist der Übergang zum [erreichbaren Teilautomaten](../ndea/#erreichbare-zustände-und-teilautomaten) $A^{err}$. Nicht erreichbare Zustände tragen offensichtlich nichts zur Sprache bei und können entfernt werden. Im Automaten oben sind das $q_7$ und $q_8$. Die erreichbaren Zustände lassen sich leicht in polynomialer Zeit bestimmen.
+
+Betrachten wir nun $q_4$ und $q_6$. Diese beiden Zustände sind in dem Sinne gleich, dass von beiden aus **genau dieselben Wörter** in einen akzeptierenden Zustand führen. Der Automat verliert also nichts, wenn man sie zusammenlegt. Solche Zustände nennt man äquivalent. Bei kleinen Beispielen genügt oft scharfes Hinsehen, bei größeren Automaten nicht mehr. Wir wollen deshalb einen **Algorithmus**, der garantiert den Minimalautomaten liefert: einen Automaten für dieselbe Sprache, zu dem es keinen Automaten mit weniger Zuständen gibt. Dafür brauchen wir zunächst einige Begriffe. Den Algorithmus selbst findest du auf der Seite [Minimierung](../minimierung/).
+
+## Die Relationen ∼_L und ≈_A
+
+<Box typ="definition" titel="Nerode-Relation ∼_L" video="nrQqYvW09cM">
+Für $L \subseteq \SigmaStar$ ist die Relation $\sim_L \subseteq \SigmaStar \times \SigmaStar$ definiert durch
+
+$$\forall v, w \in \SigmaStar : v \sim_L w \iff \forall x \in \SigmaStar : (vx \in L \Leftrightarrow wx \in L)$$
+
+Zwei Wörter $v$ und $w$ sind also äquivalent bezüglich $\sim_L$, wenn für jedes angehängte Wort $x$ entweder beide Wörter $vx$ und $wx$ in $L$ liegen oder beide nicht.
+
+<Einfach>
+Zwei Wortanfänge sind gleichwertig, wenn es für die Zukunft keinen Unterschied macht, welchen man gelesen hat: Jede Fortsetzung führt entweder bei beiden in die Sprache oder bei beiden nicht. Wer nur wissen will, ob das ganze Wort am Ende in $L$ liegt, muss sich von der Vergangenheit also nur die Klasse merken, nicht das genaue Wort.
+</Einfach>
+</Box>
+
+Die Relation $\sim_L$ bezieht Wörter auf eine **Sprache**, nicht auf einen Automaten. Sie heißt Nerode-Relation (nach Anil Nerode) und liefert ein starkes Werkzeug zur Charakterisierung rationaler Sprachen. Im Gegensatz zum [Pumping-Lemma](../pumping-lemma/) ist sie ein **notwendiges und hinreichendes** Kriterium. Man kann damit also sowohl zeigen, dass eine Sprache rational ist, als auch, dass sie es nicht ist. Das ist der Inhalt des Satzes von Myhill-Nerode weiter unten.
+
+<Box typ="lemma" titel="Eigenschaften von ∼_L">
+$\sim_L$ ist eine Äquivalenzrelation und abgeschlossen gegen Konkatenation von rechts. $\sim_L$ ist also eine [Rechtskongruenz](../../grundlagen/relationen/).
+
+<Einfach>
+$\sim_L$ verhält sich wie ein ordentliches „ist gleichwertig zu“: jedes Wort ist zu sich selbst gleichwertig, man kann die Seiten tauschen und Ketten bilden. Und wenn zwei Wörter gleichwertig sind, bleiben sie es auch, wenn man an beide dasselbe anhängt.
+</Einfach>
+</Box>
+
+<Beweis>
+Es seien $t, v, w \in \SigmaStar$.
+
+- *Reflexivität:* Für alle $x$ gilt $vx \in L \Leftrightarrow vx \in L$, also $v \sim_L v$.
+- *Symmetrie:* $v \sim_L w \iff \forall x : (vx \in L \Leftrightarrow wx \in L) \iff \forall x : (wx \in L \Leftrightarrow vx \in L) \iff w \sim_L v$.
+- *Transitivität:* Aus $t \sim_L v$ und $v \sim_L w$ folgt für alle $x$: $tx \in L \Leftrightarrow vx \in L \Leftrightarrow wx \in L$, also $t \sim_L w$.
+- *Rechtskongruenz:*
+$$
+\begin{array}{rcl}
+t \sim_L v & \iff & \forall x \in \SigmaStar : (tx \in L \Leftrightarrow vx \in L) \\
+& \Longrightarrow & \forall y \in \SigmaStar, \forall x \in \SigmaStar : (t(yx) \in L \Leftrightarrow v(yx) \in L) \\
+& \iff & \forall y \in \SigmaStar, \forall x \in \SigmaStar : ((ty)x \in L \Leftrightarrow (vy)x \in L) \\
+& \iff & \forall y \in \SigmaStar : ty \sim_L vy
+\end{array}
+$$
+</Beweis>
+
+<Box typ="bemerkung" titel="Äquivalenzklassen zu ∼_L">
+Da $\sim_L$ eine Äquivalenzrelation ist, gehört zu jedem Wort $w \in \SigmaStar$ die Äquivalenzklasse
+
+$$\classL{w} := \{v \in \SigmaStar \mid w \sim_L v\}$$
+
+Zwei Wörter $v, w$ liegen in derselben Klasse, wenn $\forall x \in \SigmaStar : vx \in L \Leftrightarrow wx \in L$.
+</Box>
+
+<Box typ="beispiel" titel="Äquivalenzklassen: Anzahl der a modulo 3" video="hBurZIGGUAY">
+Es sei $L = \{w \in \{a, b\}^* \mid \#_a(w) \equiv 1 \bmod 3\}$. Ob ein Wort zu $L$ gehört, hängt nur von der Anzahl der $a$ ab. Zu $\sim_L$ gibt es genau drei Äquivalenzklassen:
+
+1. $\classL{\epsilon} = \{w \in \{a, b\}^* \mid \#_a(w) \equiv 0 \bmod 3\}$
+2. $\classL{a} = \{w \in \{a, b\}^* \mid \#_a(w) \equiv 1 \bmod 3\}$
+3. $\classL{aa} = \{w \in \{a, b\}^* \mid \#_a(w) \equiv 2 \bmod 3\}$
+
+Ein Wort mit 2 Vorkommen von $a$ ist zum Beispiel äquivalent zu einem Wort mit 5 Vorkommen von $a$: Beide brauchen noch eine Fortsetzung, in der $a$ genau $2 \bmod 3$-mal vorkommt, um in $L$ zu landen. So ist
+
+$$aaa \sim_L b \qquad a \sim_L a^4 \qquad a^5 \sim_L baaba^3$$
+</Box>
+
+<Box typ="beispiel" titel="Äquivalenzklassen zu (ab + ba)*" video="GS7csnFsDxA">
+Es sei $\Sigma = \{a, b\}$ und $L = (ab + ba)^*$. Die Relation $\sim_L$ zerlegt $\SigmaStar$ in vier Äquivalenzklassen:
+
+1. $\classL{\epsilon} = L$. Für alle $v \in L$ (auch $v = \epsilon$) ist $vx \in L$ genau dann, wenn $x \in L$.
+2. $\classL{a} = La$. Um $a$ durch Anhängen von $x$ zu einem Wort aus $L$ zu machen, muss $x \in bL$ sein. Dasselbe gilt für alle Wörter aus $La$.
+3. $\classL{b} = Lb$. Hier muss $x \in aL$ sein.
+4. $\classL{aa} = L(aa + bb)\SigmaStar$. Diese Wörter lassen sich zu gar keinem Wort aus $L$ mehr vervollständigen.
+
+Weitere Klassen gibt es nicht. Die vier Klassen bilden eine Partition von $\SigmaStar$.
+</Box>
+
+<Box typ="beispiel" titel="Äquivalenzklassen: vorletztes Zeichen 0">
+Es sei $\Sigma = \{0, 1\}$ und $L_{2_l} = \{u0a \mid u \in \SigmaStar, a \in \Sigma\}$ die Sprache der Wörter, deren vorletztes Zeichen eine $0$ ist. $\sim_{L_{2_l}}$ zerlegt $\SigmaStar$ in vier Klassen. Entscheidend sind jeweils die letzten beiden Zeichen:
+
+1. $[11] = \{\epsilon, 1, 11, 011, 111, \ldots\}$: Diese Wörter liegen nicht in $L_{2_l}$, und auch nach Anhängen eines einzelnen Zeichens liegen sie nicht darin.
+2. $[01] = \{01, 001, 101, 0001, \ldots\}$: Diese Wörter liegen in $L_{2_l}$ (unterscheidbar von $[11]$ mit $x = \epsilon$).
+3. $[10] = \{0, 10, 110, 0010, \ldots\}$: Diese Wörter liegen nicht in $L_{2_l}$, aber durch Anhängen genau eines beliebigen Zeichens gelangen sie hinein. Das ist weder bei $[11]$ noch bei $[01]$ der Fall.
+4. $[00] = \{00, 000, 100, 0000, \ldots\}$: Diese Wörter liegen in $L_{2_l}$ und gelangen auch nach Anhängen eines Zeichens wieder hinein.
+</Box>
+
+<Box typ="definition" titel="Relation ≈_A" video="k7G3l2Yupb4">
+Es sei $\deaAut{A}$ ein DEA. Zwei Wörter $v, w \in \SigmaStar$ heißen äquivalent bezüglich $A$, in Zeichen $v \approx_A w$, wenn es einen Zustand $q \in K$ gibt mit
+
+$$\delta^*(s_0, v) = q = \delta^*(s_0, w)$$
+
+Beide Wörter führen den Automaten also vom Startzustand aus in denselben Zustand.
+
+<Einfach>
+$\approx_A$ fragt nicht nach der Sprache, sondern nach dem konkreten Automaten: Zwei Wörter sind gleichwertig, wenn der Automat danach im selben Zustand steht. Wie er dorthin gekommen ist, hat er vergessen.
+</Einfach>
+</Box>
+
+Mit $\approx_A$ drückt man aus, dass es egal ist, **wie** man in einen Zustand gelangt ist. Wichtig ist nur, wie es von dort aus weitergeht. Das bisher Gelesene spielt für das weitere Akzeptanzverhalten keine Rolle mehr.
+
+<Box typ="lemma" titel="≈_A ist Äquivalenzrelation und Rechtskongruenz">
+Für einen DEA $\deaAut{A}$ ist $\approx_A$ eine Äquivalenzrelation und eine Rechtskongruenz.
+</Box>
+
+<Beweis>
+Es seien $t, v, w, x \in \SigmaStar$.
+
+- *Reflexivität:* trivial.
+- *Symmetrie:* $v \approx_A w \iff \delta^*(s_0, v) = \delta^*(s_0, w) \iff \delta^*(s_0, w) = \delta^*(s_0, v) \iff w \approx_A v$.
+- *Transitivität:* Aus $\delta^*(s_0, t) = \delta^*(s_0, v)$ und $\delta^*(s_0, v) = \delta^*(s_0, w)$ folgt $\delta^*(s_0, t) = \delta^*(s_0, w)$, also $t \approx_A w$.
+- *Rechtskongruenz:*
+$$
+\begin{array}{rcl}
+v \approx_A w & \Longrightarrow & \delta^*(s_0, v) = \delta^*(s_0, w) \\
+& \Longrightarrow & \delta^*(\delta^*(s_0, v), x) = \delta^*(\delta^*(s_0, w), x) \\
+& \iff & \delta^*(s_0, vx) = \delta^*(s_0, wx) \\
+& \iff & vx \approx_A wx
+\end{array}
+$$
+</Beweis>
+
+<Box typ="bemerkung" titel="Äquivalenzklassen sind Zustände" video="JBNW01zkP4E">
+Die Äquivalenzklassen von $\approx_A$ kann man mit den (vom Startzustand aus erreichbaren) Zuständen des Automaten identifizieren. Zu jeder Klasse $[w]_{\approx_A}$ gehört der Zustand $q = \delta^*(s_0, w)$, den der Automat nach dem Lesen von $w$ erreicht. Die Klasse zu $q$ enthält also alle Wörter, die in $q$ führen:
+
+$$E_q := \{w \in \SigmaStar \mid \delta^*(s_0, w) = q\} \quad \text{für } q \in K$$
+
+Die Sprache $L(A)$ ist die Vereinigung der Klassen $E_q$ mit $q \in F$.
+
+<Einfach>
+Jeder Zustand ist eine Schublade. In der Schublade $E_q$ liegen alle Wörter, nach denen der Automat in $q$ steht. Die Sprache besteht aus dem Inhalt der Schubladen der Endzustände.
+</Einfach>
+</Box>
+
+<Box typ="lemma" titel="Index von ≈_A ist endlich">
+Für einen endlichen Automaten $\deaAut{A}$ ist der Index von $\approx_A$ stets endlich, es gibt also nur endlich viele Äquivalenzklassen.
+</Box>
+
+<Beweis>
+Zu jeder Äquivalenzklasse $[w]$ gibt es einen Zustand $q \in K$ mit $[w] = \{v \in \SigmaStar \mid \delta^*(s_0, v) = \delta^*(s_0, w) = q\}$. Es gibt also höchstens $\abs{K}$ Klassen, und $K$ ist endlich.
+</Beweis>
+
+<Box typ="beispiel" titel="Äquivalenzklassen von ≈_A" video="AAYL7mne1Gw">
+Für den Automaten oben (ohne die grauen Zustände) mit $L = L(A) = (ab + ba)^*$ ergeben sich die folgenden Klassen bezüglich $\approx_A$:
+
+1. $E_{q_1} = (ba)^*$
+2. $E_{q_2} = La$
+3. $E_{q_3} = (ba)^*abL$
+4. $E_{q_4} = (ba)^*b$
+5. $E_{q_5} = L(aa + bb)\SigmaStar$
+6. $E_{q_6} = (ba)^*abLb$
+
+Diese Klassen bilden eine Partition von $\SigmaStar$. Da $q_1$ und $q_3$ die finalen Zustände sind, ist $L = E_{q_1} \cup E_{q_3}$.
+</Box>
+
+Die beiden Relationen $\sim$ (bezüglich einer Sprache) und $\approx$ (bezüglich eines Automaten) hängen eng zusammen:
+
+<Box typ="satz" titel="≈_A ist Verfeinerung von ∼_L(A)" video="7LIFAwp870Q">
+Es sei $\deaAut{A}$ ein DEA. Die Relation $\approx_A$ ist eine [Verfeinerung](../../grundlagen/relationen/) von $\sim_{L(A)}$, d. h. für alle $v, w \in \SigmaStar$ gilt
+
+$$v \approx_A w \Longrightarrow v \sim_{L(A)} w$$
+
+<Einfach>
+Wenn zwei Wörter den Automaten in denselben Zustand bringen, kann er sie in Zukunft auch nicht mehr auseinanderhalten. Sie sind dann erst recht gleichwertig bezüglich der Sprache. Umgekehrt gilt das nicht: Ein verschwenderischer Automat kann gleichwertige Wörter in verschiedene Zustände schicken.
+</Einfach>
+</Box>
+
+<Beweis>
+Für $x \in \SigmaStar$ sei $q(x) = \delta^*(s_0, x)$ der Zustand nach dem Lesen von $x$. Für $x, z \in \SigmaStar$ gilt dann $xz \in L(A) \iff \delta^*(q(x), z) \in F$. Aus $v \approx_A w$ folgt $q(v) = q(w)$ und damit $vz \in L(A) \iff wz \in L(A)$ für alle $z \in \SigmaStar$. Das ist gerade $v \sim_{L(A)} w$.
+</Beweis>
+
+<Box typ="lemma" titel="Endlicher Index von ∼_L" video="mhWStl04wEM">
+Für eine rationale Sprache $L$ hat $\sim_L$ stets endlichen Index.
+</Box>
+
+<Beweis>
+Ist $L$ rational, gibt es einen DEA $A$ mit $L = L(A)$. Nach dem vorletzten Lemma hat $\approx_A$ endlichen Index. Nach dem Satz oben ist $\approx_A$ eine Verfeinerung von $\sim_L$. Eine gröbere Relation hat höchstens so viele Klassen wie ihre Verfeinerung, also hat auch $\sim_L$ endlichen Index.
+</Beweis>
+
+Jede Klasse bezüglich $\approx_A$ liegt also ganz in einer Klasse bezüglich $\sim_{L(A)}$, und jede Klasse bezüglich $\sim_{L(A)}$ ist die Vereinigung einer oder mehrerer Klassen bezüglich $\approx_A$.
+
+<Box typ="beispiel" titel="≈_A als Verfeinerung von ∼_L(A)">
+Die Klassen $E_{q_1}, \ldots, E_{q_6}$ aus dem Beispiel oben verfeinern die Klassen von $\sim_{L(A)}$:
+
+1. $\classL{\epsilon} = L = E_{q_1} \cup E_{q_3}$
+2. $\classL{a} = La = E_{q_2}$
+3. $\classL{b} = Lb = E_{q_4} \cup E_{q_6}$
+4. $\classL{aa} = L(aa + bb)\SigmaStar = E_{q_5}$
+
+Hier sieht man auch, welche Zustände man zusammenlegen kann: $q_1$ mit $q_3$ und $q_4$ mit $q_6$.
+</Box>
+
+<Box typ="lemma" titel="∼_L(A) hat minimalen Index">
+Es sei $A$ ein DEA und $A' = (K, \Sigma, \delta, s_0, F)$ ein weiterer DEA mit $L(A) = L(A')$. Dann gilt
+
+$$\abs{K} \ge \abs{\SigmaStar/_{\sim_{L(A)}}}$$
+
+Der Index von $\sim_{L(A)}$ ist also eine untere Schranke für die Zustandszahl jedes Automaten, der $L(A)$ akzeptiert.
+
+<Einfach>
+Ein Automat braucht für jede Klasse von $\sim_L$ mindestens einen eigenen Zustand. Weniger geht nicht, egal wie geschickt man ihn baut.
+</Einfach>
+</Box>
+
+<Beweis>
+Nach dem Satz über die Verfeinerung ist $\approx_{A'}$ eine Verfeinerung von $\sim_{L(A)}$. $\approx_{A'}$ hat höchstens $\abs{K}$ Klassen, $\sim_{L(A)}$ höchstens so viele wie $\approx_{A'}$.
+</Beweis>
+
+Die Frage ist jetzt: Gibt es einen Automaten mit **genau** so vielen Zuständen, wie $\sim_{L}$ Klassen hat? Das wäre dann ein minimaler Automat für $L$.
+
+## Satz von Myhill-Nerode
+
+Da $\SigmaStar$ unendlich ist, kann es zu einer Sprache auch unendlich viele Klassen geben. Der Satz von Myhill-Nerode fasst die bisherigen Ergebnisse zusammen.
+
+<Box typ="satz" titel="Myhill-Nerode" video="ICM2Lsw513E">
+Es sei $L \subseteq \SigmaStar$ eine Sprache. Die folgenden Aussagen sind äquivalent:
+
+1. $L$ ist rational.
+2. $\sim_L$ hat endlichen Index.
+
+<Einfach>
+Eine Sprache ist genau dann regulär, wenn man sich beim Lesen nur endlich viele verschiedene „Situationen“ merken muss. Jede Situation wird zu einem Zustand, und schon hat man den Automaten. Muss man sich unendlich viele Situationen merken (etwa: wie viele $a$ habe ich gelesen?), gibt es keinen endlichen Automaten.
+</Einfach>
+</Box>
+
+<Beweis>
+Der Beweis ist konstruktiv: Er baut einen konkreten Automaten, den **Standardautomaten** $M_L$.
+
+**(1) ⇒ (2):** Ist $L$ rational, hat $\sim_L$ nach dem Lemma oben endlichen Index.
+
+**(2) ⇒ (1):** $\sim_L$ habe endlichen Index. Wir verwenden die Äquivalenzklassen als Zustände und definieren $\deaAut{M_L}$ durch
+
+- $K := \{\classL{w} \mid w \in \SigmaStar\}$ (endlich nach Voraussetzung),
+- $s_0 := \classL{\epsilon}$,
+- $F := \{\classL{w} \mid w \in L\}$,
+- $\delta(\classL{w}, a) := \classL{wa}$ für alle $a \in \Sigma$.
+
+*$\delta$ ist wohldefiniert:* Das Ergebnis darf nicht davon abhängen, welchen Vertreter einer Klasse man wählt. Es ist also für alle $a \in \Sigma$ zu zeigen: $\classL{v} = \classL{w} \Rightarrow \delta(\classL{v}, a) = \delta(\classL{w}, a)$.
+
+$$
+\classL{v} = \classL{w} \iff v \sim_L w \Longrightarrow va \sim_L wa \text{ (Rechtskongruenz)} \Longrightarrow \classL{va} = \classL{wa}
+$$
+
+Also ist $\delta(\classL{v}, a) = \classL{va} = \classL{wa} = \delta(\classL{w}, a)$.
+
+*$M_L$ akzeptiert $L$:* Zunächst zeigt man per Induktion über $x$, dass $\delta^*(\classL{v}, x) = \classL{vx}$ für alle $v, x \in \SigmaStar$.
+
+- *Induktionsanfang $x = \epsilon$:* $\delta^*(\classL{v}, \epsilon) = \classL{v} = \classL{v\epsilon}$.
+- *Induktionsschritt $x = wa$:*
+$$
+\delta^*(\classL{v}, wa) = \delta(\delta^*(\classL{v}, w), a) = \delta(\classL{vw}, a) = \classL{vwa}
+$$
+
+Damit gilt
+
+$$
+\begin{array}{rcl}
+L(M_L) & = & \{w \in \SigmaStar \mid \delta^*(s_0, w) \in F\} \\
+& = & \{w \in \SigmaStar \mid \classL{w} \in F\} \\
+& = & \bigcup_{v \in L} \{w \in \SigmaStar \mid \classL{w} = \classL{v}\} \\
+& = & \bigcup_{v \in L} \classL{v} = L
+\end{array}
+$$
+
+Die letzte Gleichheit gilt, weil $L$ eine Vereinigung von Klassen ist: Mit $v \in L$ und $w \sim_L v$ ist (mit $x = \epsilon$) auch $w \in L$.
+</Beweis>
+
+<Box typ="definition" titel="Standardautomat M_L">
+Für $L \subseteq \SigmaStar$ ist der Standardautomat $M_L = (K, \Sigma, \delta, s_0, F)$ definiert durch
+
+- $K := \{\classL{w} \mid w \in \SigmaStar\}$,
+- $s_0 := \classL{\epsilon}$,
+- $F := \{\classL{w} \mid w \in L\}$,
+- $\delta(\classL{w}, a) := \classL{wa}$.
+
+<Einfach>
+Der Standardautomat ist der „ideale“ Automat einer Sprache: Er hat für jede Klasse gleichwertiger Wortanfänge genau einen Zustand, nicht mehr und nicht weniger.
+</Einfach>
+</Box>
+
+Achtung: Die Definition setzt nicht voraus, dass $L$ rational ist. Ist $L$ rational, ist $M_L$ ein endlicher Automat. Ist $L$ nicht rational, ist die Zustandsmenge $K$ unendlich.
+
+Der Satz von Myhill-Nerode liefert damit ein Kriterium, mit dem man sowohl zeigen kann, dass eine Sprache rational ist, als auch, dass sie es nicht ist.
+
+<Box typ="beispiel" titel="Standardautomat zu (ab + ba)*">
+Für $L = (ab + ba)^*$ ergibt die Konstruktion aus dem Beweis diesen Automaten mit den vier Klassen von oben als Zuständen:
+
+<Automat zustaende="e|[ε]@60,60 s e; a|[a]@230,60; b|[b]@60,190; aa|[aa]@230,190" kanten="e >a> a; a >b> e; e >b> b; b >a> e; a >a> aa; b >b> aa; aa >a,b> aa | loop=rechts" simulieren wort="abba" />
+</Box>
+
+<Box typ="beispiel" titel="Standardautomat zu #a(w) ≡ 1 mod 3">
+Für $L = \{w \in \{a, b\}^* \mid \#_a(w) \equiv 1 \bmod 3\}$ aus dem Beispiel oben ergibt die Konstruktion diesen Automaten:
+
+<Automat zustaende="e|[ε]@60,180 s; a|[a]@180,60 e; aa|[aa]@300,180" kanten="e >b> e | loop=unten; e >a> a; a >b> a; a >a> aa; aa >b> aa | loop=unten; aa >a> e" simulieren wort="abaaba" />
+</Box>
+
+<Box typ="beispiel" titel="Nicht rational per Myhill-Nerode" video="ICM2Lsw513E">
+Um zu zeigen, dass eine Sprache **nicht** rational ist, zeigt man, dass $\sim_L$ unendlichen Index hat.
+
+Es sei $L_{ab} = \{a^nb^n \mid n \ge 0\}$. $\sim_{L_{ab}}$ hat unendlich viele Klassen, denn je zwei Wörter $a^i$ und $a^j$ mit $i \ne j$ liegen in verschiedenen Klassen:
+
+$$
+\begin{array}{rcll}
+\classL{\epsilon} & \ne & \classL{a}, & \text{denn } \epsilon\underline{ab} \in L, \text{ aber } a\underline{ab} \notin L \\
+\classL{a} & \ne & \classL{aa}, & \text{denn } a\underline{b} \in L, \text{ aber } aa\underline{b} \notin L \\
+\classL{aa} & \ne & \classL{aaa}, & \text{denn } aa\underline{bb} \in L, \text{ aber } aaa\underline{bb} \notin L \\
+\classL{a^i} & \ne & \classL{a^j}, & \text{denn } a^i\underline{b^i} \in L, \text{ aber } a^j\underline{b^i} \notin L
+\end{array}
+$$
+</Box>
+
+:::tip[Kurz nachgedacht]
+Zeige mit Myhill-Nerode, dass $L = \{ww^R \mid w \in \{a, b\}^*\}$ (Palindrome gerader Länge) nicht rational ist. Welche unendlich vielen Wörter liegen paarweise in verschiedenen Klassen?
+:::
+
+<Wozu titel="Wozu brauche ich das? Das Gedächtnis eines Automaten">
+Der Satz von Myhill-Nerode sagt genau, was ein endlicher Automat „im Kopf behalten“ muss: die Klasse des bisher gelesenen Wortes, sonst nichts. Das ist ein sehr praktischer Denkansatz beim Entwurf von Automaten, Parsern und Protokollen. Frag dich: Welche Informationen über die bisherige Eingabe brauche ich für die Entscheidung? Jede solche Information ist ein Zustand. Außerdem liefert der Satz die Grundlage für die [Minimierung](../minimierung/): Der Standardautomat ist der kleinstmögliche, und jeder Automat lässt sich durch Zusammenlegen gleichwertiger Zustände in ihn überführen.
+</Wozu>

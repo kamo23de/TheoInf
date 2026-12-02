@@ -1,0 +1,60 @@
+{
+  "fragen": [
+    {
+      "frage": "Ein DEA hat eine <strong>totale</strong> Übergangsfunktion $\\delta : K \\times \\Sigma \\to K$. Was folgt daraus?",
+      "optionen": ["Zu jedem Zustand und jedem Zeichen gibt es genau einen Folgezustand", "Jeder Zustand ist final", "Der Automat hat keine Schleifen", "Jedes Wort wird akzeptiert"],
+      "richtig": 0,
+      "erklaerung": "Total heißt: $\\delta(q, a)$ ist für jedes Paar definiert, und als Funktion liefert sie genau einen Wert. Ein DEA kann deshalb nie hängenbleiben.",
+      "abschnitt": { "titel": "Deterministische endliche Automaten", "link": "/skript/endliche-automaten/dea/" }
+    },
+    {
+      "frage": "Kann ein NDEA Sprachen erkennen, die kein DEA erkennt?",
+      "optionen": ["Ja, Nichtdeterminismus macht Automaten mächtiger", "Nein, nach dem Satz von Rabin & Scott gibt es zu jedem NDEA einen äquivalenten DEA", "Nur wenn der NDEA ε-Kanten hat"],
+      "richtig": 1,
+      "erklaerung": "Die Potenzmengenkonstruktion macht aus jedem NDEA (auch mit ε-Kanten) einen DEA. Der DEA kann allerdings exponentiell mehr Zustände brauchen.",
+      "abschnitt": { "titel": "Satz von Rabin & Scott", "link": "/skript/endliche-automaten/potenzmengenkonstruktion/" }
+    },
+    {
+      "frage": "Ein NDEA hat $n$ Zustände. Wie viele Zustände hat der DEA aus der Potenzmengenkonstruktion höchstens?",
+      "optionen": ["$n$", "$n^2$", "$2^n$", "$n!$"],
+      "richtig": 2,
+      "erklaerung": "Die Zustände des DEA sind Teilmengen von $K$, und davon gibt es $2^n$. Meist sind aber nur wenige davon erreichbar.",
+      "abschnitt": { "titel": "Satz von Rabin & Scott", "link": "/skript/endliche-automaten/potenzmengenkonstruktion/" }
+    },
+    {
+      "frage": "Welche Sprache beschreibt der reguläre Ausdruck $(0 + 1)^*00(0 + 1)^*$?",
+      "optionen": ["Alle Wörter, die mit $00$ beginnen", "Alle Wörter, die $00$ als Teilwort enthalten", "Alle Wörter mit gerader Anzahl von Nullen", "Alle Wörter, die mit $00$ enden"],
+      "richtig": 1,
+      "erklaerung": "Vor und nach dem $00$ darf ein beliebiges Wort stehen. Das $00$ kann also irgendwo im Wort vorkommen.",
+      "abschnitt": { "titel": "Reguläre Ausdrücke", "link": "/skript/endliche-automaten/regulaere-ausdruecke/" }
+    },
+    {
+      "frage": "Wie ist $a + bc^*$ nach den Regeln der Bindungsstärke geklammert?",
+      "optionen": ["$((a + b)c)^*$", "$(a + b)(c^*)$", "$a + (b(c^*))$", "$(a + bc)^*$"],
+      "richtig": 2,
+      "erklaerung": "Der Stern bindet am stärksten, dann die Konkatenation, zuletzt $+$. Wie „Punkt vor Strich“.",
+      "abschnitt": { "titel": "Reguläre Ausdrücke", "link": "/skript/endliche-automaten/regulaere-ausdruecke/#definition" }
+    },
+    {
+      "frage": "Eine Sprache erfüllt die Aussage des Pumping-Lemmas. Was folgt daraus?",
+      "optionen": ["Sie ist regulär", "Sie ist nicht regulär", "Gar nichts: Das Pumping-Lemma ist nur eine notwendige Bedingung"],
+      "richtig": 2,
+      "erklaerung": "Jede unendliche reguläre Sprache erfüllt das Pumping-Lemma, aber es gibt auch nicht-reguläre Sprachen, die es erfüllen. Man verwendet es deshalb nur, um Nicht-Regularität zu zeigen.",
+      "abschnitt": { "titel": "Pumping-Lemma", "link": "/skript/endliche-automaten/pumping-lemma/#das-pumping-lemma-anwenden" }
+    },
+    {
+      "frage": "Nach dem Satz von Myhill-Nerode ist $L$ genau dann regulär, wenn …",
+      "optionen": ["$\\sim_L$ endlichen Index hat", "$L$ endlich ist", "$L$ das Pumping-Lemma erfüllt", "$L$ von einer kontextfreien Grammatik erzeugt wird"],
+      "richtig": 0,
+      "erklaerung": "Endlich viele Klassen von $\\sim_L$ bedeuten endlich viele „Situationen“, und jede Klasse wird zu einem Zustand des Standardautomaten $M_L$.",
+      "abschnitt": { "titel": "Satz von Myhill-Nerode", "link": "/skript/endliche-automaten/myhill-nerode/#satz-von-myhill-nerode" }
+    },
+    {
+      "frage": "Wie startet der Minimierungsalgorithmus?",
+      "optionen": ["Mit jedem Zustand in einer eigenen Klasse", "Mit zwei Klassen: finale und nicht-finale Zustände", "Mit einer einzigen Klasse aller Zustände", "Mit der Potenzmenge der Zustände"],
+      "richtig": 1,
+      "erklaerung": "Das leere Wort unterscheidet nur finale von nicht-finalen Zuständen. Diese Partition $E_0$ wird dann schrittweise verfeinert, bis sich nichts mehr ändert.",
+      "abschnitt": { "titel": "Minimierung", "link": "/skript/endliche-automaten/minimierung/#der-algorithmus" }
+    }
+  ]
+}

@@ -1,0 +1,161 @@
+---
+title: Entscheidbare Probleme und Automaten mit Ausgabe
+description: Leerheit, Universalität, Endlichkeit, Disjunktheit und Äquivalenz regulärer Sprachen sind entscheidbar. Dazu ein Ausblick auf Mealy- und Moore-Automaten.
+sidebar:
+  label: Entscheidbare Probleme
+  order: 12
+---
+
+import Box from '../../../../components/Box.astro';
+import Beweis from '../../../../components/Beweis.astro';
+import Wozu from '../../../../components/Wozu.astro';
+import Einfach from '../../../../components/Einfach.astro';
+import Automat from '../../../../components/Automat.astro';
+
+## Entscheidbare Probleme für ℒ₃
+
+Beim Umgang mit regulären Sprachen stellen sich Fragen, für die man Algorithmen haben möchte: das **Wortproblem** (gehört ein Wort zur Sprache?), das **Leerheitsproblem** (enthält die Sprache überhaupt ein Wort?) oder das **Äquivalenzproblem** (beschreiben zwei Automaten dieselbe Sprache?). Für reguläre Sprachen sind all diese Fragen entscheidbar. Das ist keineswegs selbstverständlich: Für die mächtigeren Sprachklassen der späteren Kapitel werden einige davon unentscheidbar.
+
+<Box typ="lemma" titel="Entscheidbare Fragen für endliche Automaten" video="6xKXuBP9Rqg">
+Es seien $A$, $A_1$, $A_2$ endliche Automaten. Es ist entscheidbar, ob
+
+1. $L(A) = \varnothing$,
+2. $L(A) = \SigmaStar$,
+3. $L(A)$ unendlich viele Wörter enthält,
+4. $L(A_1) \cap L(A_2) = \varnothing$,
+5. $L(A_1) = L(A_2)$.
+
+<Einfach>
+Weil ein endlicher Automat ein endlicher Graph ist, kann man diese Fragen durch Herumlaufen im Graphen beantworten: Kommt man überhaupt zu einem Ziel? Kommt man irgendwo nicht zu einem Ziel? Gibt es einen Kreis auf dem Weg zum Ziel? Für die Fragen mit zwei Automaten baut man vorher einen passenden Produktautomaten.
+</Einfach>
+</Box>
+
+<Beweis>
+**Zu 1.** $L(A)$ ist genau dann nicht leer, wenn es im Graphen des Automaten einen Weg vom Startzustand zu einem finalen Zustand gibt (siehe den [Satz über den Graphen eines DEA](../dea/)). Die erreichbaren Zustände lassen sich [in linearer Zeit bestimmen](../ndea/#erreichbare-zustände-und-teilautomaten). Man bildet also $A^{err}$, und $L(A) = L(A^{err})$ ist genau dann leer, wenn $A^{err}$ keinen finalen Zustand enthält.
+
+**Zu 2.** Man macht $A$ mit der [Potenzmengenkonstruktion](../potenzmengenkonstruktion/) deterministisch und vervollständigt ihn mit einem Fangzustand. Für diesen vollständigen DEA gilt $L(A) = \SigmaStar$ genau dann, wenn **jeder erreichbare Zustand final** ist. Gleichwertig: Der Komplementautomat $\overline{A}$ (finale und nicht-finale Zustände vertauscht) akzeptiert nach 1. die leere Sprache.
+
+**Zu 3.** Man bildet den trimmen Automaten $A^{trim}$. $L(A) = L(A^{trim})$ ist genau dann unendlich, wenn der Graph von $A^{trim}$ einen Kreis enthält. Alternativ hilft der Satz [Minimalautomat und Pumping-Lemma](../minimierung/): Man testet alle Wörter mit $n \le \abs{w} < 2n$.
+
+**Zu 4.** $\L_3$ ist abgeschlossen unter $\cap$, es gibt also einen Automaten $A_\cap$ mit $L(A_\cap) = L(A_1) \cap L(A_2)$, zum Beispiel den [Produktautomaten](../abschlusseigenschaften/). Ob $L(A_\cap) = \varnothing$ ist, lässt sich nach 1. entscheiden.
+
+**Zu 5.** $\L_3$ ist abgeschlossen unter Vereinigung, Durchschnitt und Komplement. Man kann also einen Automaten $A_=$ konstruieren mit
+
+$$L(A_=) = \big(L(A_1) \cap \overline{L(A_2)}\big) \cup \big(\overline{L(A_1)} \cap L(A_2)\big)$$
+
+Es ist $L(A_1) = L(A_2) \iff L(A_=) = \varnothing$, und das lässt sich nach 1. entscheiden. Ein anderer Weg: Beide Automaten minimieren und prüfen, ob die Minimalautomaten isomorph sind.
+</Beweis>
+
+<Box typ="bemerkung" titel="Gleichheit über die symmetrische Differenz">
+Der Beweis von 5. verwendet die **symmetrische Differenz** der beiden Sprachen:
+
+$$L(A_1) \triangle L(A_2) = \big(L(A_1) \setminus L(A_2)\big) \cup \big(L(A_2) \setminus L(A_1)\big)$$
+
+Sie enthält genau die Wörter, die einer der beiden Automaten akzeptiert, der andere aber nicht.
+
+<figure class="ti-figure">
+<svg viewBox="0 0 520 190" role="img" aria-label="Zwei Venn-Diagramme: links überlappende Sprachen mit nicht leerer symmetrischer Differenz, rechts gleiche Sprachen mit leerer symmetrischer Differenz" style="max-width:520px">
+  <defs>
+    <clipPath id="sd-l"><circle cx="100" cy="80" r="52" /></clipPath>
+    <clipPath id="sd-r"><circle cx="152" cy="80" r="52" /></clipPath>
+  </defs>
+  <rect x="20" y="14" width="212" height="132" fill="none" stroke="currentColor" stroke-opacity=".4" />
+  <circle cx="100" cy="80" r="52" fill="var(--sl-color-accent)" fill-opacity=".35" />
+  <circle cx="152" cy="80" r="52" fill="var(--sl-color-accent)" fill-opacity=".35" />
+  <circle cx="152" cy="80" r="52" clip-path="url(#sd-l)" fill="var(--sl-color-bg, #fff)" />
+  <circle cx="100" cy="80" r="52" fill="none" stroke="currentColor" />
+  <circle cx="152" cy="80" r="52" fill="none" stroke="currentColor" />
+  <text x="78" y="85" text-anchor="middle" font-style="italic" fill="currentColor">L₁</text>
+  <text x="174" y="85" text-anchor="middle" font-style="italic" fill="currentColor">L₂</text>
+  <text x="226" y="30" text-anchor="end" fill="currentColor">Σ*</text>
+  <text x="126" y="166" text-anchor="middle" fill="currentColor">L₁ △ L₂ ≠ ∅</text>
+  <text x="126" y="184" text-anchor="middle" font-size="13" fill="currentColor">nicht äquivalent</text>
+  <rect x="288" y="14" width="212" height="132" fill="none" stroke="currentColor" stroke-opacity=".4" />
+  <circle cx="394" cy="80" r="52" fill="none" stroke="currentColor" />
+  <text x="394" y="85" text-anchor="middle" font-style="italic" fill="currentColor">L₁ = L₂</text>
+  <text x="494" y="30" text-anchor="end" fill="currentColor">Σ*</text>
+  <text x="394" y="166" text-anchor="middle" fill="currentColor">L₁ △ L₂ = ∅</text>
+  <text x="394" y="184" text-anchor="middle" font-size="13" fill="currentColor">äquivalent</text>
+</svg>
+</figure>
+
+Es gilt
+
+$$L(A_1) = L(A_2) \iff L(A_1) \triangle L(A_2) = \varnothing$$
+
+Sind beide Sprachen gleich, gibt es kein Wort, das nur zu einer von ihnen gehört, die symmetrische Differenz ist also leer. Ist umgekehrt die symmetrische Differenz leer, gehört jedes Wort entweder zu beiden Sprachen oder zu keiner, also ist $L(A_1) = L(A_2)$.
+
+Algorithmisch nimmt man dafür einen [Produktautomaten](../abschlusseigenschaften/), dessen Endzustände die Paare sind, bei denen **genau eine** Komponente final ist. Ist keiner dieser Endzustände vom Start aus erreichbar, ist die symmetrische Differenz leer und die Automaten sind äquivalent. Ein erreichbarer Endzustand liefert sogar gleich ein Gegenbeispiel: das Wort, mit dem man ihn erreicht.
+
+<Einfach>
+Zwei Automaten sind gleich, wenn es kein Wort gibt, bei dem sie sich uneinig sind. Man lässt beide parallel laufen und sucht nach einem Zustandspaar „einer sagt ja, der andere nein“. Findet man keins, sind sie gleich.
+</Einfach>
+</Box>
+
+<Box typ="lemma" titel="Wortproblem für rationale Sprachen">
+Es sei $L \subseteq \SigmaStar$ eine rationale Sprache und $w \in \SigmaStar$. Das **Wortproblem**, also die Frage, ob $w \in L$, ist entscheidbar.
+
+<Einfach>
+Man lässt einfach einen Automaten für $L$ das Wort lesen. Nach genau $\abs{w}$ Schritten ist er fertig und sagt ja oder nein.
+</Einfach>
+</Box>
+
+<Beweis>
+Ist $L$ rational, gibt es einen DEA $A$ mit $L = L(A)$. Man wendet $A$ auf $w$ an. Der Automat hält nach $\abs{w}$ Schritten. Endet er in einem finalen Zustand, ist $w \in L$, sonst nicht.
+</Beweis>
+
+:::tip[Kurz nachgedacht]
+Warum muss der Automat im Beweis von Teil 2 vollständig und deterministisch sein? Finde einen kleinen NDEA, bei dem jeder erreichbare Zustand final ist, der aber trotzdem nicht $\SigmaStar$ akzeptiert.
+:::
+
+## Endliche Automaten mit Ausgabe
+
+Bisher haben Automaten nur geprüft, ob ein Wort gewissen Regeln entspricht. Mit einem erweiterten Automatenbegriff kann man auch **Funktionen berechnen**. Dazu bekommt der Automat neben dem Eingabeband ein **Ausgabeband**, auf das er in jedem Schritt ein Zeichen schreibt. Man unterscheidet zwei Varianten:
+
+- Bei **Mealy-Automaten** (nach George H. Mealy, 1927–2010) hängt die Ausgabe vom aktuellen Zustand **und** vom gelesenen Zeichen ab. Die Ausgabe gehört also zur Kante.
+- Bei **Moore-Automaten** (nach Edward F. Moore, 1925–2003) hängt die Ausgabe **nur vom Zustand** ab. Jeder Zustand hat ein festes Ausgabezeichen, egal über welche Kante man ihn erreicht.
+
+Beide werden zum Beispiel beim Entwurf von Hardware-Schaltungen (etwa Addierern oder Steuerwerken) eingesetzt. Die beiden Modelle sind gleichmächtig: Jeder Moore-Automat lässt sich in einen Mealy-Automaten überführen und umgekehrt.
+
+<Box typ="definition" titel="Mealy-Automat">
+Ein **Mealy-Automat** ist ein Tupel $A = (K, \Sigma, \Gamma, \delta, \gamma, q_0)$ mit
+
+- einer endlichen Zustandsmenge $K$,
+- einem Eingabealphabet $\Sigma$,
+- einem Ausgabealphabet $\Gamma$,
+- einer totalen Übergangsfunktion $\delta : K \times \Sigma \to K$,
+- einer Ausgabefunktion $\gamma : K \times \Sigma \to \Gamma$: Ist $\gamma(q, a) = B$, wird beim Übergang $\delta(q, a)$ das Zeichen $B$ ausgegeben,
+- einem Startzustand $q_0 \in K$.
+
+Finale Zustände gibt es nicht, denn der Automat soll nicht akzeptieren, sondern übersetzen. Im Zustandsdiagramm beschriftet man die Kanten mit $a/B$: Eingabe $a$, Ausgabe $B$.
+
+<Einfach>
+Ein Mealy-Automat ist ein Übersetzer: Für jedes gelesene Zeichen schreibt er sofort ein Zeichen hin. Was er schreibt, hängt davon ab, in welcher Stimmung (Zustand) er gerade ist und was er liest.
+</Einfach>
+</Box>
+
+Zu Beginn steht die Eingabe $w \in \SigmaStar$ auf dem Eingabeband, das Ausgabeband ist leer. Ist der Automat im Zustand $q_i$, liest $a$ und ist $\delta(q_i, a) = q_j$ und $\gamma(q_i, a) = B$, dann wechselt er nach $q_j$ und hängt $B$ an die Ausgabe an. Die Verarbeitung endet, wenn die ganze Eingabe gelesen ist.
+
+<Box typ="beispiel" titel="Mealy-Automat: Wechsel erkennen">
+Der folgende Mealy-Automat gibt für jedes Eingabezeichen eine $1$ aus, wenn es sich vom vorherigen Zeichen unterscheidet, sonst eine $0$. Aus $0011101$ wird $0010011$.
+
+<Automat zustaende="s@60,110 s; p0|zuletzt 0@240,40; p1|zuletzt 1@240,180" kanten="s >0/0> p0; s >1/0> p1; p0 >0/0> p0 | loop=rechts; p0 >1/1> p1; p1 >1/0> p1 | loop=rechts; p1 >0/1> p0" />
+</Box>
+
+<Box typ="definition" titel="Moore-Automat">
+Ein **Moore-Automat** ist ein Tupel $A = (K, \Sigma, \Gamma, \delta, \gamma, q_0)$ wie beim Mealy-Automaten, aber mit einer Ausgabefunktion $\gamma : K \to \Gamma$. Ist $\gamma(q) = B$, wird bei jedem Übergang **in** den Zustand $q$ das Zeichen $B$ ausgegeben. Im Diagramm schreibt man die Ausgabe in den Zustand.
+
+<Einfach>
+Beim Moore-Automaten „klebt“ die Ausgabe am Zustand: Jeder Zustand hat ein Schild, und immer wenn der Automat einen Zustand betritt, schreibt er ab, was auf dem Schild steht.
+</Einfach>
+</Box>
+
+<Box typ="beispiel" titel="Moore-Automat: Parität">
+Dieser Moore-Automat gibt nach jedem gelesenen Zeichen aus, ob bisher eine gerade ($g$) oder ungerade ($u$) Anzahl von Einsen gelesen wurde. Aus $1101$ wird $uggu$.
+
+<Automat zustaende="g|gerade / g@80,90 s; u|ungerade / u@300,90" kanten="g >0> g | loop=oben; g >1> u; u >1> g; u >0> u | loop=oben" />
+</Box>
+
+<Wozu titel="Wozu brauche ich das? Werkzeuge, die garantiert fertig werden">
+Entscheidbarkeit klingt theoretisch, hat aber handfeste Folgen: Weil Äquivalenz regulärer Sprachen entscheidbar ist, können Werkzeuge automatisch prüfen, ob eine optimierte Schaltung noch dasselbe tut wie die ursprüngliche, ob zwei Firewall-Regelwerke dieselben Pakete durchlassen oder ob ein umgeschriebener regulärer Ausdruck noch dieselben Eingaben akzeptiert. Bei kontextfreien Sprachen geht das schon nicht mehr allgemein, bei Programmen erst recht nicht. Mealy- und Moore-Automaten begegnen dir in der Digitaltechnik als Schaltwerke und in der Softwaretechnik als Zustandsdiagramme in UML.
+</Wozu>

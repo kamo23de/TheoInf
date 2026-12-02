@@ -1,0 +1,78 @@
+---
+/**
+ * Tester für reguläre Ausdrücke in der Schreibweise des Skripts.
+ *   <RegexTester ausdruck="(ab + aab)*" woerter="ab aab aba" />
+ * Zeigt die vollständige Klammerung, alle Wörter bis zu einer Länge und prüft eingegebene Wörter.
+ */
+interface Props { ausdruck?: string; woerter?: string; titel?: string; alphabet?: string }
+const { ausdruck = '(a+b)*abb', woerter = '', titel = 'RegEx-Tester', alphabet = '' } = Astro.props;
+---
+<ti-regex class="ti-card ti-regex" data-alphabet={alphabet}>
+  <p><strong>{titel}</strong></p>
+  <div class="ti-row">
+    <label>Ausdruck <input data-ausdruck value={ausdruck} spellcheck="false" autocomplete="off" /></label>
+  </div>
+  <p class="ti-muted ti-klein">Schreibweise: <code>+</code> oder <code>|</code> für „oder“, Hintereinanderschreiben für die Verkettung, <code>*</code> Stern, <code>ε</code> (oder <code>eps</code>) leeres Wort, <code>∅</code> leere Menge, Klammern. Extras: <code>r⁺</code> (oder <code>r^+</code>) und <code>r?</code>.</p>
+  <p data-struktur></p>
+  <div class="ti-row">
+    <label>Wörter prüfen <input data-test value={woerter} spellcheck="false" autocomplete="off" placeholder="durch Leerzeichen getrennt" /></label>
+  </div>
+  <p data-ergebnis aria-live="polite"></p>
+  <div class="ti-row">
+    <label>Alle Wörter bis Länge <input data-laenge type="number" min="0" max="12" value="4" /></label>
+  </div>
+  <p data-liste class="ti-regex-liste"></p>
+</ti-regex>
+
+<style is:global>
+  .ti-regex input[data-ausdruck], .ti-regex input[data-test] { font-family: var(--sl-font-mono); width: min(24rem, 70vw); margin-left: .4rem; padding: .2rem .4rem; }
+  .ti-regex input[data-laenge] { width: 4rem; margin-left: .4rem; }
+  .ti-regex .ti-klein { font-size: .85rem; }
+  .ti-regex .ja { color: #2f9e44; font-weight: 600; }
+  .ti-regex .nein { color: #c92a2a; font-weight: 600; }
+  .ti-regex .fehler { color: #c92a2a; }
+  .ti-regex-liste { font-family: var(--sl-font-mono); font-size: .9rem; word-break: break-word; }
+</style>
+
+<script>
+  import { parseRegex, zuMaschine, klammern, RegexFehler } from '../lib/regex';
+  import { akzeptiert, woerter } from '../lib/automat';
+
+  class TiRegex extends HTMLElement {
+    connectedCallback() {
+      for (const s of ['[data-ausdruck]', '[data-test]', '[data-laenge]']) this.q(s).addEventListener('input', () => this.zeige());
+      this.zeige();
+    }
+    q(s: string) { return this.querySelector(s) as HTMLInputElement; }
+    zeige() {
+      const struktur = this.q('[data-struktur]'), erg = this.q('[data-ergebnis]'), liste = this.q('[data-liste]');
+      let m;
+      try {
+        const ast = parseRegex(this.q('[data-ausdruck]').value);
+        const alpha = this.dataset.alphabet ? [...this.dataset.alphabet] : undefined;
+        m = zuMaschine(ast, alpha);
+        struktur.innerHTML = `Vollständig geklammert: <code></code>`;
+        struktur.querySelector('code')!.textContent = klammern(ast);
+      } catch (e) {
+        struktur.innerHTML = '<span class="fehler"></span>';
+        struktur.firstElementChild!.textContent = e instanceof RegexFehler ? `Fehler an Stelle ${e.pos + 1}: ${e.message}` : String(e);
+        erg.textContent = ''; liste.textContent = '';
+        return;
+      }
+      const tests = this.q('[data-test]').value.split(/\s+/).filter(Boolean);
+      erg.innerHTML = '';
+      for (const t of tests) {
+        const w = t === 'ε' || t === 'eps' ? '' : t;
+        const s = document.createElement('span');
+        const ok = akzeptiert(m, w);
+        s.className = ok ? 'ja' : 'nein';
+        s.textContent = `${w || 'ε'} ${ok ? '∈' : '∉'} L(r)`;
+        erg.append(s, document.createTextNode('   '));
+      }
+      const n = Math.max(0, Math.min(12, Number(this.q('[data-laenge]').value) || 0));
+      const ws = woerter(m, n, 200);
+      liste.textContent = ws.length ? `{ ${ws.join(', ')}${ws.length >= 200 ? ', …' : ''} }` : '∅ (kein Wort bis zu dieser Länge)';
+    }
+  }
+  customElements.define('ti-regex', TiRegex);
+</script>

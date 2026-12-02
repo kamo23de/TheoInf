@@ -1,0 +1,183 @@
+---
+title: Automaten mit ε-Kanten
+description: ε-NDEA mit Wort- und ε-Kanten, ihre Gleichmächtigkeit mit NDEA, die ε-Hülle und die Potenzmengenkonstruktion mit ε-Hülle.
+sidebar:
+  label: Automaten mit ε-Kanten
+  order: 5
+---
+
+import Box from '../../../../components/Box.astro';
+import Beweis from '../../../../components/Beweis.astro';
+import Wozu from '../../../../components/Wozu.astro';
+import Einfach from '../../../../components/Einfach.astro';
+import Automat from '../../../../components/Automat.astro';
+import Potenzmengen from '../../../../components/Potenzmengen.astro';
+
+Nichtdeterministische Automaten wurden eingeführt, um die Konstruktion zu vereinfachen. Eine weitere Vereinfachung erhält man, wenn der Automat auch **ohne Lesen eines Zeichens** den Zustand wechseln darf und Kanten mit **ganzen Wörtern** beschriftet sein dürfen. Das ist der Automat mit $\epsilon$-Kanten ($\epsilon$-NDEA): ein NDEA, dessen Kanten mit dem leeren Wort $\epsilon$ oder mit Wörtern markiert sein dürfen.
+
+<Box typ="definition" titel="Automat mit ε-Kanten" video="rn6HzxMK304">
+Ein **Automat mit $\epsilon$-Kanten** ($\epsilon$-NDEA) ist ein Tupel $\ndeaAut$ mit
+
+- $K$ eine endliche Menge von Zuständen,
+- $\Sigma$ ein endliches Alphabet,
+- $\Delta \subseteq (K \times \SigmaStar) \times K$ eine Übergangsrelation,
+- $I \subseteq K$ eine Menge von Startzuständen,
+- $F \subseteq K$ die Menge der finalen Zustände.
+
+<Einfach>
+Der einzige Unterschied zum NDEA steckt in $\SigmaStar$ statt $\Sigma$: An einem Pfeil darf jetzt ein ganzes Wort stehen (der Automat liest es auf einmal) oder gar nichts, also $\epsilon$. Einen $\epsilon$-Pfeil darf der Automat jederzeit „gratis“ nehmen, ohne einen Buchstaben zu verbrauchen, wie eine Abkürzung durch eine Tür ohne Eintrittskarte.
+</Einfach>
+</Box>
+
+Wieder erweitern wir die Übergangsrelation auf ganze Wörter, $\DeltaStar \subseteq (K \times \SigmaStar) \times K$:
+
+$$
+\begin{array}{lcl}
+(q, \epsilon)\,\DeltaStar\, q' & \Longleftrightarrow & q' = q \text{ oder } ((q, \epsilon), q') \in \Delta \\
+(q, w_1 w_2)\,\DeltaStar\, q' & \Longleftrightarrow & \exists q'' \in K : ((q, w_1), q'') \in (\Delta \cup \DeltaStar) \text{ und } ((q'', w_2), q') \in (\Delta \cup \DeltaStar)
+\end{array}
+$$
+
+Ein Wort kann also auf zwei Arten verarbeitet werden: in einem Schritt von $\Delta$ oder in mehreren Schritten von $\DeltaStar$.
+
+<Box typ="definition" titel="Akzeptierte Sprache mit ε-Kanten" video="AeD-Mv_AoKs">
+Völlig analog zum NDEA ist die von einem $\epsilon$-NDEA $\ndeaAut$ akzeptierte Sprache
+
+$$
+L(A) := \{w \in \SigmaStar \mid \exists s_0 \in I, \exists q \in F : (s_0, w)\,\DeltaStar\, q\}.
+$$
+
+<Einfach>
+Wie beim NDEA: Ein Wort wird angenommen, wenn es irgendeinen Weg vom Start zum Ziel gibt, der zusammen genau dieses Wort buchstabiert. $\epsilon$-Pfeile tragen dabei nichts zum Wort bei.
+</Einfach>
+</Box>
+
+Mit diesen Möglichkeiten lassen sich sehr einfach Automaten für Sprachen bauen, die aus mehreren Bestandteilen zusammengesetzt sind.
+
+<Box typ="beispiel" titel="Anwendung ε-NDEA" video="Nj7RKELYvss">
+Gesucht ist ein Automat für
+
+$$
+L = \{aba\}^*\{b\}\{b\}^* \cup \{aba\}^*\{a\} \cup \{ba\}.
+$$
+
+Man baut ihn aus drei Teilen auf: $q_1, q_2$ verarbeiten $\{aba\}^*\{b\}\{b\}^*$, $q_3, q_4$ verarbeiten $\{aba\}^*\{a\}$, und $q_5, q_6$ verarbeiten $\{ba\}$. Die drei Teile werden über $\epsilon$-Kanten in einen gemeinsamen Startzustand $q_0$ und einen gemeinsamen Endzustand $q_7$ eingebettet.
+
+<Automat
+  zustaende="q0@50,160 s; q1@190,40; q2@340,40; q3@190,160; q4@340,160; q5@190,280; q6@340,280; q7@480,160 e"
+  kanten="q0 >eps> q1; q0 >eps> q3; q0 >eps> q5; q1 >aba> q1; q1 >b> q2; q2 >b> q2; q2 >eps> q7; q3 >aba> q3; q3 >a> q4; q4 >eps> q7; q5 >ba> q6; q6 >eps> q7"
+  simulieren wort="ababb"
+/>
+
+Natürlich ginge es kompakter, zum Beispiel könnte man $q_1$ und $q_3$ zusammenfassen. Um den Zweck der $\epsilon$-Kanten zu zeigen, verzichten wir darauf. Im Simulator siehst du, dass gleich zu Beginn vier Zustände aktiv sind: $q_0$ und alles, was per $\epsilon$ erreichbar ist.
+</Box>
+
+Wieder stellt sich die Frage nach der Mächtigkeit: Können Automaten mit $\epsilon$-Kanten mehr als NDEA? Nein, beide Konzepte sind gleich mächtig. $\epsilon$-NDEA dienen also wiederum nur der Bequemlichkeit.
+
+<Box typ="satz" titel="ε-NDEA gleich mächtig wie NDEA">
+Zu jedem Automaten mit $\epsilon$-Kanten $A$ existiert ein indeterminierter endlicher Automat $A'$ mit $L(A) = L(A')$.
+
+<Einfach>
+$\epsilon$-Pfeile und Wort-Pfeile sind nur Abkürzungen. Man kann sie immer durch gewöhnliche Ein-Buchstaben-Pfeile ersetzen: Wörter werden in einzelne Schritte mit Zwischenzuständen zerlegt, und ein $\epsilon$-Pfeil wird „übersprungen“, indem man die Pfeile davor direkt bis hinter ihn verlängert.
+</Einfach>
+</Box>
+
+<Beweis>
+Die Kanten von $A$ werden in gewöhnliche Kanten überführt. $A'$ enthält die Zustände von $A$.
+
+- **Einzelbuchstaben** bleiben: Für jeden Übergang $(q_1, a)\,\Delta_A\, q_2$ mit $a \in \Sigma$ definieren wir $(q_1, a)\,\Delta_{A'}\, q_2$.
+- **Wortkanten** werden zerlegt: Jeder Übergang $(q_1, w)\,\Delta_A\, q_2$ mit $w = a_1 \ldots a_n$, $n \ge 2$, wird ersetzt durch neue Zustände $p_{(w,1)}, \ldots, p_{(w,n-1)}$ und die Übergänge $(q_1, a_1)\,\Delta_{A'}\, p_{(w,1)}$, $(p_{(w,i)}, a_{i+1})\,\Delta_{A'}\, p_{(w,i+1)}$ für alle $i < n - 1$ und $(p_{(w,n-1)}, a_n)\,\Delta_{A'}\, q_2$.
+- **$\epsilon$-Kanten** werden überbrückt: Führt eine $a$-Kante von $q_0$ nach $q_1$ und eine $\epsilon$-Kante von $q_1$ nach $q_2$, ersetzt man die $\epsilon$-Kante durch eine direkte $a$-Kante von $q_0$ nach $q_2$. Formal: Für jeden Übergang $(q_1, \epsilon)\,\Delta_A\, q_2$ und jeden Übergang $(q_0, a)\,\Delta_{A'}\, q_1$ definieren wir auch $(q_0, a)\,\Delta_{A'}\, q_2$.
+- **Sonderfall Startzustand:** Ist $q_0$ Startzustand und $(q_0, \epsilon)\,\Delta_A\, q_1$, nehmen wir $q_1$ in die Startzustände auf und streichen die $\epsilon$-Kante. Hat $q_0$ danach keine ausgehenden Kanten mehr, kann er entfallen.
+
+Start- und Endzustände: $F_{A'} := F_A$ und $I_{A'} := I_A \cup \{q \in K_A \mid \exists s \in I_A : (s, \epsilon)\,\Delta_A\, q\}$. Für den so definierten Automaten gilt $L(A) = L(A')$.
+</Beweis>
+
+<Box typ="beispiel" titel="Anwendung der Konstruktion" video="sFHGl-ciB7A">
+Wendet man die Konstruktion auf den Automaten aus dem letzten Beispiel an, erhält man den folgenden Automaten $A'$. Die durch die Zerlegung der Wortkanten neu eingefügten Zustände sind farbig markiert. Weil Zustandsnamen keine Rolle spielen, tragen sie Namen, die ihre Herkunft zeigen (oben für die Schleife an $q_1$, Mitte für die an $q_3$). $q_0$ ist weggefallen, dafür sind $q_1$, $q_3$ und $q_5$ Startzustände.
+
+<Automat
+  zustaende="q1@100,110 s; pA1|p_{aba,1}@40,20 neu; pA2|p_{aba,2}@170,20 neu; q2@290,110; q3@100,280 s; pB1|p_{aba,1}@40,190 neu; pB2|p_{aba,2}@170,190 neu; q4@290,280; q5@100,390 s; pba|p_{ba,1}@290,390 neu; q6@460,390; q7@460,200 e"
+  kanten="q1 >a> pA1; pA1 >b> pA2; pA2 >a> q1; q1 >b> q2; q1 >b> q7; q2 >b> q2; q2 >b> q7; q3 >a> pB1; pB1 >b> pB2; pB2 >a> q3; q3 >a> q4; q3 >a> q7; q5 >b> pba; pba >a> q6; pba >a> q7"
+  simulieren wort="ababb"
+/>
+
+$q_4$ und $q_6$ sind jetzt nicht mehr co-erreichbar und könnten auch entfallen, sie tragen nichts zur Sprache bei. Es gilt $L(A) = L(A')$.
+</Box>
+
+## Die ε-Hülle
+
+Für einen Automaten mit $\epsilon$-Kanten kann man zu jedem Zustand die **$\epsilon$-Hülle** betrachten: die Menge aller Zustände, die von $q$ aus mit dem leeren Wort erreichbar sind, also über einen Weg, der nur aus $\epsilon$-Kanten besteht. Die Konstruktion im Beweis oben folgt genau dieser Idee.
+
+<Box typ="definition" titel="ε-Hülle">
+Es sei $\ndeaAut$ ein Automat mit $\epsilon$-Kanten. Für $q \in K$ sei
+
+$$
+\ehull{q} := \{q' \in K \mid q' \in \DeltaStar(q, \epsilon)\}
+$$
+
+die **$\epsilon$-Hülle** von $q$. Für Zustandsmengen vereinbart man
+
+$$
+\ehull{q_1, \ldots, q_n} := \bigcup_{i=1}^{n} \ehull{q_i}.
+$$
+
+<Einfach>
+Die $\epsilon$-Hülle von $q$ sind alle Orte, an die man von $q$ aus kommt, ohne einen Buchstaben zu lesen, also nur über $\epsilon$-Pfeile. $q$ selbst gehört immer dazu (null Schritte).
+</Einfach>
+</Box>
+
+<Box typ="beispiel" titel="ε-Hülle">
+Für diesen Automaten ist
+
+- $\ehull{q_0} = \{q_0, q_1, q_2\}$,
+- $\ehull{q_1} = \{q_1, q_2\}$,
+- $\ehull{q_2} = \{q_2\}$.
+
+<Automat zustaende="q0@60,80 s; q1@200,80; q2@340,80 e" kanten="q0 >a> q0; q0 >eps> q1; q1 >b> q1; q1 >eps> q2; q2 >c> q2" simulieren wort="aabcc" />
+</Box>
+
+Mit der $\epsilon$-Hülle kann man aus einem $\epsilon$-NDEA besonders einfach einen DEA konstruieren. Die Potenzmengenkonstruktion wird nur leicht verändert.
+
+<Box typ="satz" titel="Potenzmengenkonstruktion mit ε-Hülle">
+Es sei $\ndeaAut$ ein Automat mit $\epsilon$-Kanten. Für den Automaten $A' = (K', \Sigma, \delta, s'_0, F')$ mit
+
+- $K' := 2^K$,
+- $\delta : 2^K \times \Sigma \to 2^K$ mit $\delta(M, a) = \ehull{\bigcup_{q \in M} \Delta(q, a)}$ für $M \subseteq K$,
+- $s'_0 := \ehull{I}$,
+- $F' := \{M \subseteq K \mid M \cap F \neq \emptyset\}$
+
+gilt $L(A) = L(A')$.
+
+<Einfach>
+Wie die normale Potenzmengenkonstruktion, nur dass man nach jedem Schritt (und schon am Start) noch alle $\epsilon$-Pfeile „mitnimmt“: Wo man gratis hinkommt, ist man auch.
+</Einfach>
+</Box>
+
+Gegenüber der [Potenzmengenkonstruktion](../potenzmengenkonstruktion/) ändern sich also nur zwei Stellen: Zu den Folgezuständen kommen alle Zustände hinzu, die über $\epsilon$-Übergänge erreichbar sind, und der neue Startzustand ist die $\epsilon$-Hülle der alten Startzustände.
+
+<Box typ="beispiel" titel="Konstruktion ε-NDEA → DEA">
+Der Automat aus dem letzten Beispiel akzeptiert $L = \{a^i b^j c^k \mid i, j, k \in \No\}$. Der formal konstruierte DEA hätte $2^3 = 8$ Zustände, gebraucht werden nur vier. Startzustand ist $\ehull{q_0} = \{q_0, q_1, q_2\}$.
+
+| Zustand | $a$ | $b$ | $c$ |
+|---|---|---|---|
+| $\{q_0, q_1, q_2\}$ | $\{q_0, q_1, q_2\}$ | $\{q_1, q_2\}$ | $\{q_2\}$ |
+| $\{q_1, q_2\}$ | $\{\}$ | $\{q_1, q_2\}$ | $\{q_2\}$ |
+| $\{q_2\}$ | $\{\}$ | $\{\}$ | $\{q_2\}$ |
+| $\{\}$ | $\{\}$ | $\{\}$ | $\{\}$ |
+
+Mit $Q_{0-2} = \{q_0, q_1, q_2\}$, $Q_{1-2} = \{q_1, q_2\}$, $Q_2 = \{q_2\}$ und dem Fangzustand $Q_\emptyset = \{\}$ ergibt sich:
+
+<Automat
+  zustaende="A|Q_{0-2}@60,70 s e; B|Q_{1-2}@210,70 e; C|Q_2@360,70 e; D|Q_∅@210,200"
+  kanten="A >a> A; A >b> B; A >c> C | bend=-0.3; B >b> B; B >c> C; B >a> D; C >c> C; C >a, b> D; D >a, b, c> D | loop=unten"
+/>
+
+Zum Nachvollziehen Schritt für Schritt:
+
+<Potenzmengen zustaende="q0@60,80 s; q1@200,80; q2@340,80 e" kanten="q0 >a> q0; q0 >eps> q1; q1 >b> q1; q1 >eps> q2; q2 >c> q2" titel="Potenzmengenkonstruktion mit ε-Hülle" />
+</Box>
+
+<Wozu titel="Wozu brauche ich das? Baukasten für Automaten">
+$\epsilon$-Kanten sind der Klebstoff, mit dem man Automaten zusammensetzt: Zwei Teilautomaten parallel (Vereinigung), hintereinander (Konkatenation) oder im Kreis (Kleene-Stern). Genau so werden im nächsten Abschnitt die [Abschlusseigenschaften](../abschlusseigenschaften/) bewiesen, und genau so übersetzt ein Regex-Werkzeug einen [regulären Ausdruck](../regulaere-ausdruecke/) in einen Automaten. Die $\epsilon$-Hülle sorgt anschließend dafür, dass daraus ein effizienter DEA wird.
+</Wozu>

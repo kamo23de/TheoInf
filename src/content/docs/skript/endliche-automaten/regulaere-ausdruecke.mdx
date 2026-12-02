@@ -1,0 +1,320 @@
+---
+title: Reguläre Ausdrücke
+description: Reguläre Ausdrücke als dritte Beschreibung der Typ-3-Sprachen. Definition, Bindungsstärke, Satz von Kleene (RAT = REG) und Homomorphismen.
+sidebar:
+  order: 8
+---
+
+import Box from '../../../../components/Box.astro';
+import Beweis from '../../../../components/Beweis.astro';
+import Wozu from '../../../../components/Wozu.astro';
+import Einfach from '../../../../components/Einfach.astro';
+import Automat from '../../../../components/Automat.astro';
+import RegexTester from '../../../../components/RegexTester.astro';
+
+Neben Grammatiken gibt es einen weiteren Formalismus zur Beschreibung von Sprachen: **reguläre Ausdrücke**. Sie erweisen sich als genauso mächtig wie rechtslineare Grammatiken, die Beschreibung einer Sprache ist aber deutlich kürzer und kompakter. Außerdem lassen sie sich von Maschinen leicht verarbeiten.
+
+Reguläre Ausdrücke können sehr komplex und damit für Menschen schwer lesbar werden. Trotzdem sind sie aus wenigen elementaren Bausteinen aufgebaut: Zeichen eines Alphabets $\Sigma$, Klammern und die Operatoren $+$, $\circ$ und $*$.
+
+- $(x + y)$: Wort $x$ **oder** Wort $y$,
+- $(x \circ y)$: Wort $x$ **gefolgt von** Wort $y$ (die [Konkatenation](../../formale-sprachen/woerter-sprachen/)). Den Operator $\circ$ lassen wir meist weg, wenn klar ist, was gemeint ist.
+- $(x)^*$: Wort $x$ **null- oder mehrmals** wiederholt.
+
+Der Ausdruck
+
+$$
+\underbrace{(A + \ldots + Z)}_{\text{erstes Zeichen}}\ \underbrace{(A + \ldots + Z + 0 + \ldots + 9)^*}_{\text{restliche Zeichen}}
+$$
+
+beschreibt zum Beispiel die erlaubten Variablennamen einer Programmiersprache: Das erste Zeichen ist ein Buchstabe, danach folgt eine beliebige Kombination aus Buchstaben und Ziffern.
+
+Die Schwierigkeit bei regulären Ausdrücken liegt vor allem darin, dass sich unterschiedliche Schreibweisen entwickelt haben, die aber alle auf derselben Idee beruhen.
+
+## Definition
+
+<Box typ="definition" titel="Regulärer Ausdruck" video="VyeKD03S7-g">
+Es sei $\Sigma$ ein Alphabet. Die Menge $Reg_\Sigma$ der regulären Ausdrücke über $\Sigma$ ist induktiv definiert:
+
+- $a \in Reg_\Sigma$ für alle $a \in \Sigma$: jedes Zeichen aus $\Sigma$ ist ein regulärer Ausdruck,
+- $\epsilon \in Reg_\Sigma$: das leere Wort ist ein regulärer Ausdruck,
+- $\varnothing \in Reg_\Sigma$: die leere Menge ist ein regulärer Ausdruck,
+- $(x + y) \in Reg_\Sigma$ für alle $x, y \in Reg_\Sigma$,
+- $(xy) \in Reg_\Sigma$ für alle $x, y \in Reg_\Sigma$,
+- $(x)^* \in Reg_\Sigma$ für alle $x \in Reg_\Sigma$.
+
+Ein Element $x \in Reg_\Sigma$ heißt **regulärer Ausdruck**.
+
+<Einfach>
+Ein regulärer Ausdruck ist ein Baukasten mit drei Grundsteinen (ein Zeichen, das leere Wort, die leere Menge) und drei Verbindungsregeln (oder, danach, beliebig oft). Alles, was man mit diesen Regeln zusammensetzen kann, ist ein regulärer Ausdruck. Mehr gibt es nicht.
+</Einfach>
+</Box>
+
+Jeder reguläre Ausdruck über $\Sigma$ beschreibt eine Sprache über $\Sigma$. Die folgende Funktion $L$ ordnet jedem regulären Ausdruck seine Sprache zu.
+
+<Box typ="definition" titel="Die Sprache eines regulären Ausdrucks" video="2B9nzrmpHXs">
+Die Abbildung $L : Reg_\Sigma \to 2^{\SigmaStar}$ ist induktiv definiert:
+
+$$
+\begin{array}{rcl}
+L(a) & := & \{a\} \\
+L(\epsilon) & := & \{\epsilon\} \\
+L(\varnothing) & := & \{\} \\
+L(r + s) & := & L(r) \cup L(s) \\
+L(rs) & := & L(r) \circ L(s) \\
+L((r)) & := & L(r) \\
+L(r^*) & := & (L(r))^*
+\end{array}
+$$
+
+Für $r \in Reg_\Sigma$ heißt $L(r)$ die zu $r$ gehörige **reguläre Sprache**.
+
+<Einfach>
+Der Ausdruck ist nur ein Bauplan, also eine Zeichenkette. $L(r)$ ist das, was der Bauplan beschreibt: die Menge aller Wörter, die zum Muster passen. Das $+$ wird dabei zur Vereinigung, das Hintereinanderschreiben zur Konkatenation, der Stern zum Kleene-Stern.
+</Einfach>
+</Box>
+
+<Box typ="vereinbarung" titel="Ausdruck und Sprache identifizieren">
+Vorsicht! Formal ist zwischen dem regulären Ausdruck und der durch ihn definierten Sprache zu unterscheiden. Ein Ausdruck $a + (b + c)^*$ ist zunächst einmal ein Wort. $L(a + (b + c)^*)$ hingegen ist eine Sprache, also eine Menge von Wörtern. Zur Vereinfachung identifizieren wir trotzdem üblicherweise einen regulären Ausdruck $r$ mit seiner Sprache $L(r)$.
+
+<Einfach>
+Eigentlich muss man zwischen dem Rezept und dem Kuchen unterscheiden. Weil aber jedes Rezept genau einen Kuchen beschreibt, sagen wir meist einfach „die Sprache $(a+b)^*$“ statt „die Sprache $L((a+b)^*)$“.
+</Einfach>
+</Box>
+
+<Box typ="beispiel" titel="Datum und IP-Adressen" video="NL_u0jnSSkk">
+Es sei $\Sigma = \{0, 1, \ldots, 9, .\}$.
+
+- Ein regulärer Ausdruck für ein Datum mit zweistelligem Tag, Monat und Jahr:
+  $$(01 + \ldots + 31).(01 + \ldots + 12).(0 + \ldots + 9)(0 + \ldots + 9)$$
+  Dabei kürzt $0 + \ldots + 9$ den Ausdruck $0 + 1 + 2 + 3 + 4 + 5 + 6 + 7 + 8 + 9$ ab.
+- Die gültigen IP-Adressen im Bereich $192.168.x.x$ beschreibt der Ausdruck $192.168.r.r$ mit
+  $$r = \underbrace{((0+1)(0+\ldots+9)(0+\ldots+9))}_{000\ldots 199} + \underbrace{(2(0+\ldots+4)(0+\ldots+9))}_{200\ldots 249} + \underbrace{(25(0+\ldots+5))}_{250\ldots 255}$$
+</Box>
+
+<Box typ="definition" titel="Die Klasse REG">
+Mit $\mathcal{REG}_\Sigma$ bezeichnen wir die Klasse aller Sprachen über $\Sigma$, die sich durch reguläre Ausdrücke beschreiben lassen:
+
+$$\mathcal{REG}_\Sigma := L(Reg_\Sigma)$$
+
+Mit $\mathcal{REG}$ bezeichnen wir die Klasse aller durch reguläre Ausdrücke beschreibbaren Sprachen:
+
+$$\mathcal{REG} := \bigcup_\Sigma \mathcal{REG}_\Sigma$$
+
+<Einfach>
+$\mathcal{REG}$ ist die Sammlung aller Sprachen, für die man einen regulären Ausdruck hinschreiben kann, egal über welchem Alphabet.
+</Einfach>
+</Box>
+
+<Box typ="vereinbarung" titel="Bindungsstärke" video="NL_u0jnSSkk">
+Klammern dürfen weggelassen werden. Dabei gilt:
+
+- $*$ bindet stärker als die Konkatenation $\circ$,
+- $\circ$ bindet stärker als $+$.
+
+<Einfach>
+Wie „Punkt vor Strich“ in der Mathematik: erst der Stern, dann das Hintereinanderschreiben, zuletzt das Oder. $a + bc^*$ bedeutet also $a + (b(c^*))$ und nicht etwa $((a + b)c)^*$.
+</Einfach>
+</Box>
+
+<Box typ="beispiel" titel="Beispiele regulärer Ausdrücke">
+1. $L(010) = L(0)L(1)L(0) = \{0\}\{1\}\{0\} = \{010\}$.
+2. $L(0 + 10) = L(0) \cup L(10) = \{0\} \cup \{10\} = \{0, 10\}$.
+3. $L(0(1 + 0)) = L(0) \circ L(1 + 0) = \{0\} \circ \{1, 0\} = \{01, 00\}$.
+4. $L((0 + 1)^*) = L(0 + 1)^* = (L(0) \cup L(1))^* = (\{0\} \cup \{1\})^* = \{0, 1\}^*$.
+5. $L(0(0 + 1)^*) = L(0)L(0 + 1)^* = \{0\}\{0, 1\}^* = \{0w \mid w \in \SigmaStar\}$.
+6. $r = (a + b)^*(a + bb)$ beschreibt $L(r) = \{a, bb, aa, abb, ba, bbb, \ldots\}$. Der erste Teil steht für eine beliebige Zeichenkette aus $a$ und $b$, der zweite Teil für $a$ oder $bb$. $L(r)$ ist also die Sprache aller Wörter über $\{a, b\}$, die auf $a$ oder $bb$ enden.
+7. $r = (aa)^*(bb)^*b$ beschreibt alle Wörter mit einer geraden Anzahl von $a$, gefolgt von einer ungeraden Anzahl von $b$: $L(r) = \{a^{2n}b^{2m+1} \mid n, m \ge 0\}$.
+8. Gesucht ist ein Ausdruck für $\{w \in \{0,1\}^* \mid w \text{ enthält wenigstens zwei aufeinanderfolgende Nullen}\}$. Jedes Wort muss $00$ enthalten, die Teilwörter davor und danach sind beliebig. Ein beliebiges Wort beschreibt $(0 + 1)^*$, insgesamt also
+   $$r = (0 + 1)^*00(0 + 1)^*$$
+</Box>
+
+Probiere die Beispiele selbst aus. Der Tester zeigt dir auch, wie ein Ausdruck nach den Regeln der Bindungsstärke geklammert wird.
+
+<RegexTester ausdruck="(a+b)*(a+bb)" woerter="abb ba bab ε" />
+
+## Vom regulären Ausdruck zum Automaten
+
+Wir stellen jetzt einen Zusammenhang zwischen regulären Ausdrücken und endlichen Automaten her. Im Satz von Kleene zeigen wir, dass es zu jedem regulären Ausdruck $r$ einen Automaten $A_r$ mit $L(r) = L(A_r)$ gibt, und umgekehrt zu jedem Automaten $A$ einen regulären Ausdruck $r_A$ mit $L(A) = L(r_A)$. Die erste Richtung ist mit den bekannten Hilfsmitteln leicht.
+
+<Box typ="beispiel" titel="Automat aus regulärem Ausdruck" video="EM5ExWWTQAs">
+Es sei $r = (ab + aab)^*$. Wir konstruieren einen Automaten $A_r$ schrittweise.
+
+**Schritt 1:** Durch das $+$ beschreibt $ab + aab$ das Wort $ab$ **oder** das Wort $aab$. Beide Wörter lassen sich mit je einem Automaten akzeptieren:
+
+<Automat zustaende="z1|@50,60 s; z2|@150,60; z3|@250,60 e" kanten="z1 >a> z2; z2 >b> z3" beschriftung="Automat für ab" />
+
+<Automat zustaende="z1|@50,60 s; z2|@150,60; z3|@250,60; z4|@350,60 e" kanten="z1 >a> z2; z2 >a> z3; z3 >b> z4" beschriftung="Automat für aab" />
+
+**Schritt 2:** Die Verknüpfung durch $+$ lässt sich ebenfalls in einem Automaten abbilden. Die beiden Startzustände werden zu einem neuen Startzustand verschmolzen:
+
+<Automat zustaende="s|@50,110 s neu; o1|@170,50; o2|@290,50 e; u1|@170,170; u2|@290,170; u3|@410,170 e" kanten="s >a> o1; o1 >b> o2; s >a> u1; u1 >a> u2; u2 >b> u3" beschriftung="Automat für ab + aab" />
+
+**Schritt 3:** Der Operator $*$ bedeutet „beliebig viele Vorkommen“, also auch keines. Deshalb wird der Startzustand zusätzlich final. Beliebig viele Wiederholungen erreicht man, indem man von den finalen Zuständen je eine $\epsilon$-Kante zum Startzustand zurückführt:
+
+<Automat zustaende="s|@50,110 s e neu; o1|@170,50; o2|@290,50 e; u1|@170,170; u2|@290,170; u3|@410,170 e" kanten="s >a> o1; o1 >b> o2; s >a> u1; u1 >a> u2; u2 >b> u3; o2 >ε> s | bend=0.5 neu; u3 >ε> s | bend=-0.5 neu" beschriftung="Automat für (ab + aab)*" simulieren wort="abaab" />
+</Box>
+
+Dies verallgemeinert der folgende Satz von Kleene (nach Stephen Cole Kleene, 1909–1994).
+
+## Satz von Kleene
+
+<Box typ="satz" titel="Hauptsatz von Kleene" video="5vHEBUVpvII">
+Es gilt $\RAT = \mathcal{REG}$.
+
+<Einfach>
+Alles, was ein endlicher Automat erkennen kann, lässt sich als regulärer Ausdruck hinschreiben, und umgekehrt. Automat und Ausdruck sind nur zwei Notationen für dieselbe Sache.
+</Einfach>
+</Box>
+
+<Beweis>
+**„⊇“:** Zu jeder Sprache $L(r)$ eines regulären Ausdrucks $r$ gibt es einen endlichen Automaten $A$ mit $L(r) = L(A)$. Der Beweis ist eine **strukturelle Induktion** über den Aufbau regulärer Ausdrücke.
+
+- *Induktionsanfang:* Die folgenden Automaten akzeptieren die Sprachen $\varnothing$, $\{\epsilon\}$ und $\{a\}$.
+
+<Automat zustaende="a|@40,50 s; ta|∅@40,110 text; b|@170,50 s e; tb|{ε}@170,110 text; c1|@290,50 s; c2|@390,50 e; tc|{a}@340,110 text" kanten="c1 >a> c2" beschriftung="Induktionsanfang der strukturellen Induktion im Satz von Kleene" />
+
+- *Induktionsschritt:* Es seien $r$ und $s$ reguläre Ausdrücke, und nach Induktionsvoraussetzung seien $A$ und $B$ nichtdeterministische endliche Automaten, wobei $A$ die Sprache $L(r)$ und $B$ die Sprache $L(s)$ akzeptiert. Die [Abgeschlossenheit](../abschlusseigenschaften/) der rationalen Sprachen unter Vereinigung, Konkatenation und Kleene-Stern liefert, dass auch $L(r + s)$, $L(rs)$ und $L(r^*)$ rational sind.
+
+**„⊆“:** Zu jeder Sprache, die ein endlicher Automat $A$ akzeptiert, gibt es einen regulären Ausdruck $x$ mit $L(x) = L(A)$. Es sei $\deaAut{A}$ mit $K = \{q_1, \ldots, q_n\}$ und $s_0 = q_1$.
+
+$L(A)$ besteht aus den Wörtern $w$, zu denen es in $A$ einen Weg vom Startzustand $q_1$ zu einem Zustand $q_f \in F$ gibt. Die Idee: Wir beschränken schrittweise, welche Zwischenzustände ein Weg benutzen darf. Der kürzeste Weg von $q_1$ nach $q_f$ benutzt gar keine Zwischenzustände, der nächste darf $q_1$ als Zwischenzustand benutzen, der nächste $q_1$ und $q_2$ und so weiter. Dazu definiert man
+
+$$
+R_{i,j}^k := \{w \in \SigmaStar \mid \delta^*(q_i, w) = q_j \text{ und für alle Präfixe } u \text{ mit } \epsilon \ne u \ne w \text{ gilt } \delta^*(q_i, u) \in \{q_1, \ldots, q_k\}\}
+$$
+
+$R_{i,j}^k$ ist also die Menge der Wörter, die den Automaten von $q_i$ nach $q_j$ führen und dazwischen nur Zustände mit einem Index **höchstens** $k$ besuchen. $q_i$ und $q_j$ selbst müssen nicht in $\{q_1, \ldots, q_k\}$ liegen. Zum Beispiel ist $R_{1,5}^3$ die Menge der Wörter, die den Automaten von $q_1$ nach $q_5$ führen und unterwegs nur $q_1, q_2, q_3$ besuchen.
+
+Ganz offensichtlich gilt
+
+$$L(A) = \bigcup_{q_f \in F} R_{1,f}^n$$
+
+Es genügt also zu zeigen, dass alle Mengen $R_{1,f}^n$ in $\mathcal{REG}_\Sigma$ liegen. Werden sie durch reguläre Ausdrücke $r_{1,f_1}^n, \ldots, r_{1,f_m}^n$ beschrieben, dann ist $L(A) = L(r_{1,f_1}^n + \cdots + r_{1,f_m}^n)$. Wir zeigen $R_{i,j}^k \in \mathcal{REG}_\Sigma$ für alle $i, j \le n$ per Induktion über $k$.
+
+- *Induktionsanfang $k = 0$:*
+  $$
+  R_{i,j}^0 = \begin{cases} \{a \in \Sigma \mid \delta(q_i, a) = q_j\} & \text{falls } i \ne j \\ \{\epsilon\} \cup \{a \in \Sigma \mid \delta(q_i, a) = q_j\} & \text{falls } i = j \end{cases}
+  $$
+  Diese Mengen sind offenbar in $\mathcal{REG}_\Sigma$: Die endliche Menge $\{a_{i_1}, \ldots, a_{i_t}\}$ wird durch $a_{i_1} + \ldots + a_{i_t}$ beschrieben, die leere Menge durch $\varnothing$ und $\epsilon$ durch $\epsilon$.
+- *Induktionsschritt $k \to k+1$:* Nach Induktionsvoraussetzung sei $R_{i,j}^k \in \mathcal{REG}_\Sigma$ für alle $i, j \le n$. Ein Weg, der $q_{k+1}$ als Zwischenzustand benutzen darf, benutzt ihn entweder gar nicht, oder er läuft erst bis $q_{k+1}$, kreist dann beliebig oft von $q_{k+1}$ nach $q_{k+1}$ und läuft schließlich nach $q_j$:
+  $$
+  R_{i,j}^{k+1} = R_{i,j}^k \cup R_{i,k+1}^k \left(R_{k+1,k+1}^k\right)^* R_{k+1,j}^k
+  $$
+  Rechts stehen nur Mengen der Stufe $k$, verknüpft mit Vereinigung, Konkatenation und Kleene-Stern. Also ist auch $R_{i,j}^{k+1} \in \mathcal{REG}_\Sigma$.
+</Beweis>
+
+Der Satz von Kleene rechtfertigt, dass „rationale Sprache“ und „reguläre Sprache“ dasselbe bedeuten. Alle Sprachen der Klasse $\L_3$ sind sowohl rational als auch regulär:
+
+$$\L_3 = \mathcal{REG} = \RAT$$
+
+<Box typ="beispiel" titel="Satz von Kleene: vom Automaten zum Ausdruck" video="QS7OLZZlPI8">
+Es sei $A$ der folgende Automat.
+
+<Automat zustaende="q1@60,170 s; q2@170,50 e; q3@280,170" kanten="q1 >a> q1 | loop=unten; q1 >b> q2; q2 >a> q2; q2 >b> q3; q3 >a> q3 | loop=unten; q3 >b> q1" />
+
+Da $q_2$ der einzige finale Zustand ist, gilt $L(A) = R_{1,2}^3$. Diese Menge wird mit der Rekursionsformel aus dem Beweis schrittweise auf Mengen zurückgeführt, für die sich direkt reguläre Ausdrücke angeben lassen:
+
+$$
+R_{1,2}^3 = R_{1,2}^2 \cup R_{1,3}^2 \left(R_{3,3}^2\right)^* R_{3,2}^2
+$$
+
+Die Mengen auf der rechten Seite ersetzt man wieder nach derselben Formel:
+
+$$
+\begin{array}{rcl}
+R_{1,2}^2 & = & R_{1,2}^1 \cup R_{1,2}^1 (R_{2,2}^1)^* R_{2,2}^1 \\
+R_{1,3}^2 & = & R_{1,3}^1 \cup R_{1,2}^1 (R_{2,2}^1)^* R_{2,3}^1 \\
+R_{3,3}^2 & = & R_{3,3}^1 \cup R_{3,2}^1 (R_{2,2}^1)^* R_{2,3}^1 \\
+R_{3,2}^2 & = & R_{3,2}^1 \cup R_{3,2}^1 (R_{2,2}^1)^* R_{2,2}^1
+\end{array}
+$$
+
+So geht es weiter, bis man bei $k = 0$ ankommt:
+
+$$
+\begin{array}{lll}
+R_{1,1}^0 = \{a\} \cup \{\epsilon\} & R_{1,2}^0 = \{b\} & R_{1,3}^0 = \varnothing \\
+R_{2,1}^0 = \varnothing & R_{2,2}^0 = \{a\} \cup \{\epsilon\} & R_{2,3}^0 = \{b\} \\
+R_{3,1}^0 = \{b\} & R_{3,2}^0 = \varnothing & R_{3,3}^0 = \{a\} \cup \{\epsilon\}
+\end{array}
+$$
+
+Insgesamt ergibt sich
+
+$$
+\begin{array}{rcl}
+R_{1,2}^3 & = & (a^*ba^*) + (a^*ba^*b)\big((a + \epsilon) + ba^*ba^*b\big)^*(ba^*ba^*) \\
+& = & \{w \in \{a, b\}^* \mid \#_b(w) = 3k + 1 \text{ für ein } k \in \N_0\}
+\end{array}
+$$
+
+Das Verfahren liefert oft unnötig lange Ausdrücke. Dieselbe Sprache beschreibt auch der kürzere Ausdruck $a^*b(a + ba^*ba^*b)^*$. Prüfe es im Tester unten nach.
+
+[In der ToolBox TI ausprobieren](http://toolboxti.hs-osnabrueck.de/machine/finitestatemachine/definition/(q1,q2,q3)(a,b)((q1,a,q1),(q1,b,q2),(q2,a,q2),(q2,b,q3),(q3,a,q3),(q3,b,q1)),(q1),(q2))
+</Box>
+
+<RegexTester titel="Zwei Ausdrücke, eine Sprache?" ausdruck="a*b(a + ba*ba*b)*" woerter="b bab abbbab bb" />
+
+:::tip[Kurz nachgedacht]
+Warum darf im Induktionsanfang $R_{i,i}^0$ das leere Wort enthalten, $R_{i,j}^0$ mit $i \ne j$ aber nicht?
+:::
+
+## Reguläre Ausdrücke und Homomorphismen
+
+Dass $\mathcal{REG}$ unter [Homomorphismen](../abschlusseigenschaften/#abschluss-unter-homomorphismen) abgeschlossen ist, folgt bereits aus dem Satz von Kleene und der Abgeschlossenheit von $\RAT$. Man kann einen Homomorphismus aber auch direkt auf einen regulären Ausdruck anwenden: Ist $L = L(r)$, dann erhält man $h(L)$, indem man $h$ auf jedes einzelne Alphabetzeichen in $r$ anwendet.
+
+<Box typ="satz" titel="Reguläre Sprachen und Homomorphismen">
+Es sei $L = L(r)$ für einen regulären Ausdruck $r \in Reg_\Sigma$ und $h$ ein Homomorphismus. Dann ist
+
+$$L(h(r)) = h(L) = h(L(r))$$
+
+und insbesondere ist $h(L)$ eine reguläre Sprache.
+
+<Einfach>
+Statt erst alle Wörter der Sprache zu übersetzen, übersetzt man einfach die Buchstaben im Ausdruck. Ersetzt man jedes $a$ im Bauplan durch $h(a)$, beschreibt der neue Bauplan genau die übersetzte Sprache.
+</Einfach>
+</Box>
+
+<Beweis>
+Ist $r$ ein regulärer Ausdruck über $\Sigma$, dann ist $h(r)$ der Ausdruck, der durch Einsetzen von $h(a)$ für jedes Zeichen $a \in \Sigma$ in $r$ entsteht. Per struktureller Induktion zeigen wir für jeden Teilausdruck $s$ von $r$: $L(h(s)) = h(L(s))$.
+
+- *Induktionsanfang:*
+  - Für $r = \epsilon$ oder $r = \varnothing$ ist $h(r) = r$, also $L(h(r)) = L(r)$. $L(r)$ enthält kein Wort oder nur $\epsilon$, also gilt auch $h(L(r)) = L(r)$ und damit $L(h(r)) = h(L(r))$.
+  - Für $r = a$ mit $a \in \Sigma$ ist $L(r) = \{a\}$ und $h(L(r)) = \{h(a)\}$. Der Ausdruck $h(r)$ steht für die Zeichenreihe $h(a)$, also $L(h(r)) = \{h(a)\}$.
+- *Induktionsschritt:*
+  - $r = s \circ t$: Es ist $h(r) = h(s) \circ h(t)$ und damit $L(h(r)) = L(h(s)) \circ L(h(t))$. Weil das homomorphe Bild einer Sprache durch Anwenden von $h$ auf jedes Wort entsteht, ist auch $h(L(r)) = h(L(s) \circ L(t)) = h(L(s)) \circ h(L(t))$. Nach Induktionsvoraussetzung ist $L(h(s)) = h(L(s))$ und $L(h(t)) = h(L(t))$, also $L(h(r)) = h(L(r))$.
+  - $r = s + t$: genauso, mit $\cup$ statt $\circ$: $L(h(r)) = L(h(s)) \cup L(h(t)) = h(L(s)) \cup h(L(t)) = h(L(r))$.
+  - $r = s^*$: folgt aus dem Fall der Konkatenation, da $h$ zeichenweise angewendet wird und $h(w_1 \cdots w_k) = h(w_1) \cdots h(w_k)$ gilt.
+</Beweis>
+
+<Box typ="beispiel" titel="Homomorphismus auf einem Ausdruck">
+Es sei $\Sigma = \{a, b\}$, $\Gamma = \{b, c, d\}$ und $h : \SigmaStar \to \Gamma^*$ mit $h(a) = dbcc$ und $h(b) = bdc$. Für $L = L(r)$ mit $r = (a + b^*)(aa)^*$ ist
+
+$$r_1 = h(r) = (dbcc + (bdc)^*)(dbccdbcc)^*$$
+
+und es gilt $h(L) = L(r_1)$.
+</Box>
+
+## Reguläre Ausdrücke in der Praxis
+
+Die Schreibweise ist nicht ganz einheitlich. Häufig findet sich:
+
+- $|$ statt $+$, also $(0|1|2)$ statt $(0 + 1 + 2)$,
+- $[0123456789]$ oder kürzer $[0-9]$ statt $0 + 1 + \ldots + 9$,
+- ein Punkt $.$ für ein beliebiges Zeichen des Alphabets (der Punkt gehört dann nicht selbst zum Alphabet),
+- $a^+$ statt $aa^*$, also „mindestens ein $a$“,
+- $a?$ statt $(\epsilon + a)$, also „kein oder ein $a$“.
+
+In der Praxis beschreibt ein regulärer Ausdruck meist nicht die vollständige Eingabe, sondern ein **Muster**, nach dem in einem Text gesucht wird. $(0 + 1)^*111$ passt etwa auf jede Zeichenkette über $\{0, 1\}$, die mit $111$ endet. Ein vorangestelltes `^` verlangt, dass das Muster am Anfang steht, ein nachgestelltes `$`, dass es am Ende steht.
+
+Ein bekanntes Beispiel ist das UNIX-Kommando `grep` (*global regular expression print*):
+
+```sh
+grep [options] regexp [files]
+```
+
+Es durchsucht die angegebenen Dateien nach Zeichenketten, auf die der reguläre Ausdruck `regexp` passt. Weitere Hinweise zu regulären Ausdrücken findest du bei Friedl (*Mastering Regular Expressions*) und Goyvaerts/Levithan (*Regular Expressions Cookbook*).
+
+<Wozu titel="Wozu brauche ich das? Muster überall">
+Reguläre Ausdrücke begegnen dir ständig: beim Suchen und Ersetzen im Editor, beim Prüfen von Formulareingaben (E-Mail, Postleitzahl, IBAN), in `grep`, in Log-Analysen und in jedem Compiler, dessen Scanner die Schlüsselwörter, Bezeichner und Zahlen eines Programms erkennt. Werkzeuge wie `lex` übersetzen die Ausdrücke dabei genau so in Automaten, wie es der Satz von Kleene beschreibt. Und weil du jetzt weißt, dass dahinter ein endlicher Automat steckt, weißt du auch, was reguläre Ausdrücke **nicht** können: zum Beispiel prüfen, ob die Klammern in einem Ausdruck richtig verschachtelt sind. Warum das so ist, zeigt das [Pumping-Lemma](../pumping-lemma/).
+</Wozu>

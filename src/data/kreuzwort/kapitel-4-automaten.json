@@ -1,0 +1,47 @@
+{
+ "L1": {
+  "zustaende": "q0@250,90 s:oben e; tl1|@160,30; tl2|@70,90; tl3|@160,150; tr1|@340,30; tr2|@430,90; tr3|@340,150; m|@250,230 e; ml|@140,230; mr|@360,230; bl|@140,340; bm|@250,340; br|@360,340; f|@360,440 e",
+  "kanten": "q0 >b> tl1; tl1 >a> tl2; tl2 >b> tl3; tl3 >a> q0; q0 >a> tr1; tr1 >b> tr2; tr2 >a> tr3; tr3 >c> q0; q0 >ε> m; m >ε> ml; ml >c> m; m >c> mr; mr >c> m; bl >a> ml; bl >b> bm; bm >a> br; bm >ε> f; br >c> mr; br >b> f",
+  "beschriftung": "Automat für L₁"
+ },
+ "L2": {
+  "zustaende": "q0@60,50 s; z12|@180,50; z13|@300,50; z14|@420,50; z21|@60,160; z22|@180,160; z23|@300,160; z24|@420,160; z31|@60,270; z32|@180,270; z33|@300,270; z34|@420,270 e",
+  "kanten": "q0 >ε> z12; z12 >b,c> z13; z13 >b,c> z14; q0 >a> z21; z12 >ε> z22; z13 >a> z23; z14 >b> z24; z21 >ε> z22; z22 >b> z23; z23 >b> z24; z21 >a,b> z31; z22 >a> z32; z23 >ε> z33; z24 >c> z34; z31 >b> z32; z32 >c> z33; z33 >ε> z34",
+  "beschriftung": "Automat für L₂"
+ },
+ "L3": {
+  "zustaende": "q0@160,40 s:oben; l1|@60,120; l2|@60,200; l3|@60,280; l4|@60,360; r1|@260,120; r2|@260,200; r3|@260,280; r4|@260,360; f|@160,280 e",
+  "kanten": "q0 >b> l1; q0 >a> r1; l1 >a,c> l2; l2 >b> l3; l2 >c> f; l3 >ε> l4; l4 >c> f; r1 >c> r2; r2 >a> r1; r2 >b> f; r3 >a> r2; r4 >a> r3; r4 >a,c> f",
+  "beschriftung": "Automat für L₃"
+ },
+ "L4": {
+  "zustaende": "q0@220,70 s:oben; w1|@90,30; w2|@90,160; c1|@340,70; c2|@450,70; c3|@560,70 e; e|@340,180 e",
+  "kanten": "q0 >b> w1; w1 >a,c> w2; w2 >a> q0; q0 >c> c1; c1 >b> c2; c2 >ε> c3; c3 >a> c2; q0 >ε> e",
+  "beschriftung": "Automat für L₄"
+ },
+ "L5": {
+  "zustaende": "q0@60,50 s; a|@190,50; b|@320,50; c|@60,170; d|@190,170; f|@320,170 e; g|@60,290; h|@190,290",
+  "kanten": "q0 >ε> a; a >a> b; b >a> b | loop=oben; q0 >c> c; a >a> c; a >b> d; b >ε> d; c >a> d; d >b> f; f >a> f | loop=rechts; c >ε> h; f >a> h; h >ε> g; g >c> c",
+  "beschriftung": "Automat für L₅"
+ },
+ "L6": {
+  "zustaende": "q0@50,60 s; u1|@170,60; d1|@50,180; d2|@170,180; m1|@290,120 e; u2|@400,60; l2|@400,180; m2|@510,120 e; n1|@620,120; n2|@720,50; n3|@820,120; t1|@930,40; t2|@1040,40 e; r1|@930,130; b1|@930,220; b2|@1040,220",
+  "kanten": "q0 >a> u1; q0 >a> d1; d1 >b> d1 | loop=unten; u1 >b> m1; d1 >b> d2; d2 >c> m1; m1 >a> u2; m1 >ε> l2; u2 >c> m2; l2 >b> m2; m2 >ε> n1; n1 >a> n2; n2 >b> n1; n2 >ε> n3; n3 >b,c> n1; n3 >ε> t1; t1 >b> t2; t2 >a,ε> t2 | loop=rechts; n3 >b> r1; r1 >b> r1 | loop=rechts; n3 >c> b1; b1 >a> b2; b2 >c,ε> b2 | loop=rechts",
+  "beschriftung": "Automat für L₆"
+ },
+ "L7": {
+  "zustaende": "p1|@50,60 e; p2|@160,60; p3|@270,60; q0@380,60 s:oben; p5|@490,60; p6|@600,60; b1|@160,170; b2|@490,170 e",
+  "kanten": "p1 >a> p2; p2 >b> p3; p1 >a,b> b1; b1 >c> p2; p3 >b> b1; q0 >b> p3; p3 >a> q0; p5 >c,ε> q0; p6 >a> p5; p5 >ε> b2; q0 >a> b2; b2 >a> p6",
+  "beschriftung": "Automat für L₇"
+ },
+ "L8": {
+  "zustaende": "q0@60,50 s e; x|@170,150 e; y|@280,50 e",
+  "kanten": "q0 >b> x; x >a> x | loop=unten; x >c> y",
+  "beschriftung": "Automat für L₈"
+ },
+ "L9": {
+  "zustaende": "q0@60,50 s; s1|@60,170; t1|@190,110 e; t2|@280,30; t3|@370,110; m|@280,210 e; r|@480,210; u1|@100,320 e; u2|@210,320; u3|@320,320; u4|@430,320; u5|@540,320",
+  "kanten": "q0 >a> s1; s1 >c> q0; s1 >a> t1; s1 >c> m; s1 >a> u1; t1 >c> t3; t3 >b> t2; t2 >c> t1; t3 >a,b> r; r >a,ε> m; u1 >b> u2; u2 >c> u1; u2 >a> u3; u3 >b> u2; u3 >b> u4; u4 >c> u3; u4 >c> u5; u5 >b> r",
+  "beschriftung": "Automat für L₉"
+ }
+}

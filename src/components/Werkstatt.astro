@@ -1,0 +1,234 @@
+---
+/**
+ * Automaten-Werkstatt: eigenen Automaten als Text eingeben, zeichnen, simulieren,
+ * Wörter auflisten, in einen DEA umwandeln, minimieren oder aus einem regulären Ausdruck erzeugen.
+ *   <Werkstatt />
+ */
+const beispiel = `start: q0
+final: q2
+q0 a,b q0
+q0 a q1
+q1 b q2`;
+---
+<ti-werkstatt class="ti-card ti-werkstatt">
+  <p><strong>Automaten-Werkstatt</strong></p>
+  <div class="ti-ws-grid">
+    <div>
+      <label class="ti-ws-label">Beispiel laden
+        <select data-beispiel>
+          <option value="">eigener Automat</option>
+          <option value="ndea">NDEA: Wörter, die auf ab enden</option>
+          <option value="eps">ε-NDEA: a*b*</option>
+          <option value="abba">DEA für (ab + ba)* mit 6 Zuständen</option>
+          <option value="mod3">DEA: Anzahl der a durch 3 teilbar</option>
+          <option value="drittletzt">NDEA: drittletztes Zeichen ist b</option>
+        </select>
+      </label>
+      <textarea data-text rows="9" spellcheck="false" aria-label="Automat als Text">{beispiel}</textarea>
+      <p class="ti-muted ti-klein">Eine Kante pro Zeile: <code>von Zeichen nach</code>. Mehrere Zeichen mit Komma, <code>eps</code> oder <code>ε</code> für ε-Kanten, <code>aba</code> für eine Wortkante. Dazu die Zeilen <code>start:</code> und <code>final:</code> (mehrere Zustände durch Leerzeichen trennen).</p>
+      <div class="ti-row">
+        <label>Regulärer Ausdruck <input data-regex value="(ab + ba)*" spellcheck="false" autocomplete="off" /></label>
+        <button class="ti-btn" data-aus-regex>Minimalen DEA erzeugen</button>
+      </div>
+    </div>
+    <div>
+      <figure class="ti-figure" data-bild></figure>
+      <p data-eigenschaften class="ti-klein"></p>
+    </div>
+  </div>
+  <div class="ti-row">
+    <label>Wort <input data-wort value="aab" spellcheck="false" autocomplete="off" /></label>
+    <span data-wort-erg aria-live="polite"></span>
+  </div>
+  <div class="ti-row">
+    <label>Akzeptierte Wörter bis Länge <input data-laenge type="number" min="0" max="10" value="4" /></label>
+  </div>
+  <p data-liste class="ti-ws-liste"></p>
+  <div class="ti-row">
+    <button class="ti-btn" data-pmk>In DEA umwandeln</button>
+    <button class="ti-btn" data-min>Minimieren</button>
+    <button class="ti-btn" data-uebernehmen hidden>Ergebnis in den Editor übernehmen</button>
+  </div>
+  <div data-erg></div>
+</ti-werkstatt>
+
+<style is:global>
+  .ti-werkstatt .ti-ws-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); gap: 1rem; }
+  @media (max-width: 50rem) { .ti-werkstatt .ti-ws-grid { grid-template-columns: 1fr; } }
+  .ti-werkstatt textarea { width: 100%; font-family: var(--sl-font-mono); font-size: .9rem; padding: .4rem; margin-top: .3rem; }
+  .ti-werkstatt .ti-ws-label { display: block; }
+  .ti-werkstatt select, .ti-werkstatt input { margin-left: .4rem; padding: .2rem .4rem; }
+  .ti-werkstatt input[data-wort], .ti-werkstatt input[data-regex] { font-family: var(--sl-font-mono); width: 11rem; }
+  .ti-werkstatt input[data-laenge] { width: 4rem; }
+  .ti-werkstatt .ti-klein { font-size: .85rem; }
+  .ti-werkstatt .ja { color: #2f9e44; font-weight: 600; }
+  .ti-werkstatt .nein, .ti-werkstatt .fehler { color: #c92a2a; font-weight: 600; }
+  .ti-ws-liste { font-family: var(--sl-font-mono); font-size: .9rem; word-break: break-word; }
+  .ti-werkstatt table { margin-inline: auto; }
+  .ti-werkstatt td, .ti-werkstatt th { font-family: var(--sl-font-mono); font-size: .85rem; white-space: nowrap; }
+</style>
+
+<script>
+  import { parse, maschine, svg, layout, akzeptiert, woerter, istDeterministisch, potenzmenge, mengenName, minimiere, type Maschine } from '../lib/automat';
+  import { parseRegex, zuMaschine, RegexFehler } from '../lib/regex';
+
+  const BEISPIELE: Record<string, string> = {
+    ndea: 'start: q0\nfinal: q2\nq0 a,b q0\nq0 a q1\nq1 b q2',
+    eps: 'start: q0\nfinal: q1\nq0 a q0\nq0 eps q1\nq1 b q1',
+    abba: 'start: q1\nfinal: q1 q3\nq1 a q2\nq1 b q4\nq2 b q3\nq2 a q5\nq3 a q2\nq3 b q6\nq4 a q1\nq4 b q5\nq5 a,b q5\nq6 a q3\nq6 b q5',
+    mod3: 'start: r0\nfinal: r0\nr0 a r1\nr1 a r2\nr2 a r0\nr0 b r0\nr1 b r1\nr2 b r2',
+    drittletzt: 'start: q0\nfinal: q3\nq0 a,b q0\nq0 b q1\nq1 a,b q2\nq2 a,b q3',
+  };
+
+  interface Def { ids: string[]; start: string[]; final: string[]; kanten: [string, string, string][] }
+
+  function lies(text: string): Def {
+    const d: Def = { ids: [], start: [], final: [], kanten: [] };
+    const neu = (q: string) => { if (!/^[\w.]+$/.test(q)) throw new Error(`Ungültiger Zustandsname „${q}“ (erlaubt: Buchstaben, Ziffern, _ und .).`); if (!d.ids.includes(q)) d.ids.push(q); };
+    text.split('\n').forEach((zeile, nr) => {
+      const z = zeile.replace(/#.*/, '').trim();
+      if (!z) return;
+      const m = /^(start|final)\s*:\s*(.*)$/i.exec(z);
+      if (m) { const qs = m[2].split(/[\s,]+/).filter(Boolean); qs.forEach(neu); (m[1].toLowerCase() === 'start' ? d.start : d.final).push(...qs); return; }
+      const t = z.split(/\s+/);
+      if (t.length !== 3) throw new Error(`Zeile ${nr + 1}: Erwartet wird „von Zeichen nach“.`);
+      neu(t[0]); neu(t[2]);
+      d.kanten.push([t[0], t[1].replace(/^eps$/, 'ε'), t[2]]);
+    });
+    if (!d.start.length) throw new Error('Es fehlt die Zeile „start: …“.');
+    return d;
+  }
+  function zuDsl(d: Def, namen: (q: string) => string = (q) => q) {
+    const pos = layout(d.ids, d.kanten.map(([a, , b]) => [a, b]), d.start[0], 130, 95);
+    const id = (q: string) => 'Z' + d.ids.indexOf(q);
+    const zu = d.ids.map((q) => `${id(q)}|${namen(q)}@${pos[q][0]},${pos[q][1]}${d.start.includes(q) ? ' s' : ''}${d.final.includes(q) ? ' e' : ''}`).join('; ');
+    const ka = d.kanten.map(([a, l, b]) => `${id(a)} >${l}> ${id(b)}`).join('; ');
+    return { zu, ka };
+  }
+  function ausDef(d: Def): Maschine {
+    const { zu, ka } = zuDsl(d);
+    const m = maschine(parse(zu, ka));
+    // interne IDs zurück auf Namen abbilden
+    const name = (z: string) => d.ids[Number(z.slice(1))];
+    const delta = new Map<string, [string, string][]>();
+    for (const [q, ue] of m.delta) delta.set(name(q), ue.map(([w, z]) => [w, name(z)]));
+    return { zustaende: m.zustaende.map(name), start: m.start.map(name), final: new Set([...m.final].map(name)), delta, alphabet: m.alphabet };
+  }
+  function dea(m: Maschine): { d: Def; tabelle: string } {
+    const p = potenzmenge(m);
+    const nm = p.schritte.map((s) => mengenName(s.menge));
+    const fin = (M: string[]) => M.some((q) => m.final.has(q));
+    const d: Def = { ids: nm.map((_, i) => 'S' + i), start: ['S0'], final: [], kanten: [] };
+    p.schritte.forEach((s, i) => {
+      if (fin(s.menge)) d.final.push('S' + i);
+      for (const a of p.alphabet) d.kanten.push(['S' + i, a, 'S' + nm.indexOf(mengenName(s.ziele[a]))]);
+    });
+    const kopf = `<tr><th>Zustand</th><th>Menge</th>${p.alphabet.map((a) => `<th>${a}</th>`).join('')}</tr>`;
+    const zeilen = p.schritte.map((s, i) => `<tr><th>${i === 0 ? '→ ' : ''}${fin(s.menge) ? '<strong>S' + i + '</strong>' : 'S' + i}</th><td>${mengenName(s.menge)}</td>${p.alphabet.map((a) => `<td>S${nm.indexOf(mengenName(s.ziele[a]))}</td>`).join('')}</tr>`);
+    return { d, tabelle: `<table>${kopf}${zeilen.join('')}</table>` };
+  }
+  function minimal(m: Maschine): { d: Def; text: string } | { fehler: string } {
+    let mm = m;
+    let hinweis = '';
+    const det = istDeterministisch(m);
+    if (!det.det || !det.vollstaendig) { mm = ausDef(dea(m).d); hinweis = 'Der Automat war nicht deterministisch oder nicht vollständig und wurde zuerst mit der Potenzmengenkonstruktion umgewandelt. '; }
+    const r = minimiere(mm);
+    if ('fehler' in r) return r;
+    const k = r.runden[r.runden.length - 1].klassen;
+    const idx = (q: string) => k.findIndex((c) => c.includes(q));
+    const d: Def = { ids: k.map((_, i) => 'M' + i), start: ['M' + idx(mm.start[0])], final: [], kanten: [] };
+    k.forEach((c, i) => {
+      if (c.some((q) => mm.final.has(q))) d.final.push('M' + i);
+      for (const a of mm.alphabet) d.kanten.push(['M' + i, a, 'M' + idx((mm.delta.get(c[0]) ?? []).find(([w]) => w === a)![1])]);
+    });
+    return { d, text: `${hinweis}Klassen: ${k.map((c, i) => `M${i} = {${c.join(', ')}}`).join(', ')}. Der Minimalautomat hat ${k.length} Zustände.` };
+  }
+  function alsText(d: Def) {
+    const gruppen = new Map<string, string[]>();
+    for (const [a, l, b] of d.kanten) { const s = `${a} ${b}`; gruppen.set(s, [...(gruppen.get(s) ?? []), l]); }
+    return `start: ${d.start.join(' ')}\nfinal: ${d.final.join(' ')}\n` + [...gruppen].map(([s, ls]) => { const [a, b] = s.split(' '); return `${a} ${ls.join(',')} ${b}`; }).join('\n');
+  }
+
+  class TiWerkstatt extends HTMLElement {
+    m: Maschine | null = null;
+    ergebnis: Def | null = null;
+    connectedCallback() {
+      this.q('[data-text]').addEventListener('input', () => { (this.q('[data-beispiel]') as HTMLSelectElement).value = ''; this.neu(); });
+      this.q('[data-beispiel]').addEventListener('change', (e) => { const v = (e.target as HTMLSelectElement).value; if (v) { (this.q('[data-text]') as HTMLTextAreaElement).value = BEISPIELE[v]; this.neu(); } });
+      this.q('[data-wort]').addEventListener('input', () => this.pruefe());
+      this.q('[data-laenge]').addEventListener('input', () => this.liste());
+      this.q('[data-pmk]').addEventListener('click', () => this.pmk());
+      this.q('[data-min]').addEventListener('click', () => this.min());
+      this.q('[data-aus-regex]').addEventListener('click', () => this.ausRegex());
+      this.q('[data-uebernehmen]').addEventListener('click', () => { if (this.ergebnis) { (this.q('[data-text]') as HTMLTextAreaElement).value = alsText(this.ergebnis); this.neu(); } });
+      this.neu();
+    }
+    q(s: string) { return this.querySelector(s) as HTMLInputElement; }
+    zeichne(d: Def, beschriftung: string) { const { zu, ka } = zuDsl(d); return svg(parse(zu, ka), { beschriftung }); }
+    neu() {
+      const bild = this.q('[data-bild]'), eig = this.q('[data-eigenschaften]');
+      this.q('[data-erg]').innerHTML = '';
+      this.q('[data-uebernehmen]').hidden = true;
+      try {
+        const d = lies((this.q('[data-text]') as unknown as HTMLTextAreaElement).value);
+        this.m = ausDef(d);
+        bild.innerHTML = this.zeichne(d, 'Dein Automat');
+        const det = istDeterministisch(this.m);
+        eig.innerHTML = `${this.m.zustaende.length} Zustände, Alphabet {${this.m.alphabet.join(', ')}}. ` +
+          (det.det ? `Deterministisch${det.vollstaendig ? ' und vollständig.' : ', aber nicht vollständig (es fehlen Übergänge).'}` : `Nicht deterministisch (${det.grund}).`);
+      } catch (e) {
+        this.m = null;
+        bild.innerHTML = '';
+        eig.innerHTML = `<span class="fehler"></span>`;
+        eig.firstElementChild!.textContent = (e as Error).message;
+      }
+      this.pruefe();
+      this.liste();
+    }
+    pruefe() {
+      const out = this.q('[data-wort-erg]');
+      if (!this.m) { out.textContent = ''; return; }
+      const w = this.q('[data-wort]').value.trim().replace(/^(ε|eps)$/, '');
+      const ok = akzeptiert(this.m, w);
+      out.innerHTML = ok ? `<span class="ja">${w || 'ε'} wird akzeptiert ✓</span>` : `<span class="nein">${w || 'ε'} wird abgelehnt ✗</span>`;
+    }
+    liste() {
+      const out = this.q('[data-liste]');
+      if (!this.m) { out.textContent = ''; return; }
+      const n = Math.max(0, Math.min(10, Number(this.q('[data-laenge]').value) || 0));
+      const ws = woerter(this.m, n, 150);
+      out.textContent = ws.length ? `L(A) ∩ Σ^≤${n} = { ${ws.join(', ')}${ws.length >= 150 ? ', …' : ''} }` : `Kein akzeptiertes Wort bis Länge ${n}.`;
+    }
+    zeigeErgebnis(d: Def, html: string, titel: string) {
+      this.ergebnis = d;
+      this.q('[data-erg]').innerHTML = `${html}<figure class="ti-figure">${this.zeichne(d, titel)}<figcaption>${titel} (automatisch angeordnet)</figcaption></figure>`;
+      this.q('[data-uebernehmen]').hidden = false;
+    }
+    pmk() {
+      if (!this.m) return;
+      const { d, tabelle } = dea(this.m);
+      this.zeigeErgebnis(d, `<p>Potenzmengenkonstruktion: ${d.ids.length} erreichbare Teilmengen. Fett gedruckte Zustände sind final.</p>${tabelle}`, 'DEA aus der Potenzmengenkonstruktion');
+    }
+    min() {
+      if (!this.m) return;
+      const r = minimal(this.m);
+      if ('fehler' in r) { this.q('[data-erg]').innerHTML = `<p class="fehler">${r.fehler}</p>`; return; }
+      this.zeigeErgebnis(r.d, `<p>${r.text}</p>`, 'Minimalautomat');
+    }
+    ausRegex() {
+      try {
+        const m = zuMaschine(parseRegex(this.q('[data-regex]').value));
+        const r = minimal(m);
+        if ('fehler' in r) throw new Error(r.fehler);
+        (this.q('[data-text]') as unknown as HTMLTextAreaElement).value = alsText(r.d);
+        (this.q('[data-beispiel]') as HTMLSelectElement).value = '';
+        this.neu();
+        this.q('[data-erg]').innerHTML = '<p>Der Ausdruck wurde in einen ε-NDEA übersetzt (Thompson-Konstruktion), dann mit der Potenzmengenkonstruktion in einen DEA umgewandelt und schließlich minimiert. Das Ergebnis steht jetzt im Editor.</p>';
+      } catch (e) {
+        this.q('[data-erg]').innerHTML = '<p class="fehler"></p>';
+        this.q('[data-erg]').firstElementChild!.textContent = e instanceof RegexFehler ? `Fehler im Ausdruck an Stelle ${e.pos + 1}: ${e.message}` : (e as Error).message;
+      }
+    }
+  }
+  customElements.define('ti-werkstatt', TiWerkstatt);
+</script>
