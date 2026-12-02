@@ -1,0 +1,174 @@
+---
+/**
+ * Grammatik-Spielplatz: Regeln eingeben, Typ bestimmen, Schritt für Schritt ableiten,
+ * Wörter aufzählen und das Wortproblem per Suche lösen.
+ * Verwendung: <GrammatikSpielplatz />  oder  <GrammatikSpielplatz vorlage={2} />
+ */
+interface Props { vorlage?: number }
+const { vorlage = 0 } = Astro.props;
+const vorlagen = [
+  { name: 'aⁿbⁿ (kontextfrei)', regeln: 'S -> aSb | ε' },
+  { name: 'aⁿbⁿ⁺¹', regeln: 'S -> Ab\nA -> aAb | ε' },
+  { name: 'aⁿ (rechtslinear)', regeln: 'S -> aS | ε' },
+  { name: 'aa(ab)ⁿc (rechtslinear)', regeln: 'S -> aaA\nA -> abA | c' },
+  { name: 'aⁿwwᴿaᵐ (kontextfrei)', regeln: 'S -> ATA\nT -> aTa | bTb | ε\nA -> aA | ε' },
+  { name: 'aⁿbⁿcⁿ (beschränkt)', regeln: 'S -> abc | aX1bc\nX1b -> bX1\nX1c -> X2bcc\nbX2 -> X2b\naX2 -> aa | aaX1' },
+  { name: 'aⁿbⁿcⁿ (zweite Grammatik)', regeln: 'A -> aABc | aBc\ncB -> Bc\naB -> ab\nbB -> bb' },
+  { name: 'G₄ (unbeschränkt)', regeln: 'S -> AS | ccSb\ncS -> a\nAS -> Sbb\ncSb -> c' },
+  { name: 'Natürliche Zahlen', regeln: 'Z -> D | EY\nY -> D | DY\nD -> 0|1|2|3|4|5|6|7|8|9\nE -> 1|2|3|4|5|6|7|8|9' },
+  { name: 'Eigene Grammatik', regeln: '' },
+];
+---
+<ti-grammatik class="ti-card">
+  <div class="ti-row" style="margin-top:0">
+    <label>Vorlage:
+      <select data-vorlage style="margin-left:.4rem">
+        {vorlagen.map((v, i) => <option value={i} data-r={v.regeln} selected={i === vorlage}>{v.name}</option>)}
+      </select>
+    </label>
+  </div>
+  <label style="display:block; margin-top:.75rem">Regeln (eine Zeile pro linker Seite, Alternativen mit |, ε als „ε“ oder „eps“):
+    <textarea data-regeln rows="5" spellcheck="false" style="display:block; width:100%; margin-top:.3rem; font-family: var(--sl-font-mono); padding:.4rem"></textarea>
+  </label>
+  <p class="ti-muted" style="margin-top:.3rem">Großbuchstaben (auch mit Ziffer, z. B. X1) sind Variablen, alle anderen Zeichen Terminale. Startsymbol ist die linke Seite der ersten Regel.</p>
+  <div data-info></div>
+
+  <h4>Schritt für Schritt ableiten</h4>
+  <p data-kette class="ti-kette"></p>
+  <div data-moeglich class="ti-row"></div>
+  <div class="ti-row">
+    <button class="ti-btn" data-zurueck>Schritt zurück</button>
+    <button class="ti-btn" data-neu>Neu beginnen</button>
+    <button class="ti-btn" data-zufall>Zufällig zu Ende ableiten</button>
+  </div>
+
+  <h4>Wörter aufzählen</h4>
+  <div class="ti-row">
+    <label>alle Wörter bis Länge <input data-n type="number" min="0" max="12" value="6" style="width:3.5rem" /></label>
+    <button class="ti-btn primary" data-aufzaehlen>Aufzählen</button>
+  </div>
+  <p data-woerter class="ti-mono"></p>
+
+  <h4>Wortproblem: Gehört ein Wort zur Sprache?</h4>
+  <div class="ti-row">
+    <input data-wort value="aabb" style="font-family: var(--sl-font-mono); padding:.2rem .4rem" />
+    <button class="ti-btn primary" data-pruefen>Ableitung suchen</button>
+  </div>
+  <p data-wp></p>
+</ti-grammatik>
+
+<style>
+  ti-grammatik { display: block; }
+  ti-grammatik h4 { margin-top: 1.5rem; }
+  .ti-kette, .ti-mono { font-family: var(--sl-font-mono); line-height: 1.9; overflow-wrap: anywhere; }
+  ti-grammatik :global(.v) { color: var(--sl-color-accent-high); font-weight: 600; }
+  ti-grammatik :global(.ti-schritt) { font-family: var(--sl-font-mono); font-size: var(--sl-text-sm); }
+  ti-grammatik :global(.ti-fehler) { color: #c92a2a; }
+</style>
+
+<script>
+  import { parse, typ, schritte, suche, tokens, istVariable, type Grammatik, type Sym } from '../lib/grammatik';
+
+  const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
+  const sym = (s: Sym) => istVariable(s)
+    ? `<span class="v">${esc(s[0])}${s.length > 1 ? `<sub>${esc(s.slice(1))}</sub>` : ''}</span>`
+    : esc(s);
+  const wort = (w: Sym[]) => (w.length ? w.map(sym).join('') : 'ε');
+
+  class TiGrammatik extends HTMLElement {
+    g: Grammatik | null = null;
+    kette: Sym[][] = [];
+
+    connectedCallback() {
+      const sel = this.q('[data-vorlage]') as HTMLSelectElement;
+      const ta = this.q('[data-regeln]') as HTMLTextAreaElement;
+      const laden = () => { ta.value = sel.selectedOptions[0].dataset.r ?? ''; this.neu(); };
+      sel.addEventListener('change', laden);
+      ta.addEventListener('input', () => this.neu());
+      this.q('[data-zurueck]').addEventListener('click', () => { if (this.kette.length > 1) this.kette.pop(); this.zeichne(); });
+      this.q('[data-neu]').addEventListener('click', () => this.neu());
+      this.q('[data-zufall]').addEventListener('click', () => this.zufall());
+      this.q('[data-aufzaehlen]').addEventListener('click', () => this.aufzaehlen());
+      this.q('[data-pruefen]').addEventListener('click', () => this.pruefen());
+      laden();
+    }
+    q(s: string) { return this.querySelector(s) as HTMLElement; }
+
+    neu() {
+      const info = this.q('[data-info]');
+      try {
+        this.g = parse((this.q('[data-regeln]') as HTMLTextAreaElement).value);
+        const t = typ(this.g);
+        info.innerHTML = `<p><strong>V</strong> = {${this.g.V.map(sym).join(', ')}}, <strong>T</strong> = {${this.g.T.map(esc).join(', ')}}, Startsymbol ${sym(this.g.S)}<br>
+          Typ: <strong>${t.name}</strong>${t.gruende.length ? `<br><span class="ti-muted">${t.gruende.map(esc).join(' ')}</span>` : ''}</p>`;
+        this.kette = [[this.g.S]];
+      } catch (e) {
+        this.g = null; this.kette = [];
+        info.innerHTML = `<p class="ti-fehler">${esc((e as Error).message)}</p>`;
+      }
+      this.q('[data-woerter]').textContent = '';
+      this.q('[data-wp]').textContent = '';
+      this.zeichne();
+    }
+
+    zeichne() {
+      const k = this.q('[data-kette]'), m = this.q('[data-moeglich]');
+      m.innerHTML = '';
+      if (!this.g) { k.textContent = ''; return; }
+      k.innerHTML = this.kette.map(wort).join(' ⇒ ');
+      const w = this.kette[this.kette.length - 1];
+      const st = schritte(this.g, w);
+      if (!st.length) {
+        m.innerHTML = w.some(istVariable)
+          ? '<span class="ti-fehler">Keine Regel anwendbar: Sackgasse, hier entsteht kein Wort.</span>'
+          : `<span>Fertig: <strong>${wort(w)}</strong> ist ein Wort der Sprache.</span>`;
+        return;
+      }
+      for (const s of st.slice(0, 30)) {
+        const b = document.createElement('button');
+        b.className = 'ti-btn ti-schritt';
+        const r = this.g.R[s.regel];
+        b.innerHTML = `${wort(r.l)} → ${wort(r.r)}` + (st.filter((x) => x.regel === s.regel).length > 1 ? ` <span class="ti-muted">an Stelle ${s.pos + 1}</span>` : '');
+        b.title = `ergibt ${s.ergebnis.join('') || 'ε'}`;
+        b.addEventListener('click', () => { this.kette.push(s.ergebnis); this.zeichne(); });
+        m.append(b);
+      }
+    }
+
+    zufall() {
+      if (!this.g) return;
+      for (let i = 0; i < 60; i++) {
+        const w = this.kette[this.kette.length - 1];
+        const st = schritte(this.g, w);
+        if (!st.length) break;
+        // Mit wachsender Länge bevorzugt Regeln, die das Wort nicht verlängern, damit die Ableitung endet.
+        const kurz = st.filter((s) => s.ergebnis.filter(istVariable).length < w.filter(istVariable).length || s.ergebnis.length <= w.length);
+        const pool = this.kette.length > 4 && kurz.length && Math.random() < 0.7 ? kurz : st;
+        this.kette.push(pool[Math.floor(Math.random() * pool.length)].ergebnis);
+      }
+      this.zeichne();
+    }
+
+    aufzaehlen() {
+      if (!this.g) return;
+      const n = Math.min(12, Math.max(0, Number((this.q('[data-n]') as HTMLInputElement).value) || 0));
+      const r = suche(this.g, n);
+      const out = this.q('[data-woerter]');
+      out.innerHTML = (r.woerter.length ? `{ ${r.woerter.map(wort).join(', ')} }` : 'Keine Wörter bis zu dieser Länge gefunden.')
+        + `<br><span class="ti-muted">${r.woerter.length} Wörter. ${r.exakt ? 'Die Liste ist vollständig.' : r.abgebrochen ? 'Die Suche wurde nach vielen Schritten abgebrochen, die Liste kann unvollständig sein.' : 'Gefunden per begrenzter Suche, die Liste ist sehr wahrscheinlich vollständig.'}</span>`;
+    }
+
+    pruefen() {
+      if (!this.g) return;
+      const z = tokens((this.q('[data-wort]') as HTMLInputElement).value);
+      const out = this.q('[data-wp]');
+      const fremd = z.filter((s) => !this.g!.T.includes(s));
+      if (fremd.length) { out.innerHTML = `<span class="ti-fehler">${esc(fremd.join(', '))} ist kein Terminal dieser Grammatik, also gehört das Wort nicht zur Sprache.</span>`; return; }
+      const r = suche(this.g, z.length, z);
+      if (r.ableitung) out.innerHTML = `✓ <strong>${wort(z)}</strong> ∈ L(G). Eine Ableitung:<br><span class="ti-mono">${r.ableitung.map(wort).join(' ⇒ ')}</span>`;
+      else if (r.exakt) out.innerHTML = `✗ <strong>${wort(z)}</strong> ∉ L(G). Die Suche hat alle Satzformen bis zur Länge ${z.length} geprüft.`;
+      else out.innerHTML = `Keine Ableitung gefunden. ${r.abgebrochen ? 'Die Suche wurde allerdings abgebrochen.' : 'Weil diese Grammatik Wörter auch verkürzen kann, ist das kein Beweis.'} Für Grammatiken vom Typ 0 ist das Wortproblem im Allgemeinen nicht entscheidbar (Kapitel 8).`;
+    }
+  }
+  customElements.define('ti-grammatik', TiGrammatik);
+</script>

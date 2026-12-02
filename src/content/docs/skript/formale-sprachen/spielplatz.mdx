@@ -1,0 +1,39 @@
+---
+title: Grammatik-Spielplatz
+description: Eigene Grammatiken eingeben, den Chomsky-Typ bestimmen, Schritt für Schritt ableiten, Wörter aufzählen und mit Sprachen rechnen.
+sidebar:
+  order: 6
+---
+
+import GrammatikSpielplatz from '../../../../components/GrammatikSpielplatz.astro';
+import SprachenRechner from '../../../../components/SprachenRechner.astro';
+
+Grammatiken versteht man am besten, indem man selbst ableitet. Hier kannst du jede Grammatik aus dem Kapitel ausprobieren oder eine eigene eingeben.
+
+## Grammatiken ausprobieren
+
+<GrammatikSpielplatz />
+
+:::tip[Ideen zum Ausprobieren]
+- Wähle die Vorlage **aⁿbⁿcⁿ (beschränkt)** und versuche, $aabbcc$ von Hand abzuleiten. Wo landest du in einer Sackgasse? Danach zeigt „Ableitung suchen“ einen Weg.
+- Ändere bei **aⁿbⁿ** die Regel zu `S -> aSb | ab`. Welches Wort fehlt jetzt in der Sprache? Und welchen Typ hat die Grammatik dann?
+- Nimm die Vorlage **aⁿ** und mache daraus `S -> Sa | ε`. Die Sprache bleibt gleich, aber der Typ ändert sich. Warum?
+- Gib eine Grammatik für deine Lösung einer Übungsaufgabe ein und prüfe, ob sie die gewünschten Wörter erzeugt und keine anderen.
+:::
+
+Der Spielplatz zeigt auch eine Grenze der Theorie: Bei Grammatiken, die Wörter verkürzen dürfen (Typ 0), kann die Suche nach einer Ableitung beliebig lange laufen. Dass das kein Mangel des Programms ist, sondern prinzipiell so sein muss, sehen wir in Kapitel 8.
+
+Noch mehr Möglichkeiten bietet die [ToolBox TI](http://toolboxti.hs-osnabrueck.de/) der Hochschule Osnabrück. Die Beispiele auf den Skriptseiten verlinken direkt dorthin. Auch [FLACI](https://flaci.com/) erlaubt es, Grammatiken einzugeben und Ableitungsbäume anzusehen.
+
+## Mit Sprachen rechnen
+
+Sprachen sind Mengen von Wörtern, und mit ihnen kann man rechnen: Vereinigung, Schnitt, Konkatenation und Kleene-Stern (siehe [Wörter und Sprachen](../woerter-sprachen/)). Weil $L^*$ fast immer unendlich ist, zeigt der Rechner nur die Wörter bis zu einer gewählten Länge.
+
+<SprachenRechner />
+
+:::tip[Ideen zum Ausprobieren]
+- Was ist $\{a, bb\}\,\emptyset$? Lass $L_2$ dazu ganz leer.
+- Vergleiche $L_1 L_2$ und $L_2 L_1$. Wann sind sie gleich?
+- Was ergibt $\emptyset^*$, und was $\{\epsilon\}^*$?
+- Für $L_1 = \{a, ab\}$ hat $L_1^3$ genau $2^3 = 8$ Wörter. Warum hat $\{a, aa\}^3$ weniger?
+:::

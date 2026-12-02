@@ -1,0 +1,118 @@
+---
+/**
+ * L-System-Zeichner: DOL-System (Axiom + Regeln) parallel ableiten und als Turtle-Grafik zeichnen.
+ * Verwendung: <LSystem />  oder  <LSystem vorlage={1} />
+ */
+interface Props { vorlage?: number }
+const { vorlage = 0 } = Astro.props;
+const vorlagen = [
+  { name: 'Turtle-Befehle (ohne Regeln)', axiom: 'FFF-FF-F-F+F+FF-F-FFF', regeln: '', winkel: 90, n: 0, start: 90 },
+  { name: 'Koch-Kurve', axiom: 'F', regeln: 'F -> F+F--F+F', winkel: 60, n: 3, start: 0 },
+  { name: 'Quadratische Koch-Insel', axiom: 'F-F-F-F', regeln: 'F -> F-F+F+FF-F-F+F', winkel: 90, n: 2, start: 0 },
+  { name: 'Sierpinski-Dreieck', axiom: 'F-G-G', regeln: 'F -> F-G+F+G-F\nG -> GG', winkel: 120, n: 4, start: 0 },
+  { name: 'Drachenkurve', axiom: 'FX', regeln: 'X -> X+YF+\nY -> -FX-Y', winkel: 90, n: 10, start: 0 },
+  { name: 'Pflanze (mit Verzweigung [ ])', axiom: 'X', regeln: 'X -> F+[[X]-X]-F[-FX]+X\nF -> FF', winkel: 25, n: 5, start: 70 },
+];
+---
+<ti-lsystem class="ti-card">
+  <div class="ti-row" style="margin-top:0">
+    <label>Vorlage:
+      <select data-vorlage style="margin-left:.4rem">
+        {vorlagen.map((v, i) => <option value={i} data-ax={v.axiom} data-rg={v.regeln} data-wi={v.winkel} data-nn={v.n} data-st={v.start} selected={i === vorlage}>{v.name}</option>)}
+      </select>
+    </label>
+  </div>
+  <div class="ti-row">
+    <label>Axiom ω = <input data-axiom size="24" /></label>
+    <label>δ = <input data-winkel type="number" min="1" max="180" style="width:4rem" />°</label>
+    <label>Ableitungsschritte n = <input data-n type="number" min="0" max="12" style="width:3.5rem" /></label>
+  </div>
+  <label style="display:block; margin-top:.75rem">Regeln (eine pro Zeile, z. B. F -> F+F--F+F; Symbole ohne Regel bleiben unverändert):
+    <textarea data-regeln rows="2" spellcheck="false" style="display:block; width:100%; margin-top:.3rem; font-family: var(--sl-font-mono); padding:.4rem"></textarea>
+  </label>
+  <div class="ti-row">
+    <button class="ti-btn" data-minus>n − 1</button>
+    <button class="ti-btn primary" data-plus>n + 1</button>
+  </div>
+  <svg data-bild viewBox="0 0 100 100" role="img" aria-label="Turtle-Grafik des L-Systems" style="width:100%; max-height:420px; margin-top:1rem; background: var(--sl-color-bg); border-radius:.5rem"></svg>
+  <p data-woerter class="ti-mono ti-muted"></p>
+</ti-lsystem>
+
+<style>
+  ti-lsystem { display: block; }
+  ti-lsystem input:not([type=number]) { font-family: var(--sl-font-mono); padding: .15rem .35rem; }
+  .ti-mono { font-family: var(--sl-font-mono); overflow-wrap: anywhere; font-size: var(--sl-text-xs); line-height: 1.6; }
+</style>
+
+<script>
+  const MAX = 300000;
+
+  class TiLSystem extends HTMLElement {
+    startWinkel = 0;
+    connectedCallback() {
+      const sel = this.q<HTMLSelectElement>('[data-vorlage]');
+      const laden = () => {
+        const d = sel.selectedOptions[0].dataset;
+        this.q<HTMLInputElement>('[data-axiom]').value = d.ax!;
+        this.q<HTMLTextAreaElement>('[data-regeln]').value = d.rg!;
+        this.q<HTMLInputElement>('[data-winkel]').value = d.wi!;
+        this.q<HTMLInputElement>('[data-n]').value = d.nn!;
+        this.startWinkel = Number(d.st);
+        this.zeichne();
+      };
+      sel.addEventListener('change', laden);
+      this.querySelectorAll('input, textarea').forEach((e) => e.addEventListener('input', () => this.zeichne()));
+      const n = this.q<HTMLInputElement>('[data-n]');
+      this.q('[data-plus]').addEventListener('click', () => { n.value = String(Math.min(12, Number(n.value) + 1)); this.zeichne(); });
+      this.q('[data-minus]').addEventListener('click', () => { n.value = String(Math.max(0, Number(n.value) - 1)); this.zeichne(); });
+      laden();
+    }
+    q<T extends Element = HTMLElement>(s: string) { return this.querySelector(s) as T; }
+
+    zeichne() {
+      const axiom = this.q<HTMLInputElement>('[data-axiom]').value.replace(/\s/g, '');
+      const P = new Map<string, string>();
+      for (const z of this.q<HTMLTextAreaElement>('[data-regeln]').value.split('\n')) {
+        const m = /^\s*(\S)\s*(->|→)\s*(.*)$/.exec(z);
+        if (m) P.set(m[1], m[3].replace(/\s/g, ''));
+      }
+      const n = Math.min(12, Math.max(0, Number(this.q<HTMLInputElement>('[data-n]').value) || 0));
+      const delta = Number(this.q<HTMLInputElement>('[data-winkel]').value) || 90;
+      // Parallele Ableitung: in jedem Schritt werden ALLE Symbole gleichzeitig ersetzt.
+      const folge = [axiom];
+      let w = axiom, gekappt = false;
+      for (let i = 0; i < n; i++) {
+        let v = '';
+        for (const a of w) { v += P.get(a) ?? a; if (v.length > MAX) { gekappt = true; break; } }
+        if (gekappt) break;
+        w = v; folge.push(w);
+      }
+      const kurz = (s: string) => (s.length > 90 ? `${s.slice(0, 90)}… (${s.length} Zeichen)` : s || 'ε');
+      this.q('[data-woerter]').innerHTML = folge.slice(0, 4).map((s, i) => `μ<sub>${i}</sub> = ${kurz(s)}`).join('<br>')
+        + (folge.length > 4 ? `<br>…<br>μ<sub>${folge.length - 1}</sub> hat ${w.length} Zeichen` : '')
+        + (gekappt ? '<br>Das Wort wird zu lang, deshalb wurde früher angehalten.' : '');
+      // Turtle-Interpretation: F, G zeichnen; f bewegt ohne Linie; + links, − rechts; [ ] merken/zurückholen.
+      let x = 0, y = 0, a = this.startWinkel;
+      const stack: [number, number, number][] = [];
+      let d = `M0 0`, minX = 0, maxX = 0, minY = 0, maxY = 0;
+      const rad = Math.PI / 180;
+      for (const c of w) {
+        if (c === 'F' || c === 'G' || c === 'f') {
+          x += Math.cos(a * rad); y -= Math.sin(a * rad);
+          d += `${c === 'f' ? 'M' : 'L'}${+x.toFixed(3)} ${+y.toFixed(3)}`;
+          minX = Math.min(minX, x); maxX = Math.max(maxX, x); minY = Math.min(minY, y); maxY = Math.max(maxY, y);
+        } else if (c === '+') a += delta;
+        else if (c === '-' || c === '−') a -= delta;
+        else if (c === '[') stack.push([x, y, a]);
+        else if (c === ']' && stack.length) { [x, y, a] = stack.pop()!; d += `M${+x.toFixed(3)} ${+y.toFixed(3)}`; }
+      }
+      const svg = this.q<SVGSVGElement>('[data-bild]');
+      const b = Math.max(maxX - minX, maxY - minY, 1) * 0.04;
+      svg.setAttribute('viewBox', `${minX - b} ${minY - b} ${maxX - minX + 2 * b || 1} ${maxY - minY + 2 * b || 1}`);
+      const sw = Math.max(maxX - minX, maxY - minY, 1) / 300;
+      svg.innerHTML = `<path d="${d}" fill="none" stroke="var(--sl-color-accent-high)" stroke-width="${Math.max(sw, 0.02)}" stroke-linejoin="round" stroke-linecap="round"/>`
+        + (n === 0 && !P.size ? `<circle cx="0" cy="0" r="${Math.max(sw * 4, 0.15)}" fill="#c92a2a"><title>Start</title></circle>` : '');
+    }
+  }
+  customElements.define('ti-lsystem', TiLSystem);
+</script>

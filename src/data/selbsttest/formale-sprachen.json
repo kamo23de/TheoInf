@@ -1,0 +1,60 @@
+{
+  "fragen": [
+    {
+      "frage": "Ist $0110$ ein Wort über dem Alphabet $\\Sigma = \\{01, 11\\}$?",
+      "optionen": ["Ja", "Nein"],
+      "richtig": 1,
+      "erklaerung": "Die Zeichen von $\\Sigma$ sind $01$ und $11$. $0110$ lässt sich nicht aus diesen Bausteinen zusammensetzen.",
+      "abschnitt": { "titel": "Wörter und Sprachen", "link": "/skript/formale-sprachen/woerter-sprachen/" }
+    },
+    {
+      "frage": "Wie viele Wörter enthält $\\{a, b\\}^3$?",
+      "optionen": ["3", "6", "8", "unendlich viele"],
+      "richtig": 2,
+      "erklaerung": "Für jede der drei Stellen gibt es zwei Möglichkeiten: $2^3 = 8$.",
+      "abschnitt": { "titel": "Wörter und Sprachen", "link": "/skript/formale-sprachen/woerter-sprachen/" }
+    },
+    {
+      "frage": "Was ist $\\{ab, c\\} \\circ \\emptyset$?",
+      "optionen": ["$\\{ab, c\\}$", "$\\emptyset$", "$\\{\\epsilon\\}$"],
+      "richtig": 1,
+      "erklaerung": "Für die Konkatenation braucht man ein Wort aus jeder der beiden Sprachen. Aus $\\emptyset$ gibt es keins, also ist das Ergebnis leer.",
+      "abschnitt": { "titel": "Wörter und Sprachen", "link": "/skript/formale-sprachen/woerter-sprachen/" }
+    },
+    {
+      "frage": "Was ist $\\emptyset^*$?",
+      "optionen": ["$\\emptyset$", "$\\{\\epsilon\\}$", "$\\SigmaStar$"],
+      "richtig": 1,
+      "erklaerung": "$L^*$ enthält immer $L^0 = \\{\\epsilon\\}$, auch wenn $L$ leer ist.",
+      "abschnitt": { "titel": "Wörter und Sprachen", "link": "/skript/formale-sprachen/woerter-sprachen/" }
+    },
+    {
+      "frage": "Welche Sprache erzeugt $S \\to aSb \\mid \\epsilon$?",
+      "optionen": ["$\\{a, b\\}^*$", "$\\{a^nb^n \\mid n \\in \\No\\}$", "$\\{(ab)^n \\mid n \\in \\No\\}$"],
+      "richtig": 1,
+      "erklaerung": "Jede Anwendung von $S \\to aSb$ erzeugt links ein $a$ und rechts ein $b$. Das ist die Sprache $L_{ab}$.",
+      "abschnitt": { "titel": "Grammatiken", "link": "/skript/formale-sprachen/grammatiken/" }
+    },
+    {
+      "frage": "Welchen Typ hat die Grammatik $S \\to aS \\mid bS \\mid \\epsilon$?",
+      "optionen": ["rechtslinear", "kontextfrei, aber nicht rechtslinear", "nur unbeschränkt"],
+      "richtig": 0,
+      "erklaerung": "Links steht eine Variable, rechts steht höchstens eine Variable, und zwar ganz am Ende hinter einem Terminal.",
+      "abschnitt": { "titel": "Chomsky-Hierarchie", "link": "/skript/formale-sprachen/chomsky-hierarchie/" }
+    },
+    {
+      "frage": "Die Regel $X_1 b \\to b X_1$ ist …",
+      "optionen": ["kontextfrei", "kontextsensitiv", "beschränkt, aber nicht kontextsensitiv"],
+      "richtig": 2,
+      "erklaerung": "Die Regel vertauscht zwei Symbole. Sie verkürzt nichts (beschränkt), lässt aber keinen Kontext unverändert stehen.",
+      "abschnitt": { "titel": "Chomsky-Hierarchie", "link": "/skript/formale-sprachen/chomsky-hierarchie/" }
+    },
+    {
+      "frage": "Welche Inklusion gehört zur Chomsky-Hierarchie?",
+      "optionen": ["$\\L_0 \\subset \\L_1 \\subset \\L_2 \\subset \\L_3$", "$\\L_3 \\subset \\L_2 \\subset \\L_1 \\subset \\L_0$", "$\\L_1 \\subset \\L_3 \\subset \\L_2 \\subset \\L_0$"],
+      "richtig": 1,
+      "erklaerung": "Je höher die Nummer, desto strenger die Regeln und desto kleiner die Klasse: Typ 3 (regulär) ist die kleinste.",
+      "abschnitt": { "titel": "Chomsky-Hierarchie", "link": "/skript/formale-sprachen/chomsky-hierarchie/#sprachklassen" }
+    }
+  ]
+}

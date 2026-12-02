@@ -34,6 +34,11 @@ export default defineConfig({
               collapsed: false,
               items: [{ autogenerate: { directory: 'skript/grundlagen' } }],
             },
+            {
+              label: '3 Formale Sprachen',
+              collapsed: false,
+              items: [{ autogenerate: { directory: 'skript/formale-sprachen' } }],
+            },
           ],
         },
         { label: 'Lernkarten', items: [{ autogenerate: { directory: 'lernkarten' } }] },

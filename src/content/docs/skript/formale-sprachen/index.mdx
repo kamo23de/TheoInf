@@ -1,0 +1,47 @@
+---
+title: 3 Formale Sprachen
+description: Wörter, Sprachen und Grammatiken – die Grundlage von Programmiersprachen, Compilern und Protokollen.
+sidebar:
+  label: Überblick
+  order: 0
+---
+
+import { LinkCard, CardGrid } from '@astrojs/starlight/components';
+import Wozu from '../../../../components/Wozu.astro';
+import Selbsttest from '../../../../components/Selbsttest.astro';
+
+Eine Sprache über einem endlichen Alphabet ist in der Informatik einfach eine **Menge von Wörtern**, jedes bestehend aus den Zeichen des Alphabets. Uns interessieren dabei die *formalen* Sprachen. Im Unterschied zu gesprochener oder geschriebener Sprache sind das abstrakte Sprachen für eine formale, mathematische Verwendung.
+
+Formale Sprachen bilden zum Beispiel die Grundlage von **Programmiersprachen**, deren Programmcode ein Compiler automatisiert in maschinenausführbare Form übersetzt. Ein weiteres Beispiel sind **Protokolle** zur Kommunikation zwischen technischen Systemen: Ein Client stellt eine Anfrage an einen Server, und der Server reagiert mit einer passenden Antwort. Nur Nachrichten in der richtigen Form werden verstanden.
+
+<Wozu titel="Worum es in diesem Kapitel geht">
+- Wie beschreibt man eine **unendliche** Sprache mit **endlich** vielen Regeln? Mit einer Grammatik.
+- Wie entscheidet man, ob ein Wort zu einer Sprache gehört? Das ist das **Wortproblem**, und es begleitet uns durch die ganze Vorlesung.
+- Welche Arten von Grammatiken gibt es, und wie mächtig sind sie? Die **Chomsky-Hierarchie** ist die Landkarte für die Kapitel 4 bis 7.
+</Wozu>
+
+## Erst testen, dann lesen
+
+Acht kurze Fragen quer durch das Kapitel. Wer alles sicher weiß, kann gleich zum [Spielplatz](spielplatz/) springen, sonst führen die Links zum passenden Abschnitt.
+
+<Selbsttest name="formale-sprachen" />
+
+## Die Abschnitte
+
+<CardGrid>
+  <LinkCard title="Wörter und Sprachen" description="Alphabet, Wort, Konkatenation, Σ*, Iteration, Reverses, Operationen auf Sprachen, Standardnummerierung" href="woerter-sprachen/" />
+  <LinkCard title="Einführende Beispiele" description="Grammatik für deutsche Sätze, eine kleine Programmiersprache, Backus-Naur-Form" href="einfuehrende-beispiele/" />
+  <LinkCard title="Grammatiken" description="Definition, Ableitung, erzeugte Sprache, Beweise über L(G)" href="grammatiken/" />
+  <LinkCard title="Chomsky-Hierarchie" description="Typ 0 bis Typ 3, Sprachklassen und ihre Beziehungen" href="chomsky-hierarchie/" />
+  <LinkCard title="Ausblick: Lindenmayer-Systeme" description="Parallele Ersetzung, Turtle-Grafik, Fraktale und Pflanzen zum Selberzeichnen" href="lindenmayer/" />
+  <LinkCard title="Grammatik-Spielplatz" description="Eigene Grammatiken eingeben, Typ bestimmen, Schritt für Schritt ableiten, mit Sprachen rechnen" href="spielplatz/" />
+</CardGrid>
+
+Zum Üben: [Aufgaben zu Kapitel 3](../../uebungen/kapitel-3/), [Lernkarten Kapitel 3](../../lernkarten/formale-sprachen/) und Prüfungsfragen in der [Prüfungssimulation](../../pruefung/).
+
+## Gute Quellen zum Nachlesen
+
+- **[FLACI](https://flaci.com/languages)**: interaktive Lernumgebung zu formalen Sprachen, Automaten, Compilern und Interpretern. Das Modul zu formalen Sprachen erklärt Alphabete, Wörter und Sprachen Schritt für Schritt.
+- **[ToolBox TI](http://toolboxti.hs-osnabrueck.de/)** der Hochschule Osnabrück: Grammatiken definieren und Ableitungen ausprobieren.
+- **J. Hromkovič: Theoretische Informatik** (Springer), Kapitel zu Alphabeten, Wörtern und Sprachen.
+- **C. Wagenknecht, M. Hielscher: Formale Sprachen, abstrakte Automaten und Compiler** (Springer): Quelle des Beispiels zur vereinfachten Programmiersprache, sehr anwendungsnah.

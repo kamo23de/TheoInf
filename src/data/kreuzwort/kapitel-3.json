@@ -1,0 +1,24 @@
+{
+  "a10": {
+    "zeilen": 6, "spalten": 10,
+    "woerter": [
+      { "name": "L1", "zeile": 1, "spalte": 2, "richtung": "s", "laenge": 3 },
+      { "name": "L2", "zeile": 1, "spalte": 6, "richtung": "s", "laenge": 6 },
+      { "name": "L3", "zeile": 2, "spalte": 8, "richtung": "s", "laenge": 5 },
+      { "name": "L4", "zeile": 2, "spalte": 1, "richtung": "w", "laenge": 6 },
+      { "name": "L5", "zeile": 4, "spalte": 4, "richtung": "w", "laenge": 5 },
+      { "name": "L6", "zeile": 6, "spalte": 5, "richtung": "w", "laenge": 6 }
+    ]
+  },
+  "a11": {
+    "zeilen": 7, "spalten": 6,
+    "woerter": [
+      { "name": "L1", "zeile": 1, "spalte": 1, "richtung": "s", "laenge": 4 },
+      { "name": "L2", "zeile": 2, "spalte": 5, "richtung": "s", "laenge": 6 },
+      { "name": "L3", "zeile": 6, "spalte": 1, "richtung": "w", "laenge": 6 },
+      { "name": "L4", "zeile": 4, "spalte": 1, "richtung": "w", "laenge": 6 },
+      { "name": "L5", "zeile": 2, "spalte": 1, "richtung": "w", "laenge": 5 },
+      { "name": "L6", "zeile": 1, "spalte": 3, "richtung": "s", "laenge": 6 }
+    ]
+  }
+}
