@@ -1,87 +1,412 @@
 ---
 /**
- * Lernkarten-Modus. Die Karten liegen als JSON in src/data/lernkarten/<deck>.json
+ * Lernkarten-Modus mit Selbstbewertung und Sitzungsauswertung.
+ * Die Karten liegen als JSON in src/data/lernkarten/<deck>.json,
+ * jede Karte: { frage, antwort, abschnitt? }. "abschnitt" ist der Dateiname
+ * der Skriptseite unter src/content/docs/skript/<deck>/ und dient der Auswertung nach Themen.
  * Verwendung in .mdx:  <Lernkarten deck="grundlagen" />
- * Der Lernstand wird nur lokal im Browser gespeichert.
+ * Lernstand und Sitzungsverlauf werden nur lokal im Browser gespeichert.
  */
+import { getEntry } from 'astro:content';
+
 interface Props { deck: string }
 const { deck } = Astro.props;
 const decks = import.meta.glob('../data/lernkarten/*.json', { eager: true, import: 'default' });
 const data = decks[`../data/lernkarten/${deck}.json`] as
-  | { titel: string; karten: { frage: string; antwort: string }[] }
+  | { titel: string; karten: { frage: string; antwort: string; abschnitt?: string }[] }
   | undefined;
 if (!data) throw new Error(`Lernkarten-Deck "${deck}" nicht gefunden.`);
+
+// Abschnittstitel und Links für die Auswertung
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const abschnitte: Record<string, { titel: string; url: string }> = {};
+for (const k of data.karten) {
+  if (!k.abschnitt || abschnitte[k.abschnitt]) continue;
+  const eintrag = await getEntry('docs', `skript/${deck}/${k.abschnitt}`);
+  if (!eintrag) throw new Error(`Lernkarten "${deck}": Skriptabschnitt "${k.abschnitt}" nicht gefunden.`);
+  abschnitte[k.abschnitt] = { titel: eintrag.data.title, url: `${base}/skript/${deck}/${k.abschnitt}/` };
+}
 ---
-<ti-lernkarten class="ti-card" data-deck={deck} data-karten={JSON.stringify(data.karten)}>
-  <p class="ti-muted"><span data-pos></span> · gewusst: <span data-known></span></p>
-  <div data-front style="font-size: 1.15rem"></div>
-  <div data-back hidden style="margin-top: 1rem; border-top: 1px solid var(--sl-color-gray-5); padding-top: 1rem"></div>
-  <div class="ti-row">
-    <button class="ti-btn primary" data-flip>Antwort zeigen</button>
-    <button class="ti-btn" data-ok hidden>Gewusst</button>
-    <button class="ti-btn" data-nok hidden>Nochmal</button>
-    <button class="ti-btn" data-reset style="margin-left: auto">Zurücksetzen</button>
+<ti-lernkarten class="ti-card ti-lk" data-deck={deck} data-karten={JSON.stringify(data.karten)} data-abschnitte={JSON.stringify(abschnitte)}>
+  <!-- Start -->
+  <div data-ansicht="start">
+    <p class="ti-lk-titel">Lernstand</p>
+    <div class="ti-lk-balken" data-stand-balken aria-hidden="true"></div>
+    <p class="ti-muted" data-stand-text></p>
+    <p class="ti-muted" data-letzte hidden></p>
+    <fieldset class="ti-lk-wahl">
+      <legend>Welche Karten?</legend>
+      <label><input type="radio" name="auswahl" value="alle" checked /> Alle Karten <span data-anz="alle"></span></label>
+      <label><input type="radio" name="auswahl" value="unsicher" /> Noch nicht sicher <span data-anz="unsicher"></span></label>
+      <label><input type="radio" name="auswahl" value="nicht" /> Nur „nicht gewusst“ und neue <span data-anz="nicht"></span></label>
+    </fieldset>
+    <label class="ti-lk-anzahl">Wie viele?
+      <select data-anzahl>
+        <option value="10">10 Karten</option>
+        <option value="20" selected>20 Karten</option>
+        <option value="0">alle ausgewählten</option>
+      </select>
+    </label>
+    <div class="ti-row">
+      <button class="ti-btn primary" data-start>Sitzung starten</button>
+      <button class="ti-btn" data-reset style="margin-left: auto">Lernstand zurücksetzen</button>
+    </div>
+    <p class="ti-muted" style="margin-top: 0.75rem">So geht es: Überlege dir zu jeder Frage deine Antwort, möglichst laut oder schriftlich wie in der mündlichen Prüfung. Dann deckst du die Antwort auf und bewertest dich selbst. Am Ende siehst du, wo du stehst.</p>
+  </div>
+
+  <!-- Karte -->
+  <div data-ansicht="karte" hidden>
+    <div class="ti-lk-fortschritt" aria-hidden="true"><span data-fortschritt></span></div>
+    <p class="ti-muted"><span data-pos></span></p>
+    <div data-front style="font-size: 1.15rem"></div>
+    <div data-back hidden style="margin-top: 1rem; border-top: 1px solid var(--sl-color-gray-5); padding-top: 1rem"></div>
+    <div class="ti-row" data-zeile-flip>
+      <button class="ti-btn primary" data-flip>Antwort zeigen</button>
+    </div>
+    <div data-zeile-bewertung hidden>
+      <p class="ti-muted" style="margin-top: 1rem">Wie gut wusstest du die Antwort?</p>
+      <div class="ti-row" style="margin-top: 0.5rem">
+        <button class="ti-btn ti-lk-b2" data-bewertung="2" title="Taste 1">✓ Gewusst</button>
+        <button class="ti-btn ti-lk-b1" data-bewertung="1" title="Taste 2">◐ Teilweise</button>
+        <button class="ti-btn ti-lk-b0" data-bewertung="0" title="Taste 3">✗ Nicht gewusst</button>
+      </div>
+    </div>
+    <div class="ti-row">
+      <button class="ti-btn" data-beenden style="margin-left: auto">Sitzung beenden und auswerten</button>
+    </div>
+  </div>
+
+  <!-- Auswertung -->
+  <div data-ansicht="auswertung" hidden>
+    <p class="ti-lk-titel">Auswertung deiner Sitzung</p>
+    <p class="ti-lk-quote"><strong data-quote></strong> <span class="ti-muted" data-quote-text></span></p>
+    <div class="ti-lk-balken" data-sitzung-balken aria-hidden="true"></div>
+    <p class="ti-muted" data-sitzung-text></p>
+    <p data-urteil></p>
+    <div data-themen></div>
+    <div data-listen></div>
+    <div class="ti-row">
+      <button class="ti-btn primary" data-wiederholen>Schwache Karten wiederholen</button>
+      <button class="ti-btn" data-neu>Zur Kartenauswahl</button>
+    </div>
   </div>
 </ti-lernkarten>
+
+<style is:global>
+  .ti-lk-titel { font-weight: 600; font-size: 1.1rem; }
+  .ti-lk-balken { display: flex; height: 0.8rem; border-radius: 0.4rem; overflow: hidden; background: var(--sl-color-gray-6); margin-top: 0.5rem; }
+  .ti-lk-balken > span { display: block; height: 100%; }
+  .ti-lk .f2 { background: #2f9e44; }
+  .ti-lk .f1 { background: #e8a317; }
+  .ti-lk .f0 { background: #e03131; }
+  .ti-lk-punkt { display: inline-block; width: 0.7em; height: 0.7em; border-radius: 50%; margin-right: 0.25em; vertical-align: baseline; }
+  .ti-lk-fortschritt { height: 0.3rem; border-radius: 0.15rem; background: var(--sl-color-gray-6); overflow: hidden; }
+  .ti-lk-fortschritt > span { display: block; height: 100%; background: var(--sl-color-accent); width: 0; transition: width 0.2s; }
+  .ti-lk-wahl { border: 0; padding: 0; margin: 1rem 0 0; }
+  .ti-lk-wahl legend { font-weight: 600; margin-bottom: 0.25rem; }
+  .ti-lk-wahl label { display: block; margin-top: 0.2rem; }
+  .ti-lk-anzahl { display: block; margin-top: 0.75rem; }
+  .ti-lk-anzahl select { font: inherit; margin-left: 0.5rem; padding: 0.15rem 0.3rem; border-radius: 0.35rem; background: var(--sl-color-bg); color: var(--sl-color-text); border: 1px solid var(--sl-color-gray-5); }
+  .ti-lk-b2 { border-color: #2f9e44; }
+  .ti-lk-b1 { border-color: #e8a317; }
+  .ti-lk-b0 { border-color: #e03131; }
+  .ti-lk-quote { font-size: 1.05rem; }
+  .ti-lk-quote strong { font-size: 1.8rem; margin-right: 0.3rem; }
+  .ti-lk table { width: 100%; font-size: var(--sl-text-sm); }
+  .ti-lk td.zahl, .ti-lk th.zahl { text-align: right; white-space: nowrap; }
+  .ti-lk details { margin-top: 0.4rem; }
+  .ti-lk details > summary { cursor: pointer; font-weight: normal; }
+  .ti-lk details > div { margin: 0.35rem 0 0.5rem 1.2rem; }
+</style>
 
 <script>
   import renderMathInElement from 'katex/contrib/auto-render';
   import { katexMacros } from '../katex-macros.mjs';
 
-  type Karte = { frage: string; antwort: string };
+  type Karte = { frage: string; antwort: string; abschnitt?: string };
+  type Bewertung = 0 | 1 | 2;
+  type Stand = { karten: Record<string, { b: Bewertung; t: number }>; sitzungen: { t: number; n: number; quote: number }[] };
+
+  const NAME: Record<Bewertung, string> = { 2: 'gewusst', 1: 'teilweise', 0: 'nicht gewusst' };
+
+  function mathe(el: HTMLElement) {
+    renderMathInElement(el, { macros: { ...katexMacros }, throwOnError: false, delimiters: [{ left: '$$', right: '$$', display: true }, { left: '$', right: '$', display: false }] });
+  }
+  /** kurzer, stabiler Schlüssel einer Karte aus ihrem Fragetext */
+  function kartenId(s: string) {
+    let h = 5381;
+    for (let i = 0; i < s.length; i++) h = ((h * 33) ^ s.charCodeAt(i)) >>> 0;
+    return h.toString(36);
+  }
+  function prozent(x: number) { return `${Math.round(x * 100)} %`; }
+  function el<K extends keyof HTMLElementTagNameMap>(tag: K, text?: string, cls?: string) {
+    const e = document.createElement(tag);
+    if (text !== undefined) e.textContent = text;
+    if (cls) e.className = cls;
+    return e;
+  }
+  function mischen<T>(a: T[]) {
+    for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+    return a;
+  }
 
   class TiLernkarten extends HTMLElement {
     karten: Karte[] = [];
-    known = new Set<number>();
-    queue: number[] = [];
+    ids: string[] = [];
+    abschnitte: Record<string, { titel: string; url: string }> = {};
+    stand: Stand = { karten: {}, sitzungen: [] };
     key = '';
+    // laufende Sitzung
+    queue: number[] = [];
+    gesamt = 0;
+    ergebnis: { i: number; b: Bewertung }[] = [];
+    beginn = 0;
+    aufgedeckt = false;
 
     connectedCallback() {
       this.karten = JSON.parse(this.dataset.karten ?? '[]');
-      this.key = `ti-lernkarten-${this.dataset.deck}`;
-      try { this.known = new Set(JSON.parse(localStorage.getItem(this.key) ?? '[]')); } catch {}
-      this.q('[data-flip]').addEventListener('click', () => this.flip());
-      this.q('[data-ok]').addEventListener('click', () => this.answer(true));
-      this.q('[data-nok]').addEventListener('click', () => this.answer(false));
-      this.q('[data-reset]').addEventListener('click', () => { this.known.clear(); this.save(); this.build(); });
-      this.build();
+      this.abschnitte = JSON.parse(this.dataset.abschnitte ?? '{}');
+      this.ids = this.karten.map((k) => kartenId(k.frage));
+      this.key = `ti-lernkarten-v2-${this.dataset.deck}`;
+      this.laden();
+      this.q('[data-start]').addEventListener('click', () => this.starten());
+      this.q('[data-reset]').addEventListener('click', () => {
+        if (!confirm('Lernstand und Sitzungsverlauf für dieses Kapitel löschen?')) return;
+        this.stand = { karten: {}, sitzungen: [] }; this.speichern(); this.startansicht();
+      });
+      this.q('[data-flip]').addEventListener('click', () => this.aufdecken());
+      this.querySelectorAll<HTMLButtonElement>('[data-bewertung]').forEach((b) =>
+        b.addEventListener('click', () => this.bewerten(Number(b.dataset.bewertung) as Bewertung)));
+      this.q('[data-beenden]').addEventListener('click', () => this.beenden());
+      this.q('[data-wiederholen]').addEventListener('click', () => {
+        const schwach = this.ergebnis.filter((e) => e.b < 2).map((e) => e.i);
+        if (schwach.length) this.sitzung(schwach);
+      });
+      this.q('[data-neu]').addEventListener('click', () => this.startansicht());
+      this.querySelectorAll('input[name="auswahl"]').forEach((r) => {
+        // eindeutige Gruppen, falls mehrere Decks auf einer Seite stehen
+        (r as HTMLInputElement).name = `auswahl-${this.dataset.deck}`;
+      });
+      this.addEventListener('keydown', (ev) => this.taste(ev));
+      this.startansicht();
     }
     q(sel: string) { return this.querySelector(sel) as HTMLElement; }
-    save() { try { localStorage.setItem(this.key, JSON.stringify([...this.known])); } catch {} }
-    build() {
-      this.queue = this.karten.map((_, i) => i).filter((i) => !this.known.has(i));
-      this.queue.sort(() => Math.random() - 0.5);
-      this.show();
+
+    laden() {
+      try {
+        const roh = localStorage.getItem(this.key);
+        if (roh) { this.stand = JSON.parse(roh); return; }
+        // Übernahme aus der alten Fassung (Liste gewusster Kartennummern)
+        const alt = localStorage.getItem(`ti-lernkarten-${this.dataset.deck}`);
+        if (alt) {
+          for (const i of JSON.parse(alt) as number[]) if (this.ids[i]) this.stand.karten[this.ids[i]] = { b: 2, t: Date.now() };
+          this.speichern();
+        }
+      } catch { this.stand = { karten: {}, sitzungen: [] }; }
     }
-    show() {
+    speichern() { try { localStorage.setItem(this.key, JSON.stringify(this.stand)); } catch {} }
+    letzte(i: number): Bewertung | undefined { return this.stand.karten[this.ids[i]]?.b; }
+
+    zeige(ansicht: 'start' | 'karte' | 'auswertung') {
+      this.querySelectorAll<HTMLElement>('[data-ansicht]').forEach((a) => { a.hidden = a.dataset.ansicht !== ansicht; });
+    }
+    balken(ziel: HTMLElement, anteile: [string, number][]) {
+      ziel.replaceChildren(...anteile.filter(([, x]) => x > 0).map(([cls, x]) => {
+        const s = el('span', undefined, cls); s.style.width = `${x * 100}%`; return s;
+      }));
+    }
+
+    // ---------- Start ----------
+    auswahl(art: string) {
+      const alle = this.karten.map((_, i) => i);
+      if (art === 'unsicher') return alle.filter((i) => this.letzte(i) !== 2);
+      if (art === 'nicht') return alle.filter((i) => this.letzte(i) === undefined || this.letzte(i) === 0);
+      return alle;
+    }
+    startansicht() {
+      const n = this.karten.length;
+      const z = { 2: 0, 1: 0, 0: 0, neu: 0 };
+      this.karten.forEach((_, i) => { const b = this.letzte(i); if (b === undefined) z.neu++; else z[b]++; });
+      this.balken(this.q('[data-stand-balken]'), [['f2', z[2] / n], ['f1', z[1] / n], ['f0', z[0] / n]]);
+      this.q('[data-stand-text]').textContent = z.neu === n
+        ? `${n} Karten, noch keine bewertet.`
+        : `Zuletzt: ${z[2]} gewusst, ${z[1]} teilweise, ${z[0]} nicht gewusst, ${z.neu} noch nicht bewertet (von ${n}).`;
+      const l = this.stand.sitzungen.at(-1);
+      const letzteEl = this.q('[data-letzte]');
+      letzteEl.hidden = !l;
+      if (l) letzteEl.textContent = `Letzte Sitzung am ${new Date(l.t).toLocaleDateString('de-DE')}: ${l.n} Karten, ${prozent(l.quote)} sicher.`;
+      for (const art of ['alle', 'unsicher', 'nicht']) this.q(`[data-anz="${art}"]`).textContent = `(${this.auswahl(art).length})`;
+      // nicht auf eine leere Auswahl stehen bleiben
+      const gewaehlt = this.querySelector<HTMLInputElement>('input[type="radio"]:checked');
+      if (gewaehlt && this.auswahl(gewaehlt.value).length === 0) this.querySelector<HTMLInputElement>('input[value="alle"]')!.checked = true;
+      this.zeige('start');
+    }
+    starten() {
+      const art = this.querySelector<HTMLInputElement>('input[type="radio"]:checked')?.value ?? 'alle';
+      let liste = mischen(this.auswahl(art));
+      if (liste.length === 0) { this.q('[data-stand-text]').textContent = 'In dieser Auswahl sind keine Karten. Wähle „Alle Karten“.'; return; }
+      const anzahl = Number((this.q('[data-anzahl]') as HTMLSelectElement).value);
+      if (anzahl > 0) liste = liste.slice(0, anzahl);
+      this.sitzung(liste);
+    }
+
+    // ---------- Sitzung ----------
+    sitzung(liste: number[]) {
+      this.queue = mischen([...liste]);
+      this.gesamt = this.queue.length;
+      this.ergebnis = [];
+      this.beginn = Date.now();
+      this.zeige('karte');
+      this.karte();
+      this.q('[data-flip]').focus();
+    }
+    karte() {
+      const i = this.queue[0];
+      const k = this.karten[i];
+      const nr = this.gesamt - this.queue.length + 1;
+      this.q('[data-pos]').textContent = `Karte ${nr} von ${this.gesamt}`;
+      this.q('[data-fortschritt]').style.width = `${((nr - 1) / this.gesamt) * 100}%`;
       const front = this.q('[data-front]');
       const back = this.q('[data-back]');
-      this.q('[data-known]').textContent = `${this.known.size} / ${this.karten.length}`;
-      back.hidden = true;
-      this.q('[data-ok]').hidden = true;
-      this.q('[data-nok]').hidden = true;
-      if (this.queue.length === 0) {
-        this.q('[data-pos]').textContent = 'fertig';
-        front.textContent = 'Alle Karten gewusst. Zurücksetzen, um von vorn zu beginnen.';
-        (this.q('[data-flip]') as HTMLButtonElement).disabled = true;
-        return;
-      }
-      (this.q('[data-flip]') as HTMLButtonElement).disabled = false;
-      const k = this.karten[this.queue[0]];
-      this.q('[data-pos]').textContent = `noch ${this.queue.length} Karten`;
       front.textContent = k.frage;
       back.textContent = k.antwort;
-      renderMathInElement(this, { macros: { ...katexMacros }, delimiters: [{ left: '$$', right: '$$', display: true }, { left: '$', right: '$', display: false }] });
+      back.hidden = true;
+      this.aufgedeckt = false;
+      this.q('[data-zeile-flip]').hidden = false;
+      this.q('[data-zeile-bewertung]').hidden = true;
+      mathe(front); mathe(back);
     }
-    flip() {
+    aufdecken() {
+      this.aufgedeckt = true;
       this.q('[data-back]').hidden = false;
-      this.q('[data-ok]').hidden = false;
-      this.q('[data-nok]').hidden = false;
+      this.q('[data-zeile-flip]').hidden = true;
+      this.q('[data-zeile-bewertung]').hidden = false;
+      this.q('[data-bewertung="2"]').focus();
     }
-    answer(ok: boolean) {
+    bewerten(b: Bewertung) {
       const i = this.queue.shift()!;
-      if (ok) { this.known.add(i); this.save(); } else { this.queue.push(i); }
-      this.show();
+      this.ergebnis.push({ i, b });
+      this.stand.karten[this.ids[i]] = { b, t: Date.now() };
+      this.speichern();
+      if (this.queue.length === 0) { this.auswerten(); return; }
+      this.karte();
+      this.q('[data-flip]').focus();
+    }
+    beenden() {
+      if (this.ergebnis.length === 0) { this.startansicht(); return; }
+      this.auswerten();
+    }
+    taste(ev: KeyboardEvent) {
+      if (this.q('[data-ansicht="karte"]').hidden || ev.ctrlKey || ev.metaKey || ev.altKey) return;
+      if (this.aufgedeckt && ['1', '2', '3'].includes(ev.key)) {
+        ev.preventDefault();
+        this.bewerten((3 - Number(ev.key)) as Bewertung);
+      }
+    }
+
+    // ---------- Auswertung ----------
+    auswerten() {
+      const n = this.ergebnis.length;
+      const z = { 2: 0, 1: 0, 0: 0 };
+      for (const e of this.ergebnis) z[e.b]++;
+      const quote = (z[2] + 0.5 * z[1]) / n;
+      const vorher = this.stand.sitzungen.at(-1);
+      this.stand.sitzungen.push({ t: Date.now(), n, quote });
+      this.stand.sitzungen = this.stand.sitzungen.slice(-20);
+      this.speichern();
+
+      this.q('[data-quote]').textContent = prozent(quote);
+      let qt = `sicher (gewusst zählt voll, teilweise halb)`;
+      if (vorher) {
+        const d = Math.round((quote - vorher.quote) * 100);
+        qt += d > 0 ? `, ${d} Punkte mehr als in der letzten Sitzung` : d < 0 ? `, ${-d} Punkte weniger als in der letzten Sitzung` : ', genauso viel wie in der letzten Sitzung';
+      }
+      this.q('[data-quote-text]').textContent = qt + '.';
+      this.balken(this.q('[data-sitzung-balken]'), [['f2', z[2] / n], ['f1', z[1] / n], ['f0', z[0] / n]]);
+      const min = Math.max(1, Math.round((Date.now() - this.beginn) / 60000));
+      const offen = this.gesamt - n;
+      this.q('[data-sitzung-text]').textContent =
+        `${n} ${n === 1 ? 'Karte' : 'Karten'} beantwortet in etwa ${min} min: ${z[2]} gewusst, ${z[1]} teilweise, ${z[0]} nicht gewusst.` +
+        (offen > 0 ? ` ${offen} ${offen === 1 ? 'Karte' : 'Karten'} der Sitzung hast du übersprungen.` : '');
+
+      // Gesamturteil
+      let urteil: string;
+      if (quote >= 0.9) urteil = 'Sehr sicher. Diesen Stoff beherrschst du. Wiederhole die Karten in ein paar Tagen noch einmal, damit es so bleibt, und probiere dich an den Übungsaufgaben und der Prüfungssimulation.';
+      else if (quote >= 0.7) urteil = 'Gute Grundlage. Das meiste sitzt. Nimm dir die wenigen unsicheren Karten unten noch einmal vor, am besten mit dem passenden Skriptabschnitt daneben.';
+      else if (quote >= 0.4) urteil = 'Teilweise sicher. Ein Teil sitzt, bei anderem fehlt noch der Überblick. Lies die schwächsten Abschnitte unten im Skript nach und wiederhole danach nur die schwachen Karten.';
+      else urteil = 'Hier fehlt noch einiges, und das ist am Anfang völlig normal. Arbeite die Abschnitte unten der Reihe nach im Skript durch, schau die Lernvideos dazu und starte dann eine neue Sitzung.';
+      if (n >= 4 && z[1] / n >= 0.3) urteil += ' Viele Antworten waren nur teilweise da. Formuliere deine Antwort vor dem Aufdecken vollständig, laut oder schriftlich, so wie in der mündlichen Prüfung.';
+      if (n < 5) urteil += ' Mit wenigen Karten ist die Auswertung nur ein grober Eindruck.';
+      this.q('[data-urteil]').textContent = urteil;
+
+      // nach Skriptabschnitten
+      const themen = this.q('[data-themen]');
+      themen.replaceChildren();
+      const proAbschnitt = new Map<string, { n: number; p: number; z: [number, number, number] }>();
+      for (const e of this.ergebnis) {
+        const a = this.karten[e.i].abschnitt;
+        if (!a || !this.abschnitte[a]) continue;
+        const s = proAbschnitt.get(a) ?? { n: 0, p: 0, z: [0, 0, 0] };
+        s.n++; s.p += e.b / 2; s.z[e.b]++;
+        proAbschnitt.set(a, s);
+      }
+      if (proAbschnitt.size > 1) {
+        themen.append(el('p', 'Nach Skriptabschnitten', 'ti-lk-titel'));
+        const t = el('table');
+        const kopf = el('tr');
+        kopf.append(el('th', 'Abschnitt'), el('th', 'Karten', 'zahl'), el('th', 'sicher', 'zahl'));
+        t.append(el('thead'), el('tbody'));
+        t.tHead!.append(kopf);
+        const sortiert = [...proAbschnitt].sort((a, b) => a[1].p / a[1].n - b[1].p / b[1].n);
+        for (const [a, s] of sortiert) {
+          const tr = el('tr');
+          const td = el('td');
+          const link = el('a', this.abschnitte[a].titel); link.href = this.abschnitte[a].url;
+          td.append(link);
+          const q = el('td', undefined, 'zahl');
+          const farbe = s.p / s.n >= 0.75 ? 'f2' : s.p / s.n >= 0.4 ? 'f1' : 'f0';
+          q.append(el('span', undefined, `ti-lk-punkt ${farbe}`), document.createTextNode(prozent(s.p / s.n)));
+          tr.append(td, el('td', String(s.n), 'zahl'), q);
+          t.tBodies[0].append(tr);
+        }
+        themen.append(t);
+        const schwach = sortiert.filter(([, s]) => s.p / s.n < 0.75).slice(0, 3);
+        if (schwach.length) {
+          const p = el('p');
+          p.append(`Zum Nachlesen empfohlen: `);
+          schwach.forEach(([a], k) => {
+            const link = el('a', this.abschnitte[a].titel); link.href = this.abschnitte[a].url;
+            if (k > 0) p.append(k === schwach.length - 1 ? ' und ' : ', ');
+            p.append(link);
+          });
+          p.append('.');
+          themen.append(p);
+        }
+      }
+
+      // Karten zum Wiederholen
+      const listen = this.q('[data-listen]');
+      listen.replaceChildren();
+      for (const b of [0, 1] as Bewertung[]) {
+        const liste = this.ergebnis.filter((e) => e.b === b);
+        if (!liste.length) continue;
+        listen.append(el('p', `${b === 0 ? 'Nicht gewusst' : 'Teilweise gewusst'} (${liste.length})`, 'ti-lk-titel'));
+        for (const e of liste) {
+          const d = el('details');
+          const s = el('summary', this.karten[e.i].frage);
+          const a = el('div', this.karten[e.i].antwort);
+          d.append(s, a);
+          listen.append(d);
+        }
+      }
+      mathe(listen);
+      const schwachAnz = z[0] + z[1];
+      const w = this.q('[data-wiederholen]') as HTMLButtonElement;
+      w.hidden = schwachAnz === 0;
+      w.textContent = `${schwachAnz} schwache ${schwachAnz === 1 ? 'Karte' : 'Karten'} wiederholen`;
+      this.zeige('auswertung');
+      this.q('[data-quote]').scrollIntoView({ block: 'nearest' });
+      (schwachAnz ? w : this.q('[data-neu]')).focus({ preventScroll: true });
     }
   }
   customElements.define('ti-lernkarten', TiLernkarten);
