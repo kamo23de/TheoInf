@@ -1,0 +1,37 @@
+---
+/** Erstes Cantorsches Diagonalargument: Zickzack durch das Raster der Brüche p/q. */
+const n = 4, s = 70, o = 40;
+const pos = (p: number, q: number) => [o + (q - 1) * s, o + (p - 1) * s];
+// Zickzack-Reihenfolge entlang der Diagonalen p+q = const
+const weg: [number, number][] = [];
+for (let d = 2; d <= n + 1; d++) {
+  const diag: [number, number][] = [];
+  for (let p = 1; p < d; p++) diag.push([p, d - p]);
+  if (d % 2 === 1) diag.reverse();
+  weg.push(...diag);
+}
+const pfad = weg.map(([p, q], i) => { const [x, y] = pos(p, q); return `${i ? 'L' : 'M'} ${x} ${y}`; }).join(' ');
+---
+<figure class="ti-figure">
+  <svg viewBox={`0 0 ${o * 2 + (n - 1) * s + 30} ${o * 2 + (n - 1) * s + 20}`} width="340" role="img" aria-label="Zickzack-Abzählung der Brüche">
+    <path d={pfad} fill="none" stroke="var(--sl-color-accent)" stroke-width="3" stroke-linejoin="round" opacity="0.7" />
+    {Array.from({ length: n }, (_, i) => i + 1).flatMap((p) =>
+      Array.from({ length: n }, (_, j) => j + 1).map((q) => {
+        const [x, y] = pos(p, q);
+        const k = weg.findIndex(([a, b]) => a === p && b === q);
+        return (
+          <g>
+            <circle cx={x} cy={y} r="19" fill="var(--sl-color-bg)" stroke="currentColor" />
+            <text x={x} y={y - 2} text-anchor="middle" font-size="12" fill="currentColor">{p}</text>
+            <line x1={x - 7} x2={x + 7} y1={y + 1} y2={y + 1} stroke="currentColor" />
+            <text x={x} y={y + 13} text-anchor="middle" font-size="12" fill="currentColor">{q}</text>
+            {k >= 0 && <text x={x + 21} y={y - 15} font-size="10" fill="var(--sl-color-accent-high)">{k + 1}</text>}
+          </g>
+        );
+      }),
+    )}
+    <text x={o + (n - 1) * s + 22} y={o + 5} font-size="16" fill="currentColor">…</text>
+    <text x={o - 4} y={o + (n - 1) * s + 30} font-size="16" fill="currentColor">⋮</text>
+  </svg>
+  <figcaption>Zeile p, Spalte q enthält den Bruch p/q. Die kleinen Zahlen geben die Reihenfolge der Abzählung an.</figcaption>
+</figure>

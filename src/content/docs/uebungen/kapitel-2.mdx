@@ -1,0 +1,81 @@
+---
+title: Kapitel 2 – Grundlagen
+description: Aufgaben zu Mengen, Relationen, Induktion, formalen Sprachen und Reduktion.
+sidebar:
+  order: 2
+---
+
+Die Schwierigkeit ist mit Sternen markiert: ★ einfach, ★★ mittel, ★★★ anspruchsvoll. Die Aufgaben stammen aus dem Skript, Musterlösungen werden hier nicht veröffentlicht.
+
+:::tip[So gehst du vor]
+Schreib deine Lösung vollständig auf, als würdest du sie in der Prüfung erklären. Bei Induktionsbeweisen: Induktionsanfang, -annahme und -schritt jeweils sichtbar machen. Bei Mengengleichheiten: beide Inklusionen zeigen. Hilfe zu den Techniken findest du im Abschnitt [Beweistechniken](../../skript/grundlagen/beweistechniken/).
+:::
+
+### Aufgabe C2_1A1 ★
+
+Man zeige durch Induktion über die Größe von $M$: Ist $M$ eine endliche Menge, dann gilt
+
+$$ \abs{2^M} = 2^{\abs{M}}. $$
+
+### Aufgabe C2_1A2 ★★
+
+Ein binärer Baum ist ein Baum, in dem ein (Eltern-)Knoten höchstens zwei Kindknoten besitzen darf. Man zeige durch vollständige Induktion, dass die Anzahl der Blätter in einem binären Baum der Höhe $n$ höchstens $2^n$ beträgt.
+
+### Aufgabe C2_1A3 ★★
+
+Es seien $u$ und $v$ Wörter über einem Alphabet $\Sigma$. Man zeige, dass gilt:
+
+$$ \abs{uv} = \abs{u} + \abs{v} $$
+
+*Hinweis:* Man überlege sich zunächst eine rekursive Definition der Länge eines Wortes und beweise dann per Induktion.
+
+### Aufgabe C2_1A4 ★
+
+Man zeige, dass die Relation
+
+$$ S_1 \sim S_2 \gdw \abs{S_1} = \abs{S_2} $$
+
+eine Äquivalenzrelation definiert.
+
+### Aufgabe C2_1A5 ★
+
+Auf der Menge $\N$ definieren wir die Relation
+
+$$ x \equiv_3 y \gdw (x \bmod 3) = (y \bmod 3). $$
+
+1. Man zeige: $\equiv_3$ ist eine Äquivalenzrelation.
+2. Welche Partitionierung ergibt sich für die Menge $\{2,4,5,6,9,23,24,25,31,32,36,37\}$ mittels dieser Relation?
+
+### Aufgabe C2_1A6 ★
+
+Es sei $L = \{011, 01, 11, 100\}$ über dem Alphabet $\Sigma = \{0,1\}$. Für welche der folgenden Wörter $w \in \SigmaStar$ gilt $w \in L^*$?
+
+1. $w = 01111001101100$
+2. $w = 01101101100$
+3. $w = 0111110001011$
+4. $w = 1000111001110$
+
+### Aufgabe C2_1A7 ★★
+
+$L, L_1, L_2$ seien Sprachen über dem Alphabet $\Sigma = \{0,1\}$. Man zeige:
+
+1. $L \circ (L_1 \cup L_2) = (L \circ L_1) \cup (L \circ L_2)$
+2. $L \circ (L_1 \cap L_2) \subseteq (L \circ L_1) \cap (L \circ L_2)$
+
+Man gebe ein Beispiel für Sprachen an, bei denen die umgekehrte Inklusion in 2. nicht gilt.
+
+### Aufgabe C2_6A1 ★
+
+Angenommen, es existiert ein Algorithmus B zur Lösung linearer Gleichungen der Form
+
+$$ ax + b = 0. $$
+
+Man entwickle mittels Reduktion einen Algorithmus zur Lösung linearer Gleichungen der Form
+
+$$ cx + d = nx + m, $$
+
+wobei $c, d, n$ und $m$ gegebene Zahlen sind und $x$ die Unbekannte ist. Skizziere die Reduktion als Grafik.
+
+:::note[Zu den Aufgaben C2_1A3, C2_1A6 und C2_1A7]
+Sie verwenden Wörter, Konkatenation und $L^*$. Diese Begriffe werden in Kapitel 3 (Formale Sprachen) eingeführt. Heb dir die Aufgaben bis dahin auf.
+:::

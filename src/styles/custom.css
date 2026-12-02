@@ -22,3 +22,49 @@
 .ti-video iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; border-radius: 0.5rem; }
 ti-lernkarten, ti-dfa, ti-pruefung { display: block; }
 .ti-row > * { margin-top: 0 !important; }
+
+/* Inhaltsboxen wie im Skript */
+.ti-box {
+  --c: #c06a10;
+  border: 1px solid color-mix(in srgb, var(--c) 55%, transparent);
+  border-left: 0.35rem solid var(--c);
+  border-radius: 0 0.5rem 0.5rem 0.5rem;
+  background: color-mix(in srgb, var(--c) 6%, var(--sl-color-bg));
+  margin-block: 1.5rem;
+}
+.ti-box-definition, .ti-box-vereinbarung { --c: #d0781a; }
+.ti-box-beispiel { --c: #3b5bdb; }
+.ti-box-satz { --c: #b02a2a; }
+.ti-box-lemma { --c: #c9302c; }
+.ti-box-bemerkung { --c: #6b7280; }
+.ti-box-algorithmus { --c: #2f9e44; }
+.ti-box-head {
+  font-weight: 700;
+  padding: 0.4rem 0.9rem;
+  background: color-mix(in srgb, var(--c) 18%, transparent);
+  color: var(--sl-color-white);
+}
+.ti-box-body { padding: 0.2rem 0.9rem 0.9rem; }
+.ti-box-body > :first-child { margin-top: 0.6rem; }
+.ti-box-video summary, .ti-beweis summary { cursor: pointer; font-weight: 600; }
+.ti-box-video { margin-top: 0.8rem; }
+.ti-beweis { margin-block: 1rem 1.5rem; padding-left: 0.9rem; border-left: 2px solid var(--sl-color-gray-4); }
+.ti-beweis-body { font-size: 0.95em; }
+.ti-qed { text-align: right; margin: 0; }
+.ti-wozu {
+  margin-block: 1.5rem;
+  padding: 0.8rem 1rem;
+  border-radius: 0.6rem;
+  background: var(--sl-color-accent-low);
+  border: 1px solid var(--sl-color-accent);
+}
+.ti-wozu-head { font-weight: 700; margin: 0 0 0.3rem; }
+.ti-figure { margin-block: 1.5rem; text-align: center; }
+.ti-figure svg { max-width: 100%; height: auto; color: var(--sl-color-white); }
+.ti-figure figcaption { font-size: var(--sl-text-sm); color: var(--sl-color-gray-3); }
+.ti-figure-row { display: flex; flex-wrap: wrap; gap: 1.5rem; justify-content: center; }
+ti-relation, ti-diagonal, ti-selbsttest { display: block; }
+.ti-ok { color: #2f9e44; font-weight: 600; }
+.ti-bad { color: #c92a2a; font-weight: 600; }
+.katex { white-space: nowrap; }
+.ti-btn.ti-falsch { border-color: #c92a2a; color: #c92a2a; opacity: 1; }

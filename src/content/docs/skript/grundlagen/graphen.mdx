@@ -1,0 +1,88 @@
+---
+title: Graphen und Bäume
+description: Gerichtete und ungerichtete Graphen, Pfade, Wege, Kreise, Zusammenhang und Bäume.
+sidebar:
+  order: 5
+---
+
+import Box from '../../../../components/Box.astro';
+import Wozu from '../../../../components/Wozu.astro';
+import GraphBild from '../../../../components/GraphBild.astro';
+
+In der Informatik spielt die Struktur des **Graphen** eine wichtige Rolle. Viele Problemstellungen der realen Welt lassen sich abstrahieren und als Problem auf Graphen formulieren. Wer eine Rundreise durch mehrere Städte plant, braucht eine Landkarte. Die enthält neben den relevanten Informationen (Verbindungen und Entfernungen) aber auch vieles, was für die Aufgabe keine Rolle spielt. Die Abstraktion auf einen Graphen macht die Frage algorithmisch behandelbar. Praktisch relevant ist das etwa beim Bohren von Löchern in Platinen, wo ein Roboter möglichst kurze Wege fahren soll, oder bei jeder Fahrt mit dem Navigationsgerät.
+
+<Box typ="definition" titel="Graph">
+Ein **Graph** $G = (V, E)$ besteht aus
+
+- einer Menge $V$ von Knoten und
+- einer Menge $E \subseteq V \times V$ von Kanten.
+
+$G$ heißt **ungerichtet**, wenn für alle Knoten $a, b \in V$ gilt: $(a,b) \in E \Rightarrow (b,a) \in E$. Sonst heißt $G$ **gerichtet**.
+</Box>
+
+Graphen werden typischerweise grafisch dargestellt: Knoten als Kreise, Kanten als Verbindungslinien, bei gerichteten Graphen mit Pfeil.
+
+<div class="ti-figure-row">
+<GraphBild
+  beschriftung="Ungerichteter Graph"
+  knoten={{ v1: [50, 50], v2: [170, 40], v3: [100, 150], v4: [240, 130], v5: [260, 40] }}
+  kanten={[['v1', 'v2'], ['v1', 'v3'], ['v2', 'v3'], ['v2', 'v4'], ['v3', 'v4'], ['v4', 'v5']]}
+/>
+<GraphBild
+  gerichtet
+  beschriftung="Gerichteter Graph"
+  knoten={{ v1: [40, 120], v2: [130, 60], v3: [140, 190], v4: [250, 90], v5: [260, 200] }}
+  kanten={[['v1', 'v2'], ['v1', 'v3'], ['v2', 'v2'], ['v2', 'v3'], ['v2', 'v4'], ['v3', 'v5'], ['v4', 'v3'], ['v5', 'v4']]}
+/>
+</div>
+
+Der gerichtete Graph rechts hat die Knoten $V = \{v_1, \ldots, v_5\}$ und die Kanten
+
+$$ E = \{(v_1, v_2), (v_1, v_3), (v_2, v_2), (v_2, v_3), (v_2, v_4), (v_3, v_5), (v_4, v_3), (v_5, v_4)\}. $$
+
+Die Kante $(v_1, v_2)$ ist eine **Eingangskante** von $v_2$. Die Kanten $(v_2, v_2), (v_2, v_3), (v_2, v_4)$ sind **Ausgangskanten** von $v_2$. Ein Graph darf auch Kanten von einem Knoten zu sich selbst enthalten, wie bei $v_2$. Eine solche Kante heißt **Schleife**.
+
+Eine endliche Folge von Kanten $(v_i, v_j), (v_j, v_k), \ldots, (v_m, v_n)$ heißt **Pfad** von $v_i$ nach $v_n$. Seine Länge ist die Anzahl der Kanten. Sind die Kanten paarweise verschieden, heißt der Pfad **Weg**. Kommt kein Knoten mehrfach vor, ist es ein **einfacher Weg**. Ein Weg von einem Knoten zu sich selbst heißt **Kreis**.
+
+:::tip[Kurz nachgedacht]
+Finde im gerichteten Graphen oben einen Kreis. Gibt es einen Pfad von $v_4$ nach $v_1$?
+:::
+
+Ein ungerichteter Graph heißt **zusammenhängend**, wenn es zwischen je zwei Knoten einen Weg gibt. Ein nicht zusammenhängender Graph zerfällt in **Zusammenhangskomponenten**, die jeweils zusammenhängende Teilgraphen sind.
+
+Viele Algorithmen arbeiten auf Graphen und suchen nach Wegen oder Pfaden mit bestimmten Eigenschaften, etwa nach dem kürzesten Weg zwischen zwei Orten.
+
+## Bäume
+
+Eine besondere Rolle in der Informatik spielen Bäume, spezielle gerichtete Graphen.
+
+<Box typ="definition" titel="Baum">
+Ein **Baum** $B = (V, E, v_0)$ ist ein gerichteter Graph $(V, E)$ ohne Kreise mit einem ausgezeichneten Knoten $v_0$, der **Wurzel**, sodass es von der Wurzel zu jedem anderen Knoten genau einen Pfad gibt.
+</Box>
+
+Daraus folgt: Die Wurzel hat keine Eingangskante, und es gibt Knoten ohne Ausgangskanten. Diese heißen **Blätter**. Gibt es eine Kante von $v_i$ nach $v_j$, so ist $v_i$ der **Elternknoten** von $v_j$ und $v_j$ ein **Kindknoten** von $v_i$. Die **Tiefe** eines Knotens ist die Anzahl der Kanten auf dem Pfad von der Wurzel zu ihm. Die **Höhe** eines Baums ist die maximale Tiefe eines Knotens.
+
+<GraphBild
+  gerichtet
+  beschriftung="Ein Baum mit Wurzel v0 und den Blättern v1, v2, v4, v6"
+  breite={320}
+  hoehe={270}
+  hervorheben={['v0']}
+  knoten={{ v0: [160, 30], v1: [80, 100], v3: [240, 100], v2: [190, 170], v5: [290, 170], v4: [250, 240], v6: [310, 240] }}
+  kanten={[['v0', 'v1'], ['v0', 'v3'], ['v3', 'v2'], ['v3', 'v5'], ['v5', 'v4'], ['v5', 'v6']]}
+/>
+
+<Box typ="beispiel">
+Der Baum oben hat die Höhe 3. Die Wurzel $v_0$ hat die Tiefe 0, der Knoten $v_1$ die Tiefe 1 und der Knoten $v_6$ die Tiefe 3.
+</Box>
+
+<Wozu>
+- Ein endlicher Automat **ist** ein gerichteter, beschrifteter Graph: Zustände sind Knoten, Übergänge sind Kanten. Ob ein Automat überhaupt ein Wort akzeptiert, ist die Frage, ob ein Endzustand vom Startzustand aus erreichbar ist, also ein Pfad existiert.
+- Bei Grammatiken beschreibt ein **Ableitungsbaum**, wie ein Wort aus dem Startsymbol entsteht. Compiler bauen genau solche Syntaxbäume.
+</Wozu>
+
+## Weiterführend
+
+- MIT [Mathematics for Computer Science](https://ocw.mit.edu/courses/6-1200j-mathematics-for-computer-science-spring-2024/), Teil „Structures“ mit Graphen und Bäumen (Englisch)
+
+**Weiter:** [Beweistechniken](../beweistechniken/)

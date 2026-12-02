@@ -1,0 +1,58 @@
+---
+/**
+ * Zeichnet einen kleinen Graphen als SVG (passt sich Hell/Dunkel an).
+ *   <GraphBild knoten={{ v1: [40, 60], v2: [140, 60] }} kanten={[['v1','v2']]} gerichtet beschriftung="..." />
+ * Koordinaten in Pixeln innerhalb von breite × hoehe. Schleifen (v,v) werden als Bogen gezeichnet.
+ */
+interface Props {
+  knoten: Record<string, [number, number]>;
+  kanten: [string, string][];
+  gerichtet?: boolean;
+  breite?: number;
+  hoehe?: number;
+  beschriftung?: string;
+  hervorheben?: string[];
+}
+const { knoten, kanten, gerichtet = false, breite = 300, hoehe = 220, beschriftung, hervorheben = [] } = Astro.props;
+const r = 17;
+const id = `pfeil-${Math.random().toString(36).slice(2, 8)}`;
+const sub = (s: string) => {
+  const m = s.match(/^([a-zA-Z]+)(\d+)$/);
+  return m ? { base: m[1], idx: m[2] } : { base: s, idx: '' };
+};
+const linien = kanten.map(([a, b]) => {
+  const [x1, y1] = knoten[a];
+  const [x2, y2] = knoten[b];
+  if (a === b) {
+    return { loop: true, d: `M ${x1 - 8} ${y1 - r + 2} C ${x1 - 30} ${y1 - 60}, ${x1 + 30} ${y1 - 60}, ${x1 + 8} ${y1 - r + 2}` };
+  }
+  const dx = x2 - x1, dy = y2 - y1, len = Math.hypot(dx, dy);
+  const ux = dx / len, uy = dy / len;
+  const ende = gerichtet ? r + 3 : r;
+  return { loop: false, d: `M ${x1 + ux * r} ${y1 + uy * r} L ${x2 - ux * ende} ${y2 - uy * ende}` };
+});
+---
+<figure class="ti-figure">
+  <svg viewBox={`0 0 ${breite} ${hoehe}`} width={breite} role="img" aria-label={beschriftung ?? 'Graph'}>
+    <defs>
+      <marker id={id} viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M 0 0 L 10 5 L 0 10 z" fill="currentColor" />
+      </marker>
+    </defs>
+    {linien.map((l) => (
+      <path d={l.d} fill="none" stroke="currentColor" stroke-width="1.6" marker-end={gerichtet ? `url(#${id})` : undefined} />
+    ))}
+    {Object.entries(knoten).map(([name, [x, y]]) => {
+      const { base, idx } = sub(name);
+      return (
+        <g>
+          <circle cx={x} cy={y} r={r} fill={hervorheben.includes(name) ? 'var(--sl-color-accent-low)' : 'var(--sl-color-bg)'} stroke="currentColor" stroke-width="1.6" />
+          <text x={x} y={y + 5} text-anchor="middle" font-size="15" font-style="italic" fill="currentColor">
+            {base}<tspan font-size="10" dy="3">{idx}</tspan>
+          </text>
+        </g>
+      );
+    })}
+  </svg>
+  {beschriftung && <figcaption>{beschriftung}</figcaption>}
+</figure>

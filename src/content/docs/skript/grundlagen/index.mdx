@@ -1,0 +1,52 @@
+---
+title: 2 Grundlagen – dein Werkzeugkasten
+description: Elementare Grundlagen aus Mathematik und Informatik, kurz wiederholt und mit Blick darauf, wofür du sie später brauchst.
+sidebar:
+  label: Überblick
+  order: 0
+---
+
+import Selbsttest from '../../../../components/Selbsttest.astro';
+import { LinkCard, CardGrid } from '@astrojs/starlight/components';
+
+Immer wieder zeigt sich, dass das mathematische Handwerkszeug der Knackpunkt in der Theoretischen Informatik ist. Die gute Nachricht: Du brauchst gar nicht so viel davon, und das meiste kennst du schon aus anderen Veranstaltungen. Dieses Kapitel ist dein **Werkzeugkasten**. Du musst es nicht von vorne bis hinten durcharbeiten, sondern kannst gezielt nachschlagen.
+
+## Erst testen, dann lesen
+
+Fünf Minuten, acht Fragen. Danach weißt du, welche Abschnitte du dir vor dem Start ansehen solltest.
+
+<Selbsttest name="grundlagen" />
+
+## Wofür du welches Werkzeug brauchst
+
+| Werkzeug | Wo es dir wieder begegnet |
+| --- | --- |
+| **Mengen, Potenzmenge** | Sprachen *sind* Mengen von Wörtern. Bei der Umwandlung eines NEA in einen DEA werden Zustandsmengen zu neuen Zuständen (Potenzmengenkonstruktion). |
+| **Relationen, Äquivalenzklassen** | Bei der Minimierung von Automaten fasst man äquivalente Zustände zusammen. Der Satz von Myhill-Nerode charakterisiert reguläre Sprachen über den *Index* einer Äquivalenzrelation. |
+| **Abbildungen** | Die Übergangsfunktion $\delta$ eines Automaten ist eine Abbildung. Berechenbarkeit handelt von Funktionen. |
+| **Abzählbarkeit** | Es gibt nur abzählbar viele Programme, aber überabzählbar viele Funktionen. Also gibt es Funktionen, die kein Programm berechnet. |
+| **Graphen und Bäume** | Automaten werden als Graphen gezeichnet, Ableitungen in Grammatiken als Bäume (Syntaxbäume im Compiler). |
+| **Vollständige und strukturelle Induktion** | Beweise über Wörter, Ableitungen und reguläre Ausdrücke, z. B. im Satz von Kleene. |
+| **Widerspruch und Diagonalisierung** | Der Beweis, dass das Halteproblem unentscheidbar ist, ist eine Diagonalisierung. |
+| **Reduktion** | Aus der Unentscheidbarkeit des Halteproblems folgt die Unentscheidbarkeit vieler weiterer Probleme. In der Komplexitätstheorie zeigt man so NP-Vollständigkeit. |
+
+## Die Abschnitte
+
+<CardGrid>
+  <LinkCard title="Mengen" description="Teilmengen, Mengenoperationen, Potenzmenge, kartesisches Produkt, Partition" href="mengen/" />
+  <LinkCard title="Relationen und Äquivalenzen" description="Eigenschaften, Äquivalenzklassen, Index, Verfeinerung – mit interaktivem Relationen-Checker" href="relationen/" />
+  <LinkCard title="Abbildungen und Abzählbarkeit" description="injektiv, surjektiv, bijektiv, abzählbar und überabzählbar, Hilberts Hotel" href="abbildungen/" />
+  <LinkCard title="Algebra und Zahlentheorie" description="Verknüpfungen, Dreiecksungleichung, Modulo und Restklassen" href="algebra-zahlentheorie/" />
+  <LinkCard title="Graphen und Bäume" description="gerichtete und ungerichtete Graphen, Wege, Kreise, Bäume" href="graphen/" />
+  <LinkCard title="Beweistechniken" description="direkt, indirekt, Induktion, Diagonalisierung, Reduktion – mit interaktiver Diagonalisierung" href="beweistechniken/" />
+</CardGrid>
+
+Zum Üben: [Aufgaben zu Kapitel 2](../../uebungen/kapitel-2/) und [Lernkarten Grundlagen](../../lernkarten/grundlagen/).
+
+## Gute Quellen zum Nachlesen
+
+- **[Book of Proof](https://www.people.vcu.edu/~rhammack/BookOfProof/)** von Richard Hammack: frei verfügbares Lehrbuch (Englisch) zu Mengen, Logik, Beweistechniken, Relationen und Abzählbarkeit. Sehr verständlich und mit vielen Übungen.
+- **[Mathematics for Computer Science](https://ocw.mit.edu/courses/6-1200j-mathematics-for-computer-science-spring-2024/)** am MIT (OpenCourseWare): vollständiger Kurs mit Skript, Videos und Aufgaben zu genau diesen Grundlagen (Englisch).
+- **[Aufgabensammlung Vollständige Induktion](https://de.wikibooks.org/wiki/Aufgabensammlung_Mathematik:_Vollst%C3%A4ndige_Induktion)** auf Wikibooks: viele Induktionsaufgaben mit ausgearbeiteten Lösungen zum Selbstüben.
+- **D. Grieser: Mathematisches Problemlösen und Beweisen** (Springer, 2013): sehr empfehlenswert für den Einstieg ins Beweisen. Über die Hochschulbibliothek meist als E-Book verfügbar.
+- **J. Hromkovič: Theoretische Informatik** (Springer): Lehrbuch, aus dem auch die Beispiele zur Reduktion stammen.

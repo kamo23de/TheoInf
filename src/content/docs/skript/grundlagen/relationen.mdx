@@ -1,0 +1,138 @@
+---
+title: Relationen und Äquivalenzen
+description: Relationen und ihre Eigenschaften, Äquivalenzrelationen, Ordnungen, Äquivalenzklassen, Verfeinerung und Rechtskongruenz.
+sidebar:
+  order: 2
+---
+
+import Box from '../../../../components/Box.astro';
+import Wozu from '../../../../components/Wozu.astro';
+import RelationenChecker from '../../../../components/RelationenChecker.astro';
+
+<Box typ="definition" titel="Relation">
+Sei $M$ eine Menge. Jede Menge $R$ mit $R \subseteq M \times M$ heißt **Relation** in $M$. Wir schreiben $x \sim_R y$ für $(x,y) \in R$ und $x \not\sim_R y$ für $(x,y) \notin R$.
+</Box>
+
+Für einige Eigenschaften von Relationen haben sich feste Begriffe etabliert.
+
+<Box typ="definition" titel="Eigenschaften von Relationen">
+Eine Relation $\sim$ in der Menge $M$ heißt
+
+| Eigenschaft | Bedingung (für alle $x, y, z \in M$) |
+| --- | --- |
+| **reflexiv** | $x \sim x$ |
+| **irreflexiv** | $x \not\sim x$ |
+| **symmetrisch** | aus $x \sim y$ folgt $y \sim x$ |
+| **asymmetrisch** | aus $x \sim y$ folgt $y \not\sim x$ |
+| **antisymmetrisch** | aus $x \sim y$ und $y \sim x$ folgt $x = y$ |
+| **transitiv** | aus $x \sim y$ und $y \sim z$ folgt $x \sim z$ |
+| **linkseindeutig** | aus $x \sim z$ und $y \sim z$ folgt $x = y$ |
+| **rechtseindeutig** | aus $x \sim y$ und $x \sim z$ folgt $y = z$ |
+| **linkstotal** | zu jedem $x$ gibt es ein $y$ mit $x \sim y$ |
+| **rechtstotal** | zu jedem $y$ gibt es ein $x$ mit $x \sim y$ |
+| **alternativ** | $x \sim y$ oder $y \sim x$ |
+</Box>
+
+Um nachzuweisen, dass eine Relation eine dieser Eigenschaften hat, muss man die Regel für **alle** Elemente zeigen. Um sie zu widerlegen, genügt **ein einziges Gegenbeispiel**. Soll etwa gezeigt werden, dass $R$ reflexiv ist, muss $x \sim x$ für jedes $x \in M$ gelten. Gibt es auch nur ein Element, für das das nicht stimmt, ist $R$ nicht reflexiv.
+
+## Ausprobieren: der Relationen-Checker
+
+Wähle eine Vorlage oder klicke dir eine eigene Relation zusammen. Der Checker prüft alle wichtigen Eigenschaften und nennt dir bei jeder verletzten Eigenschaft ein Gegenbeispiel. Ist die Relation eine Äquivalenzrelation, siehst du auch gleich die Äquivalenzklassen.
+
+<RelationenChecker />
+
+:::tip[Kleine Herausforderungen]
+- Baue eine Relation auf $\{1,2,3\}$, die symmetrisch und transitiv, aber **nicht** reflexiv ist.
+- Gibt es eine Relation, die zugleich symmetrisch und antisymmetrisch ist?
+- Starte mit „leer“ und mache daraus mit möglichst wenigen Klicks eine Äquivalenzrelation mit genau zwei Klassen.
+:::
+
+<Box typ="beispiel" titel="Eigenschaften von Relationen">
+1. Auf einer Menge $P$ von Personen ist „ist verwandt mit“ eine Relation.
+2. Auf $\Z$ sind die Vergleichsoperatoren $<, >, \leq, \geq, =, \neq$ Relationen:
+   - $\leq$ ist reflexiv und transitiv.
+   - $\neq$ ist symmetrisch, denn aus $x \neq y$ folgt $y \neq x$. Sie ist nicht reflexiv und nicht transitiv.
+   - $=$ ist reflexiv, symmetrisch und transitiv.
+
+Für $=$ der Nachweis im Einzelnen:
+- reflexiv, denn für beliebige $x \in \Z$ gilt $x = x$,
+- symmetrisch, denn für beliebige $x, y \in \Z$ mit $x = y$ gilt auch $y = x$,
+- transitiv, denn für beliebige $x, y, z \in \Z$ mit $x = y$ und $y = z$ gilt auch $x = z$.
+</Box>
+
+<Box typ="definition" titel="Äquivalenzrelation, Ordnung">
+1. Eine **Äquivalenzrelation** ist eine reflexive, symmetrische und transitive Relation.
+2. Eine **Ordnung** ist eine reflexive, antisymmetrische und transitive Relation.
+3. Eine **lineare Ordnung** ist eine alternative Ordnung.
+</Box>
+
+<Box typ="beispiel" titel="Eigenschaften von Relationen" video="HldQVc2N79c">
+Es seien $R_1, R_2, R_3$ die folgenden Relationen auf $\N$:
+
+- $R_1 = \{ (x,y) \in \N \times \N \mid x \leq y \}$
+- $R_2 = \{ (x,y) \in \N \times \N \mid x \text{ teilt } y \}$
+- $R_3 = \{ (x,y) \in \N \times \N \mid 4 \text{ teilt } y - x \}$
+
+$R_1$ ist eine lineare Ordnung und nicht symmetrisch, denn $1 \leq 2$, aber nicht $2 \leq 1$. $R_2$ ist eine Ordnung, aber keine lineare, denn weder teilt 2 die 3 noch 3 die 2. $R_3$ ist eine Äquivalenzrelation, nicht antisymmetrisch und nicht alternativ.
+</Box>
+
+## Äquivalenzklassen
+
+Eine Äquivalenzrelation $\sim \subseteq A \times A$ zerlegt $A$ in Teilmengen, in denen alle Elemente zueinander äquivalent sind. Ein bekanntes Beispiel ist der **Modulo-Operator** $\bmod$ (Division mit Rest). Die Äquivalenzrelation
+
+$$\sim \; = \{ (x,y) \in \N \times \N \mid (x \bmod 2) = (y \bmod 2) \}$$
+
+zerlegt $\N$ in die geraden und die ungeraden Zahlen. Solche Teilmengen heißen Äquivalenzklassen.
+
+<Box typ="definition" titel="Äquivalenzklassen">
+Sei $\sim \subseteq M \times M$ eine Äquivalenzrelation. Für $a \in M$ heißt
+
+$$ [a]_\sim := \{ b \in M \mid a \sim b \} $$
+
+die **Äquivalenzklasse** von $a$, und $a$ heißt **Repräsentant** dieser Klasse. Die Menge aller Äquivalenzklassen
+
+$$ M/_\sim := \{ [a]_\sim \mid a \in M \} $$
+
+heißt **Partitionierung** von $M$. Die Anzahl $\abs{M/_\sim}$ der Äquivalenzklassen heißt **Index** von $\sim$.
+</Box>
+
+<Box typ="bemerkung" titel="Äquivalenzklassen">
+Für eine Äquivalenzrelation $\sim$ gilt:
+
+- Zwei Elemente stehen genau dann in Relation, wenn sie in derselben Klasse liegen: $a \sim b \gdw [a]_\sim = [b]_\sim$.
+- Äquivalenzklassen sind entweder identisch oder disjunkt: $[a]_\sim = [b]_\sim$ oder $[a]_\sim \cap [b]_\sim = \emptyset$.
+- $M$ ist die disjunkte Vereinigung aller Äquivalenzklassen: $M = \dot{\bigcup}_{a \in M} [a]_\sim$.
+</Box>
+
+<Box typ="definition" titel="Verfeinerung">
+Es seien $\sim$ und $\approx$ zwei Äquivalenzrelationen über $M$. $\approx$ heißt **Verfeinerung** von $\sim$, wenn für alle $x, y \in M$ gilt:
+
+$$ x \approx y \;\Longrightarrow\; x \sim y. $$
+</Box>
+
+<Box typ="bemerkung" titel="Verfeinerung von Äquivalenzklassen">
+Sei $\approx$ eine Verfeinerung von $\sim$.
+
+1. Dann gilt $[x]_\approx \subseteq [x]_\sim$, denn für jedes $y \in [x]_\approx$ ist
+   $$ y \in [x]_\approx \Rightarrow x \approx y \Rightarrow x \sim y \Rightarrow y \in [x]_\sim. $$
+   Jede Klasse von $\sim$ ist also eine Vereinigung von Klassen von $\approx$.
+2. Für den Index folgt $\abs{M/_\approx} \geq \abs{M/_\sim}$. Insbesondere: Ist der Index von $\approx$ endlich, dann auch der von $\sim$.
+</Box>
+
+Manchmal möchte man eine Relation mit einer Operation verknüpfen: Wenn $a$ und $b$ in Relation stehen, gilt das auch für $a \circ c$ und $b \circ c$? Relationen mit dieser Eigenschaft heißen **Rechtskongruenz**.
+
+<Box typ="definition" titel="Rechtskongruenz">
+Es sei $\sim \subseteq M \times M$ und $\circ$ eine Operation auf $M$. $\sim$ heißt **Rechtskongruenz**, wenn $\sim$ eine Äquivalenzrelation ist und zusätzlich gilt:
+
+$$ \forall a, b, c \in M: \; a \sim b \Longrightarrow a \circ c \sim b \circ c. $$
+</Box>
+
+<Wozu>
+Verfeinerung, Index und Rechtskongruenz wirken hier noch sehr abstrakt. In Kapitel 4 werden sie zum Star: Der **Satz von Myhill-Nerode** sagt, dass eine Sprache genau dann regulär ist, wenn eine bestimmte Rechtskongruenz auf Wörtern einen **endlichen Index** hat. Und der Index ist genau die Zahl der Zustände des minimalen Automaten.
+</Wozu>
+
+## Weiterführend
+
+- Book of Proof, [Kapitel 11 „Relations“](https://www.people.vcu.edu/~rhammack/BookOfProof/) (frei verfügbar, Englisch)
+
+**Weiter:** [Abbildungen und Abzählbarkeit](../abbildungen/)

@@ -1,0 +1,116 @@
+---
+title: Abbildungen und Abzählbarkeit
+description: Abbildungen, Komposition, injektiv, surjektiv, bijektiv, Polynome sowie abzählbare und überabzählbare Mengen.
+sidebar:
+  order: 3
+---
+
+import Box from '../../../../components/Box.astro';
+import Wozu from '../../../../components/Wozu.astro';
+import CantorQ from '../../../../components/CantorQ.astro';
+
+## Abbildungen
+
+<Box typ="definition" titel="Abbildung">
+Eine **Abbildung** $f: A \to B$ für zwei Mengen $A$ und $B$ ist eine Relation $f \subseteq A \times B$, für die zusätzlich gilt:
+
+1. $\forall a \in A \; \forall b_1, b_2 \in B: \big((a,b_1) \in f \wedge (a,b_2) \in f \Rightarrow b_1 = b_2\big)$<br />
+   (jedem Wert aus $A$ wird höchstens ein Wert aus $B$ zugeordnet, der *Funktionswert* von $f$ an der Stelle $a$),
+2. $\forall a \in A \; \exists b \in B: (a,b) \in f$<br />
+   (jedem Wert aus $A$ wird ein Funktionswert zugeordnet).
+</Box>
+
+<Box typ="bemerkung">
+Es seien $M$ und $N$ Mengen.
+
+- Abbildungen $f: M \to \R$ mit $M \subseteq \R$ heißen auch **Funktionen**.
+- Die Menge aller Abbildungen $f: M \to N$ wird mit $Abb(M,N)$ bezeichnet.
+- Sind $f: M \to N$ und $g: M' \to N'$ Abbildungen mit $f(x) \in M'$ für alle $x \in M$, so ist
+  $$ g \circ f: M \to N' \quad\text{mit}\quad (g \circ f)(x) = g(f(x)) $$
+  die **Hintereinanderausführung** oder **Komposition**, gelesen „$g$ nach $f$“.
+</Box>
+
+<Box typ="beispiel">
+Sei $f: \R \to \R$ mit $f(x) = \abs{x}$ und $g: \R_+ \to \R$ mit $g(x) = \sqrt{x}$. Da $f(x) = \abs{x} \in \R_+$ für jedes $x \in \R$, ist $g \circ f: \R \to \R$ erklärt, und es gilt $(g \circ f)(x) = \sqrt{\abs{x}}$.
+</Box>
+
+<Box typ="definition" titel="injektiv, surjektiv, bijektiv">
+Eine Abbildung $f: A \to B$ heißt
+
+- **injektiv**, falls für alle $a_1, a_2 \in A$ gilt: $f(a_1) = f(a_2) \Rightarrow a_1 = a_2$<br />(keine zwei Werte aus $A$ haben denselben Funktionswert),
+- **surjektiv**, falls $\forall b \in B \; \exists a \in A: f(a) = b$<br />(jeder Wert aus $B$ wird mindestens einmal getroffen),
+- **bijektiv**, falls $f$ injektiv und surjektiv ist.
+</Box>
+
+Von besonderer Bedeutung sind die *Polynome*.
+
+<Box typ="definition" titel="Polynom">
+Eine Funktion $f: \R \to \R$ mit
+
+$$ \exists k \in \N, \; a_0, \ldots, a_k \in \R: \; \forall x \in \R: \; f(x) = a_0 + a_1 x + \cdots + a_k x^k $$
+
+heißt **Polynom**. Die Menge aller Polynome wird mit $\mathcal{POLY}$ bezeichnet.
+</Box>
+
+<Wozu>
+Polynome begegnen dir in Kapitel 9 wieder: Ein Problem gilt als *effizient lösbar*, wenn es einen Algorithmus gibt, dessen Laufzeit durch ein Polynom in der Eingabelänge beschränkt ist (Klasse P).
+</Wozu>
+
+## Abzählbarkeit
+
+In der Theoretischen Informatik hat man es ständig mit Mengen zu tun, meist mit unendlichen. Eine zentrale Aussage, nämlich dass es **nicht lösbare Probleme gibt**, beruht auf dem Größenvergleich zweier unendlicher Mengen. Endliche Mengen vergleicht man einfach über die Anzahl ihrer Elemente: $\{a,b,c\}$, $\{17, 24, 97\}$ und $\{\text{rot}, \text{grün}, \text{blau}\}$ sind gleich groß. Bei unendlichen Mengen geht das nicht.
+
+<details>
+<summary><strong>Gedankenexperiment: Hilberts Hotel</strong></summary>
+
+Ein Hotel hat unendlich viele Zimmer mit den Nummern $1, 2, 3, \ldots$, und alle sind belegt. Ein neuer Gast kommt. Kein Problem: Jeder Gast zieht von Zimmer $n$ in Zimmer $n+1$, und Zimmer 1 ist frei.
+
+Nun kommt ein Bus mit unendlich vielen neuen Gästen. Auch das geht: Jeder Gast zieht von Zimmer $n$ in Zimmer $2n$. Damit werden alle ungeraden Zimmer frei.
+
+Das zeigt: Bei unendlichen Mengen versagt die Intuition „mehr Elemente = größer“. Man braucht einen genaueren Begriff, und das ist die Abzählbarkeit. ([Mehr zu Hilberts Hotel bei Spektrum](https://www.spektrum.de/lexikon/mathematik/hilbertsches-hotel/3971))
+</details>
+
+Man arbeitet deshalb mit den Begriffen **Abzählbarkeit** und **Mächtigkeit**. Bei endlichen Mengen entspricht die Mächtigkeit der Elementanzahl. Bei unendlichen Mengen führt das zum Begriff der *Kardinalzahl*, den wir hier nicht vertiefen.
+
+<Box typ="definition" titel="abzählbare und überabzählbare Menge">
+Eine Menge $M$ heißt **abzählbar**, wenn sie endlich ist oder wenn es eine surjektive Abbildung $f: \N \to M$ gibt. Ist eine unendliche Menge nicht abzählbar, heißt sie **überabzählbar**.
+</Box>
+
+Ist $M$ abzählbar, kann man jedem Element eine natürliche Zahl als Urbild zuordnen und die Elemente als $m_1, m_2, m_3, \ldots$ aufzählen. $\N$ selbst ist trivialerweise abzählbar. Auch die geraden Zahlen $0, 2, 4, \ldots$ sind abzählbar: Der Zahl $2n$ wird $n$ zugeordnet.
+
+<Box typ="bemerkung">
+Sind zwei unendliche Mengen $M$ und $N$ abzählbar, so haben sie die gleiche Mächtigkeit.
+</Box>
+
+Intuitiv könnte man meinen, es gebe doppelt so viele ganze wie natürliche Zahlen. Tatsächlich sind beide Mengen gleich mächtig:
+
+<Box typ="beispiel" titel="Abzählbarkeit der ganzen Zahlen">
+$\Z$ ist abzählbar durch die Anordnung $0, 1, -1, 2, -2, 3, -3, \ldots$
+</Box>
+
+Nicht sofort einsichtig ist die Abzählbarkeit der rationalen Zahlen $\frac{p}{q}$. Die Reihenfolge
+
+$$ \tfrac{1}{1}, \tfrac{1}{2}, \tfrac{1}{3}, \tfrac{1}{4}, \ldots, \tfrac{2}{1}, \tfrac{2}{2}, \ldots $$
+
+funktioniert nicht: Schon die Brüche mit Zähler 1 setzen sich unendlich fort, und $\frac{2}{1}$ käme nie an die Reihe. Georg Cantor (1845–1918) hat eine bessere Reihenfolge gefunden, das **erste Cantorsche Diagonalargument**.
+
+<Box typ="beispiel" titel="Abzählbarkeit von ℚ">
+Man durchläuft das Raster aller Brüche im Zickzack entlang der Diagonalen:
+
+<CantorQ />
+
+Das liefert die Reihenfolge $\frac{1}{1}, \frac{1}{2}, \frac{2}{1}, \frac{3}{1}, \frac{2}{2}, \frac{1}{3}, \frac{1}{4}, \frac{2}{3}, \frac{3}{2}, \frac{4}{1}, \ldots$ Jeder Bruch kommt nach endlich vielen Schritten an die Reihe. (Doppelte wie $\frac{2}{2} = \frac{1}{1}$ stören nicht, man kann sie überspringen.)
+</Box>
+
+Sind also alle Mengen abzählbar? Nein! Die reellen Zahlen $\R$ sind überabzählbar, und sogar schon das Intervall $[0,1]$. Das zeigen wir mit dem **zweiten Cantorschen Diagonalargument** im Abschnitt [Diagonalisierung](../beweistechniken/#diagonalisierung), wo du es auch interaktiv ausprobieren kannst.
+
+<Wozu titel="Warum ist das so wichtig?">
+Jedes Programm ist ein endlicher Text, also ein Wort über einem Alphabet. Die Menge aller Programme ist daher **abzählbar**. Die Menge aller Funktionen $f: \N \to \{0,1\}$ ist dagegen **überabzählbar**. Es gibt also viel mehr Funktionen als Programme, und damit zwangsläufig Funktionen, die **kein Programm berechnen kann**. Das ist der Kern von Kapitel 8.
+</Wozu>
+
+## Weiterführend
+
+- Book of Proof, [Kapitel 12 „Functions“ und 14 „Cardinality of Sets“](https://www.people.vcu.edu/~rhammack/BookOfProof/) (frei verfügbar, Englisch)
+- [Hilbert's paradox of the Grand Hotel](https://en.wikipedia.org/wiki/Hilbert%27s_paradox_of_the_Grand_Hotel) (Wikipedia, Englisch)
+
+**Weiter:** [Algebra und Zahlentheorie](../algebra-zahlentheorie/)

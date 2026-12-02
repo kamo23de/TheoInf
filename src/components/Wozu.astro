@@ -1,0 +1,9 @@
+---
+/** Motivationskasten: Wofür brauche ich das später in der Theoretischen Informatik? */
+interface Props { titel?: string }
+const { titel = 'Wozu brauche ich das?' } = Astro.props;
+---
+<aside class="ti-wozu">
+  <p class="ti-wozu-head">🧭 {titel}</p>
+  <slot />
+</aside>

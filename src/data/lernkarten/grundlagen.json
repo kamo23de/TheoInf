@@ -1,11 +1,28 @@
 {
-  "titel": "Grundlagen: Alphabete, Wörter, Sprachen",
+  "titel": "Kapitel 2: Grundlagen",
   "karten": [
-    { "frage": "Was ist ein Alphabet?", "antwort": "Eine endliche, nichtleere Menge $\\Sigma$ von Zeichen." },
-    { "frage": "Was bezeichnet $\\varepsilon$?", "antwort": "Das leere Wort, also das Wort der Länge 0." },
-    { "frage": "Was ist $\\Sigma^*$?", "antwort": "Die Menge aller endlichen Wörter über $\\Sigma$, einschließlich $\\varepsilon$." },
-    { "frage": "Was ist eine formale Sprache über $\\Sigma$?", "antwort": "Eine beliebige Teilmenge $L \\subseteq \\Sigma^*$." },
-    { "frage": "Aus welchen Komponenten besteht ein DEA?", "antwort": "$M = (Q, \\Sigma, \\delta, q_0, F)$ mit endlicher Zustandsmenge $Q$, Alphabet $\\Sigma$, Übergangsfunktion $\\delta: Q \\times \\Sigma \\to Q$, Startzustand $q_0$ und Endzuständen $F \\subseteq Q$." },
-    { "frage": "Wann akzeptiert ein DEA ein Wort $w$?", "antwort": "Wenn der Lauf ab $q_0$ nach dem Lesen von $w$ in einem Zustand aus $F$ endet, also $\\hat\\delta(q_0, w) \\in F$." }
+    { "frage": "Wann ist $M \\subseteq N$, und wann $M \\subset N$?", "antwort": "$M \\subseteq N$: jedes Element von $M$ liegt auch in $N$ (Gleichheit erlaubt). $M \\subset N$: zusätzlich $M \\neq N$ (echte Teilmenge)." },
+    { "frage": "Definiere die Differenzmenge $M \\setminus N$.", "antwort": "$M \\setminus N = \\{x \\mid x \\in M \\text{ und } x \\notin N\\}$" },
+    { "frage": "Was ist die Potenzmenge $\\P(M)$, und wie groß ist sie für endliches $M$?", "antwort": "Die Menge aller Teilmengen von $M$. Es gilt $\\abs{\\P(M)} = 2^{\\abs{M}}$." },
+    { "frage": "Was ist das kartesische Produkt $M_1 \\times M_2$? Ist es kommutativ?", "antwort": "Die Menge aller geordneten Paare $(m_1, m_2)$ mit $m_1 \\in M_1$, $m_2 \\in M_2$. Nicht kommutativ: im Allgemeinen $M \\times N \\neq N \\times M$." },
+    { "frage": "Welche drei Bedingungen erfüllt eine Partition $M_1, \\dots, M_n$ von $M$?", "antwort": "Paarweise disjunkt, Vereinigung ergibt $M$, keine Teilmenge ist leer." },
+    { "frage": "Was ist eine Relation in $M$?", "antwort": "Eine Teilmenge $R \\subseteq M \\times M$. Man schreibt $x \\sim_R y$ für $(x,y) \\in R$." },
+    { "frage": "Wann heißt eine Relation transitiv?", "antwort": "Wenn aus $x \\sim y$ und $y \\sim z$ stets $x \\sim z$ folgt." },
+    { "frage": "Was ist der Unterschied zwischen antisymmetrisch und asymmetrisch?", "antwort": "Antisymmetrisch: aus $x \\sim y$ und $y \\sim x$ folgt $x = y$. Asymmetrisch: aus $x \\sim y$ folgt $y \\not\\sim x$ (damit auch $x \\not\\sim x$)." },
+    { "frage": "Was ist eine Äquivalenzrelation?", "antwort": "Eine reflexive, symmetrische und transitive Relation." },
+    { "frage": "Was ist eine Ordnung, was eine lineare Ordnung?", "antwort": "Ordnung: reflexiv, antisymmetrisch, transitiv. Lineare Ordnung: zusätzlich alternativ (je zwei Elemente sind vergleichbar)." },
+    { "frage": "Was ist die Äquivalenzklasse $[a]_\\sim$, und was ist der Index von $\\sim$?", "antwort": "$[a]_\\sim = \\{b \\in M \\mid a \\sim b\\}$. Der Index ist die Anzahl der Äquivalenzklassen $\\abs{M/_\\sim}$." },
+    { "frage": "Wann ist $\\approx$ eine Verfeinerung von $\\sim$? Was folgt für den Index?", "antwort": "Wenn $x \\approx y \\Rightarrow x \\sim y$ für alle $x,y$. Dann gilt $\\abs{M/_\\approx} \\geq \\abs{M/_\\sim}$." },
+    { "frage": "Was ist eine Rechtskongruenz?", "antwort": "Eine Äquivalenzrelation mit $a \\sim b \\Rightarrow a \\circ c \\sim b \\circ c$ für alle $a, b, c$." },
+    { "frage": "Wann ist eine Abbildung injektiv, surjektiv, bijektiv?", "antwort": "Injektiv: $f(a_1) = f(a_2) \\Rightarrow a_1 = a_2$. Surjektiv: jedes $b$ wird getroffen. Bijektiv: beides." },
+    { "frage": "Wann heißt eine Menge abzählbar?", "antwort": "Wenn sie endlich ist oder es eine surjektive Abbildung $f: \\N \\to M$ gibt." },
+    { "frage": "Nenne zwei abzählbare und zwei überabzählbare Mengen.", "antwort": "Abzählbar: $\\Z$, $\\Q$ (auch $\\Sigma^*$). Überabzählbar: $\\R$, $[0,1]$, $2^{\\N}$." },
+    { "frage": "Was bedeutet $a \\equiv b \\bmod m$?", "antwort": "$m$ teilt $a - b$, d. h. $a$ und $b$ lassen bei Division durch $m$ denselben Rest." },
+    { "frage": "Wie viele Restklassen modulo $m$ gibt es?", "antwort": "Genau $m$: $[0]_m, [1]_m, \\dots, [m-1]_m$." },
+    { "frage": "Was ist ein Baum?", "antwort": "Ein gerichteter Graph ohne Kreise mit Wurzel $v_0$, sodass es von $v_0$ zu jedem Knoten genau einen Pfad gibt." },
+    { "frage": "Was ist die Höhe eines Baums?", "antwort": "Die maximale Tiefe eines Knotens, also die längste Kantenzahl von der Wurzel zu einem Knoten." },
+    { "frage": "Aus welchen Teilen besteht ein Beweis durch vollständige Induktion?", "antwort": "Induktionsanfang, Induktionsannahme, Induktionsschritt ($n \\to n+1$)." },
+    { "frage": "Was ist die Idee der Diagonalisierung?", "antwort": "Man nimmt an, alle Objekte stehen in einer Liste, und konstruiert über die Diagonale ein Objekt, das sich von jedem Listeneintrag unterscheidet. Widerspruch." },
+    { "frage": "Was bedeutet $U_1 \\leq_{\\text{Alg}} U_2$, und welche Situation ist dann ausgeschlossen?", "antwort": "Ist $U_2$ algorithmisch lösbar, dann auch $U_1$. Ausgeschlossen: $U_2$ lösbar, $U_1$ unlösbar." }
   ]
 }

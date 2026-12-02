@@ -1,0 +1,122 @@
+---
+title: Mengen
+description: Mengen, Teilmengen, Mengenoperationen, Potenzmenge, kartesisches Produkt und Partition.
+sidebar:
+  order: 1
+---
+
+import Box from '../../../../components/Box.astro';
+import Wozu from '../../../../components/Wozu.astro';
+
+Unter einer **Menge** versteht man eine Zusammenfassung von Objekten. Gehört ein Objekt $x$ zu einer Menge $M$, so schreibt man $x \in M$ und sagt: *$x$ ist ein Element von $M$* oder *$x$ liegt in $M$*. Gehört $y$ nicht zu $M$, schreibt man $y \notin M$.
+
+Man kann eine Menge beschreiben, indem man alle ihre Elemente angibt. Die Reihenfolge spielt keine Rolle, und Elemente dürfen mehrfach genannt werden:
+
+$$ M = \{2, 3, 9\} = \{9, 2, 3\} = \{2, 3, 9, 2, 3, 9, 9\} $$
+
+Oder man gibt charakterisierende Eigenschaften der Elemente an:
+
+$$
+\begin{array}{ccl}
+\N  & = & \{1, 2, 3, 4, \ldots\} = \{ x \mid x \text{ ist eine natürliche Zahl} \} \\
+\No & = & \{0, 1, 2, 3, \ldots\} \\
+\Z  & = & \{\ldots, -2, -1, 0, 1, 2, \ldots\} \\
+\Q  & = & \{ x \mid x \text{ ist eine rationale Zahl} \} \\
+\R  & = & \{ x \mid x \text{ ist eine reelle Zahl} \}
+\end{array}
+$$
+
+Die Menge ohne Elemente heißt **leere Menge**, geschrieben $\emptyset$ oder $\{\}$.
+
+<Box typ="definition" titel="Teilmenge">
+Es seien $M$ und $N$ Mengen.
+
+1. Ist jedes Element von $M$ auch Element von $N$, so schreibt man $M \subseteq N$: *$M$ ist eine Teilmenge von $N$*. Dabei darf auch $M = N$ sein.
+2. Ist $M$ keine Teilmenge von $N$, gibt es also mindestens ein $x \in M$ mit $x \notin N$, so schreibt man $M \not\subseteq N$.
+3. Ist $M \subseteq N$ und $M \neq N$, so schreibt man $M \subset N$: *$M$ ist echte Teilmenge von $N$*.
+</Box>
+
+<Box typ="definition" titel="Operationen auf Mengen">
+Es seien $M$ und $N$ Mengen.
+
+1. $M \cup N := \{x \mid x \in M \text{ oder } x \in N\}$ heißt **Vereinigung** von $M$ und $N$.
+2. $M \cap N := \{x \mid x \in M \text{ und } x \in N\}$ heißt **Durchschnitt** von $M$ und $N$.
+3. $M \bsl N := \{x \mid x \in M \text{ und } x \notin N\}$ heißt **Differenzmenge** von $M$ und $N$.
+4. Ist $U$ die Menge aller möglichen Elemente, so ist $\overline{M} := \{x \mid x \in U, x \notin M\}$ das **Komplement** von $M$.
+</Box>
+
+Haben zwei Mengen keine gemeinsamen Elemente, gilt also $M_1 \cap M_2 = \emptyset$, so heißen sie **disjunkt**. Eine Menge heißt **endlich**, wenn sie endlich viele Elemente hat, sonst **unendlich**. Die Anzahl der Elemente von $M$ wird mit $\abs{M}$ bezeichnet.
+
+<Box typ="definition" titel="Potenzmenge">
+Es sei $M$ eine Menge. Die Menge aller Teilmengen von $M$
+
+$$\P(M) := \{ A \mid A \subseteq M \}$$
+
+heißt **Potenzmenge** von $M$. Sie wird auch mit $2^M$ bezeichnet.
+</Box>
+
+<Box typ="beispiel" titel="Potenzmenge">
+Für $M = \{1,2,3\}$ ist
+
+$$\P(M) = \{ \emptyset, \{1\}, \{2\}, \{3\}, \{1,2\}, \{1,3\}, \{2,3\}, \{1,2,3\} \}$$
+</Box>
+
+Hier ist $\abs{M} = 3$ und $\abs{\P(M)} = 8$. Allgemein gilt für endliche Mengen:
+
+$$ \abs{2^M} = 2^{\abs{M}} $$
+
+<Wozu>
+Ein nichtdeterministischer Automat kann „gleichzeitig“ in mehreren Zuständen sein. Macht man daraus einen deterministischen Automaten, wird jede **Menge** von Zuständen zu einem neuen Zustand. Aus $n$ Zuständen können so bis zu $2^n$ werden. Genau das ist die Potenzmenge.
+</Wozu>
+
+<Box typ="definition" titel="Kartesisches Produkt">
+Es seien $M_1$ und $M_2$ Mengen. Die Menge der geordneten Paare
+
+$$ M_1 \times M_2 := \{ (m_1, m_2) \mid m_1 \in M_1, m_2 \in M_2 \} $$
+
+ist das **kartesische Produkt** von $M_1$ und $M_2$ (nach R. Descartes, 1596–1650).
+</Box>
+
+Wichtig ist die Reihenfolge: In einem Paar $(x, y)$ stammt $x$ immer aus der ersten und $y$ aus der zweiten Menge.
+
+<Box typ="beispiel" titel="Kartesisches Produkt">
+Für $M_1 = \{1,2\}$ und $M_2 = \{1,3,5,7\}$ ist
+
+$$M_1 \times M_2 = \{(1,1), (1,3), (1,5), (1,7), (2,1), (2,3), (2,5), (2,7)\}.$$
+
+$(2,1)$ ist ein Element von $M_1 \times M_2$, $(1,2)$ dagegen nicht.
+</Box>
+
+<Box typ="beispiel" titel="× ist nicht kommutativ">
+Für $M = \{1,2\}$ und $N = \{a,b,c\}$ gilt
+
+$$M \times N = \{(1,a), (1,b), (1,c), (2,a), (2,b), (2,c)\}$$
+$$N \times M = \{(a,1), (a,2), (b,1), (b,2), (c,1), (c,2)\}$$
+
+Im Allgemeinen ist also $M \times N \neq N \times M$.
+</Box>
+
+Die Mengenoperationen lassen sich auf mehrere Mengen erweitern. Für $M_1, \ldots, M_n$ schreibt man etwa
+
+$$ M_1 \cup M_2 \cup \cdots \cup M_n = \bigcup_{i=1}^n M_i. $$
+
+<Box typ="definition" titel="Partition">
+Es seien $M_1, M_2, \ldots, M_n$ Teilmengen einer Menge $M$ mit
+
+1. $M_1, \ldots, M_n$ sind paarweise disjunkt,
+2. $M_1 \cup M_2 \cup \cdots \cup M_n = M$,
+3. keines der $M_i$ ist leer.
+
+Dann heißt $M_1, \ldots, M_n$ eine **Partition** von $M$.
+</Box>
+
+<Box typ="beispiel" titel="Partition">
+- $N_1 = \{1,3,5,\ldots\}$ und $N_2 = \{2,4,6,\ldots\}$ bilden eine Partition von $\N$.
+- Für $M = \{1, \ldots, 10\}$ ist $M_1 = \{1,2,3\}$, $M_2 = \{4,5,6\}$, $M_3 = \{7,8,9,10\}$ eine Partition. $N_1 = \{1,2\}$, $N_2 = \{4,5,6\}$, $N_3 = \{5,9,10\}$ dagegen nicht: Die Mengen sind nicht disjunkt (5 liegt in $N_2$ und $N_3$), und ihre Vereinigung ist nicht $M$ (3, 7 und 8 fehlen).
+</Box>
+
+## Weiterführend
+
+- Book of Proof, [Kapitel 1 „Sets“](https://www.people.vcu.edu/~rhammack/BookOfProof/) (frei verfügbar, Englisch)
+
+**Weiter:** [Relationen und Äquivalenzen](../relationen/)

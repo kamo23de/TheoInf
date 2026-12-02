@@ -1,0 +1,88 @@
+---
+/**
+ * Kurzer Selbsttest mit Sofort-Rückmeldung. Fragen in src/data/selbsttest/<name>.json:
+ *   { "fragen": [ { "frage": "...", "optionen": ["..",".."], "richtig": 0, "erklaerung": "...", "abschnitt": { "titel": "..", "link": ".." } } ] }
+ * Verwendung: <Selbsttest name="grundlagen" />
+ */
+interface Props { name: string }
+const { name } = Astro.props;
+const alle = import.meta.glob('../data/selbsttest/*.json', { eager: true, import: 'default' });
+const data = alle[`../data/selbsttest/${name}.json`] as { fragen: unknown[] } | undefined;
+if (!data) throw new Error(`Selbsttest "${name}" nicht gefunden.`);
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+---
+<ti-selbsttest class="ti-card" data-fragen={JSON.stringify(data.fragen)} data-base={base}>
+  <div data-inhalt></div>
+  <div data-auswertung aria-live="polite"></div>
+</ti-selbsttest>
+
+<script>
+  import renderMathInElement from 'katex/contrib/auto-render';
+  import { katexMacros } from '../katex-macros.mjs';
+  type Frage = { frage: string; optionen: string[]; richtig: number; erklaerung: string; abschnitt?: { titel: string; link: string } };
+
+  class TiSelbsttest extends HTMLElement {
+    fragen: Frage[] = [];
+    antworten: (number | null)[] = [];
+    connectedCallback() {
+      this.fragen = JSON.parse(this.dataset.fragen!);
+      this.antworten = this.fragen.map(() => null);
+      const inhalt = this.querySelector('[data-inhalt]')!;
+      this.fragen.forEach((f, i) => {
+        const fs = document.createElement('fieldset');
+        fs.style.cssText = 'border:0;padding:0;margin:0 0 1.2rem';
+        const lg = document.createElement('legend');
+        lg.innerHTML = `<strong>${i + 1}.</strong> ${f.frage}`;
+        fs.append(lg);
+        const row = document.createElement('div');
+        row.className = 'ti-row';
+        row.style.marginTop = '.4rem';
+        f.optionen.forEach((o, j) => {
+          const b = document.createElement('button');
+          b.className = 'ti-btn';
+          b.innerHTML = o;
+          b.addEventListener('click', () => this.antworte(i, j, fs));
+          row.append(b);
+        });
+        fs.append(row);
+        const fb = document.createElement('p');
+        fb.dataset.fb = '';
+        fb.style.marginTop = '.4rem';
+        fs.append(fb);
+        inhalt.append(fs);
+      });
+      this.mathe(this);
+    }
+    mathe(el: HTMLElement) {
+      renderMathInElement(el, { macros: { ...katexMacros }, delimiters: [{ left: '$', right: '$', display: false }] });
+    }
+    antworte(i: number, j: number, fs: HTMLElement) {
+      if (this.antworten[i] !== null) return;
+      this.antworten[i] = j;
+      const f = this.fragen[i];
+      const ok = j === f.richtig;
+      fs.querySelectorAll('button').forEach((b, k) => {
+        (b as HTMLButtonElement).disabled = true;
+        if (k === f.richtig) b.classList.add('primary');
+        else if (k === j) b.classList.add('ti-falsch');
+      });
+      const fb = fs.querySelector('[data-fb]') as HTMLElement;
+      fb.innerHTML = `<span class="${ok ? 'ti-ok' : 'ti-bad'}">${ok ? '✓ Richtig.' : '✗ Nicht ganz.'}</span> ${f.erklaerung}`;
+      this.mathe(fb);
+      if (this.antworten.every((a) => a !== null)) this.auswerten();
+    }
+    auswerten() {
+      const base = this.dataset.base ?? '';
+      const falsch = this.fragen.filter((f, i) => this.antworten[i] !== f.richtig);
+      const n = this.fragen.length - falsch.length;
+      const el = this.querySelector('[data-auswertung]') as HTMLElement;
+      const abschnitte = [...new Map(falsch.filter((f) => f.abschnitt).map((f) => [f.abschnitt!.link, f.abschnitt!])).values()];
+      el.innerHTML = `<p><strong>${n} von ${this.fragen.length} richtig.</strong> ${
+        falsch.length === 0
+          ? 'Sehr gut, du bist startklar. Das Grundlagenkapitel kannst du bei Bedarf zum Nachschlagen nutzen.'
+          : 'Schau dir vor dem Start diese Abschnitte an:'
+      }</p>` + (abschnitte.length ? `<ul>${abschnitte.map((a) => `<li><a href="${base}${a.link}">${a.titel}</a></li>`).join('')}</ul>` : '');
+    }
+  }
+  customElements.define('ti-selbsttest', TiSelbsttest);
+</script>

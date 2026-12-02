@@ -1,0 +1,147 @@
+---
+/**
+ * Interaktiver Relationen-Checker: Relation als Matrix anklicken, Eigenschaften werden live geprüft.
+ * Verwendung: <RelationenChecker />
+ */
+const vorlagen = [
+  { name: '≤ auf {1,…,4}', menge: '1,2,3,4', regel: 'le' },
+  { name: '„teilt“ auf {1,…,6}', menge: '1,2,3,4,5,6', regel: 'teilt' },
+  { name: 'gleicher Rest mod 3 auf {1,…,6}', menge: '1,2,3,4,5,6', regel: 'mod3' },
+  { name: '≠ auf {1,2,3}', menge: '1,2,3', regel: 'ne' },
+  { name: 'leer', menge: '1,2,3,4', regel: 'leer' },
+];
+---
+<ti-relation class="ti-card">
+  <div class="ti-row" style="margin-top:0">
+    <label>Vorlage:
+      <select data-vorlage style="margin-left:.4rem">
+        {vorlagen.map((v, i) => <option value={i} data-m={v.menge} data-regel={v.regel}>{v.name}</option>)}
+      </select>
+    </label>
+    <label>Menge <em>M</em>:
+      <input data-menge value="1,2,3,4" size="14" style="margin-left:.4rem; font-family: var(--sl-font-mono)" />
+    </label>
+  </div>
+  <p class="ti-muted">Klicke Felder an: Zeile <em>x</em>, Spalte <em>y</em> bedeutet (<em>x</em>,<em>y</em>) ∈ R, also <em>x</em> ∼ <em>y</em>. Bis zu 8 Elemente.</p>
+  <div data-matrix style="overflow-x:auto"></div>
+  <p data-paare style="font-family: var(--sl-font-mono); font-size: var(--sl-text-sm)"></p>
+  <ul data-eig style="list-style:none; padding-left:0"></ul>
+  <p data-klassen></p>
+</ti-relation>
+
+<script>
+  type Paar = [string, string];
+  const regeln: Record<string, (a: number, b: number) => boolean> = {
+    le: (a, b) => a <= b,
+    teilt: (a, b) => b % a === 0,
+    mod3: (a, b) => a % 3 === b % 3,
+    ne: (a, b) => a !== b,
+    leer: () => false,
+  };
+
+  class TiRelation extends HTMLElement {
+    M: string[] = [];
+    R = new Set<string>();
+
+    connectedCallback() {
+      const sel = this.q('[data-vorlage]') as HTMLSelectElement;
+      sel.addEventListener('change', () => this.vorlage());
+      this.q('[data-menge]').addEventListener('change', () => { this.leseMenge(); this.R.clear(); this.render(); });
+      this.vorlage();
+    }
+    q(s: string) { return this.querySelector(s) as HTMLElement; }
+    k(a: string, b: string) { return `${a}\u0000${b}`; }
+    has(a: string, b: string) { return this.R.has(this.k(a, b)); }
+    leseMenge() {
+      const roh = (this.q('[data-menge]') as HTMLInputElement).value.split(',').map((s) => s.trim()).filter(Boolean);
+      this.M = [...new Set(roh)].slice(0, 8);
+    }
+    vorlage() {
+      const opt = (this.q('[data-vorlage]') as HTMLSelectElement).selectedOptions[0];
+      (this.q('[data-menge]') as HTMLInputElement).value = opt.dataset.m!;
+      this.leseMenge();
+      this.R.clear();
+      const f = regeln[opt.dataset.regel!];
+      for (const a of this.M) for (const b of this.M) if (f(Number(a), Number(b))) this.R.add(this.k(a, b));
+      this.render();
+    }
+    render() {
+      const M = this.M;
+      const t = document.createElement('table');
+      t.style.width = 'auto';
+      const head = t.insertRow();
+      head.insertCell().textContent = '∼';
+      M.forEach((b) => { const th = document.createElement('th'); th.textContent = b; head.append(th); });
+      for (const a of M) {
+        const row = t.insertRow();
+        const th = document.createElement('th'); th.textContent = a; row.append(th);
+        for (const b of M) {
+          const c = row.insertCell();
+          const btn = document.createElement('button');
+          btn.className = 'ti-btn';
+          btn.style.cssText = 'min-width:2.2rem;padding:.15rem .4rem';
+          btn.textContent = this.has(a, b) ? '●' : '·';
+          if (this.has(a, b)) btn.classList.add('primary');
+          btn.setAttribute('aria-label', `(${a},${b}) ${this.has(a, b) ? 'entfernen' : 'hinzufügen'}`);
+          btn.addEventListener('click', () => {
+            const key = this.k(a, b);
+            this.R.has(key) ? this.R.delete(key) : this.R.add(key);
+            this.render();
+          });
+          c.append(btn);
+        }
+      }
+      const box = this.q('[data-matrix]');
+      box.innerHTML = '';
+      box.append(t);
+      const paare: Paar[] = [];
+      for (const a of M) for (const b of M) if (this.has(a, b)) paare.push([a, b]);
+      this.q('[data-paare]').textContent = `R = { ${paare.map(([a, b]) => `(${a},${b})`).join(', ')} }`;
+      this.eigenschaften();
+    }
+    eigenschaften() {
+      const M = this.M, h = (a: string, b: string) => this.has(a, b);
+      const suche = (f: () => string | null) => f();
+      const pruef: [string, () => string | null][] = [
+        ['reflexiv', () => { for (const x of M) if (!h(x, x)) return `(${x},${x}) fehlt`; return null; }],
+        ['irreflexiv', () => { for (const x of M) if (h(x, x)) return `(${x},${x}) ∈ R`; return null; }],
+        ['symmetrisch', () => { for (const x of M) for (const y of M) if (h(x, y) && !h(y, x)) return `(${x},${y}) ∈ R, aber (${y},${x}) ∉ R`; return null; }],
+        ['antisymmetrisch', () => { for (const x of M) for (const y of M) if (x !== y && h(x, y) && h(y, x)) return `(${x},${y}) und (${y},${x}) ∈ R mit ${x} ≠ ${y}`; return null; }],
+        ['asymmetrisch', () => { for (const x of M) for (const y of M) if (h(x, y) && h(y, x)) return x === y ? `(${x},${x}) ∈ R` : `(${x},${y}) und (${y},${x}) ∈ R`; return null; }],
+        ['transitiv', () => { for (const x of M) for (const y of M) for (const z of M) if (h(x, y) && h(y, z) && !h(x, z)) return `(${x},${y}), (${y},${z}) ∈ R, aber (${x},${z}) ∉ R`; return null; }],
+        ['alternativ', () => { for (const x of M) for (const y of M) if (!h(x, y) && !h(y, x)) return `weder (${x},${y}) noch (${y},${x}) ∈ R`; return null; }],
+      ];
+      const erg: Record<string, boolean> = {};
+      const ul = this.q('[data-eig]');
+      ul.innerHTML = '';
+      for (const [name, f] of pruef) {
+        const gegen = suche(f);
+        erg[name] = gegen === null;
+        const li = document.createElement('li');
+        li.innerHTML = gegen === null
+          ? `<span class="ti-ok">✓ ${name}</span>`
+          : `<span class="ti-bad">✗ ${name}</span> <span class="ti-muted">– Gegenbeispiel: ${gegen}</span>`;
+        ul.append(li);
+      }
+      const k = this.q('[data-klassen]');
+      const aequiv = erg.reflexiv && erg.symmetrisch && erg.transitiv;
+      const ordnung = erg.reflexiv && erg.antisymmetrisch && erg.transitiv;
+      const teile: string[] = [];
+      if (aequiv) {
+        const gesehen = new Set<string>();
+        const klassen: string[] = [];
+        for (const a of M) {
+          if (gesehen.has(a)) continue;
+          const kl = M.filter((b) => this.has(a, b));
+          kl.forEach((b) => gesehen.add(b));
+          klassen.push(`[${a}] = {${kl.join(', ')}}`);
+        }
+        teile.push(`<strong>Äquivalenzrelation.</strong> Äquivalenzklassen: ${klassen.join(', ')}. Index: ${klassen.length}.`);
+      }
+      if (ordnung) teile.push(`<strong>${erg.alternativ ? 'Lineare Ordnung' : 'Ordnung'}.</strong>`);
+      if (!aequiv && !ordnung) teile.push('Weder Äquivalenzrelation noch Ordnung.');
+      k.innerHTML = teile.join(' ');
+    }
+  }
+  customElements.define('ti-relation', TiRelation);
+</script>

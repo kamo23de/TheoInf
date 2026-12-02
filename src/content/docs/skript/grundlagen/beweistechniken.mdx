@@ -1,0 +1,226 @@
+---
+title: Beweistechniken
+description: Direkter und indirekter Beweis, Widerspruch, vollständige und strukturelle Induktion, Diagonalisierung und Reduktion.
+sidebar:
+  order: 6
+---
+
+import Box from '../../../../components/Box.astro';
+import Beweis from '../../../../components/Beweis.astro';
+import Wozu from '../../../../components/Wozu.astro';
+import Diagonalisierung from '../../../../components/Diagonalisierung.astro';
+import ReduktionBild from '../../../../components/ReduktionBild.astro';
+
+Ein zentrales Anliegen der Mathematik und der Theoretischen Informatik ist die stichhaltige Argumentation. Meist bedeutet das: Man formuliert eine Vermutung und weist sie formal in einem Beweis nach. Ausgehend von einer als wahr bekannten Aussage $A$ zeigt man Schritt für Schritt die Gültigkeit einer Aussage $B$, in Zeichen
+
+$$ A \Longrightarrow B. $$
+
+Dieses Vorgehen ist im Grunde die *Seele* der Mathematik. Drei Grundelemente spielen dabei zusammen:
+
+- **Definition:** Sie beschreibt die Begriffe und Objekte, die betrachtet werden. Grundforderung ist *Präzision*: Es muss eindeutig klar sein, was zu dem Objekt gehört und was nicht.
+- **Satz (Theorem):** eine als gültig bewiesene Aussage von gewisser Wichtigkeit. Weniger wichtige Aussagen oder Hilfsüberlegungen heißen **Lemma**.
+- **Beweis:** eine überzeugende Folge logischer Argumente und Schlussfolgerungen, an deren Ende die Gültigkeit der Aussage steht. Er muss sauber und präzise sein, darf keinen Interpretationsspielraum lassen und muss über jeden Zweifel erhaben sein.
+
+Ein Standardvorgehen, das immer funktioniert, gibt es nicht, und einen Beweis zu finden ist nicht immer einfach. Für den großen Satz von Fermat ($a^n + b^n = c^n$ hat für positive ganze Zahlen und $n > 2$ keine Lösung) hat es über 350 Jahre gedauert, bis Andrew Wiles 1994 einen Beweis fand. Es gibt aber eine Reihe bewährter Techniken.
+
+:::note[Zum Vertiefen]
+Eine sehr schöne Einführung in Logik und das Formulieren von Beweisen bietet D. Grieser: *Mathematisches Problemlösen und Beweisen* (Springer, 2013). Frei im Netz und ausführlicher: das [Book of Proof](https://www.people.vcu.edu/~rhammack/BookOfProof/), Kapitel 4 bis 10.
+:::
+
+## Direkter Beweis
+
+Man zeigt $A \Rightarrow B$ über eine Kette gültiger Implikationen
+
+$$ A \Longrightarrow A_1 \Longrightarrow A_2 \Longrightarrow \cdots \Longrightarrow A_n \Longrightarrow B. $$
+
+<Box typ="beispiel" titel="Regel von De Morgan" video="bS_e6DEpAUw">
+Für beliebige Mengen $A$ und $B$ gilt $\overline{A \cup B} = \overline{A} \cap \overline{B}$.
+</Box>
+
+<Beweis>
+Die Gleichheit zweier Mengen zeigt man typischerweise, indem man nachweist, dass jede Teilmenge der anderen ist: Man nimmt ein beliebiges Element der einen Menge und zeigt, dass es auch in der anderen liegt.
+
+**„⊆“:** Sei $x \in \overline{A \cup B}$.
+- Dann ist $x \notin A \cup B$ (Definition des Komplements).
+- Also ist $x \notin A$ und $x \notin B$ (Definition der Vereinigung).
+- Also ist $x \in \overline{A}$ und $x \in \overline{B}$,
+- folglich $x \in \overline{A} \cap \overline{B}$.
+
+**„⊇“:** Sei $x \in \overline{A} \cap \overline{B}$.
+- Dann ist $x \in \overline{A}$ und $x \in \overline{B}$,
+- also $x \notin A$ und $x \notin B$,
+- folglich $x \notin A \cup B$, das heißt $x \in \overline{A \cup B}$.
+</Beweis>
+
+Hier wurde also gleich zweimal direkt bewiesen, einmal für jede Richtung.
+
+## Indirekter Beweis und Beweis durch Widerspruch
+
+Beim **indirekten Beweis** zeigt man ebenfalls $A \Rightarrow B$, aber über einen Umweg: Man zeigt, dass aus dem Gegenteil $\neg B$ das Gegenteil $\neg A$ folgt ($\neg B \Rightarrow \neg A$). Da $A$ aber wahr ist, muss $B$ wahr sein.
+
+Beim eng verwandten **Beweis durch Widerspruch** nimmt man $A$ und zusätzlich $\neg B$ an und leitet daraus einen logischen Widerspruch her. Diese Technik bietet sich an, wenn die Aussage „$B$ ist falsch“ eine handlichere Form hat als „$B$ ist wahr“.
+
+<Box typ="beispiel" titel="Indirekter Beweis" video="i1qtaMmudC8">
+Die Zahl $\sqrt{2}$ ist irrational.
+</Box>
+
+<Beweis>
+Angenommen, $\sqrt{2}$ sei rational. Dann gibt es ganze Zahlen $p, q$ mit $\sqrt{2} = \frac{p}{q}$, und durch vollständiges Kürzen dürfen wir annehmen, dass $p$ und $q$ teilerfremd sind. Quadrieren und Multiplizieren mit $q^2$ ergibt $2q^2 = p^2$. Also ist $p^2$ gerade. Da das Quadrat einer ungeraden Zahl ungerade ist, ist auch $p$ gerade, also $p = 2p_1$ für eine Zahl $p_1$. Dann ist $2q^2 = (2p_1)^2 = 4p_1^2$, also $q^2 = 2p_1^2$. Damit ist auch $q^2$ und wie eben $q$ gerade. Also sind $p$ und $q$ beide gerade, im Widerspruch zur Teilerfremdheit. Die Annahme war falsch, und es gilt $\sqrt{2} \notin \Q$.
+</Beweis>
+
+## Vollständige Induktion
+
+Die vollständige Induktion verwendet man, wenn eine Aussage für jedes $n \in \N$ gezeigt werden soll. Ein Induktionsbeweis hat drei Teile:
+
+1. **Induktionsanfang:** Man zeigt die Behauptung für die kleinste Zahl, für die sie gelten soll, typischerweise $n = 1$.
+2. **Induktionsannahme:** Man nimmt an, die Aussage gelte für ein $n \in \N$. Hier ist nichts zu zeigen.
+3. **Induktionsschritt:** Man zeigt, dass aus der Gültigkeit für $n$ die Gültigkeit für $n+1$ folgt.
+
+Aus Induktionsanfang und Induktionsschritt folgt die Aussage für alle $n$, wie bei einer Reihe von Dominosteinen: Der erste fällt, und jeder fallende Stein stößt den nächsten um.
+
+<Box typ="beispiel" titel="Summenformel" video="qbkCMbXvuqU">
+Für jedes $n \in \N$ gilt
+
+$$ \sum_{i=1}^n i = 1 + 2 + \cdots + n = \frac{n(n+1)}{2}. $$
+</Box>
+
+<Beweis>
+**Induktionsanfang ($n = 1$):** $\sum_{i=1}^1 i = 1 = \frac{1 \cdot 2}{2}$.
+
+**Induktionsannahme:** Für ein $n \in \N$ gelte $\sum_{i=1}^n i = \frac{n(n+1)}{2}$.
+
+**Induktionsschritt:**
+$$ \sum_{i=1}^{n+1} i = \sum_{i=1}^{n} i + (n+1) = \frac{n(n+1)}{2} + (n+1) = \frac{(n+1)(n+2)}{2} = \frac{(n+1)((n+1)+1)}{2}. $$
+</Beweis>
+
+<Box typ="beispiel" titel="Induktion mit anderem Startwert">
+Für jedes $n \in \N$ mit $n \geq 5$ gilt $n^2 < 2^n$.
+</Box>
+
+<Beweis>
+Induktion nach $n$, der Induktionsanfang ist hier $n = 5$.
+
+**Induktionsanfang ($n = 5$):** $5^2 = 25 < 32 = 2^5$.
+
+**Induktionsannahme:** Für ein $n \geq 5$ gelte $n^2 < 2^n$.
+
+**Induktionsschritt:**
+$$ (n+1)^2 = n^2 + 2n + 1 < n^2 + 2n + n = n^2 + 3n < n^2 + n \cdot n = 2n^2 < 2 \cdot 2^n = 2^{n+1}. $$
+</Beweis>
+
+## Strukturelle Induktion
+
+Bei der **strukturellen Induktion** läuft die Induktion nicht über die natürlichen Zahlen, sondern über eine rekursiv aufgebaute Struktur, etwa einen Baum. Wie bei der vollständigen Induktion zeigt man die Behauptung zuerst für die Basisfälle (Induktionsanfang). Im Induktionsschritt zeigt man dann mithilfe der Konstruktionsregeln, dass sie auch für die daraus aufgebauten Strukturen gilt.
+
+<Wozu>
+Im Beweis des **Satzes von Kleene** (Kapitel 4) läuft die Induktion über den rekursiven Aufbau regulärer Ausdrücke: Basisfälle sind $\emptyset$, $\varepsilon$ und einzelne Zeichen, Konstruktionsregeln sind Vereinigung, Verkettung und Stern.
+</Wozu>
+
+## Diagonalisierung
+
+Das **Diagonalisierungsverfahren** geht auf Georg Cantor zurück. Es heißt auch *zweites Diagonalargument*. Das erste wurde schon beim Nachweis der [Abzählbarkeit von ℚ](../abbildungen/#abzählbarkeit) verwendet. Das zweite zeigt die Überabzählbarkeit der reellen Zahlen und ist in einen indirekten Beweis eingebettet.
+
+### Probier es selbst
+
+<Diagonalisierung />
+
+<Box typ="satz" video="43grR48BGtQ">
+Die Menge $[0,1] \subset \R$ (das geschlossene Intervall zwischen 0 und 1) ist nicht abzählbar.
+</Box>
+
+<Beweis>
+Angenommen, $[0,1]$ sei abzählbar. Jedes Element lässt sich als Dezimalbruch $0{,}a_1 a_2 a_3 \ldots$ schreiben. Wir können die Elemente also untereinander aufschreiben, wobei $a_j^i$ die $j$-te Ziffer der $i$-ten Zahl ist:
+
+$$
+\begin{array}{lllll}
+0{,}a_1^1 & a_2^1 & a_3^1 & a_4^1 & \ldots \\
+0{,}a_1^2 & a_2^2 & a_3^2 & a_4^2 & \ldots \\
+0{,}a_1^3 & a_2^3 & a_3^3 & a_4^3 & \ldots \\
+\ldots & & & &
+\end{array}
+$$
+
+Jede Zahl $x \in [0,1]$ müsste in diesem Schema als eine der Zeilen vorkommen. Man konstruiert nun eine Zahl $z$, die sich von jeder Zeile unterscheidet: Als erste Ziffer nimmt man $a_1^1$, verändert sie aber, etwa durch Addition von 1. Als zweite Ziffer nimmt man $a_2^2$ und verändert sie ebenso, und so weiter: In der $n$-ten Zeile nimmt man die $n$-te Ziffer $a_n^n$, also gerade die Einträge auf der Hauptdiagonalen (daher der Name), und verändert sie. Die so entstandene Zahl $z$ unterscheidet sich von jeder Zahl der Aufzählung und fehlt daher. Also war die Annahme falsch: $[0,1]$ ist nicht abzählbar.
+</Beweis>
+
+<Box typ="satz">
+Ist $M$ eine abzählbar unendliche Menge, so ist die Potenzmenge $2^M$ überabzählbar.
+</Box>
+
+<Beweis>
+Sei $M = \{m_1, m_2, m_3, \ldots\}$. Jedes Element $t \in 2^M$ lässt sich als unendliche 0-1-Folge darstellen: An Position $i$ steht genau dann eine 1, wenn $m_i \in t$. Die Menge $\{m_2, m_4, m_5\}$ wird zum Beispiel durch $0101100\ldots$ dargestellt. Umgekehrt beschreibt jede 0-1-Folge ein Element von $2^M$.
+
+Angenommen, $2^M$ wäre abzählbar. Dann ließen sich die Elemente als $t_1, t_2, t_3, \ldots$ in einer Tabelle untereinander schreiben:
+
+$$
+\begin{array}{lcccccl}
+t_1 & \mathbf{1} & 0 & 0 & 0 & 0 & \ldots \\
+t_2 & 1 & \mathbf{1} & 0 & 0 & 0 & \ldots \\
+t_3 & 1 & 1 & \mathbf{0} & 1 & 0 & \ldots \\
+t_4 & 1 & 1 & 0 & \mathbf{0} & 1 & \ldots \\
+\ldots
+\end{array}
+$$
+
+Nun invertiert man die Einträge auf der Hauptdiagonalen. Aus $1100\ldots$ wird $0011\ldots$ Diese Folge stellt ein Element von $2^M$ dar. Wo steht es in der Tabelle? Nicht in Zeile 1, denn es unterscheidet sich an Stelle 1. Nicht in Zeile 2, denn es unterscheidet sich an Stelle 2. Und so weiter für jede Zeile. Es kommt also nicht vor, im Widerspruch zur Annahme.
+</Beweis>
+
+<Wozu titel="Das ist der Trick hinter dem Halteproblem">
+Der Beweis, dass das **Halteproblem** unentscheidbar ist (Kapitel 8), ist genau so eine Diagonalisierung: Man stellt sich eine Tabelle vor, in der Zeile $i$ und Spalte $j$ angibt, ob Programm $i$ bei Eingabe $j$ hält, und konstruiert dann ein Programm, das sich auf der Diagonalen gerade „andersherum“ verhält. Wer dieses Kapitel verstanden hat, hat das Halteproblem schon halb verstanden.
+</Wozu>
+
+## Reduktion
+
+Das Prinzip der **Reduktion** beruht auf der Idee, Probleme nicht von Grund auf neu zu lösen, sondern Lösungsmethoden für andere Probleme geschickt einzusetzen. Damit führt man eine Relation „leichter oder gleich schwer“ bezüglich algorithmischer Lösbarkeit ein. Für zwei Probleme $U_1$ und $U_2$ schreibt man
+
+$$ U_1 \leq_{\text{Alg}} U_2 $$
+
+(*$U_1$ ist leichter oder gleich schwer wie $U_2$*), wenn die algorithmische Lösbarkeit von $U_2$ die von $U_1$ impliziert. Dann kann gelten:
+
+- $U_1$ und $U_2$ sind beide algorithmisch lösbar,
+- $U_1$ ist lösbar und $U_2$ nicht,
+- $U_1$ und $U_2$ sind beide nicht lösbar.
+
+**Ausgeschlossen** ist: $U_2$ ist lösbar, $U_1$ aber nicht.
+
+<Box typ="beispiel" titel="Quadratische Gleichungen (nach Hromkovič)">
+Gesucht ist ein Lösungsverfahren für allgemeine quadratische Gleichungen
+
+$$ ax^2 + bx + c = 0. \qquad (1) $$
+
+Statt ein neues Verfahren zu entwerfen, nutzen wir die bekannte p-q-Formel für normierte Gleichungen
+
+$$ x^2 + px + q = 0, \qquad (2) $$
+
+die für $\left(\frac{p}{2}\right)^2 - q \geq 0$ die Lösungen
+
+$$ x_{1,2} = -\frac{p}{2} \pm \sqrt{\left(\frac{p}{2}\right)^2 - q} $$
+
+liefert (andernfalls gibt es keine reelle Lösung). Multipliziert man (1) mit $\frac{1}{a}$, erhält man die normierte Gleichung
+
+$$ x^2 + \frac{b}{a}x + \frac{c}{a} = 0, $$
+
+auf die man die p-q-Formel anwenden kann. Wir haben (1) auf (2) **reduziert**:
+
+<ReduktionBild />
+
+Der Algorithmus C besteht aus zwei Teilen: A formt die Eingaben $a, b, c$ in die Eingaben $p, q$ um, und B wendet die bekannte Formel an. Die Ausgabe von B ist direkt die Ausgabe von C. Wie B im Detail funktioniert, muss man dafür gar nicht wissen. B wird als **Black Box** genutzt. Das ist ein wichtiges Prinzip der Reduktion.
+</Box>
+
+Beide Probleme sind damit algorithmisch gleich schwer. Die Reduktion war besonders einfach, weil nur die Eingabeparameter umgerechnet werden mussten. Sie kann auch etwas aufwendiger sein:
+
+<Box typ="beispiel" titel="Fläche eines gleichseitigen Dreiecks (nach Hromkovič)">
+Gegeben ist ein gleichseitiges Dreieck mit Seitenlänge $m$. $U_{\text{Fl}}$ sei das Problem, seine Fläche zu berechnen, $U_\Delta$ das Problem, in einem rechtwinkligen Dreieck eine fehlende Seitenlänge zu berechnen. Es gilt
+
+$$ U_{\text{Fl}} \leq_{\text{Alg}} U_\Delta. $$
+
+Die Fläche ist $\frac{m}{2} \cdot h$ mit der Höhe $h$. Die Höhe teilt das Dreieck in zwei rechtwinklige Dreiecke mit Hypotenuse $m$ und Kathete $\frac{m}{2}$. Die fehlende Kathete $h$ liefert ein Algorithmus $B_\Delta$ für $U_\Delta$ (nach Pythagoras $c^2 = a^2 + b^2$). Der Algorithmus für $U_{\text{Fl}}$ bereitet also die Eingaben für $B_\Delta$ vor (A), ruft $B_\Delta$ auf und rechnet aus dessen Ergebnis die Fläche aus (C). Auch hier muss man nicht wissen, wie $B_\Delta$ arbeitet.
+</Box>
+
+Diese Beispiele zeigen, wie man mit Reduktion aus Lösungsmethoden für bestimmte Probleme Lösungsmethoden für weitere Probleme gewinnt. Aus Sicht der Beweisführung ist das ein direkter Beweis.
+
+<Wozu>
+In Kapitel 8 wird die Reduktion **umgekehrt** eingesetzt, als indirekter Beweis: Wäre ein Problem $U_2$ lösbar, dann auch das Halteproblem $U_1$. Weil das Halteproblem aber unlösbar ist, kann auch $U_2$ nicht lösbar sein. So zeigt man die Unentscheidbarkeit vieler weiterer Probleme. In Kapitel 9 funktioniert der Nachweis von **NP-Vollständigkeit** nach demselben Muster.
+</Wozu>
+
+**Weiter:** [Aufgaben zu Kapitel 2](../../../uebungen/kapitel-2/)

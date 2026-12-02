@@ -43,6 +43,7 @@ if (!data) throw new Error(`Fragenpool "${pool}" nicht gefunden.`);
 
 <script>
   import renderMathInElement from 'katex/contrib/auto-render';
+  import { katexMacros } from '../katex-macros.mjs';
 
   type Frage = { thema: string; frage: string; nachfragen: string[]; stichpunkte: string[] };
 
@@ -70,7 +71,7 @@ if (!data) throw new Error(`Fragenpool "${pool}" nicht gefunden.`);
     }
     q(sel: string) { return this.querySelector(sel) as HTMLElement; }
     math(el: HTMLElement) {
-      renderMathInElement(el, { delimiters: [{ left: '$$', right: '$$', display: true }, { left: '$', right: '$', display: false }] });
+      renderMathInElement(el, { macros: { ...katexMacros }, delimiters: [{ left: '$$', right: '$$', display: true }, { left: '$', right: '$', display: false }] });
     }
 
     start() {
