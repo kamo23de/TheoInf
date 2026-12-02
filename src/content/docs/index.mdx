@@ -3,32 +3,36 @@ title: Theoretische Informatik
 description: Interaktive Lernumgebung zur Vorlesung Theoretische Informatik.
 template: splash
 hero:
-  tagline: Skript, Lernvideos, Lernkarten, Simulatoren, Übungen und eine Simulation der mündlichen Prüfung an einem Ort.
+  title: Theoretische Informatik
+  tagline: Automaten, Sprachen, Turingmaschinen und die Grenzen des Berechenbaren. Skript, Lernvideos, Lernkarten, Simulatoren, Übungen und eine Simulation der mündlichen Prüfung an einem Ort.
+  image:
+    light: ../../assets/startseite/banner-hell.svg
+    dark: ../../assets/startseite/banner-dunkel.svg
+    alt: Skizze eines endlichen Automaten mit drei Zuständen und darunter das Band einer Turingmaschine mit Schreib-Lese-Kopf
   actions:
     - text: Zum Skript
       link: skript/
       icon: right-arrow
     - text: Prüfung üben
       link: pruefung/
+      icon: comment-alt
       variant: minimal
 ---
 
-import { Card, CardGrid } from '@astrojs/starlight/components';
+import Kacheln from '../../components/startseite/Kacheln.astro';
+import Dozent from '../../components/startseite/Dozent.astro';
 
-<CardGrid>
-  <Card title="Skript & Videos" icon="open-book">
-    Alle Kapitel der Vorlesung mit passenden Lernvideos. [Zum Skript](skript/)
-  </Card>
-  <Card title="Lernkarten" icon="document">
-    Begriffe und Definitionen wiederholen, dein Lernstand bleibt im Browser. [Zu den Lernkarten](lernkarten/)
-  </Card>
-  <Card title="Simulatoren" icon="puzzle">
-    Automaten, Grammatiken und Turingmaschinen selbst ausprobieren. [Zu den Simulatoren](simulatoren/)
-  </Card>
-  <Card title="Übungen" icon="pencil">
-    Aufgaben zu jedem Kapitel. [Zu den Übungen](uebungen/)
-  </Card>
-  <Card title="Prüfungssimulation" icon="comment-alt">
-    Typische Fragen der mündlichen Prüfung mit Nachfragen und Zeitvorgabe. [Prüfung üben](pruefung/)
-  </Card>
-</CardGrid>
+## Was dich hier erwartet
+
+<Kacheln />
+
+## So lernst du hier am besten
+
+1. **Lesen und schauen:** Arbeite ein Kapitel im Skript durch und schau die verlinkten Videos. Die Kästen „Einfach erklärt“ geben dir zu jedem Begriff eine Erklärung in Alltagssprache.
+2. **Ausprobieren:** Teste dein Verständnis mit den Simulatoren und den Selbsttests in den Kapiteln.
+3. **Festigen:** Wiederhole Begriffe mit den Lernkarten und rechne die Übungsaufgaben.
+4. **Prüfung üben:** Erkläre die Antworten in der Prüfungssimulation laut, genau wie in der mündlichen Prüfung.
+
+Etwas unklar oder ein Fehler entdeckt? Über den Knopf ✎ an Kästen und Aufgaben kannst du direkt eine Rückmeldung schicken.
+
+<Dozent />

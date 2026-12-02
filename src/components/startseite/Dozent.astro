@@ -1,0 +1,60 @@
+---
+// Hinweis auf den Lehrenden (Angaben von der Hochschulseite, ohne Foto)
+---
+<section class="dozent not-content" aria-labelledby="dozent-titel">
+  <div class="monogramm" aria-hidden="true">KM</div>
+  <div>
+    <p class="vorspann">Zur Vorlesung</p>
+    <h2 id="dozent-titel">Prof. Dr. Karsten Morisse</h2>
+    <p class="haus">Hochschule Osnabrück</p>
+    <p>
+      Diese Lernumgebung begleitet die Vorlesung Theoretische Informatik. Skript, Videos und
+      Aufgaben stammen aus der Lehrveranstaltung von Prof. Dr. Karsten Morisse.
+    </p>
+    <a class="link" href="https://www.hs-osnabrueck.de/prof-dr-karsten-morisse/" rel="noopener">
+      Zur Seite an der Hochschule Osnabrück <span aria-hidden="true">↗</span>
+    </a>
+  </div>
+</section>
+
+<style>
+  .dozent {
+    display: flex;
+    gap: 1.5rem;
+    align-items: flex-start;
+    padding: 1.5rem;
+    border-radius: 1rem;
+    border: 1px solid var(--sl-color-gray-5);
+    background:
+      radial-gradient(circle at 0% 0%, var(--sl-color-accent-low), transparent 60%),
+      var(--sl-color-bg-nav);
+  }
+  .monogramm {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 4.5rem;
+    height: 4.5rem;
+    border-radius: 50%;
+    background: var(--sl-color-accent);
+    color: var(--sl-color-black);
+    font-size: 1.5rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+  }
+  .vorspann {
+    margin: 0;
+    font-size: var(--sl-text-xs);
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--sl-color-text-accent);
+    font-weight: 600;
+  }
+  h2 { margin: 0.2rem 0 0; font-size: var(--sl-text-h3); color: var(--sl-color-white); }
+  .haus { margin: 0.1rem 0 0.8rem; color: var(--sl-color-gray-3); }
+  p { margin: 0 0 0.8rem; color: var(--sl-color-gray-2); line-height: 1.6; }
+  .link { font-weight: 600; color: var(--sl-color-text-accent); }
+  @media (max-width: 40rem) {
+    .dozent { flex-direction: column; gap: 1rem; }
+  }
+</style>
