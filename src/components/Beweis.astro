@@ -3,7 +3,7 @@
  * Beweis, standardmäßig zugeklappt (Aufklappen zählt zum „vertieften Lernen“), mit ∎ am Ende.
  * Verwendung: <Beweis> ... </Beweis>, aufgeklappt anzeigen: <Beweis offen> ... </Beweis>
  */
-interface Props { titel?: string; offen?: boolean }
+interface Props { titel?: string; offen?: boolean; /** veraltet, Beweise sind ohnehin zu */ zu?: boolean }
 const { titel = 'Beweis', offen = false } = Astro.props;
 ---
 <details class="ti-beweis" open={offen}>

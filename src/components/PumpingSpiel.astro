@@ -68,6 +68,7 @@ const { titel = 'Pumping-Spiel: Du gegen den Computer' } = Astro.props;
 </style>
 
 <script>
+  import { meldeErgebnis } from '../lib/fortschritt';
   type Pruef = (w: string) => boolean;
   const istPrim = (k: number) => { if (k < 2) return false; for (let d = 2; d * d <= k; d++) if (k % d === 0) return false; return true; };
   const nurA = (w: string) => /^a*$/.test(w);
@@ -154,6 +155,8 @@ const { titel = 'Pumping-Spiel: Du gegen den Computer' } = Astro.props;
       const [x, y, z] = this.zer;
       const v = pump(x, y, z, m);
       const drin = this.sprache.pruef(v);
+      // Runde gewonnen (Wort aus L herausgepumpt) zählt als gelöste Übung
+      meldeErgebnis('pumping', `${location.pathname}:${this.q<HTMLSelectElement>('[data-sprache]').value}`, drin ? 0 : 1);
       const kurz = v.length > 70 ? v.slice(0, 70) + '…' : v;
       this.q('[data-m-info]').innerHTML = `xy<sup>${m}</sup>z = <code>${kurz || 'ε'}</code> (Länge ${v.length}) ` +
         (drin ? '<span class="nein">liegt in L. Das widerspricht dem Pumping-Lemma nicht. Versuche ein anderes m.</span>'
