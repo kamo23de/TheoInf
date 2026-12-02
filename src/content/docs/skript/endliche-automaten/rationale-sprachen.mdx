@@ -1,0 +1,93 @@
+---
+title: Rationale Sprachen und ℒ₃
+description: Endliche Automaten und rechtslineare Grammatiken beschreiben genau dieselben Sprachen. Konstruktion in beide Richtungen.
+sidebar:
+  label: Rationale Sprachen und ℒ₃
+  order: 6
+---
+
+import Box from '../../../../components/Box.astro';
+import Beweis from '../../../../components/Beweis.astro';
+import Wozu from '../../../../components/Wozu.astro';
+import Einfach from '../../../../components/Einfach.astro';
+import Automat from '../../../../components/Automat.astro';
+
+In diesem Abschnitt geht es um den Zusammenhang zwischen endlichen Automaten und rechtslinearen Grammatiken (Typ 3, siehe [Chomsky-Hierarchie](../../formale-sprachen/chomsky-hierarchie/)). Zu jedem endlichen Automaten $A$ lässt sich eine äquivalente Grammatik $G$ konstruieren, die von $G$ erzeugte Sprache ist also gerade die von $A$ akzeptierte. Umgekehrt gibt es zu jeder rechtslinearen Grammatik einen äquivalenten Automaten.
+
+<Box typ="satz" titel="RAT = ℒ₃" video="YfcwJ1uJ9FY">
+Eine Sprache $L$ ist genau dann rational, wenn $L \in \L_3$.
+
+<Einfach>
+Endliche Automaten (Maschinen, die **prüfen**) und rechtslineare Grammatiken (Regelwerke, die **erzeugen**) sind zwei Seiten derselben Medaille. Jeder Zustand entspricht einer Variablen, jeder Pfeil einer Regel. Was die eine Seite kann, kann die andere auch.
+</Einfach>
+</Box>
+
+<Beweis>
+**„⇒“: $\RAT \subseteq \L_3$.** Wird $L$ von einem endlichen Automaten $\deaAut{A}$ akzeptiert, konstruieren wir eine rechtslineare Grammatik $G$ mit $L = L(G)$. In rechtslinearen Grammatiken steht links eine einzelne Variable und rechts eine Folge von Terminalen, eventuell mit einer Variablen am Ende. Die Zustände des Automaten werden zu Variablen. Geht der Automat im Zustand $q$ mit $a$ nach $q'$, entsteht die Regel „aus $q$ wird $a$, gefolgt von $q'$“. Formal $G = (V, T, R, S)$ mit
+
+- $V := K$, $T := \Sigma$, $S := s_0$,
+- $R := \{q \to aq' \mid \delta(q, a) = q'\} \cup \{q \to \epsilon \mid q \in F\}$.
+
+Per Induktion über $\abs{w}$ zeigt man: $S \ableitungs{G} wq \Leftrightarrow \delta^*(s_0, w) = q$.
+
+- *Induktionsanfang:* Für $\abs{w} = 0$ ist $S = s_0 = \epsilon s_0$ und $\delta^*(s_0, \epsilon) = s_0$.
+- *Induktionsschritt:* Die Behauptung gelte für $\abs{w} = n$. Dann
+
+$$
+\begin{array}{ccl}
+S \ableitungs{G} waq' & \Leftrightarrow & \exists q \in K \text{ mit } \delta(q, a) = q' \text{ und } S \ableitungs{G} wq \\
+& \Leftrightarrow & \exists q \in K \text{ mit } \delta(q, a) = q' \text{ und } \delta^*(s_0, w) = q \\
+& \Leftrightarrow & \delta(\delta^*(s_0, w), a) = q' \\
+& \Leftrightarrow & \delta^*(s_0, wa) = q'
+\end{array}
+$$
+
+Daraus folgt
+
+$$
+\begin{array}{rcl}
+w \in L(G) & \Longleftrightarrow & S \ableitungs{G} w \\
+& \Longleftrightarrow & \exists q \in F : S \ableitungs{G} wq \Rightarrow_G w \\
+& \Longleftrightarrow & \exists q \in F : \delta^*(s_0, w) = q \\
+& \Longleftrightarrow & w \in L(A).
+\end{array}
+$$
+
+**„⇐“: $\L_3 \subseteq \RAT$.** Es sei $G = (V, T, R, S)$ rechtslinear mit $L = L(G)$. $G$ hat nur Regeln der Form $A \to uB$ oder $A \to u$ mit $A, B \in V$ und $u \in T^*$. Wir konstruieren einen Automaten $A = (K, \Sigma, \Delta, I, F)$ mit $\epsilon$-Kanten und Wortkanten:
+
+- $K = V \cup \{q_{stop}\}$ mit einem neuen Zustand $q_{stop} \notin V$,
+- $\Sigma = T$, $I = \{S\}$, $F = \{q_{stop}\}$,
+- $(A, u)\,\Delta\, A' \Leftrightarrow A \to uA' \in R$ und $(A, u)\,\Delta\, q_{stop} \Leftrightarrow A \to u \in R$ für $A, A' \in K$, $u \in \SigmaStar$.
+
+Damit gilt $w \in L(G) \Longleftrightarrow S \ableitungs{G} w \Longleftrightarrow (S, w)\,\DeltaStar\, q_{stop} \Longleftrightarrow w \in L(A)$. Nach dem [Satz über ε-NDEA](../epsilon-kanten/) und dem [Satz von Rabin & Scott](../potenzmengenkonstruktion/) gibt es dann auch einen DEA für $L$.
+</Beweis>
+
+<Box typ="beispiel" titel="Von der Grammatik zum Automaten" video="WbhYuxjZslA">
+Die Grammatik mit den Regeln $S \to abaS \mid aab \mid \epsilon$ wird zu diesem Automaten mit Wort- und $\epsilon$-Kanten:
+
+<Automat zustaende="S|s_0@70,80 s; stop|q_{stop}@270,80 e" kanten="S >aba> S; S >aab, ε> stop" simulieren wort="abaaab" />
+
+[In der ToolBox TI ausprobieren](http://toolboxti.hs-osnabrueck.de/grammar/rightlinear/definition/(S,A,T)(a,b)(S-abaS:aab:e_)(S))
+</Box>
+
+<Box typ="beispiel" titel="Vom Automaten zur Grammatik">
+Für den Automaten aus dem Beispiel [Präfix ab](../dea/#automaten-konstruieren) ergibt sich diese Grammatik:
+
+<Automat zustaende="q0@60,80 s; q1@190,80; q2@320,80 e; q3@190,200" kanten="q0 >a> q1; q1 >b> q2; q2 >a, b> q2; q0 >b> q3; q1 >a> q3; q3 >a, b> q3" />
+
+- Für jeden Übergang $\delta(p, a) = q$ eine Regel $p \to aq$:
+  $q_0 \to aq_1$, $q_0 \to bq_3$, $q_1 \to aq_3$, $q_1 \to bq_2$, $q_2 \to aq_2$, $q_2 \to bq_2$, $q_3 \to aq_3$, $q_3 \to bq_3$.
+- Für jeden finalen Zustand $q$ zusätzlich $q \to \epsilon$, hier also $q_2 \to \epsilon$.
+
+Die Grammatik erzeugt nur terminale Wörter, deren Verarbeitung im Automaten in einem finalen Zustand endet. Wörter, die in einem nicht-finalen Zustand enden, lassen sich gar nicht erzeugen: Ist zum Beispiel einmal die Variable $q_3$ entstanden, wird man sie nie wieder los, und ein terminales Wort ist nicht mehr erreichbar.
+
+[In der ToolBox TI ausprobieren](http://toolboxti.hs-osnabrueck.de/formallanguage/grammar/definition/(Q_0_,Q_1_,Q_2_,Q_3_)(a,b)(Q_0_--aQ_1_:bQ_3_,Q_1_--aQ_3_:bQ_2_,Q_2_--aQ_2_:bQ_2_,Q_3_--aQ_3_:bQ_3_,Q_2_--e_)(Q_0_))
+</Box>
+
+:::tip[Kurz nachgedacht]
+Eine Ableitung mit der Grammatik aus dem zweiten Beispiel ist $q_0 \Rightarrow aq_1 \Rightarrow abq_2 \Rightarrow abaq_2 \Rightarrow aba$. Vergleiche sie mit dem Lauf des Automaten auf $aba$. Was entspricht der Variablen am Ende jedes Zwischenworts?
+:::
+
+<Wozu titel="Wozu brauche ich das? Drei Sprachen für dieselbe Sache">
+Für die Typ-3-Sprachen kennst du jetzt zwei Beschreibungen, bald drei: Automaten, rechtslineare Grammatiken und [reguläre Ausdrücke](../regulaere-ausdruecke/). Je nach Aufgabe ist eine davon viel bequemer. Ein Automat eignet sich zum **Prüfen** (Wortproblem), eine Grammatik zum **Erzeugen**, ein regulärer Ausdruck zum **Hinschreiben**. Weil man zwischen allen dreien hin und her übersetzen kann, darf man sich für jeden Beweis die passende Form aussuchen. Dieses Muster wiederholt sich in den nächsten Kapiteln: kontextfreie Grammatiken und Kellerautomaten, Typ-0-Grammatiken und Turingmaschinen.
+</Wozu>

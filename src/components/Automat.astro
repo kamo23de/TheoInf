@@ -1,0 +1,119 @@
+---
+/**
+ * Zustandsdiagramm eines endlichen Automaten als SVG, optional mit Simulator.
+ *   <Automat zustaende="q0@60,80 s e; q1@200,80" kanten="q0 >a> q1; q1 >a> q0" beschriftung="…" />
+ *   <Automat … simulieren wort="aab" />
+ * Schreibweise siehe src/lib/automat.ts. Mit `simulieren` kann man Wörter Schritt für Schritt
+ * abarbeiten (auch NDEA, ε-Kanten und Wortkanten): aktive Zustände werden hervorgehoben.
+ */
+import { parse, svg } from '../lib/automat';
+interface Props {
+  zustaende: string;
+  kanten?: string;
+  beschriftung?: string;
+  simulieren?: boolean;
+  wort?: string;
+  skala?: number;
+  aktiv?: string;
+}
+const { zustaende, kanten = '', beschriftung, simulieren = false, wort = '', skala = 1, aktiv } = Astro.props;
+const a = parse(zustaende, kanten);
+const html = svg(a, { beschriftung, skala });
+---
+{simulieren ? (
+  <ti-automat class="ti-card ti-automat" data-zu={zustaende} data-ka={kanten}>
+    <figure class="ti-figure" set:html={html} />
+    <div class="ti-row">
+      <label>Eingabewort: <input data-eingabe value={wort} spellcheck="false" autocomplete="off" /></label>
+      <button class="ti-btn" data-anfang>Von vorn</button>
+      <button class="ti-btn primary" data-schritt>Schritt</button>
+      <button class="ti-btn" data-ende>Bis zum Ende</button>
+    </div>
+    <p class="ti-band" data-band></p>
+    <p data-status aria-live="polite"></p>
+    {beschriftung && <p class="ti-muted">{beschriftung}</p>}
+  </ti-automat>
+) : (
+  <figure class="ti-figure ti-automat-bild" data-aktiv={aktiv}>
+    <Fragment set:html={html} />
+    {beschriftung && <figcaption>{beschriftung}</figcaption>}
+  </figure>
+)}
+
+<style is:global>
+  .ta-svg { overflow: visible; font-family: var(--__sl-font, inherit); }
+  .ta-z.aktiv .ta-k { fill: var(--sl-color-accent-low) !important; stroke: var(--sl-color-accent) !important; stroke-width: 3px; }
+  .ta-z.fertig-ja .ta-k { fill: color-mix(in srgb, #2f9e44 25%, transparent) !important; }
+  .ta-z.fertig-nein .ta-k { fill: color-mix(in srgb, #c92a2a 22%, transparent) !important; }
+  .ti-band { font-family: var(--sl-font-mono); font-size: 1.3rem; letter-spacing: .15em; margin-top: .8rem !important; }
+  .ti-band .gelesen { opacity: .4; }
+  .ti-band .kopf { text-decoration: underline; text-decoration-thickness: 3px; color: var(--sl-color-accent-high); }
+  .ti-automat input { font-family: var(--sl-font-mono); margin-left: .4rem; padding: .2rem .4rem; width: 12rem; }
+  :root { --ti-neu: #e8590c; --ti-neu-low: rgba(232, 89, 12, .12); }
+  :root[data-theme='dark'] { --ti-neu: #ff922b; --ti-neu-low: rgba(255, 146, 43, .15); }
+</style>
+
+<script>
+  import { parse, maschine, startKonf, schritt, aktiveZustaende } from '../lib/automat';
+
+  class TiAutomat extends HTMLElement {
+    m!: ReturnType<typeof maschine>;
+    pos = 0;
+    konf = new Set<string>();
+    spur: string[] = [];
+    connectedCallback() {
+      this.m = maschine(parse(this.dataset.zu!, this.dataset.ka ?? ''));
+      this.eingabe.addEventListener('input', () => this.anfang());
+      this.q('[data-anfang]').addEventListener('click', () => this.anfang());
+      this.q('[data-schritt]').addEventListener('click', () => this.schritt());
+      this.q('[data-ende]').addEventListener('click', () => { while (this.schritt()); });
+      this.anfang();
+    }
+    q(s: string) { return this.querySelector(s) as HTMLElement; }
+    get eingabe() { return this.q('[data-eingabe]') as HTMLInputElement; }
+    get wort() { return this.eingabe.value.replace(/\s/g, ''); }
+    name(z: string[]) { return z.length === 0 ? '∅' : z.length === 1 ? z[0] : `{${z.join(', ')}}`; }
+    anfang() {
+      this.pos = 0;
+      this.konf = startKonf(this.m);
+      this.spur = [this.name(aktiveZustaende(this.konf))];
+      this.zeige();
+    }
+    schritt(): boolean {
+      const w = this.wort;
+      if (this.pos >= w.length || this.konf.size === 0) return false;
+      this.konf = schritt(this.m, this.konf, w[this.pos]);
+      this.pos++;
+      this.spur.push(this.name(aktiveZustaende(this.konf)));
+      this.zeige();
+      return this.konf.size > 0;
+    }
+    zeige() {
+      const w = this.wort;
+      const aktiv = aktiveZustaende(this.konf);
+      const fertig = this.pos >= w.length || this.konf.size === 0;
+      const ja = fertig && aktiv.some((z) => this.m.final.has(z));
+      this.querySelectorAll('.ta-z').forEach((g) => {
+        const id = (g as HTMLElement).dataset.z!;
+        g.classList.toggle('aktiv', aktiv.includes(id));
+        g.classList.toggle('fertig-ja', fertig && ja && aktiv.includes(id));
+        g.classList.toggle('fertig-nein', fertig && !ja && aktiv.includes(id));
+      });
+      const band = this.q('[data-band]');
+      band.innerHTML = '';
+      if (!w) band.textContent = 'ε (leeres Wort)';
+      [...w].forEach((c, i) => {
+        const s = document.createElement('span');
+        s.textContent = c;
+        if (i < this.pos) s.className = 'gelesen';
+        if (i === this.pos) s.className = 'kopf';
+        band.append(s);
+      });
+      let msg = `Lauf: ${this.spur.join(' → ')}`;
+      if (this.konf.size === 0) msg += ' · kein passender Übergang: Wort wird abgelehnt ✗';
+      else if (fertig) msg += ja ? ' · Wort wird akzeptiert ✓' : ' · kein Endzustand erreicht: Wort wird abgelehnt ✗';
+      this.q('[data-status]').textContent = msg;
+    }
+  }
+  customElements.define('ti-automat', TiAutomat);
+</script>

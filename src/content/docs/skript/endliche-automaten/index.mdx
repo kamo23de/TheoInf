@@ -1,0 +1,56 @@
+---
+title: 4 Endliche Automaten und reguläre Sprachen
+description: Endliche Automaten, Nichtdeterminismus, reguläre Ausdrücke, Pumping-Lemma und Minimierung – das einfachste Maschinenmodell und seine Sprachen.
+sidebar:
+  label: Überblick
+  order: 0
+---
+
+import { LinkCard, CardGrid } from '@astrojs/starlight/components';
+import Wozu from '../../../../components/Wozu.astro';
+import Selbsttest from '../../../../components/Selbsttest.astro';
+
+Im letzten Kapitel haben wir Sprachen mit Grammatiken **erzeugt**. Jetzt drehen wir die Blickrichtung um: Wir bauen Maschinen, die für ein gegebenes Wort **prüfen**, ob es zur Sprache gehört. Das einfachste solche Modell ist der **endliche Automat**. Er liest ein Wort Zeichen für Zeichen, merkt sich dabei nur seinen aktuellen Zustand und sagt am Ende ja oder nein.
+
+Endliche Automaten stecken in Getränkeautomaten, Ampelsteuerungen und Fahrstühlen, in den Scannern von Compilern, in Suchfunktionen mit regulären Ausdrücken und in Netzwerkprotokollen. Sie erkennen genau die Typ-3-Sprachen der [Chomsky-Hierarchie](../formale-sprachen/chomsky-hierarchie/).
+
+<Wozu titel="Worum es in diesem Kapitel geht">
+- Wie arbeitet ein **endlicher Automat**, und was ändert sich, wenn er **raten** darf (Nichtdeterminismus, ε-Kanten)? Überraschung: an der Mächtigkeit nichts.
+- Automaten, rechtslineare Grammatiken und **reguläre Ausdrücke** beschreiben genau dieselben Sprachen. Man darf sich also immer die bequemste Form aussuchen.
+- Wo liegen die **Grenzen**? Mit dem **Pumping-Lemma** und dem Satz von **Myhill-Nerode** zeigt man, dass eine Sprache nicht regulär ist.
+- Wie findet man den **kleinsten** Automaten für eine Sprache? Und welche Fragen über Automaten kann ein Computer **automatisch beantworten**?
+</Wozu>
+
+## Erst testen, dann lesen
+
+Acht kurze Fragen quer durch das Kapitel. Wer alles sicher weiß, kann gleich in die [Werkstatt](werkstatt/) springen, sonst führen die Links zum passenden Abschnitt.
+
+<Selbsttest name="endliche-automaten" />
+
+## Die Abschnitte
+
+<CardGrid>
+  <LinkCard title="Einführendes Beispiel: Getränkeautomat" description="Zustände, Eingaben, Übergänge: die Idee eines Automaten an einem Alltagsbeispiel" href="getraenkeautomat/" />
+  <LinkCard title="Deterministische endliche Automaten" description="DEA, erweiterte Übergangsfunktion δ*, Zustandsdiagramm, akzeptierte Sprache – mit Simulator" href="dea/" />
+  <LinkCard title="Nichtdeterministische Automaten" description="NDEA, Δ*, determiniert und vollständig, erreichbare Zustände, warum Nichtdeterminismus nützt" href="ndea/" />
+  <LinkCard title="Satz von Rabin & Scott" description="Potenzmengenkonstruktion: aus jedem NDEA wird ein DEA – Schritt für Schritt zum Mitklicken" href="potenzmengenkonstruktion/" />
+  <LinkCard title="Automaten mit ε-Kanten" description="ε-NDEA, ε-Hülle und die Potenzmengenkonstruktion mit ε-Hülle" href="epsilon-kanten/" />
+  <LinkCard title="Rationale Sprachen und ℒ₃" description="Endliche Automaten und rechtslineare Grammatiken beschreiben dieselben Sprachen" href="rationale-sprachen/" />
+  <LinkCard title="Abschlusseigenschaften" description="Komplement, Vereinigung, Schnitt, Konkatenation, Stern, Produktautomat, Homomorphismen" href="abschlusseigenschaften/" />
+  <LinkCard title="Reguläre Ausdrücke" description="Definition, Bindungsstärke, Satz von Kleene, Homomorphismen, Praxis – mit RegEx-Tester" href="regulaere-ausdruecke/" />
+  <LinkCard title="Pumping-Lemma" description="Grenzen von ℒ₃, Pumping-Lemma, Kochrezept für Beweise und das Pumping-Spiel" href="pumping-lemma/" />
+  <LinkCard title="Satz von Myhill-Nerode" description="Nerode-Relation ∼_L, Relation ≈_A, Standardautomat M_L" href="myhill-nerode/" />
+  <LinkCard title="Minimierung" description="Zustandsäquivalenz, Automatenmorphismen, Partitionierungslemma und der Minimierungsalgorithmus zum Mitklicken" href="minimierung/" />
+  <LinkCard title="Entscheidbare Probleme" description="Leerheit, Endlichkeit, Äquivalenz, Wortproblem; Ausblick auf Mealy- und Moore-Automaten" href="entscheidbarkeit/" />
+  <LinkCard title="Automaten-Werkstatt" description="Eigene Automaten eingeben, simulieren, umwandeln, minimieren, aus regulären Ausdrücken erzeugen" href="werkstatt/" />
+</CardGrid>
+
+Zum Üben: [Aufgaben zu Kapitel 4](../../uebungen/kapitel-4/), [Lernkarten Kapitel 4](../../lernkarten/endliche-automaten/) und Prüfungsfragen in der [Prüfungssimulation](../../pruefung/).
+
+## Gute Quellen zum Nachlesen
+
+- **[ToolBox TI](http://toolboxti.hs-osnabrueck.de/)** der Hochschule Osnabrück: Automaten und Grammatiken definieren, simulieren und umwandeln. Viele Beispiele im Skript verlinken direkt dorthin.
+- **[FLACI](https://flaci.com/)**: interaktive Lernumgebung mit grafischem Automateneditor, Potenzmengenkonstruktion und Minimierung.
+- **J. E. Hopcroft, R. Motwani, J. D. Ullman: Einführung in die Automatentheorie, formale Sprachen und Berechenbarkeit** (Pearson): der Klassiker, mit ausführlichen Kapiteln zu endlichen Automaten, regulären Ausdrücken und Minimierung.
+- **B. Hollas: Grundkurs Theoretische Informatik** (Springer): kompakt und gut lesbar, mit einer alternativen Fassung des Pumping-Lemmas.
+- **J. E. F. Friedl: Reguläre Ausdrücke** (O'Reilly) und **J. Goyvaerts, S. Levithan: Regular Expressions Cookbook** (O'Reilly): für die Praxis regulärer Ausdrücke in Programmiersprachen und Werkzeugen.

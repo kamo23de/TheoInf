@@ -1,0 +1,268 @@
+---
+title: Indeterminierte endliche Automaten
+description: NDEA mit Übergangsrelation und mehreren Startzuständen, akzeptierte Sprache, erreichbare und co-erreichbare Zustände, Teilautomaten und warum Nichtdeterminismus nützlich ist.
+sidebar:
+  label: Indeterminierte Automaten (NDEA)
+  order: 3
+---
+
+import Box from '../../../../components/Box.astro';
+import Beweis from '../../../../components/Beweis.astro';
+import Wozu from '../../../../components/Wozu.astro';
+import Einfach from '../../../../components/Einfach.astro';
+import Automat from '../../../../components/Automat.astro';
+
+Die Automaten im [vorigen Abschnitt](../dea/) waren **determiniert**: In jedem Zustand $q$ gibt es beim Lesen von $a$ genau einen Folgezustand $q' = \delta(q, a)$. Ein **indeterminierter** (auch nichtdeterministischer) endlicher Automat darf dagegen mehrere Folgezustände haben, oder auch gar keinen.
+
+<Box typ="definition" titel="Indeterminierter endlicher Automat" video="H6nMpjq-1Pc">
+Ein **indeterminierter endlicher Automat** (**NDEA**) ist ein Tupel $\ndeaAut$. Dabei ist
+
+- $K$ eine endliche Menge von Zuständen,
+- $\Sigma$ ein endliches Alphabet,
+- $\Delta \subseteq (K \times \Sigma) \times K$ eine Übergangsrelation,
+- $I \subseteq K$ eine Menge von Startzuständen,
+- $F \subseteq K$ die Menge der finalen Zustände.
+
+<Einfach>
+Ein NDEA darf an einer Weggabelung mehrere Pfeile mit demselben Buchstaben haben, und er darf auch mehrere Startpunkte haben. Stell dir vor, er probiert an jeder Gabelung **alle** Wege gleichzeitig aus, wie Wasser, das sich in einem Kanalsystem verteilt. Fehlt ein Pfeil, versickert dieser Weg einfach.
+</Einfach>
+</Box>
+
+Gegenüber dem DEA gibt es also zwei Unterschiede: Aus der Übergangs**funktion** ist eine Übergangs**relation** geworden, und statt eines Startzustands gibt es eine **Menge** $I$ von Startzuständen.
+
+<Box typ="vereinbarung" titel="NDEA als Graph">
+Wie beim DEA gehört zu jedem NDEA $A$ ein Graph $G(A)$, die Konstruktion ist völlig analog. Der Unterschied: Ein Knoten darf **mehrere** ausgehende Kanten mit derselben Beschriftung haben, und es muss nicht für jedes Symbol eine ausgehende Kante geben.
+
+<Einfach>
+Das Bild eines NDEA wird genauso gemalt wie das eines DEA. Man erkennt den NDEA daran, dass an einem Kreis zwei Pfeile mit demselben Buchstaben abgehen, ein Buchstabe ganz fehlt oder mehrere Startpfeile da sind.
+</Einfach>
+</Box>
+
+Weil es mehrere Startzustände geben kann, sind im Graphen eventuell mehrere Zustände als Start markiert. Außerdem muss der Graph eines NDEA nicht zusammenhängend sein, er kann aus mehreren getrennten Teilen bestehen (ein Beispiel findest du bei der [Potenzmengenkonstruktion](../potenzmengenkonstruktion/#zwei-startzustände)).
+
+<Box typ="beispiel" titel="Ein NDEA">
+Dieser Automat ist indeterminiert, denn in $q_0$ gibt es zwei ausgehende Kanten mit Beschriftung $a$. Ist der Automat in $q_0$ und liest ein $a$, kann er nach $q_1$ **oder** nach $q_4$ wechseln. Im Simulator siehst du, dass deshalb nach dem ersten $a$ zwei Zustände gleichzeitig aktiv sind.
+
+<Automat
+  zustaende="q0@60,110 s; q1@180,50; q2@300,50; q3@420,50 e; q4@180,170; q5@320,170 e"
+  kanten="q0 >a> q1; q1 >a> q2; q2 >a> q3; q0 >a> q4; q4 >a> q5; q5 >a> q4"
+  simulieren wort="aaa"
+/>
+
+[In der ToolBox TI ausprobieren](http://toolboxti.hs-osnabrueck.de/machine/finitestatemachine/definition/(q0,q1,q2,q3,q4,q5)(a)((q0,a,q1),(q0,a,q4),(q1,a,q2),(q2,a,q3),(q4,a,q5),(q5,a,q4)),(q0),(q3,q5))
+</Box>
+
+Ein NDEA hat in einem Zustand $q$ beim Lesen von $a$ also eventuell mehrere Möglichkeiten. Man sagt, er **rät** den nächsten Zustand. Wie beim DEA erweitern wir die Übergangsrelation auf ganze Wörter, $\DeltaStar \subseteq (K \times \SigmaStar) \times K$:
+
+$$
+\begin{array}{lcl}
+(q, \epsilon)\, \DeltaStar\, q' & \Longleftrightarrow & q' = q \\
+(q, wa)\, \DeltaStar\, q' & \Longleftrightarrow & \exists q'' \in K : (q, w)\, \DeltaStar\, q'' \text{ und } (q'', a)\, \Delta\, q'
+\end{array}
+$$
+
+Statt $(q, w)\,\DeltaStar\, q'$ schreibt man auch $((q, w), q') \in \DeltaStar$ oder $q' \in \DeltaStar(q, w)$, und kurz $\Delta$ statt $\DeltaStar$, wenn keine Verwechslung droht.
+
+Mit einem „ratenden“ Automaten muss auch der Akzeptanzbegriff angepasst werden.
+
+<Box typ="definition" titel="Akzeptierte Sprache eines NDEA" video="sQ404MvLZVc">
+Die von einem indeterminierten Automaten $A$ **akzeptierte Sprache** ist
+
+$$
+L(A) := \{w \in \SigmaStar \mid \exists s_0 \in I, \exists q \in F : (s_0, w)\, \DeltaStar\, q\}.
+$$
+
+<Einfach>
+Ein NDEA nimmt ein Wort an, wenn es **mindestens einen** Weg durch das Bild gibt, der von einem Start bis zu einem Doppelkreis führt und genau dieses Wort buchstabiert. Dass andere Wege in Sackgassen enden, stört nicht. Es reicht, wenn einmal richtig geraten wird.
+</Einfach>
+</Box>
+
+Ein NDEA akzeptiert $w$ also, wenn es in $G(A)$ **mindestens einen** Weg mit Beschriftung $w$ gibt, der in einem finalen Zustand endet. Daneben darf es beliebig viele erfolglose Wege geben. Beim Konstruieren muss man aber sicherstellen, dass der Automat nach einem Wort $w' \notin L(A)$ auf **keinem** Weg in einem finalen Zustand landet.
+
+<Box typ="bemerkung" titel="Was passiert, wenn der Automat hängen bleibt?">
+Kann ein NDEA ein Wort $w = uv$ nicht vollständig abarbeiten und bleibt nach $u$ in einem Zustand $q$ hängen, so ist $w$ **nicht** akzeptiert, auch wenn $q \in F$ ist. Per Definition ist dann $\Delta(s_0, uv) = \Delta(q, v) = \emptyset$, und wegen $\emptyset \cap F = \emptyset$ liegt das Wort nicht in $L(A)$.
+
+Im Bild sieht man das nicht, dort wirkt Hängenbleiben wie Verweilen im erreichten Zustand. Ist der final, wird das oft fälschlich als Akzeptanz gedeutet. Das ist falsch!
+</Box>
+
+:::tip[Kurz nachgedacht]
+Gib im Simulator oben das Wort $aaaa$ ein und gehe Schritt für Schritt. Der obere Zweig erreicht nach drei Zeichen den Endzustand $q_3$, bleibt dann aber hängen. Wird $aaaa$ trotzdem akzeptiert? Warum?
+:::
+
+Indeterminierte Automaten sind eine Verallgemeinerung der determinierten. Den Zusammenhang stellt die folgende Definition her.
+
+<Box typ="definition" titel="determiniert, vollständig">
+Ein NDEA heißt **determiniert**, wenn er beim Zustandswechsel nie eine Auswahl hat, und **vollständig**, wenn er zu jedem Zustand und jedem Symbol mindestens einen Folgezustand hat:
+
+$$
+A \text{ determiniert} \Longleftrightarrow \forall a \in \Sigma\ \forall q \in K : \abs{\Delta(q, a)} \le 1
+$$
+$$
+A \text{ vollständig} \Longleftrightarrow \forall a \in \Sigma\ \forall q \in K : \abs{\Delta(q, a)} \ge 1
+$$
+
+<Einfach>
+**Determiniert**: An keinem Kreis gehen zwei Pfeile mit demselben Buchstaben ab, es gibt nie eine Wahl. **Vollständig**: An jedem Kreis geht für jeden Buchstaben mindestens ein Pfeil ab, man bleibt nie stecken. Beides zusammen, plus ein einziger Start, ergibt genau einen DEA.
+</Einfach>
+</Box>
+
+<Box typ="bemerkung" titel="DEA als Spezialfall">
+Ein endlicher Automat im Sinne der [DEA-Definition](../dea/) ist also ein vollständiger und determinierter NDEA mit genau einem Startzustand.
+</Box>
+
+## Erreichbare Zustände und Teilautomaten
+
+Ein Automat kann Zustände enthalten, die von keinem Startzustand aus erreichbar sind. Sie tragen nichts zur Sprache bei. Ebenso gibt es Zustände, von denen aus kein Endzustand mehr erreichbar ist. In indeterminierten Automaten kann man solche Zustände weglassen.
+
+<Box typ="definition" titel="erreichbar, co-erreichbar, trim" video="9CgbQKP7D1k">
+Sei $\ndeaAut$ ein NDEA. Ein Zustand $q \in K$ heißt
+
+- **erreichbar**, wenn der Automat von einem Startzustand aus mit irgendeinem Wort nach $q$ kommt: $\exists w \in \SigmaStar, \exists s \in I : (s, w)\,\DeltaStar\, q$,
+- **co-erreichbar**, wenn der Automat von $q$ aus mit irgendeinem Wort einen finalen Zustand erreicht: $\exists w \in \SigmaStar, \exists f \in F : (q, w)\,\DeltaStar\, f$,
+- **trim**, wenn $q$ erreichbar und co-erreichbar ist.
+
+Der Automat $A$ heißt **erreichbar**, **co-erreichbar** bzw. **trim**, wenn alle seine Zustände es sind.
+
+<Einfach>
+**Erreichbar**: Man kommt vom Start aus irgendwie hin. **Co-erreichbar**: Von dort aus kommt man irgendwie noch ins Ziel. **Trim**: beides, der Zustand liegt also auf mindestens einem erfolgreichen Weg. Alle anderen Zustände sind tote Winkel, die man weglassen kann.
+</Einfach>
+</Box>
+
+<Box typ="beispiel" titel="Erreichbarer Automat">
+In diesem Automaten (die Kantenbeschriftungen spielen keine Rolle) sind $q_1, \ldots, q_6$ erreichbar, $q_1, \ldots, q_4, q_7, q_8$ co-erreichbar und $q_1, \ldots, q_4$ trim.
+
+<Automat
+  zustaende="q1@50,50 s; q2@160,50; q3@270,50; q4@380,50 e; q5@50,150; q6@160,150; q7@270,150; q8@380,150; q9@50,240; q10@160,240"
+  kanten="q1 >> q2; q2 >> q3; q3 >> q4; q1 >> q5; q5 >> q6; q7 >> q8; q8 >> q4; q9 >> q10; q10 >> q9"
+/>
+</Box>
+
+<Box typ="definition" titel="Teilautomat">
+Es seien $A = (K_A, \Sigma_A, \Delta_A, I_A, F_A)$ und $A' = (K_{A'}, \Sigma_{A'}, \Delta_{A'}, I_{A'}, F_{A'})$ Automaten.
+
+- $A'$ heißt **Teilautomat** von $A$, wenn $K_{A'} \subseteq K_A$, $\Sigma_{A'} \subseteq \Sigma_A$, $\Delta_{A'} \subseteq \Delta_A$, $I_{A'} \subseteq I_A$ und $F_{A'} \subseteq F_A$.
+- $A'$ heißt der **von $K'$ erzeugte Teilautomat** von $A$, wenn $K' \subseteq K_A$ und
+  $$
+  A' = (K', \Sigma_A, \Delta_A \cap (K' \times \Sigma_A) \times K', I_A \cap K', F_A \cap K').
+  $$
+
+<Einfach>
+Ein Teilautomat ist ein Ausschnitt: Man radiert einige Kreise aus und mit ihnen alle Pfeile, die zu ihnen hin oder von ihnen weg führen. Start- und Endmarkierungen bleiben nur bei den Kreisen, die übrig sind.
+</Einfach>
+</Box>
+
+Im von $K'$ erzeugten Teilautomaten sind also Start- und Endzustände auf $K'$ beschränkt, und es bleiben nur die Übergänge $(q, a)\,\Delta\, q'$, bei denen $q$ und $q'$ in $K'$ liegen.
+
+<Box typ="definition" titel="Aerr, Aco-e, Atrim">
+- $A^{err}$ ist der von den erreichbaren Zuständen von $A$ erzeugte Teilautomat,
+- $A^{co\text{-}e}$ der von den co-erreichbaren Zuständen erzeugte Teilautomat,
+- $A^{trim}$ der von den trimmen Zuständen erzeugte Teilautomat.
+
+<Einfach>
+Drei Arten aufzuräumen: $A^{err}$ wirft alles weg, wo man nie hinkommt. $A^{co\text{-}e}$ wirft alles weg, von wo man nie mehr ins Ziel kommt. $A^{trim}$ macht beides.
+</Einfach>
+</Box>
+
+Unerreichbare Zustände tragen nichts zur Sprache bei, und Wörter, die in einen nicht co-erreichbaren Zustand führen, können nicht akzeptiert werden. Deshalb gilt
+
+$$
+L(A) = L(A^{err}) = L(A^{co\text{-}e}) = L(A^{trim}).
+$$
+
+<Box typ="beispiel" titel="Getrimmter Automat">
+Der Automat aus dem vorigen Beispiel akzeptiert also dieselbe Sprache wie dieser, auf die trimmen Zustände reduzierte Automat:
+
+<Automat zustaende="q1@50,50 s; q2@160,50; q3@270,50; q4@380,50 e" kanten="q1 >> q2; q2 >> q3; q3 >> q4" />
+</Box>
+
+<Box typ="lemma" titel="Ermittlung erreichbarer Zustände">
+Es sei $\deaAut{A}$ ein DEA. Die Menge der erreichbaren Zustände von $A$ kann in Zeit $\bigO(\abs{K}\,\abs{\Sigma})$ bestimmt werden.
+
+<Einfach>
+Um herauszufinden, wo man überhaupt hinkommt, läuft man das Bild einmal systematisch ab, wie bei einer Suche in einem Labyrinth. Jeder Pfeil wird dabei höchstens einmal angeschaut, deshalb geht das schnell.
+</Einfach>
+</Box>
+
+<Beweis>
+Die Menge der erreichbaren Zustände ist die Hülle von $\{s_0\}$ unter der Relation $\{(p, q) \mid \delta(p, a) = q \text{ für ein } a \in \Sigma\}$. Sie lässt sich so bestimmen:
+
+<Box typ="algorithmus" titel="Erreichbare Zustände">
+1. Initialisierung: $R := \{s_0\}$
+2. Wiederhole, solange es $p \in R$ und $a \in \Sigma$ gibt mit $\delta(p, a) \notin R$:
+   $R := R \cup \{\delta(p, a)\}$
+3. $R$ enthält jetzt die vom Startzustand aus erreichbaren Zustände.
+</Box>
+
+Das ist gerade eine Tiefen- oder Breitensuche im Graphen (je nachdem, wie man den Zugriff auf $R$ organisiert). Da jeder der $\abs{K}$ Knoten genau $\abs{\Sigma}$ ausgehende Kanten hat, läuft die Suche in Zeit $\bigO(\abs{K}\,\abs{\Sigma})$.
+</Beweis>
+
+Damit hat man einen Algorithmus, um zu einem Automaten den Teilautomaten $A^{err}$ zu bestimmen: erst die erreichbaren Zustände berechnen, dann $A$ auf diese Zustände reduzieren.
+
+## DEA vs. NDEA: Warum überhaupt Nichtdeterminismus?
+
+Nichtdeterminismus ist kein ganz triviales Konzept, und digitale Computer sind vollkommen determinierte Systeme. Worin liegt also der Vorteil?
+
+Schauen wir noch einmal auf den NDEA vom Anfang dieser Seite. Im Startzustand kann er beim Lesen von $a$ nach $q_1$ oder nach $q_4$ wechseln.
+
+- Wechselt er nach $q_1$, kann er nur das Wort $aaa$ akzeptieren.
+- Wechselt er nach $q_4$, akzeptiert er alle Wörter mit einer geraden Anzahl von $a$.
+
+Die Sprache des Automaten ist also $\{aaa\} \cup \{a^{2n} \mid n \ge 1\}$. Für einen DEA zu dieser Sprache muss man ein wenig tüfteln, der NDEA ist dagegen sehr einfach: Die Sprache ist eine Vereinigung zweier Mengen, und für jede Menge gibt es einen eigenen **Zweig**. Im Startzustand rät der Automat, welchen Zweig er nimmt. Er kann im Einzelfall falsch raten, aber durch richtiges Raten kann er jedes Wort der Sprache akzeptieren. Genau das drückt der Akzeptanzbegriff für NDEA aus.
+
+<Box typ="beispiel" titel="DEA vs. NDEA" video="7WHOMhknUEg">
+Die Sprache $L = \{ab, aba\}^*$ wird von diesem DEA akzeptiert:
+
+<Automat
+  zustaende="q0@50,80 s e; q1@170,80; q2@290,80 e; q3@410,80 e; q4@170,200"
+  kanten="q0 >a> q1; q1 >b> q2; q2 >a> q3; q3 >b> q2 | bend=-0.35; q3 >a> q1 | bend=0.3; q0 >b> q4; q1 >a> q4; q2 >b> q4; q4 >a, b> q4"
+  beschriftung="DEA für {ab, aba}*"
+/>
+
+Der NDEA $A'$ für dieselbe Sprache ist deutlich einfacher:
+
+<Automat
+  zustaende="q0@60,60 s e; q1@230,60; q2@145,170"
+  kanten="q0 >a> q1; q1 >b> q0; q1 >b> q2; q2 >a> q0"
+  simulieren wort="abaab"
+  beschriftung="NDEA für {ab, aba}*"
+/>
+
+[NDEA in der ToolBox TI ausprobieren](http://toolboxti.hs-osnabrueck.de/machine/finitestatemachine/definition/(q0,q1,q2)(a,b)((q0,a,q1),(q1,b,q0),(q1,b,q2),(q2,a,q0)),(q0),(q0))
+</Box>
+
+<Box typ="beispiel" titel="Vorletzter Buchstabe a">
+Die Sprache $L = \{a, b\}^*\{a\}\{a, b\}$ besteht aus allen Wörtern über $\{a, b\}$, deren **vorletzter** Buchstabe ein $a$ ist. Wir bauen einen DEA und einen NDEA.
+
+**DEA:** Die Zustände speichern die beiden zuletzt gelesenen Buchstaben. Sobald ein dritter Buchstabe kommt, kann der älteste vergessen werden. Dafür braucht man vier Zustände:
+
+- $q_0$: die beiden zuletzt gelesenen Zeichen waren $bb$,
+- $q_1$: die beiden zuletzt gelesenen Zeichen waren $ab$,
+- $q_2$: die beiden zuletzt gelesenen Zeichen waren $ba$,
+- $q_3$: die beiden zuletzt gelesenen Zeichen waren $aa$.
+
+$q_1$ und $q_3$ sind final, denn dort war das vorletzte Zeichen ein $a$.
+
+<Automat
+  zustaende="q0@50,130 s; q1@200,50 e; q2@200,210; q3@350,130 e"
+  kanten="q0 >b> q0 | loop=unten; q0 >a> q2; q2 >a> q3; q2 >b> q1; q3 >a> q3; q3 >b> q1; q1 >a> q2; q1 >b> q0"
+  simulieren wort="abab"
+  beschriftung="DEA: vorletzter Buchstabe ist a"
+/>
+
+**NDEA:** Der indeterminierte Automat „rät“, wann das vorletzte Zeichen kommt:
+
+<Automat
+  zustaende="q0@60,70 s; q1@200,70; q2@340,70 e"
+  kanten="q0 >a, b> q0; q0 >a> q1; q1 >a, b> q2"
+  simulieren wort="abab"
+  beschriftung="NDEA: vorletzter Buchstabe ist a"
+/>
+
+An dieser Sprache sieht man später, wie stark sich DEA und NDEA in der Zustandszahl unterscheiden können. Für die Sprache der Wörter, deren $n$-letzter Buchstabe ein $a$ ist, braucht ein DEA $2^n$ Zustände, einen für jede Buchstabenkombination der Länge $n$. Ein NDEA kommt mit $n + 1$ Zuständen aus. Den formalen Nachweis führen wir im Abschnitt zur [Minimierung](../minimierung/#der-worst-case-das-n-letzte-zeichen).
+
+[NDEA in der ToolBox TI ausprobieren](http://toolboxti.hs-osnabrueck.de/machine/finitestatemachine/definition/(q0,q1,q2)(a,b)((q0,a,q0),(q0,b,q0),(q0,a,q1),(q1,a,q2),(q1,b,q2)),(q0),(q2))
+</Box>
+
+<Wozu titel="Wozu brauche ich das? Raten als Entwurfswerkzeug">
+Nichtdeterminismus ist ein **Denkwerkzeug**: Man darf beim Entwurf „raten“ und muss sich nur um den Fall kümmern, in dem richtig geraten wurde. Das macht Automaten kürzer und Beweise einfacher. Im nächsten Abschnitt sehen wir, dass man das Raten immer wieder wegrechnen kann. Das Konzept taucht später wieder auf, bei Kellerautomaten und Turingmaschinen und ganz zentral in der Komplexitätstheorie: Die Klasse $\NP$ ist genau über nichtdeterministisches Raten definiert.
+</Wozu>

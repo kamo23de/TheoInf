@@ -1,0 +1,103 @@
+---
+title: Einführendes Beispiel – ein Getränkeautomat
+description: Ein Getränkeautomat als Zustandsdiagramm und als Tabelle, und was ein Automat mit einer Sprache zu tun hat.
+sidebar:
+  label: Ein Getränkeautomat
+  order: 1
+---
+
+import Box from '../../../../components/Box.astro';
+import Wozu from '../../../../components/Wozu.astro';
+import Automat from '../../../../components/Automat.astro';
+import YouTube from '../../../../components/YouTube.astro';
+
+Während man mit Grammatiken Sprachen **erzeugt**, kann man mit Automaten für ein Eingabewort **prüfen**, ob es zu einer bestimmten Sprache gehört. In der Informatik gibt es ganz unterschiedliche Automatenmodelle. Sie unterscheiden sich vor allem in den Möglichkeiten zur Ein- und Ausgabe und in der Größe des Speichers, der ihnen zur Verfügung steht.
+
+In diesem Kapitel geht es um das einfachste Modell, den **endlichen Automaten**, zuerst deterministisch, dann indeterminiert. Wir werden sehen, dass der endliche Automat das Gegenstück zur rechtslinearen Grammatik ist: Zu jeder rechtslinearen Grammatik $G$ gibt es einen endlichen Automaten $A$ mit $L(G) = L(A)$ und umgekehrt (siehe [Rationale Sprachen und ℒ₃](../rationale-sprachen/)). Diesen Zusammenhang zwischen Grammatik und Automat sehen wir in den folgenden Kapiteln auch für die anderen Stufen der Chomsky-Hierarchie.
+
+## Ein Getränkeautomat
+
+Ein einfacher Getränkeautomat bietet drei Getränke an (Wasser, Apfelsaft, Orangensaft), die alle 1,50 € kosten. Er nimmt Münzen zu 50 ct und 1 € an, gibt aber kein Wechselgeld zurück.
+
+So ein Szenario lässt sich sehr schön als endlicher Automat modellieren. Der Automat nimmt eine Folge von Eingaben entgegen. Sobald insgesamt mindestens 1,50 € eingeworfen wurden, bietet er die Getränkeauswahl an, nimmt die Wahl entgegen und gibt das Getränk aus. Das Zustandsdiagramm zeigt, wie er die Eingaben verarbeitet.
+
+<YouTube id="ACwROThs8Vo" title="Einführendes Beispiel Getränkeautomat" />
+
+<Automat
+  zustaende="start|start@200,40 s r=26; q50|q_50@100,140; q100|q_100@300,140; q150|q_150@200,240; qW|q_W@90,350; qA|q_A@200,350; qO|q_O@310,350; qE|q_E@200,460 e"
+  kanten="start >50> q50; start >100> q100; q50 >50> q100; q50 >100> q150; q100 >50, 100> q150; q150 >P_1> qW; q150 >P_2> qA; q150 >P_3> qO; qW >b> qE; qA >b> qE; qO >b> qE"
+  beschriftung="Zustandsdiagramm des Getränkeautomaten"
+/>
+
+Die **Zustände** sind als Kreise dargestellt. Ein **Übergang** von einem Zustand in einen anderen beschreibt eine Aktion des Benutzers, die Aktion steht an der Kante. Zu Anfang ist der Automat im Zustand *start*. Bei Eingabe von 50 ct geht er in den Zustand $q_{50}$. Mit diesem Zustand **merkt** er sich, dass 50 ct eingeworfen wurden. Mit weiteren Münzen geht er in $q_{100}$ oder $q_{150}$ über.
+
+Die Beschriftung 50 an der Kante von $q_{50}$ nach $q_{100}$ bedeutet also: Es wird eine 50-ct-Münze eingeworfen, danach sind insgesamt 100 ct im Automaten. Ist $q_{150}$ erreicht, wurde genug Geld eingeworfen, und der Benutzer wählt mit $P_1$, $P_2$ oder $P_3$ ein Getränk und bestätigt mit $b$.
+
+Die Zustandsübergänge im Diagramm sind das **Programm** des Automaten. Dieses Programm heißt auch **Übergangsfunktion** und lässt sich genauso gut als Tabelle schreiben: In welchem Zustand führt welche Eingabe in welchen Folgezustand?
+
+| Zustand | 50 | 100 | $P_1$ | $P_2$ | $P_3$ | $b$ |
+|---|---|---|---|---|---|---|
+| start | $q_{50}$ | $q_{100}$ | | | | |
+| $q_{50}$ | $q_{100}$ | $q_{150}$ | | | | |
+| $q_{100}$ | $q_{150}$ | $q_{150}$ | | | | |
+| $q_{150}$ | | | $q_W$ | $q_A$ | $q_O$ | |
+| $q_W$ | | | | | | $q_E$ |
+| $q_A$ | | | | | | $q_E$ |
+| $q_O$ | | | | | | $q_E$ |
+
+## Automaten erkennen Sprachen
+
+Ganz allgemein werden Automaten zur **Erkennung von Sprachen** eingesetzt. Die „Sprache“ des Getränkeautomaten sind die Eingaben des Benutzers: Münzen einwerfen, auswählen, bestätigen. Der Automat reagiert auf jede Eingabe mit einem Zustandswechsel.
+
+Unter den Zuständen gibt es **finale Zustände** (auch Endzustände), im Diagramm als Doppelkreis gezeichnet. Ein Endzustand zeigt an, dass die Eingabe gültig war. Beim Getränkeautomaten ist das $q_E$. Eine Eingabefolge, die dorthin führt, ist $(50, 100, P_1, b)$: erst genug Münzen, dann eine Auswahl, dann die Bestätigung.
+
+Man kann sich einen Automaten abstrakt so vorstellen: Die Eingabe steht auf einem **Eingabeband** und wird genau einmal von links nach rechts gelesen. Abhängig vom aktuellen Zustand und vom gelesenen Zeichen wechselt der Automat in den Folgezustand.
+
+<figure class="ti-figure">
+  <svg viewBox="0 0 520 250" width="520" role="img" aria-label="Abstraktes Modell eines deterministischen endlichen Automaten">
+    <text x="20" y="26" font-size="15" fill="currentColor">Eingabe</text>
+    {['a','a','b','b','a','a','b','b','b','a','a'].map((c, i) => (
+      <g>
+        <rect x={90 + i * 34} y="8" width="34" height="30" fill={i === 4 ? 'var(--sl-color-accent-low)' : 'none'} stroke={i === 4 ? 'var(--sl-color-accent)' : 'currentColor'} stroke-width={i === 4 ? 3 : 1.3} />
+        <text x={107 + i * 34} y="29" text-anchor="middle" font-size="16" font-style="italic" fill="currentColor">{c}</text>
+      </g>
+    ))}
+    <path d="M 243 40 L 243 98" stroke="currentColor" stroke-width="1.6" marker-end="url(#abstr-pfeil)" />
+    <text x="252" y="76" font-size="13" fill="currentColor">Lesekopf</text>
+    <rect x="150" y="100" width="190" height="60" rx="8" fill="none" stroke="currentColor" stroke-width="1.5" />
+    <text x="245" y="124" text-anchor="middle" font-size="14" fill="currentColor">Übergangsfunktion</text>
+    <text x="245" y="146" text-anchor="middle" font-size="15" font-style="italic" fill="currentColor">δ(q<tspan font-size="10" dy="3">l</tspan><tspan dy="-3">, a)</tspan></text>
+    <path d="M 342 130 L 384 130" stroke="currentColor" stroke-width="1.6" marker-start="url(#abstr-pfeil)" marker-end="url(#abstr-pfeil)" />
+    <rect x="386" y="70" width="124" height="170" rx="8" fill="none" stroke="currentColor" stroke-width="1.5" />
+    <text x="448" y="62" text-anchor="middle" font-size="13" fill="currentColor">Zustandsspeicher</text>
+    <text x="448" y="92" text-anchor="middle" font-size="12" fill="currentColor">final</text>
+    <text x="448" y="114" text-anchor="middle" font-size="14" font-style="italic" fill="currentColor">q₁, …, q<tspan font-size="10" dy="3">k</tspan></text>
+    <rect x="420" y="124" width="56" height="24" rx="5" fill="var(--sl-color-accent-low)" stroke="var(--sl-color-accent)" stroke-width="2" />
+    <text x="448" y="141" text-anchor="middle" font-size="14" font-style="italic" fill="currentColor">q<tspan font-size="10" dy="3">l</tspan></text>
+    <line x1="392" y1="158" x2="504" y2="158" stroke="currentColor" stroke-dasharray="4 3" />
+    <text x="448" y="180" text-anchor="middle" font-size="12" fill="currentColor">nicht final</text>
+    <text x="448" y="204" text-anchor="middle" font-size="14" font-style="italic" fill="currentColor">q<tspan font-size="10" dy="3">k+1</tspan><tspan dy="-3">, …, q</tspan><tspan font-size="10" dy="3">n</tspan></text>
+    <defs>
+      <marker id="abstr-pfeil" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="currentColor" /></marker>
+    </defs>
+  </svg>
+  <figcaption>Abstraktes Modell eines deterministischen endlichen Automaten: Der aktuelle Zustand ist hier q<sub>l</sub>, gelesen wird gerade das fünfte Zeichen.</figcaption>
+</figure>
+
+**Akzeptiert** ein Automat ein Eingabewort $w$, so gehört $w$ zu der vom Automaten akzeptierten Sprache. Endet die Verarbeitung nicht in einem finalen Zustand, ist die Eingabe ungültig. Der Getränkeautomat akzeptiert genau diese 15 Eingaben:
+
+$(50, 100, P_i, b)$, $(50, 50, 50, P_i, b)$, $(100, 50, P_i, b)$, $(100, 100, P_i, b)$, $(50, 50, 100, P_i, b)$ jeweils für $i = 1, 2, 3$.
+
+„Endlich“ heißt: Der Automat hat **endlich viele Zustände**. Die akzeptierte Sprache muss deshalb nicht endlich sein. Wir werden gleich sehen, dass endliche Automaten auch unendlich viele Wörter akzeptieren können.
+
+<Wozu titel="Wozu brauche ich das?">
+Zustandsautomaten stecken in Fahrstühlen, Ampeln, Kaffeemaschinen, Netzwerkprotokollen (TCP), Spielfiguren in Computerspielen und in jedem Compiler: Der **Scanner** (Lexer), der Quelltext in Schlüsselwörter, Zahlen und Bezeichner zerlegt, ist ein endlicher Automat. Wer Automaten entwerfen kann, kann solche Abläufe sauber und überprüfbar modellieren, statt sie mit verschachtelten if-Abfragen nachzubauen.
+</Wozu>
+
+Die Menge aller Sprachen, die von endlichen Automaten akzeptiert werden, ist die Klasse der **rationalen** oder **regulären Sprachen**. Typische Fragen in diesem Kapitel sind:
+
+- Gegeben ein Wort $w$: Wird es von einem Automaten $A$ akzeptiert?
+- Gegeben eine Grammatik $G$: Gesucht ist ein Automat $A$, der $L(G)$ akzeptiert.
+- Gegeben eine Sprache $L$: Gesucht ist ein Automat $A$, der $L$ akzeptiert.
+
+Manchmal erfordert das ein wenig Tüftelei, manchmal springt einem die Lösung förmlich ins Auge. Lass dich von der formalen Schreibweise nicht abschrecken: Mit den Zustandsdiagrammen werden Automaten sehr anschaulich.

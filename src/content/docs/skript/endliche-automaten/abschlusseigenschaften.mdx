@@ -1,0 +1,326 @@
+---
+title: Abschlusseigenschaften
+description: ℒ₃ ist abgeschlossen unter Komplement, Vereinigung, Durchschnitt, Konkatenation, Kleene-Stern, Differenz, Homomorphismus und inversem Homomorphismus. Mit Produktautomat.
+sidebar:
+  order: 7
+---
+
+import Box from '../../../../components/Box.astro';
+import Beweis from '../../../../components/Beweis.astro';
+import Wozu from '../../../../components/Wozu.astro';
+import Einfach from '../../../../components/Einfach.astro';
+import Automat from '../../../../components/Automat.astro';
+
+<Box typ="definition" titel="Abgeschlossenheit">
+Eine Sprachklasse $\K$ heißt **abgeschlossen** gegenüber (oder unter) einer Operation auf Sprachen, wenn die Anwendung der Operation auf Sprachen aus $\K$ wieder eine Sprache aus $\K$ ergibt.
+
+<Einfach>
+Abgeschlossen heißt: Man kann mit dieser Operation die Klasse nicht verlassen. So wie die Summe zweier ganzer Zahlen wieder eine ganze Zahl ist, ist zum Beispiel die Vereinigung zweier regulärer Sprachen wieder regulär.
+</Einfach>
+</Box>
+
+## Abschluss unter Mengenoperationen
+
+<Box typ="satz" titel="Abgeschlossenheit von ℒ₃" video="CiXvSh9Cthg">
+$\L_3$ ist abgeschlossen gegen Negation, Vereinigung, Durchschnitt, Konkatenation und Kleene-Stern, d. h. für $L_1, L_2, L \in \L_3$ gilt:
+
+1. **Negation:** $\overline{L} = \SigmaStar - L \in \L_3$
+2. **Vereinigung:** $L_1 \cup L_2 = \{w \mid w \in L_1 \text{ oder } w \in L_2\} \in \L_3$
+3. **Durchschnitt:** $L_1 \cap L_2 = \{w \mid w \in L_1 \text{ und } w \in L_2\} \in \L_3$
+4. **Konkatenation:** $L_1 \circ L_2 = \{w_1 w_2 \mid w_1 \in L_1, w_2 \in L_2\} \in \L_3$
+5. **Kleene-Stern:** $L^* = \bigcup_{n \ge 0} L^n \in \L_3$
+
+<Einfach>
+Mit regulären Sprachen kann man rechnen, ohne aus der Klasse herauszufallen: Gegenteil bilden, zusammenwerfen, Gemeinsamkeiten nehmen, hintereinanderhängen, beliebig oft wiederholen. Für jede dieser Operationen gibt es ein Bastelrezept, das aus den alten Automaten einen neuen baut.
+</Einfach>
+</Box>
+
+Die Beweise folgen fast alle demselben Schema. Um zu zeigen, dass eine Sprachklasse $\K$ unter einer Operation $\otimes$ abgeschlossen ist:
+
+1. Seien $L_1, L_2 \in \K$. Dann gibt es Automaten $A_1, A_2$ mit $L_1 = L(A_1)$ und $L_2 = L(A_2)$.
+2. Konstruiere einen Automaten $A$ mit $L(A) = L_1 \otimes L_2$.
+
+Statt mit Automaten kann man auch mit Grammatiken argumentieren. Aber Vorsicht: Die neu konstruierte Grammatik darf dann nur rechtslineare Regeln enthalten.
+
+<Beweis>
+Wir verwenden Automaten $A_i = (K_i, \Sigma_i, \Delta_i, I_i, F_i)$ für $i = 1, 2$ mit $L_i = L(A_i)$ und $K_1 \cap K_2 = \emptyset$. Es sei $\Sigma = \Sigma_1 \cup \Sigma_2$.
+
+**Zu 1 (Negation).** ▶ [Video](https://www.youtube.com/watch?v=3osGV1asbH8) Es sei $L = L(A)$ mit $\deaAut{A}$. Dann ist $\overline{L} = L(A')$ mit $A' = (K, \Sigma, \delta, s_0, K - F)$. Finale und nicht-finale Zustände werden also vertauscht. Ein Wort $w$ liegt genau dann in $L(A')$, wenn $\delta^*(s_0, w) \in K - F$, also wenn $w \notin L(A)$.
+
+Wichtig ist dabei, dass der DEA $A$ **vollständig** ist (was nach der DEA-Definition immer gilt). Sonst könnte es Wörter geben, die weder $A$ noch $A'$ akzeptiert, weil der Automat stecken bleibt.
+
+**Zu 2 (Vereinigung).** ▶ [Video](https://www.youtube.com/watch?v=itReTe6isao) Der Automat
+
+$$
+A_{L_1 \cup L_2} = (K_1 \cup K_2, \Sigma_1 \cup \Sigma_2, \Delta_1 \cup \Delta_2, I_1 \cup I_2, F_1 \cup F_2)
+$$
+
+akzeptiert $L_1 \cup L_2$. Man legt beide Automaten einfach nebeneinander und erhält einen gemeinsamen (indeterminierten) Automaten. Wer nur einen Startzustand möchte, führt einen neuen Startzustand $s_n$ ein und verbindet ihn per $\epsilon$-Kante mit den alten Startzuständen. Nötig ist dieser letzte Schritt nicht.
+
+<Automat
+  zustaende="W1|L(A_1)@240,70 wolke=135,50; S1|s_1@140,80; F1|f_1@340,80 e; W2|L(A_2)@240,210 wolke=135,50; S2|s_2@140,220; F2|f_2@340,220 e; Sn|s_n@20,150 s neu"
+  kanten="S1 >…> F1 | strich; S2 >…> F2 | strich; Sn >eps> S1 | neu; Sn >eps> S2 | neu"
+  beschriftung="Vereinigung zweier rationaler Sprachen: beide Automaten nebeneinander, optional mit neuem Startzustand sₙ"
+/>
+
+Zur Korrektheit (mit neuem Startzustand $s_n$): Für $w \in \SigmaStar$ erreicht der Automat von $s_n$ aus genau dann einen Zustand aus $F_1 \cup F_2$, wenn er einen aus $F_1$ oder einen aus $F_2$ erreicht, denn die beiden Teile sind disjunkt. $A_{L_1 \cup L_2}$ akzeptiert $w$ also genau dann, wenn $A_1$ oder $A_2$ es akzeptiert.
+
+*Über Grammatiken:* Seien $G_1 = (V_1, \Sigma_1, R_1, S_1)$ und $G_2 = (V_2, \Sigma_2, R_2, S_2)$ rechtslinear. Naheliegend wäre $G$ mit $V := V_1 \cup V_2 \cup \{S\}$ und $R := R_1 \cup R_2 \cup \{S \to S_1 \mid S_2\}$. Die Regel $S \to S_1 \mid S_2$ ist aber nicht rechtslinear! Deshalb nehmen wir statt $S \to S_1$ für jede Regel $S_1 \to wA \in R_1$ die Regel $S \to wA$ auf, ebenso für $S_2$:
+
+$$
+R = R_1 \cup R_2 \cup \{S \to wA \mid S_1 \to wA \in R_1\} \cup \{S \to vB \mid S_2 \to vB \in R_2\}.
+$$
+
+(Entsprechend für Regeln $S_1 \to w$ bzw. $S_2 \to v$ ohne Variable.) Damit sind genau die Ableitungen möglich, die in $G_1$ oder in $G_2$ möglich sind, und $L(G) = L(G_1) \cup L(G_2)$.
+
+**Zu 4 (Konkatenation).** ▶ [Video](https://www.youtube.com/watch?v=LlNPXnfxfGM) Der Automat mit $\epsilon$-Kanten
+
+$$
+A_{L_1 \circ L_2} = (K_1 \cup K_2, \Sigma_1 \cup \Sigma_2, \Delta_1 \cup \Delta_2 \cup (F_1 \times \{\epsilon\}) \times I_2, I_1, F_2)
+$$
+
+akzeptiert $L_1 \circ L_2$. Er startet in $I_1$, liest ein Wort aus $L_1$ und landet in $F_1$. Die Zustände aus $F_1$ sind hier **nicht mehr final**. Per $\epsilon$-Kante wechselt er nach $I_2$ und liest von dort ein Wort aus $L_2$.
+
+<Automat
+  zustaende="W1|A_1@160,80 wolke=125,50; I1|i_1@80,90 s; F1|f_1@240,90; W2|A_2@440,80 wolke=125,50; I2|i_2@360,90; F2|f_2@520,90 e"
+  kanten="I1 >…> F1 | strich; F1 >eps> I2 | neu; I2 >…> F2 | strich"
+  beschriftung="Automat für die Konkatenation zweier rationaler Sprachen"
+/>
+
+**Zu 5 (Kleene-Stern).** ▶ [Video](https://www.youtube.com/watch?v=iG6yhKcDxzo) Der Automat mit $\epsilon$-Kanten
+
+$$
+A_{L_1^*} = (K_1 \cup \{\epsilon_{neu}\}, \Sigma_1, \Delta_1 \cup (F_1 \times \{\epsilon\}) \times I_1, I_1 \cup \{\epsilon_{neu}\}, F_1 \cup \{\epsilon_{neu}\})
+$$
+
+akzeptiert $L_1^*$. Er hat eine Rückkopplung von den finalen Zuständen zu den Startzuständen. Der neue Zustand $\epsilon_{neu}$ ist zugleich Start- und Endzustand, denn $\epsilon \in L_1^*$.
+
+<Automat
+  zustaende="W|A_1@210,90 wolke=135,50; I1|i_1@120,100 s; F1|f_1@300,100 e; En|ε_{neu}@60,210 s e neu"
+  kanten="I1 >…> F1 | strich; F1 >eps> I1 | neu bend=0.45"
+  beschriftung="Automat für den Kleene-Stern einer rationalen Sprache"
+/>
+
+**Zu 3 (Durchschnitt).** ▶ [Video](https://www.youtube.com/watch?v=GNpKqKu2ATQ) Nach den De Morganschen Regeln ist $L_1 \cap L_2 = \overline{\overline{L_1} \cup \overline{L_2}}$, und den Abschluss unter Vereinigung und Negation haben wir bereits gezeigt.
+</Beweis>
+
+Der Abschluss unter Durchschnitt lässt sich auch **konstruktiv** zeigen: Man kann direkt einen Automaten für $L_1 \cap L_2$ bauen.
+
+<Box typ="bemerkung" titel="Produktautomat" video="QNxfqosiOvE">
+Es seien $A_i = (K_i, \Sigma_i, \delta_i, s_i, F_i)$ für $i = 1, 2$ DEA mit $L_i = L(A_i)$, $K_1 \cap K_2 = \emptyset$ und $\Sigma = \Sigma_1 \cup \Sigma_2$. (Die Überlegungen gelten auch für NDEA, der Beweis wird dann nur unhandlicher.)
+
+Die Idee: Beide Automaten arbeiten **parallel**. Ein Wort liegt in $L_1 \cap L_2$, wenn es in beiden Sprachen liegt, also von beiden Automaten akzeptiert wird. Diese Parallelschaltung heißt **Produktautomat**. Beide Automaten rechnen gleichzeitig und synchron auf $w$. Lehnt einer ab, lehnt auch der Produktautomat ab.
+
+Formal über das kartesische Produkt:
+
+$$
+A_{L_1 \cap L_2} = A_1 \times A_2 := (K_1 \times K_2, \Sigma, \delta, (s_1, s_2), F_1 \times F_2)
+$$
+
+mit $\delta((p_1, p_2), a) = (\delta_1(p_1, a), \delta_2(p_2, a))$. Der Produktautomat ist wieder deterministisch, und es gilt $L(A_{L_1 \cap L_2}) = L(A_1) \cap L(A_2)$.
+</Box>
+
+<Beweis>
+1. Zuerst erweitern wir $\delta$ auf Wörter. Analog zur Definition von $\delta^*$ gilt
+   $$
+   \delta^*((s_1, s_2), w) = (\delta_1^*(s_1, w), \delta_2^*(s_2, w)).
+   $$
+   Induktion über $\abs{w}$:
+   - *Induktionsanfang:* $\delta^*((s_1, s_2), \epsilon) = (s_1, s_2) = (\delta_1^*(s_1, \epsilon), \delta_2^*(s_2, \epsilon))$.
+   - *Induktionsschritt:*
+   $$
+   \begin{array}{rcll}
+   \delta^*((s_1, s_2), wa) & = & \delta(\delta^*((s_1, s_2), w), a) & \text{Def. } \delta^* \\
+   & = & \delta((\delta_1^*(s_1, w), \delta_2^*(s_2, w)), a) & \text{I.V.} \\
+   & = & (\delta_1(\delta_1^*(s_1, w), a), \delta_2(\delta_2^*(s_2, w), a)) & \text{Def. } \delta \\
+   & = & (\delta_1^*(s_1, wa), \delta_2^*(s_2, wa)) & \text{Def. } \delta_1^*, \delta_2^*
+   \end{array}
+   $$
+2. $A_{L_1 \cap L_2}$ akzeptiert $w$ genau dann, wenn $A_1$ und $A_2$ das Wort akzeptieren.
+   - „⇒“: Akzeptiert $A$ das Wort $w$, ist $\delta^*((s_1, s_2), w) = (f_1, f_2) \in F_1 \times F_2$. Nach 1. ist dann $\delta_1^*(s_1, w) = f_1$ und $\delta_2^*(s_2, w) = f_2$, beide akzeptieren.
+   - „⇐“: Akzeptieren $A_1$ und $A_2$, gibt es $f_1 \in F_1$, $f_2 \in F_2$ mit $\delta_1^*(s_1, w) = f_1$ und $\delta_2^*(s_2, w) = f_2$. Nach 1. ist $\delta^*((s_1, s_2), w) = (f_1, f_2)$, also akzeptiert auch $A$.
+</Beweis>
+
+<Box typ="beispiel" titel="Ein kleiner Produktautomat">
+$A_1$ akzeptiert die Wörter über $\{a, b\}$ mit gerader Anzahl von $a$, $A_2$ die Wörter, die auf $b$ enden. Der Produktautomat hat die Zustände $(p, q)$ mit $p \in \{g, u\}$ (gerade, ungerade) und $q \in \{n, j\}$ (endet nicht/ja auf $b$). Final ist nur $(g, j)$:
+
+<Automat
+  zustaende="gn|(g,n)@60,70 s; gj|(g,j)@260,70 e; un|(u,n)@60,220; uj|(u,j)@260,220"
+  kanten="gn >a> un; gn >b> gj; gj >b> gj | loop=rechts; gj >a> un; un >a> gn; un >b> uj; uj >b> uj | loop=rechts; uj >a> gn"
+  simulieren wort="abab"
+  beschriftung="Produktautomat für „gerade viele a“ ∩ „endet auf b“"
+/>
+</Box>
+
+<Box typ="bemerkung" titel="Anwendung des Produktautomaten">
+In interaktiven Anwendungen müssen Eingaben auf Gültigkeit geprüft werden (**Validierung**), zum Beispiel ein Datum. Die Prüfung lässt sich in Einzeltests zerlegen:
+
+- Enthält die Eingabe nur Ziffern und Punkte?
+- Enthält sie genau zwei Punkte?
+- Stammt der Anfang aus $\{1, \ldots, 31\}$?
+- Folgt nach dem ersten Punkt ein Wort aus $\{1, \ldots, 12\}$?
+
+Jeder Einzeltest akzeptiert eine Sprache, und ihr Durchschnitt ist der Gesamttest. Alle Einzeltests lassen sich mit Automaten oder rechtslinearen Grammatiken beschreiben, und weil Durchschnitt und Vereinigung rationaler Sprachen wieder rational sind, gibt es auch für den Gesamttest einen Automaten. Soll ein weiteres Format wie $20/10/2013$ erlaubt sein, baut man dafür einen eigenen Gesamttest und vereinigt beide.
+</Box>
+
+<Box typ="lemma" titel="Differenz rationaler Sprachen">
+Sind $L_1$ und $L_2$ rationale Sprachen über $\Sigma$, so ist auch $L_1 - L_2 = \{w \in \SigmaStar \mid w \in L_1, w \notin L_2\}$ rational.
+
+<Einfach>
+„In $L_1$, aber nicht in $L_2$“ ist dasselbe wie „in $L_1$ und im Gegenteil von $L_2$“. Beides können Automaten, also auch die Kombination.
+</Einfach>
+</Box>
+
+<Beweis>
+Es ist $L_1 - L_2 = L_1 \cap \overline{L_2}$, und $\L_3$ ist abgeschlossen unter Durchschnitt und Komplement. Einen Automaten erhält man direkt: Komplementautomat von $A_2$ (finale und nicht-finale Zustände tauschen) und dann den Produktautomaten mit $A_1$.
+</Beweis>
+
+## Abschluss unter Homomorphismen
+
+Jetzt geht es darum, einzelne Zeichen eines Wortes durch Zeichenfolgen zu ersetzen. Man könnte zum Beispiel in einem Wort über $\{0, 1\}$ jede $0$ durch $ab$ und jede $1$ durch $\epsilon$ ersetzen. Aus $001100$ wird dann $abababab$. Formal geht das mit Abbildungen zwischen Alphabeten, die in der Mathematik **Homomorphismus** heißen: Abbildungen, die eine Struktur erhalten.
+
+<Box typ="definition" titel="Homomorphismus" video="xy_A0DLZ9W4">
+Es seien $\Sigma, \Gamma$ Alphabete.
+
+- Eine Abbildung $h : \Sigma \to \Gamma^*$ heißt **Homomorphismus**.
+- $h$ wird zu $h : \SigmaStar \to \Gamma^*$ erweitert durch $h(a_1 \ldots a_n) = h(a_1)\,h(a_2) \cdots h(a_n)$.
+- Ist $L$ eine Sprache über $\Sigma$, dann ist $h(L) = \{h(w) \mid w \in L\}$ das **homomorphe Bild** von $L$.
+
+<Einfach>
+Ein Homomorphismus ist eine Ersetzungstabelle: Für jeden Buchstaben steht da, durch welches Wort er ersetzt wird. Ein ganzes Wort übersetzt man Buchstabe für Buchstabe und klebt die Ergebnisse aneinander. Der Morsecode funktioniert genau so.
+</Einfach>
+</Box>
+
+<Box typ="beispiel" titel="Homomorphismus als Codierung">
+Es sei $\Sigma = \{a, b, c, d\}$, $\Gamma = \{0, 1\}$ und $h(a) = 00$, $h(b) = 01$, $h(c) = 10$, $h(d) = 11$. Das homomorphe Bild von $L = \{abba, baba, dada\}$ ist
+
+$$
+h(L) = \{00010100, 01000100, 11001100\}.
+$$
+</Box>
+
+Hier ist $h$ eine **Codierung** des Alphabets $\Sigma$: Jedes Zeichen wird auf eine Zeichenfolge über $\Gamma$ abgebildet, und ein Wort wird zeichenweise codiert. Bekannte Beispiele sind der **Morse-Code** und die **Huffman-Codierung**.
+
+<Box typ="bemerkung" titel="Homomorphes Bild einer Sprache">
+Bildet man alle Wörter einer Sprache $L$ über $\Sigma$ mit $h$ ab, entsteht das homomorphe Bild $h(L)$, eine Menge von Wörtern über $\Gamma$.
+
+<figure class="ti-figure">
+  <svg viewBox="0 0 520 190" width="520" role="img" aria-label="Homomorphes Bild: L in Sigma-Stern wird durch h auf h(L) in Gamma-Stern abgebildet">
+    <ellipse cx="110" cy="95" rx="100" ry="85" fill="var(--sl-color-gray-6)" stroke="currentColor" stroke-width="1.3" />
+    <ellipse cx="410" cy="95" rx="100" ry="85" fill="var(--sl-color-gray-6)" stroke="currentColor" stroke-width="1.3" />
+    <text x="40" y="40" font-size="16" font-style="italic" fill="currentColor">Σ*</text>
+    <text x="465" y="40" font-size="16" font-style="italic" fill="currentColor">Γ*</text>
+    <ellipse cx="120" cy="105" rx="45" ry="32" fill="var(--sl-color-bg)" stroke="var(--ti-neu)" stroke-width="2" />
+    <ellipse cx="400" cy="105" rx="45" ry="32" fill="var(--sl-color-bg)" stroke="var(--ti-neu)" stroke-width="2" />
+    <text x="120" y="111" text-anchor="middle" font-size="16" font-style="italic" fill="currentColor">L</text>
+    <text x="400" y="111" text-anchor="middle" font-size="16" font-style="italic" fill="currentColor">h(L)</text>
+    <path d="M 120 73 L 400 73 M 120 137 L 400 137" stroke="currentColor" stroke-dasharray="5 4" stroke-width="1" />
+    <text x="260" y="100" text-anchor="middle" font-size="16" font-style="italic" fill="currentColor">h : Σ* → Γ*</text>
+  </svg>
+</figure>
+</Box>
+
+Das homomorphe Bild einer rationalen Sprache ist wieder rational:
+
+<Box typ="satz" titel="Abschluss unter Homomorphismus" video="k-EPG6Rs--0">
+Es sei $h : \SigmaStar \to \Gamma^*$ ein Homomorphismus. Für jede rationale Sprache $L \subseteq \SigmaStar$ ist $h(L) \subseteq \Gamma^*$ ebenfalls rational. $\L_3$ ist also abgeschlossen unter Homomorphismus.
+
+<Einfach>
+Übersetzt man alle Wörter einer regulären Sprache mit einer Ersetzungstabelle, kommt wieder eine reguläre Sprache heraus. Man nimmt einfach den alten Automaten und schreibt an jeden Pfeil statt $a$ das Ersatzwort $h(a)$.
+</Einfach>
+</Box>
+
+<Beweis>
+Es sei $L \in \RAT$ und $\deaAut{A}$ ein DEA mit $L = L(A)$. Wir definieren einen Automaten mit Wortkanten $A' = (K', \Sigma', \Delta', I', F')$ durch $K' := K$, $\Sigma' := \Gamma$, $I' := \{s_0\}$, $F' := F$, und für jeden Übergang $\delta(q_1, a) = q_2$ in $A$ einen Übergang $(q_1, h(a))\,\Delta'\, q_2$ in $A'$. Dann ist $L(A') = h(L)$:
+
+1. $h(L) \subseteq L(A')$: Sei $w = a_1 \ldots a_n \in L$. Dann gibt es Zustände mit $\delta(s_0, a_1) = q_1, \ldots, \delta(q_{n-1}, a_n) = q_n \in F$. In $A'$ gilt entsprechend
+   $$
+   \Delta'(s_0, h(a_1) \ldots h(a_n)) \ni \Delta'(q_1, h(a_2) \ldots h(a_n)) \ni \cdots \ni q_n \in F',
+   $$
+   also $h(w) \in L(A')$.
+2. $L(A') \subseteq h(L)$: Die Graphen $G_A$ und $G_{A'}$ sind strukturgleich: dieselben Knoten, dieselben Kanten, nur andere Beschriftungen. Jede Kante in $G_{A'}$ trägt ein Wort $h(a)$. Ist $w \in L(A')$, gibt es einen akzeptierenden Weg der Länge $n$ mit $w = v_1 \ldots v_n$, und nach Konstruktion gibt es $a_1, \ldots, a_n$ mit $h(a_i) = v_i$. Also $w = h(a_1 \ldots a_n)$, und wegen der Strukturgleichheit ist $a_1 \ldots a_n \in L$, also $w \in h(L)$.
+</Beweis>
+
+Homomorphismen kann man auch rückwärts anwenden, als **inverser Homomorphismus**. Für $h : \SigmaStar \to \Gamma^*$ und $L \subseteq \Gamma^*$ ist
+
+$$
+h^{-1}(L) = \{w \in \SigmaStar \mid h(w) \in L\} \subseteq \SigmaStar,
+$$
+
+also alle Wörter über $\Sigma$, deren Übersetzung in $L$ landet.
+
+<figure class="ti-figure">
+  <svg viewBox="0 0 520 190" width="520" role="img" aria-label="Inverser Homomorphismus: h hoch minus 1 von L in Sigma-Stern">
+    <ellipse cx="110" cy="95" rx="100" ry="85" fill="var(--sl-color-gray-6)" stroke="currentColor" stroke-width="1.3" />
+    <ellipse cx="410" cy="95" rx="100" ry="85" fill="var(--sl-color-gray-6)" stroke="currentColor" stroke-width="1.3" />
+    <text x="40" y="40" font-size="16" font-style="italic" fill="currentColor">Σ*</text>
+    <text x="465" y="40" font-size="16" font-style="italic" fill="currentColor">Γ*</text>
+    <ellipse cx="120" cy="105" rx="50" ry="32" fill="var(--sl-color-bg)" stroke="var(--ti-neu)" stroke-width="2" />
+    <ellipse cx="400" cy="105" rx="45" ry="32" fill="var(--sl-color-bg)" stroke="var(--ti-neu)" stroke-width="2" />
+    <text x="120" y="111" text-anchor="middle" font-size="16" font-style="italic" fill="currentColor">h⁻¹(L)</text>
+    <text x="400" y="111" text-anchor="middle" font-size="16" font-style="italic" fill="currentColor">L</text>
+    <path d="M 120 73 L 400 73 M 120 137 L 400 137" stroke="currentColor" stroke-dasharray="5 4" stroke-width="1" />
+    <text x="260" y="100" text-anchor="middle" font-size="16" font-style="italic" fill="currentColor">h⁻¹ : Γ* → Σ*</text>
+  </svg>
+  <figcaption>Wirkung eines inversen Homomorphismus auf eine Sprache</figcaption>
+</figure>
+
+<Box typ="beispiel" titel="Inverser Homomorphismus">
+Es sei $\Sigma = \{a, b\}$, $\Gamma = \{0, 1\}$ und $L = \{w \in \Gamma^* \mid \text{Nullen treten nur paarweise auf}\}$. $L$ enthält zum Beispiel $100100$ und $1100001$, aber nicht $000$ und $1010$. Es sei $h(a) = 01$ und $h(b) = 10$. Dann ist
+
+$$
+h^{-1}(L) = \{w \in \SigmaStar \mid w = (ba)^n, n \ge 0\}.
+$$
+
+Dazu zeigen wir $h(w) \in L \Leftrightarrow \exists n \in \No : w = (ba)^n$.
+
+- Ist $w = (ba)^n$, dann $h(w) = (h(ba))^n = (1001)^n$. In $1001$ treten die Nullen paarweise auf, also auch in $(1001)^n$, und $h(w) \in L$.
+- Umgekehrt zeigen wir indirekt: Hat $w$ nicht diese Form, ist $h(w) \notin L$.
+  - Beginnt $w$ mit $a$, beginnt $h(w)$ mit $01$, enthält also eine einzelne $0$.
+  - Endet $w$ mit $b$, endet $h(w)$ mit $10$, ebenfalls eine einzelne $0$.
+  - Enthält $w$ zwei aufeinanderfolgende $a$, enthält $h(w)$ die Folge $0101$, wieder eine einzelne $0$.
+  - Enthält $w$ zwei aufeinanderfolgende $b$, enthält $h(w)$ die Folge $1010$, ebenso.
+
+  Tritt keiner dieser Fälle ein, beginnt $w$ mit $b$, endet mit $a$ und enthält weder $aa$ noch $bb$. Dann hat $w$ die Form $baba \ldots ba$.
+</Box>
+
+<Box typ="satz" titel="Abschluss unter inversem Homomorphismus">
+Es sei $h : \SigmaStar \to \Gamma^*$ ein Homomorphismus und $L \subseteq \Gamma^*$ rational. Dann ist auch $h^{-1}(L)$ rational.
+
+<Einfach>
+Man baut einen Automaten, der jedes gelesene Zeichen $a$ zuerst übersetzt und dann den alten Automaten das ganze Ersatzwort $h(a)$ abarbeiten lässt. So prüft er, ob die Übersetzung in $L$ landet.
+</Einfach>
+</Box>
+
+<Beweis>
+Es sei $\deaAut{A}$ der DEA mit $L = L(A)$. Wir definieren $B = (K, \Sigma, \beta, s_0, F)$: Zustände, Start und Endzustände wie bei $A$, das Alphabet ist $\Sigma$ (der Definitionsbereich von $h$), und $\beta(q, a) := \delta^*(q, h(a))$.
+
+$B$ arbeitet also wie $A$, nur dass jede Eingabe zuerst durch $h$ übersetzt wird:
+
+<figure class="ti-figure">
+  <svg viewBox="0 0 360 300" width="360" role="img" aria-label="Automat für h hoch minus 1 von L: Eingabe w wird durch h übersetzt und dann von A geprüft">
+    <defs><marker id="hinv-p" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="currentColor" /></marker></defs>
+    <text x="180" y="20" text-anchor="middle" font-size="15" fill="currentColor">Eingabe <tspan font-style="italic">w</tspan></text>
+    <path d="M 180 28 L 180 52" stroke="currentColor" stroke-width="1.5" marker-end="url(#hinv-p)" />
+    <rect x="95" y="55" width="170" height="44" rx="8" fill="var(--sl-color-accent-low)" stroke="var(--ti-neu)" stroke-width="2" />
+    <text x="180" y="83" text-anchor="middle" font-size="15" font-style="italic" fill="currentColor">h : Σ* → Γ*</text>
+    <path d="M 180 99 L 180 138" stroke="currentColor" stroke-width="1.5" marker-end="url(#hinv-p)" />
+    <text x="190" y="124" font-size="14" font-style="italic" fill="currentColor">h(w)</text>
+    <rect x="125" y="141" width="110" height="50" rx="8" fill="var(--sl-color-gray-5)" stroke="currentColor" stroke-width="1.5" />
+    <text x="180" y="172" text-anchor="middle" font-size="18" font-style="italic" fill="currentColor">A</text>
+    <path d="M 150 191 L 80 236" stroke="currentColor" stroke-width="1.5" marker-end="url(#hinv-p)" />
+    <path d="M 210 191 L 280 236" stroke="currentColor" stroke-width="1.5" marker-end="url(#hinv-p)" />
+    <text x="70" y="256" text-anchor="middle" font-size="14" fill="currentColor">akzeptieren</text>
+    <text x="70" y="280" text-anchor="middle" font-size="14" font-style="italic" fill="currentColor">δ*(s₀, h(w)) ∈ F</text>
+    <text x="290" y="256" text-anchor="middle" font-size="14" fill="currentColor">verwerfen</text>
+    <text x="290" y="280" text-anchor="middle" font-size="14" font-style="italic" fill="currentColor">δ*(s₀, h(w)) ∉ F</text>
+  </svg>
+  <figcaption>Automat für h⁻¹(L)</figcaption>
+</figure>
+
+$h(a)$ kann $\epsilon$, ein einzelnes Zeichen oder eine Zeichenkette sein. Durch die Verwendung von $\delta^*$ ist $\beta$ trotzdem wohldefiniert. $\beta$ lässt sich wie üblich zu $\beta^*$ erweitern, und per Induktion gilt $\beta^*(q, w) = \delta^*(q, h(w))$. Da $A$ und $B$ dieselben Zustände, denselben Start und dieselben Endzustände haben, akzeptiert $B$ ein Wort $w$ genau dann, wenn $A$ das Wort $h(w)$ akzeptiert, also genau die Wörter aus $h^{-1}(L)$.
+</Beweis>
+
+<Wozu titel="Wozu brauche ich das? Bausteine statt Handarbeit">
+Abschlusseigenschaften sind ein mächtiges Werkzeug in **beide** Richtungen. Um zu zeigen, dass eine komplizierte Sprache regulär ist, zerlegt man sie in einfache reguläre Teile (wie bei der Datumsvalidierung). Um zu zeigen, dass eine Sprache **nicht** regulär ist, kann man sie mit einer regulären Sprache schneiden: Kommt dabei eine bekanntermaßen nicht-reguläre Sprache heraus, kann die ursprüngliche nicht regulär gewesen sein. Das nutzen wir bei den [Grenzen von ℒ₃](../pumping-lemma/).
+</Wozu>

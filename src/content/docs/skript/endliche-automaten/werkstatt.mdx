@@ -1,0 +1,38 @@
+---
+title: Automaten-Werkstatt
+description: Eigene Automaten eingeben, simulieren, in einen DEA umwandeln, minimieren oder aus einem regulären Ausdruck erzeugen. Dazu RegEx-Tester und Pumping-Spiel.
+sidebar:
+  order: 13
+---
+
+import Werkstatt from '../../../../components/Werkstatt.astro';
+import RegexTester from '../../../../components/RegexTester.astro';
+import PumpingSpiel from '../../../../components/PumpingSpiel.astro';
+
+Automaten versteht man am besten, indem man selbst welche baut. Hier kannst du alle Automaten aus dem Kapitel und deine Lösungen der Übungsaufgaben ausprobieren.
+
+## Automaten bauen und umformen
+
+<Werkstatt />
+
+:::tip[Ideen zum Ausprobieren]
+- Lade den **NDEA „Wörter, die auf ab enden“** und wandle ihn in einen DEA um. Vergleiche das Ergebnis mit der [Potenzmengenkonstruktion](../potenzmengenkonstruktion/) im Skript.
+- Lade den **DEA für (ab + ba)\*** mit 6 Zuständen und minimiere ihn. Welche Zustände werden zusammengelegt? Vergleiche mit dem Beispiel auf der Seite [Minimierung](../minimierung/).
+- Lade **„drittletztes Zeichen ist b“** und wandle ihn um. Wie viele Zustände hat der DEA, und warum lässt er sich nicht weiter minimieren?
+- Gib zwei verschiedene reguläre Ausdrücke für dieselbe Sprache ein, etwa $(a + b)^*$ und $(a^*b^*)^*$, und erzeuge jeweils den minimalen DEA. Weil der Minimalautomat eindeutig ist, müssen beide Ergebnisse bis auf die Namen gleich sein.
+- Baue einen Automaten für deine Lösung einer Übungsaufgabe und prüfe mit der Wortliste, ob er genau die gewünschten Wörter akzeptiert.
+:::
+
+Noch mehr Möglichkeiten bieten die [ToolBox TI](http://toolboxti.hs-osnabrueck.de/) der Hochschule Osnabrück und [FLACI](https://flaci.com/). Dort kann man Automaten auch grafisch zeichnen. Die Beispiele auf den Skriptseiten verlinken direkt in die ToolBox TI.
+
+## Reguläre Ausdrücke testen
+
+Die Schreibweise ist die aus dem Skript: $+$ für „oder“, Hintereinanderschreiben für die Verkettung und $*$ für den Stern (siehe [Reguläre Ausdrücke](../regulaere-ausdruecke/)).
+
+<RegexTester ausdruck="(0+1)*00(0+1)*" woerter="1001 0101 00 ε" />
+
+## Das Pumping-Spiel
+
+Hier kannst du üben, mit dem [Pumping-Lemma](../pumping-lemma/) zu zeigen, dass eine Sprache nicht regulär ist. Öffne nach deinem Zug die Liste aller Zerlegungen: Ein Beweis gelingt nur, wenn **jede** Zerlegung aus der Sprache herausgepumpt werden kann.
+
+<PumpingSpiel />

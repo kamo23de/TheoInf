@@ -1,0 +1,526 @@
+---
+title: Minimierung von Automaten
+description: Äquivalente Zustände erkennen und zusammenlegen. Reduzierte und minimale Automaten, Automatenmorphismen, Partitionierungslemma und der Minimierungsalgorithmus zum Mitklicken.
+sidebar:
+  order: 11
+---
+
+import Box from '../../../../components/Box.astro';
+import Beweis from '../../../../components/Beweis.astro';
+import Wozu from '../../../../components/Wozu.astro';
+import Einfach from '../../../../components/Einfach.astro';
+import Automat from '../../../../components/Automat.astro';
+import Minimierung from '../../../../components/Minimierung.astro';
+
+Zu einer rationalen Sprache gibt es nicht nur einen, sondern beliebig viele Automaten. Man kann aber für jede Sprache einen Automaten mit minimaler Zustandszahl finden. Es wird sich zeigen, dass der [Standardautomat](../myhill-nerode/#satz-von-myhill-nerode) $M_L$ unter allen Automaten für $L$ minimal ist. Die Äquivalenzklassen von $\sim_L$ sind aber nicht immer leicht zu bestimmen. Ziel dieses Abschnitts ist deshalb ein **Verfahren**, mit dem man den Minimalautomaten algorithmisch berechnen kann.
+
+## Zustandsäquivalenz
+
+<Box typ="definition" titel="Äquivalenz von Zuständen und Automaten" video="4ZwmPeLBOGs">
+Es seien $A_i = (K_i, \Sigma, \delta_i, s_i, F_i)$, $i = 1, 2$, zwei endliche Automaten und $q \in K_1$, $q' \in K_2$.
+
+- Die Zustände $q$ und $q'$ heißen **äquivalent** ($q \sim q'$), wenn $\forall w \in \SigmaStar : \delta_1^*(q, w) \in F_1 \Leftrightarrow \delta_2^*(q', w) \in F_2$.
+- Die Automaten $A_1$ und $A_2$ heißen **äquivalent** ($A_1 \sim A_2$), wenn $L(A_1) = L(A_2)$.
+
+<Einfach>
+Zwei Zustände sind äquivalent, wenn man sie von außen nicht unterscheiden kann: Von beiden aus werden genau dieselben Restwörter akzeptiert. Dann kann man sie gefahrlos zu einem Zustand verschmelzen.
+</Einfach>
+</Box>
+
+Von äquivalenten Zuständen aus werden also genau dieselben Wörter akzeptiert und genau dieselben zurückgewiesen. Liegen zwei solche Zustände im selben Automaten, zeigt der Automat in beiden dasselbe Verhalten, und man kann sie zu einem Zustand verschmelzen.
+
+<Box typ="lemma" titel="Zustandsäquivalenz ist eine Äquivalenzrelation">
+Die oben definierte Äquivalenz von Zuständen ist eine Äquivalenzrelation. (Der Beweis ist eine Übungsaufgabe.)
+</Box>
+
+<Box typ="beispiel" titel="Zustandsäquivalenz im Automaten für (ab + ba)*" video="04sj6HNUxhI">
+Es sei $A$ der folgende Automat für $(ab + ba)^*$, also der Automat von der Seite [Myhill-Nerode](../myhill-nerode/) ohne die nicht erreichbaren Zustände.
+
+<Automat zustaende="q1@60,60 s e; q2@190,60; q3@320,60 e; q4@60,190; q5@190,190; q6@320,190" kanten="q1 >a> q2; q1 >b> q4; q2 >b> q3; q2 >a> q5; q3 >a> q2; q3 >b> q6; q4 >a> q1; q4 >b> q5; q5 >a,b> q5 | loop=unten; q6 >a> q3; q6 >b> q5" />
+
+- $q_1$ und $q_2$ sind nicht äquivalent, da $q_1$ final ist und $q_2$ nicht: $\delta^*(q_1, \epsilon) \in F$, aber $\delta^*(q_2, \epsilon) \notin F$.
+- $q_2$ und $q_4$ lassen sich mit $\epsilon$ nicht unterscheiden, beide sind nicht final. Aber $\delta(q_2, a) = q_5 \notin F$ und $\delta(q_4, a) = q_1 \in F$, also sind sie nicht äquivalent.
+- $q_4$ und $q_6$: Beide sind nicht final. Wörter, die mit $b$ beginnen, unterscheiden sie nicht, da $\delta(q_4, b) = q_5 = \delta(q_6, b)$. Weiter ist $\delta(q_4, a) = q_1 \in F$ und $\delta(q_6, a) = q_3 \in F$. Für die Wortlänge zwei ist $\delta^*(q_4, aa) = q_5 = \delta^*(q_6, aa)$, $\delta^*(q_4, ab) = q_4$ und $\delta^*(q_6, ab) = q_6$. Es lässt sich also auch kein mit $a$ beginnendes Wort finden, das beide unterscheidet: $q_4 \sim q_6$.
+</Box>
+
+<Box typ="beispiel" titel="Zustandsäquivalenz in einem größeren Automaten">
+Man betrachte den folgenden Automaten über $\{0, 1\}$.
+
+<Automat zustaende="q0@60,70 s; q1@190,70; q2@320,70 e; q3@450,70; q4@60,200; q5@190,200; q6@320,200; q7@450,200" kanten="q0 >0> q1; q0 >1> q5; q1 >0> q6; q1 >1> q2; q2 >0> q0 | bend=-0.35; q2 >1> q2 | loop=oben; q3 >0> q2; q3 >1> q6; q4 >0> q7 | bend=0.3; q4 >1> q5; q5 >0> q2; q5 >1> q6; q6 >0> q6 | loop=unten; q6 >1> q4 | bend=0.35; q7 >0> q6; q7 >1> q2" />
+
+- $q_2$ und $q_6$ sind nicht äquivalent, da $q_2$ final ist und $q_6$ nicht.
+- $q_0$ und $q_6$ lassen sich weder mit $\epsilon$ noch mit $0$ unterscheiden: $\delta(q_0, 0) = q_1 \notin F$ und $\delta(q_6, 0) = q_6 \notin F$. Aber $\delta^*(q_0, 01) = q_2 \in F$ und $\delta^*(q_6, 01) = q_4 \notin F$, also sind sie nicht äquivalent.
+- $q_0$ und $q_4$: Beide sind nicht final. Wörter, die mit $1$ beginnen, unterscheiden sie nicht, da $\delta(q_0, 1) = q_5 = \delta(q_4, 1)$. Weiter ist $\delta(q_0, 0) = q_1$ und $\delta(q_4, 0) = q_7$, beide nicht final. Da $\delta(q_1, 0) = q_6 = \delta(q_7, 0)$ und $\delta(q_1, 1) = q_2 = \delta(q_7, 1)$, lässt sich auch kein mit $0$ beginnendes Wort finden, das beide unterscheidet. Also ist $q_0 \sim q_4$.
+</Box>
+
+<Box typ="definition" titel="Reduzierte und minimale Automaten" video="PoMhH9zq1Ak">
+Ein Automat $\deaAut{A}$ heißt
+
+- **reduziert**, wenn für alle $q, q' \in K$ gilt: $q \sim q' \Rightarrow q = q'$,
+- **minimal**, wenn für alle DEA $A'$ gilt: $A' \sim A \Rightarrow \abs{K_A} \le \abs{K_{A'}}$. Es gibt also keinen Automaten mit weniger Zuständen, der $L(A)$ akzeptiert.
+
+<Einfach>
+**Reduziert** heißt: Im Automaten gibt es keine zwei Zustände, die dasselbe tun. **Minimal** heißt: Kein anderer Automat für dieselbe Sprache kommt mit weniger Zuständen aus. Der erste Begriff schaut nur in den Automaten hinein, der zweite vergleicht mit allen anderen. Überraschend: Für erreichbare Automaten ist beides dasselbe.
+</Einfach>
+</Box>
+
+<Box typ="lemma" titel="Der Standardautomat ist reduziert">
+Für $L \subseteq \SigmaStar$ ist der Standardautomat $\deaAut{M_L}$ reduziert.
+</Box>
+
+<Beweis>
+Es seien $q_1, q_2 \in K$ mit $q_1 \sim q_2$, etwa $q_1 = \classL{w_1}$ und $q_2 = \classL{w_2}$. Zu zeigen ist $q_1 = q_2$.
+
+$$
+\begin{array}{rcl}
+q_1 \sim q_2 & \Longrightarrow & \forall u \in \SigmaStar : \delta^*(\classL{w_1}, u) \in F \Leftrightarrow \delta^*(\classL{w_2}, u) \in F \\
+& \Longrightarrow & \forall u \in \SigmaStar : \classL{w_1u} \in F \Leftrightarrow \classL{w_2u} \in F \\
+& \Longrightarrow & \forall u \in \SigmaStar : w_1u \in L \Leftrightarrow w_2u \in L \\
+& \Longrightarrow & w_1 \sim_L w_2 \\
+& \Longrightarrow & \classL{w_1} = \classL{w_2}, \text{ also } q_1 = q_2
+\end{array}
+$$
+</Beweis>
+
+Für die Minimalität von $M_L$ ist zu zeigen, dass kein Automat mit weniger Zuständen $L$ akzeptiert.
+
+<Box typ="lemma" titel="Der Standardautomat ist minimal" video="61XHkTSXacw">
+Für eine rationale Sprache $L$ ist der Standardautomat $M_L$ minimal.
+
+<Einfach>
+Der Standardautomat hat genau einen Zustand pro Klasse von $\sim_L$, und weniger kann kein Automat haben. Also ist er der kleinstmögliche.
+</Einfach>
+</Box>
+
+<Beweis>
+Die Zustandszahl von $M_L$ ist gerade die Anzahl der Klassen von $\sim_L$. Nach dem [Lemma über den minimalen Index](../myhill-nerode/) ist diese Zahl eine untere Schranke für die Zustandszahl jedes Automaten $A'$ mit $L = L(A')$. Also ist $M_L$ minimal.
+</Beweis>
+
+## Der worst case: das n-letzte Zeichen
+
+Wir haben schon Sprachen betrachtet, bei denen ein bestimmtes Zeichen an [vorletzter](../ndea/#dea-vs-ndea-warum-überhaupt-nichtdeterminismus) oder [drittletzter](../potenzmengenkonstruktion/) Stelle steht. Mit dem Satz von Myhill-Nerode und dem letzten Lemma können wir jetzt zeigen, dass diese Sprachen ein echter worst case für deterministische Automaten sind. Wir verallgemeinern gleich auf das $n$-letzte Zeichen.
+
+<Box typ="satz" titel="Ein DEA für L_n_l benötigt 2ⁿ Zustände">
+Es sei $L_{n_l}$ die Sprache aller Wörter über $\{0, 1\}$, deren $n$-letztes Zeichen eine $1$ ist. Dann gilt:
+
+1. Es gibt einen NDEA für $L_{n_l}$ mit $n + 1$ Zuständen.
+2. Jeder DEA für $L_{n_l}$ hat mindestens $2^n$ Zustände.
+
+<Einfach>
+Ein NDEA darf raten, wann das $n$-letzte Zeichen kommt, und braucht deshalb nur $n + 1$ Zustände. Ein DEA kann nicht raten. Er muss sich ständig die letzten $n$ Zeichen merken, und dafür gibt es $2^n$ Möglichkeiten. Hier explodiert die Potenzmengenkonstruktion also nicht aus Ungeschick, sondern zwangsläufig.
+</Einfach>
+</Box>
+
+<Beweis>
+1. Der folgende NDEA bleibt in $q_0$, bis er (richtig) rät, dass das $n$-letzte Zeichen kommt. Dann wechselt er nach $q_1$ und kann danach nur noch Schritt für Schritt weiterlaufen. Mit dem letzten Zeichen landet er im einzigen finalen Zustand $q_n$. Offensichtlich akzeptiert er genau $L_{n_l}$.
+
+<Automat zustaende="q0@50,90 s; q1@160,90; q2@270,90; d|…@370,90 text; qn1|q_{n-1}@470,90; qn|q_n@590,90 e" kanten="q0 >0,1> q0 | loop=oben; q0 >1> q1; q1 >0,1> q2; q2 >0,1> d; d >0,1> qn1; qn1 >0,1> qn" beschriftung="NDEA für L_n_l mit n + 1 Zuständen" />
+
+2. Nach Myhill-Nerode genügt es zu zeigen, dass je zwei verschiedene Wörter aus $\{0, 1\}^n$ nicht äquivalent bezüglich $\sim_{L_{n_l}}$ sind. Es seien $x = x_1 \ldots x_n$ und $y = y_1 \ldots y_n$ mit $x \ne y$. Dann gibt es einen Index $i$ mit $x_i \ne y_i$, ohne Beschränkung der Allgemeinheit $x_i = 0$ und $y_i = 1$. Im Wort $x0^{i-1} = x_1 \ldots x_i \ldots x_n0 \ldots 0$ ist das $n$-letzte Zeichen gerade $x_i = 0$. Also ist $x0^{i-1} \notin L_{n_l}$, aber $y0^{i-1} \in L_{n_l}$, und damit $x \not\sim_{L_{n_l}} y$. Da es $2^n$ Wörter der Länge $n$ gibt, hat $\sim_{L_{n_l}}$ mindestens $2^n$ Klassen. Der Standardautomat hat also mindestens $2^n$ Zustände, und da er minimal ist, gilt das für jeden DEA für $L_{n_l}$.
+</Beweis>
+
+## Vergleich von Automaten
+
+Um Automaten zu vergleichen, definiert man einen **Automatenmorphismus**: eine Abbildung $h$ von den Zuständen eines Automaten auf die Zustände eines anderen, die Startzustand auf Startzustand und finale auf finale Zustände abbildet, und bei der es egal ist, ob man $h$ vor oder nach einem Zustandsübergang anwendet. Ein Automatenmorphismus erhält also die Struktur eines Automaten.
+
+<Box typ="definition" titel="Automatenmorphismus">
+Ein **Automatenmorphismus** $h : A_1 \to A_2$ mit $A_i = (K_i, \Sigma, \delta_i, s_i, F_i)$, $i = 1, 2$, ist eine Abbildung $h : K_1 \to K_2$ mit
+
+1. $h(s_1) = s_2$,
+2. $h(F_1) \subseteq F_2$,
+3. $h(K_1 - F_1) \subseteq K_2 - F_2$,
+4. $h(\delta_1(q, a)) = \delta_2(h(q), a)$ für alle $q \in K_1$, $a \in \Sigma$.
+
+Ist $h$ bijektiv, heißt $h$ **Automatenisomorphismus**.
+
+<Einfach>
+Ein Morphismus ist eine „Landkarte“ von einem Automaten auf einen anderen, die alles Wichtige respektiert: Start bleibt Start, Ziel bleibt Ziel, Nicht-Ziel bleibt Nicht-Ziel, und jeder Pfeil im ersten Automaten hat einen passenden Pfeil im zweiten. Ein Isomorphismus ist dasselbe Bild mit anderen Namen.
+</Einfach>
+</Box>
+
+Gibt es einen Automatenisomorphismus $h : A_1 \to A_2$, dann ist auch die Umkehrabbildung $h^{-1} : A_2 \to A_1$ einer. Die Automaten heißen dann **isomorph**. Isomorphismen lassen sich hintereinander ausführen: Gibt es Isomorphismen $A_1 \to A_2$ und $A_2 \to A_3$, dann auch $A_1 \to A_3$.
+
+<Box typ="lemma" titel="Ein Automatenmorphismus erhält die Sprache">
+Ist $h : A_1 \to A_2$ ein Automatenmorphismus, dann gilt $L(A_1) = L(A_2)$.
+</Box>
+
+<Beweis>
+Per Induktion zeigt man, dass sich Eigenschaft 4 auf $\delta^*$ überträgt: $h(\delta_1^*(q, w)) = \delta_2^*(h(q), w)$ für alle $w \in \SigmaStar$. Damit gilt
+
+$$
+\begin{array}{rcll}
+w \in L(A_1) & \iff & \delta_1^*(s_1, w) \in F_1 & \\
+& \iff & h(\delta_1^*(s_1, w)) \in F_2 & \text{wegen 2. und 3.} \\
+& \iff & \delta_2^*(h(s_1), w) \in F_2 & \text{wegen 4.} \\
+& \iff & \delta_2^*(s_2, w) \in F_2 & \text{wegen 1.} \\
+& \iff & w \in L(A_2) &
+\end{array}
+$$
+</Beweis>
+
+Die folgende Abbildung ist eher technischer Natur. Wir brauchen sie für die nächsten beiden Sätze.
+
+<Box typ="definition" titel="Die Abbildung ρ">
+Es sei $\deaAut{A}$ ein erreichbarer endlicher Automat. Dann ist $\rho : K_A \to K_{M_{L(A)}}$ für alle $q \in K_A$ definiert durch
+
+$$\rho(q) := [w]_{\sim_{L(A)}}, \quad \text{falls } \delta^*(s_0, w) = q$$
+
+Dabei ist $K_A$ die Zustandsmenge von $A$ und $K_{M_{L(A)}}$ die des Standardautomaten.
+
+<Einfach>
+$\rho$ schickt jeden Zustand von $A$ auf den Zustand des Standardautomaten, der „dasselbe weiß“: die Klasse der Wörter, mit denen man den Zustand erreicht.
+</Einfach>
+</Box>
+
+$\rho$ ordnet also jedem Zustand $q$ die $\sim_{L(A)}$-Klasse der Wörter zu, mit denen man $q$ erreicht, also die Klasse, die $E_q$ enthält.
+
+<Box typ="satz" titel="ρ ist ein surjektiver Automatenmorphismus">
+$\rho$ ist ein surjektiver Automatenmorphismus.
+</Box>
+
+<Beweis>
+- *$\rho$ ist eine wohldefinierte, totale Abbildung.* Da $A$ erreichbar ist, gibt es zu jedem $q \in K$ ein $w$ mit $\delta^*(s_0, w) = q$. Gibt es ein weiteres $x$ mit $\delta^*(s_0, x) = q$, dann gilt für alle $u \in \SigmaStar$: $wu \in L(A) \Leftrightarrow xu \in L(A)$, da beide Wörter in denselben Zustand führen. Also ist $w \sim_{L(A)} x$ und $[w]_{\sim_{L(A)}} = [x]_{\sim_{L(A)}}$. Jedem $q$ wird also genau eine Klasse zugeordnet.
+- *$\rho$ ist ein Automatenmorphismus.*
+  - *Start:* $\rho(s_0) = [\epsilon]_{\sim_{L(A)}}$, da $\delta^*(s_0, \epsilon) = s_0$, und das ist der Startzustand von $M_{L(A)}$.
+  - *Finale Zustände:* $q \in F_A \iff \exists w \in L(A) : \delta^*(s_0, w) = q \iff \exists w \in L(A) : \rho(q) = [w]_{\sim_{L(A)}} \iff \rho(q) \in F_{M_{L(A)}}$.
+  - *Übergänge:* Mit $\delta^*(s_0, w) = q$ ist
+  $$\delta_{M_{L(A)}}(\rho(q), a) = \delta_{M_{L(A)}}([w]_{\sim_{L(A)}}, a) = [wa]_{\sim_{L(A)}} = \rho(\delta^*(s_0, wa)) = \rho(\delta_A(q, a))$$
+- *$\rho$ ist surjektiv:* Jede Klasse $[w]_{\sim_{L(A)}}$ ist das Bild von $\delta^*(s_0, w)$.
+</Beweis>
+
+<Box typ="satz" titel="Äquivalenzsatz für minimale und reduzierte Automaten">
+Es sei $A$ ein erreichbarer endlicher Automat und $L = L(A)$. Folgende Aussagen sind äquivalent:
+
+1. $A$ ist minimal.
+2. $A$ ist reduziert.
+3. $A$ ist isomorph zu $M_L$.
+4. Für jeden endlichen Automaten $A'$ mit $L(A') = L$ gibt es einen surjektiven Automatenmorphismus von $A'^{err}$ nach $A$.
+
+<Einfach>
+Für erreichbare Automaten fallen „kleinstmöglich“, „keine doppelten Zustände“ und „im Wesentlichen der Standardautomat“ zusammen. Es gibt also bis auf die Namen der Zustände **genau einen** Minimalautomaten. Wer zwei Automaten minimiert und dasselbe Bild bekommt, weiß damit, dass sie dieselbe Sprache akzeptieren.
+</Einfach>
+</Box>
+
+<Beweis>
+Der Beweis ist ein Ringschluss: (1) ⇒ (3) ⇒ (4) ⇒ (1) sowie (3) ⇒ (2) ⇒ (3).
+
+- **(1) ⇒ (3):** $A$ sei minimal. Da $A$ erreichbar ist, gibt es den surjektiven Automatenmorphismus $\rho : A \to M_L$. Wäre $\rho$ nicht injektiv, würden zwei Zustände von $A$ auf denselben Zustand von $M_L$ abgebildet, also wäre $\abs{K_A} > \abs{K_{M_L}}$. Das widerspricht der Minimalität von $A$. Also ist $\rho$ bijektiv und $A$ isomorph zu $M_L$.
+- **(3) ⇒ (4):** $A$ sei isomorph zu $M_L$, mit einem bijektiven Automatenmorphismus $h : M_L \to A$. Für einen Automaten $A'$ mit $L(A') = L$ ist $\rho : A'^{err} \to M_L$ ein surjektiver Automatenmorphismus. Die Hintereinanderausführung $h \circ \rho : A'^{err} \to A$ ist dann ein surjektiver Automatenmorphismus.
+- **(4) ⇒ (1):** Für jeden Automaten $A'$ mit $L(A') = L$ gibt es einen surjektiven Automatenmorphismus $A'^{err} \to A$. Also ist $\abs{K_A} \le \abs{K_{A'^{err}}} \le \abs{K_{A'}}$, und $A$ ist minimal.
+- **(3) ⇒ (2):** Hilfsüberlegung: Ist $h : A_1 \to A_2$ ein Automatenisomorphismus, dann gilt $q \sim q' \iff h(q) \sim h(q')$. Das folgt direkt aus den Definitionen. Ist nun $h : A \to M_L$ ein Isomorphismus und $q \sim q'$, dann ist $h(q) \sim h(q')$. Da $M_L$ reduziert ist, folgt $h(q) = h(q')$ und wegen der Bijektivität $q = q'$.
+- **(2) ⇒ (3):** $A$ sei reduziert. Da $A$ erreichbar ist, gibt es den surjektiven Automatenmorphismus $\rho : A \to M_L$. Angenommen, $\rho$ ist nicht injektiv: Es gibt $q_1 \ne q_2$ mit $\rho(q_1) = \rho(q_2)$. Für alle $u \in \SigmaStar$ ist dann
+$$\rho(\delta_A^*(q_1, u)) = \delta_{M_L}^*(\rho(q_1), u) = \delta_{M_L}^*(\rho(q_2), u) = \rho(\delta_A^*(q_2, u))$$
+und da $\rho$ finale auf finale und nicht-finale auf nicht-finale Zustände abbildet:
+$$\delta_A^*(q_1, u) \in F_A \iff \rho(\delta_A^*(q_1, u)) \in F_{M_L} \iff \rho(\delta_A^*(q_2, u)) \in F_{M_L} \iff \delta_A^*(q_2, u) \in F_A$$
+Also ist $q_1 \sim q_2$, ein Widerspruch dazu, dass $A$ reduziert ist. Damit ist $\rho$ bijektiv.
+</Beweis>
+
+<Box typ="definition" titel="Der reduzierte Automat A^red">
+Es sei $\deaAut{A}$ ein endlicher Automat und $\sim$ die Äquivalenz von Zuständen in $A$. Der reduzierte Automat von $A$ ist
+
+$$A^{red} := (K^{err}/_\sim, \Sigma, \delta^{red}, [s_0]_\sim, F^{err}/_\sim)$$
+
+mit
+
+- $K^{err}/_\sim := \{[q]_\sim \mid q \in K, q \text{ erreichbar}\}$,
+- $F^{err}/_\sim := \{[q]_\sim \mid q \in F, q \text{ erreichbar}\}$,
+- $\delta^{red}([q]_\sim, a) := [\delta(q, a)]_\sim$.
+
+<Einfach>
+So baut man den reduzierten Automaten: Erst alle unerreichbaren Zustände wegwerfen, dann jede Gruppe äquivalenter Zustände zu einem einzigen Zustand zusammenkleben. Die Pfeile übernimmt man einfach von irgendeinem Mitglied der Gruppe.
+</Einfach>
+</Box>
+
+Um $A^{red}$ zu bilden, fasst man also ausgehend vom erreichbaren Automaten $A^{err}$ äquivalente Zustände zusammen. $\delta^{red}$ lässt sich wie üblich zu ${\delta^{red}}^*$ mit ${\delta^{red}}^*([q]_\sim, w) = [\delta^*(q, w)]_\sim$ erweitern. Formal ist noch zu zeigen, dass $\delta^{red}$ nicht von der Wahl des Vertreters $q$ abhängt.
+
+<Box typ="lemma" titel="A^red ist wohldefiniert">
+Ist $[q_1]_\sim = [q_2]_\sim$, dann ist auch $[\delta(q_1, a)]_\sim = [\delta(q_2, a)]_\sim$.
+</Box>
+
+<Beweis>
+$$
+\begin{array}{rcl}
+[q_1]_\sim = [q_2]_\sim & \Longrightarrow & q_1 \sim q_2 \\
+& \Longrightarrow & \forall a \in \Sigma\ \forall w \in \SigmaStar : \delta^*(q_1, aw) \in F \Leftrightarrow \delta^*(q_2, aw) \in F \\
+& \Longrightarrow & \forall a \in \Sigma\ \forall w \in \SigmaStar : \delta^*(\delta(q_1, a), w) \in F \Leftrightarrow \delta^*(\delta(q_2, a), w) \in F \\
+& \Longrightarrow & \delta(q_1, a) \sim \delta(q_2, a) \\
+& \Longrightarrow & [\delta(q_1, a)]_\sim = [\delta(q_2, a)]_\sim
+\end{array}
+$$
+</Beweis>
+
+<Box typ="satz" titel="A^red ist isomorph zu M_L">
+Für alle endlichen Automaten $A$ gilt:
+
+- $A^{red}$ ist reduziert und erreichbar,
+- $L(A) = L(A^{red})$.
+
+Folglich ist $A^{red}$ isomorph zu $M_{L(A)}$, also der Minimalautomat.
+</Box>
+
+## Berechnung des Minimalautomaten
+
+Um $q_1 \sim q_2$ zu prüfen, müsste man für **unendlich viele** Wörter $w$ testen, ob $\delta^*(q_1, w) \in F \Leftrightarrow \delta^*(q_2, w) \in F$. So geht es algorithmisch natürlich nicht. Man hilft sich, indem man die Zustandsäquivalenz zunächst nur für Wörter begrenzter Länge betrachtet.
+
+<Box typ="definition" titel="Zustandsäquivalenz für Wörter bis zur Länge n" video="M5T32Bz7K0c">
+- $\Sigma^{\le n} := \{w \in \SigmaStar \mid \abs{w} \le n\}$ ist die Menge aller Wörter bis zur Länge $n$.
+- Für Zustände $q, q'$ eines endlichen Automaten sei
+$$q \sim_n q' \iff \forall w \in \Sigma^{\le n} : \delta^*(q, w) \in F \Leftrightarrow \delta^*(q', w) \in F$$
+
+<Einfach>
+$q \sim_n q'$ heißt: Mit Testwörtern bis zur Länge $n$ kann man die beiden Zustände nicht auseinanderhalten. Mit jedem längeren Test werden die Gruppen feiner, bis sich irgendwann nichts mehr ändert.
+</Einfach>
+</Box>
+
+Auch $\sim_n$ ist für jedes $n$ eine Äquivalenzrelation und zerlegt die Zustandsmenge in Klassen. Diese Zerlegung kann man schrittweise verfeinern, indem man erst Wörter der Länge $\le 1$ betrachtet, dann der Länge $\le 2$ und so weiter. Das Partitionierungslemma unten zeigt, dass man höchstens $\abs{K} - 2$ Schritte braucht, um bei den Klassen von $\sim$ anzukommen.
+
+<Box typ="beispiel" titel="Zustandsäquivalenz begrenzter Wortlänge" video="b1J73lkdX3M">
+Es sei $A$ wieder der Automat für $(ab + ba)^*$ von oben. Finale Zustände sind in den Tabellen **fett**.
+
+**$\sim_0$:** Mit dem leeren Wort unterscheidet man nur finale und nicht-finale Zustände: $[q_1]_{\sim_0} = \{q_1, q_3\}$ und $[q_2]_{\sim_0} = \{q_2, q_4, q_5, q_6\}$.
+
+**$\sim_1$:** Nur Zustände, die schon bezüglich $\sim_0$ äquivalent sind, können bezüglich $\sim_1$ äquivalent sein. Wir vergleichen innerhalb jeder Klasse, wohin $a$ und $b$ führen. Ein Eintrag $q$ in Zeile $x$ und Spalte $p$ bedeutet $\delta(p, x) = q$.
+
+| $\sim_1$ | $q_1$ | $q_3$ | $q_2$ | $q_4$ | $q_5$ | $q_6$ |
+| :-: | :-: | :-: | :-: | :-: | :-: | :-: |
+| $a$ | $q_2$ | $q_2$ | $q_5$ | $\mathbf{q_1}$ | $q_5$ | $\mathbf{q_3}$ |
+| $b$ | $q_4$ | $q_6$ | $\mathbf{q_3}$ | $q_5$ | $q_5$ | $q_5$ |
+
+Die Klasse $\{q_2, q_4, q_5, q_6\}$ zerfällt in $\{q_2\}$, $\{q_4, q_6\}$ und $\{q_5\}$. In einer Klasse bleiben die Zustände, deren Spalten dasselbe Muster haben. $q_4$ und $q_6$ gehen zum Beispiel beide mit $a$ in einen finalen und mit $b$ in einen nicht-finalen Zustand. Dass es verschiedene finale Zustände sind, spielt keine Rolle.
+
+**$\sim_2$:** Jetzt mit den Wörtern der Länge 2:
+
+| $\sim_2$ | $q_1$ | $q_3$ | $q_2$ | $q_4$ | $q_6$ | $q_5$ |
+| :-: | :-: | :-: | :-: | :-: | :-: | :-: |
+| $aa$ | $q_5$ | $q_5$ | $q_5$ | $q_2$ | $q_2$ | $q_5$ |
+| $ab$ | $\mathbf{q_3}$ | $\mathbf{q_3}$ | $q_5$ | $q_4$ | $q_6$ | $q_5$ |
+| $ba$ | $\mathbf{q_1}$ | $\mathbf{q_3}$ | $q_2$ | $q_5$ | $q_5$ | $q_5$ |
+| $bb$ | $q_5$ | $q_5$ | $q_6$ | $q_5$ | $q_5$ | $q_5$ |
+
+Die Klassen verfeinern sich nicht weiter. Nach dem Partitionierungslemma ist das Verfahren damit beendet.
+</Box>
+
+<Box typ="beispiel" titel="Zustandsäquivalenz begrenzter Wortlänge, zweites Beispiel">
+Untersucht wird dieser Automat:
+
+<Automat zustaende="s1|1@60,70 s; s2|2@190,70; s3|3@320,70; s4|4@450,70 e; s5|5@60,200; s6|6@190,200; s7|7@320,200 e; s8|8@450,200" kanten="s1 >a> s2; s1 >b> s5; s2 >a> s1; s2 >b> s3; s3 >a> s8 | bend=0.25; s3 >b> s4; s4 >a> s8; s4 >b> s4 | loop=oben; s5 >a> s4; s5 >b> s6; s6 >a> s7; s6 >b> s8 | bend=0.4; s7 >a> s4; s7 >b> s8; s8 >a,b> s8 | loop=unten" />
+
+**$\sim_0$:** $F = \{4, 7\}$ und $K - F = \{1, 2, 3, 5, 6, 8\}$.
+
+**$\sim_1$:**
+
+| $\sim_1$ | $4$ | $7$ | $1$ | $2$ | $3$ | $5$ | $6$ | $8$ |
+| :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
+| $a$ | $8$ | $\mathbf{4}$ | $2$ | $1$ | $8$ | $\mathbf{4}$ | $\mathbf{7}$ | $8$ |
+| $b$ | $\mathbf{4}$ | $8$ | $5$ | $3$ | $\mathbf{4}$ | $6$ | $8$ | $8$ |
+
+Man unterscheidet die Spalten nur danach, ob ein finaler oder ein nicht-finaler Zustand erreicht wird. $\{1, 2, 3, 5, 6, 8\}$ zerfällt in $\{1, 2, 8\}$ (weder $a$ noch $b$ führt in einen finalen Zustand), $\{5, 6\}$ ($a$ führt in einen finalen Zustand) und $\{3\}$ ($b$ führt in einen finalen Zustand). $\{4, 7\}$ zerfällt in $\{7\}$ und $\{4\}$.
+
+**$\sim_2$:**
+
+| $\sim_2$ | $4$ | $7$ | $1$ | $2$ | $8$ | $5$ | $6$ | $3$ |
+| :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
+| $aa$ | $8$ | $8$ | $1$ | $2$ | $8$ | $8$ | $\mathbf{4}$ | $8$ |
+| $ab$ | $8$ | $\mathbf{4}$ | $3$ | $5$ | $8$ | $\mathbf{4}$ | $8$ | $8$ |
+| $ba$ | $8$ | $8$ | $\mathbf{4}$ | $8$ | $8$ | $\mathbf{7}$ | $8$ | $8$ |
+| $bb$ | $\mathbf{4}$ | $8$ | $6$ | $\mathbf{4}$ | $8$ | $8$ | $8$ | $\mathbf{4}$ |
+
+Alle Klassen zerfallen in einzelne Zustände, zum Beispiel weil $\delta^*(1, ba) \in F$, aber $\delta^*(2, ba) \notin F$. Eine weitere Verfeinerung ist nicht möglich. Dieser Automat ist also bereits minimal.
+</Box>
+
+Um daraus ein Verfahren zu machen, braucht man noch ein Abbruchkriterium. Das liefert das folgende Lemma.
+
+<Box typ="lemma" titel="Partitionierungslemma" video="miudlFdRk-4">
+Es sei $\deaAut{A}$ ein erreichbarer endlicher Automat, $E_n := \{[q]_{\sim_n} \mid q \in K\}$ die zu $\sim_n$ gehörende Partition von $K$ und $E$ die zur Zustandsäquivalenz $\sim$ gehörende Partition. Dann gilt:
+
+1. Für alle $n$ ist $E_{n+1}$ eine Verfeinerung von $E_n$, und $E$ ist eine Verfeinerung von $E_n$:
+$$[q]_\sim \subseteq [q]_{\sim_{n+1}} \subseteq [q]_{\sim_n} \quad \forall q \in K, n \in \N$$
+2. Für alle $q_1, q_2 \in K$ und $n \in \N$ gilt $q_1 \sim_{n+1} q_2$ genau dann, wenn $q_1 \sim_1 q_2$ und $\delta(q_1, a) \sim_n \delta(q_2, a)$ für alle $a \in \Sigma$.
+3. Ist $E_n = E_{n+1}$, dann ist schon $E = E_n$. (Wenn sich die Partition in einem Schritt nicht verfeinert, dann nie mehr.)
+4. $E_{n_0} = E$ für $n_0 = \abs{K} - 2$.
+
+<Einfach>
+Man startet mit zwei Gruppen (final, nicht final) und teilt in jeder Runde Gruppen auf, deren Mitglieder sich mit einem Zeichen in verschiedene Gruppen bewegen. Sobald eine Runde nichts mehr ändert, ist man fertig. Das passiert spätestens nach $\abs{K} - 2$ Runden, weil jede Runde mindestens eine Gruppe mehr erzeugt und es nie mehr Gruppen als Zustände geben kann.
+</Einfach>
+</Box>
+
+<Beweis>
+**Zu 1.** Für $p \in [q]_\sim$ gilt $p \sim q$, also erst recht $p \sim_{n+1} q$ (weniger Testwörter) und damit $p \sim_n q$.
+
+**Zu 2.**
+
+$$
+\begin{array}{rcl}
+q_1 \sim_{n+1} q_2 & \iff & \forall w \text{ mit } \abs{w} \le n+1 : \delta^*(q_1, w) \in F \Leftrightarrow \delta^*(q_2, w) \in F \\
+& \iff & q_1 \sim_0 q_2 \text{ und } \forall a \in \Sigma, \forall w' \text{ mit } \abs{w'} \le n : \delta^*(q_1, aw') \in F \Leftrightarrow \delta^*(q_2, aw') \in F \\
+& \iff & q_1 \sim_1 q_2 \text{ und } \forall a \in \Sigma, \forall w' \text{ mit } \abs{w'} \le n : \delta^*(\delta(q_1, a), w') \in F \Leftrightarrow \delta^*(\delta(q_2, a), w') \in F \\
+& \iff & q_1 \sim_1 q_2 \text{ und } \forall a \in \Sigma : \delta(q_1, a) \sim_n \delta(q_2, a)
+\end{array}
+$$
+
+**Zu 3.** Es gelte $E_n = E_{n+1}$. Wir zeigen $E_{n+1} = E_{n+2}$:
+
+$$
+\begin{array}{rcll}
+[q]_{\sim_{n+2}} & = & \{p \in K \mid p \sim_1 q \text{ und } \forall a \in \Sigma : \delta(p, a) \sim_{n+1} \delta(q, a)\} & \text{wegen 2.} \\
+& = & \{p \in K \mid p \sim_1 q \text{ und } \forall a \in \Sigma : \delta(p, a) \sim_n \delta(q, a)\} & \text{da } E_n = E_{n+1} \\
+& = & [q]_{\sim_{n+1}} & \text{wegen 2.}
+\end{array}
+$$
+
+Per Induktion folgt $E_n = E_{n+k}$ für alle $k \in \N$, und damit $E_n = E$.
+
+**Zu 4.**
+
+- *Fall $K = F$ oder $F = \varnothing$:* Dann gilt $p \sim q$ für alle $p, q$, also $E = E_0 = E_n$ für alle $n$.
+- *Fall $\varnothing \ne F \ne K$:* Es ist $\abs{E_0} = 2$, denn $E_0 = \{F, K - F\}$. Jede neue Partition $E_{n+1} \ne E_n$ hat mindestens eine Klasse mehr als $E_n$, sonst wäre nach 3. schon $E_n = E$. Und es gibt nie mehr Klassen als Zustände. Für jede Partition $E_n \ne E_{n-1}$ gilt also $\abs{K} \ge \abs{E_n} \ge n + 2$, d. h. $n \le \abs{K} - 2$. Also ist $E = E_{\abs{K}-2}$.
+</Beweis>
+
+<Box typ="satz" titel="Berechnung von A^red">
+Es sei $\deaAut{A}$ ein erreichbarer endlicher Automat. Dann gilt für $p, q \in K$:
+
+$$p \sim q \iff p \sim_{n_0} q \quad \text{mit } n_0 = \abs{K} - 2$$
+
+<Einfach>
+Um zu prüfen, ob zwei Zustände äquivalent sind, muss man nicht unendlich viele Wörter testen. Wörter bis zur Länge $\abs{K} - 2$ genügen.
+</Einfach>
+</Box>
+
+Damit hat man ein effektives Verfahren: Man beginnt mit der Zerlegung in finale und nicht-finale Zustände und verfeinert schrittweise, bis sich nichts mehr ändert.
+
+<Box typ="beispiel" titel="Automatenminimierung" video="b1J73lkdX3M">
+Für den Automaten für $(ab + ba)^*$ ergibt sich dieser Minimalautomat. Er ist isomorph zum [Standardautomaten](../myhill-nerode/#satz-von-myhill-nerode) aus dem Beispiel zu Myhill-Nerode.
+
+<Automat zustaende="q1|[q1]@60,60 s e; q2|[q2]@230,60; q4|[q4]@60,190; q5|[q5]@230,190" kanten="q1 >a> q2; q2 >b> q1; q1 >b> q4; q4 >a> q1; q2 >a> q5; q4 >b> q5; q5 >a,b> q5 | loop=rechts" />
+</Box>
+
+<Box typ="beispiel" titel="Automatenminimierung durch Äquivalenz begrenzter Wortlänge">
+Es sei wieder der Automat über $\{0, 1\}$ von oben gegeben.
+
+**$\sim_0$:** $\{q_2\}$ und $\{q_0, q_1, q_3, q_4, q_5, q_6, q_7\}$.
+
+**$\sim_1$:** Nur die nicht-finalen Zustände müssen untersucht werden.
+
+| $\sim_1$ | $q_0$ | $q_1$ | $q_3$ | $q_4$ | $q_5$ | $q_6$ | $q_7$ |
+| :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
+| $0$ | $q_1$ | $q_6$ | $\mathbf{q_2}$ | $q_7$ | $\mathbf{q_2}$ | $q_6$ | $q_6$ |
+| $1$ | $q_5$ | $\mathbf{q_2}$ | $q_6$ | $q_5$ | $q_6$ | $q_4$ | $\mathbf{q_2}$ |
+
+Es ergibt sich $E_1 = \{\{q_0, q_4, q_6\}, \{q_1, q_7\}, \{q_3, q_5\}, \{q_2\}\}$.
+
+**$\sim_2$:**
+
+| $\sim_2$ | $q_0$ | $q_4$ | $q_6$ | $q_3$ | $q_5$ | $q_1$ | $q_7$ |
+| :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
+| $00$ | $q_6$ | $q_6$ | $q_6$ | $q_0$ | $q_0$ | $q_6$ | $q_6$ |
+| $01$ | $\mathbf{q_2}$ | $\mathbf{q_2}$ | $q_4$ | $\mathbf{q_2}$ | $\mathbf{q_2}$ | $q_4$ | $q_4$ |
+| $10$ | $\mathbf{q_2}$ | $\mathbf{q_2}$ | $q_7$ | $q_6$ | $q_6$ | $q_0$ | $q_0$ |
+| $11$ | $q_6$ | $q_6$ | $q_5$ | $q_4$ | $q_4$ | $\mathbf{q_2}$ | $\mathbf{q_2}$ |
+
+Also ist $E_2 = \{\{q_0, q_4\}, \{q_6\}, \{q_1, q_7\}, \{q_3, q_5\}, \{q_2\}\}$. Eine weitere Verfeinerung ergibt sich nicht, die Partition ist nach dem Partitionierungslemma endgültig. Als Minimalautomat ergibt sich:
+
+<Automat zustaende="q0|[q0]@60,130 s; q1|[q1]@200,50; q3|[q3]@200,210; q6|[q6]@340,130; q2|[q2]@480,130 e" kanten="q0 >0> q1; q0 >1> q3; q1 >0> q6; q1 >1> q2 | bend=-0.25; q3 >0> q2 | bend=0.25; q3 >1> q6; q6 >0> q6 | loop=oben; q6 >1> q0; q2 >0> q0 | bend=0.55; q2 >1> q2 | loop=rechts" />
+</Box>
+
+Probiere das Verfahren selbst aus. Der Baustein arbeitet mit der effizienteren Variante, die unten beschrieben ist: In der Tabelle stehen statt Zuständen gleich die Klassen.
+
+<Minimierung titel="Minimierung des Automaten über {0, 1}" zustaende="q0@60,70 s; q1@190,70; q2@320,70 e; q3@450,70; q4@60,200; q5@190,200; q6@320,200; q7@450,200" kanten="q0 >0> q1; q0 >1> q5; q1 >0> q6; q1 >1> q2; q2 >0> q0 | bend=-0.35; q2 >1> q2 | loop=oben; q3 >0> q2; q3 >1> q6; q4 >0> q7 | bend=0.3; q4 >1> q5; q5 >0> q2; q5 >1> q6; q6 >0> q6 | loop=unten; q6 >1> q4 | bend=0.35; q7 >0> q6; q7 >1> q2" />
+
+Eine Folgerung aus dem Pumping-Lemma ist der folgende Satz.
+
+<Box typ="satz" titel="Minimalautomat und Pumping-Lemma">
+Es sei $L$ eine reguläre Sprache und $n$ die Zustandszahl des Minimalautomaten zu $L$. Dann ist $L$ genau dann unendlich, wenn es ein $x \in L$ gibt mit $n \le \abs{x} < 2n$.
+
+<Einfach>
+Ob eine reguläre Sprache unendlich ist, kann man durch Ausprobieren endlich vieler Wörter feststellen: Man muss nur die Wörter mit Länge zwischen $n$ und $2n - 1$ testen.
+</Einfach>
+</Box>
+
+<Beweis>
+**„⇒“:** $L$ sei unendlich. Da es nur endlich viele Wörter der Länge kleiner $n$ gibt, gibt es Wörter $x \in L$ mit $\abs{x} \ge n$. Es sei $x$ das kürzeste davon. Beim Lesen von $x$ durchläuft der Minimalautomat $\abs{x} + 1 > n$ Zustände, unter den ersten $n + 1$ also einen Zustand doppelt. Wie im Beweis des Pumping-Lemmas lässt sich $x = uvw$ zerlegen mit $1 \le \abs{v} \le n$ und $uw \in L$. Da $x$ das kürzeste Wort in $L$ mit $\abs{x} \ge n$ ist und $uw$ kürzer ist, gilt $\abs{uw} < n$. Also ist $\abs{x} = \abs{uw} + \abs{v} \le (n - 1) + n < 2n$.
+
+**„⇐“:** Gibt es ein $x \in L$ mit $\abs{x} \ge n$, dann durchläuft der Automat beim Lesen von $x$ einen Zustand doppelt, und nach dem Argument des Pumping-Lemmas liegen alle $uv^mw$ in $L$. Also ist $L$ unendlich.
+</Beweis>
+
+## Der Algorithmus
+
+Für die Praxis ist das Verfahren oben nur bei kleinen Automaten und Alphabeten brauchbar. Ist $\abs{\Sigma} = k$, gibt es im Schritt $n$ schon $k^n$ Wörter der Länge $n$ zu prüfen. Nach Teil 2 des Partitionierungslemmas genügt es aber, in jedem Schritt nur die Wörter der Länge 1 anzusehen und dabei zu notieren, in **welche Klasse** des vorigen Schritts sie führen.
+
+<Box typ="bemerkung" titel="Effizientere Variante der Minimierung">
+Wieder werden schrittweise Partitionen der Zustandsmenge gebildet. Man beginnt mit $E_0$, der Zerlegung in finale und nicht-finale Zustände. In Schritt $i$ entsteht eine Zerlegung $E_i = \{E_{i.1}, E_{i.2}, \ldots, E_{i.k_i}\}$ von $K$, die $E_{i-1}$ verfeinert. ($E_{i.j}$ ist die $j$-te Klasse der $i$-ten Partition, der Punkt trennt nur die Indizes.) $E_i$ entspricht gerade den Klassen von $\sim_i$. Auf den Klassen definiert man die Übergangsfunktion $\delta_i : K \times \Sigma \to E_i$ durch
+
+$$\delta_i(q, a) = E_{i.j} \iff \delta(q, a) \in E_{i.j}$$
+</Box>
+
+<Box typ="algorithmus" titel="Berechnung des Minimalautomaten">
+**Eingabe:** vollständiger, erreichbarer endlicher Automat $\deaAut{A}$
+**Ausgabe:** minimaler Automat $A' = (K', \Sigma, \delta', s', F')$ mit $L(A') = L(A)$
+
+```text
+E0.1 := F;  E0.2 := K − F;  E0 := {E0.1, E0.2}
+n := −1
+wiederhole
+    n := n + 1
+    E(n+1) := { }
+    für alle Klassen En.i in En
+        bilde eine Tabelle: Spalten = Zustände q aus En.i, Zeilen = Zeichen a,
+        Eintrag (q, a) = die Klasse δn(q, a) aus En
+        wenn alle Spalten gleich sind
+            dann übernimm En.i unverändert in E(n+1)
+            sonst zerlege En.i nach gleichen Spalten in j Klassen
+                  und füge diese j Klassen in E(n+1) ein
+solange E(n+1) ≠ En
+K'  := En
+δ'(M, a) := die Klasse, in die δ(q, a) führt, für ein beliebiges q ∈ M
+s'  := die Klasse M mit s ∈ M
+F'  := { M ∈ K' | M ∩ F ≠ ∅ }
+```
+
+<Einfach>
+Statt immer längere Testwörter zu prüfen, schaut man in jeder Runde nur ein Zeichen weit, notiert aber, in welche **Gruppe** man damit kommt. Gleiche Einträge bleiben zusammen, verschiedene werden getrennt. Ändert sich nichts mehr, sind die Gruppen die neuen Zustände.
+</Einfach>
+</Box>
+
+Auch hier wird eine Übergangstabelle gefüllt. Statt des Zustands $p = \delta(q, a)$ trägt man aber die Klasse $E_{i.j}$ ein, die $p$ enthält.
+
+<Box typ="beispiel" titel="Automatenminimierung mit dem Algorithmus" video="3vQB89uyDu8">
+Wir führen den Algorithmus für den Automaten für $(ab + ba)^*$ von oben aus.
+
+1. Die erste Partition $E_0 = \{E_{0.1}, E_{0.2}\}$ trennt finale und nicht-finale Zustände: $E_{0.1} = \{q_1, q_3\}$, $E_{0.2} = \{q_2, q_4, q_5, q_6\}$.
+2. Die Tabelle von $\delta_0$ (Klassen mit finalen Zuständen fett):
+
+   | $\delta_0$ | $q_1$ | $q_3$ | $q_2$ | $q_4$ | $q_5$ | $q_6$ |
+   | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
+   | Klasse | $E_{0.1}$ | $E_{0.1}$ | $E_{0.2}$ | $E_{0.2}$ | $E_{0.2}$ | $E_{0.2}$ |
+   | $a$ | $E_{0.2}$ | $E_{0.2}$ | $E_{0.2}$ | $\mathbf{E_{0.1}}$ | $E_{0.2}$ | $\mathbf{E_{0.1}}$ |
+   | $b$ | $E_{0.2}$ | $E_{0.2}$ | $\mathbf{E_{0.1}}$ | $E_{0.2}$ | $E_{0.2}$ | $E_{0.2}$ |
+
+   $E_{0.1}$ bleibt als $E_{1.1}$ erhalten, da die Spalten von $q_1$ und $q_3$ gleich sind. $E_{0.2}$ zerfällt in $E_{1.2} = \{q_2\}$, $E_{1.3} = \{q_5\}$ und $E_{1.4} = \{q_4, q_6\}$. Also $E_1 = \{E_{1.1}, E_{1.2}, E_{1.3}, E_{1.4}\}$ mit $E_{1.1} = \{q_1, q_3\}$.
+3. Wegen $E_0 \ne E_1$ läuft die Schleife noch einmal:
+
+   | $\delta_1$ | $q_1$ | $q_3$ | $q_2$ | $q_5$ | $q_4$ | $q_6$ |
+   | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
+   | Klasse | $E_{1.1}$ | $E_{1.1}$ | $E_{1.2}$ | $E_{1.3}$ | $E_{1.4}$ | $E_{1.4}$ |
+   | $a$ | $E_{1.2}$ | $E_{1.2}$ | $E_{1.3}$ | $E_{1.3}$ | $\mathbf{E_{1.1}}$ | $\mathbf{E_{1.1}}$ |
+   | $b$ | $E_{1.4}$ | $E_{1.4}$ | $\mathbf{E_{1.1}}$ | $E_{1.3}$ | $E_{1.3}$ | $E_{1.3}$ |
+
+Alle Klassen mit mehr als einem Zustand bleiben erhalten, $E_1$ ändert sich nicht mehr, das Verfahren endet. Aus der letzten Tabelle liest man den Minimalautomaten ab. Startzustand ist $E_{1.1}$, weil diese Klasse den alten Startzustand $q_1$ enthält. $E_{1.1}$ ist auch der einzige finale Zustand. Der Automat ist isomorph zum Standardautomaten aus dem Beispiel zu Myhill-Nerode.
+
+<Automat zustaende="e1|E_{1.1}@60,60 s e; e2|E_{1.2}@230,60; e4|E_{1.4}@60,190; e3|E_{1.3}@230,190" kanten="e1 >a> e2; e2 >b> e1; e1 >b> e4; e4 >a> e1; e2 >a> e3; e4 >b> e3; e3 >a,b> e3 | loop=rechts" />
+</Box>
+
+<Minimierung titel="Dasselbe Beispiel zum Durchklicken" zustaende="q1@60,60 s e; q2@190,60; q3@320,60 e; q4@60,190; q5@190,190; q6@320,190" kanten="q1 >a> q2; q1 >b> q4; q2 >b> q3; q2 >a> q5; q3 >a> q2; q3 >b> q6; q4 >a> q1; q4 >b> q5; q5 >a,b> q5 | loop=unten; q6 >a> q3; q6 >b> q5" />
+
+Zum Schluss die Korrektheit des Algorithmus.
+
+<Box typ="satz" titel="Korrektheit des Minimierungsalgorithmus">
+Der Algorithmus konstruiert zu einem gegebenen vollständigen, erreichbaren endlichen Automaten $A$ den zugehörigen Minimalautomaten.
+</Box>
+
+<Beweis>
+Man muss nur die bisherigen Ergebnisse zusammentragen. Nach der Bemerkung zur effizienteren Variante entspricht die Partition $E_i$ gerade den Klassen von $\sim_i$. Der Algorithmus endet, wenn sich die Klassen nicht mehr verfeinern. Nach dem Partitionierungslemma ist die letzte Partition dann die Zustandsmenge des reduzierten Automaten $A^{red}$, und der ist nach dem Satz oben isomorph zum Minimalautomaten.
+</Beweis>
+
+<Wozu titel="Wozu brauche ich das? Kleiner ist schneller und billiger">
+Minimierte Automaten sparen Speicher und Chipfläche: Ein Schaltwerk mit vier statt acht Zuständen braucht ein Flipflop weniger. Scanner-Generatoren wie `lex` und Regex-Bibliotheken minimieren ihre Automaten, bevor sie damit Text durchsuchen. Und weil der Minimalautomat bis auf Umbenennung **eindeutig** ist, kann man zwei Automaten auf Gleichheit prüfen, indem man beide minimiert und vergleicht. Genau das nutzt die [Entscheidbarkeit](../entscheidbarkeit/) des Äquivalenzproblems. Eigene Automaten minimieren kannst du in der [Automaten-Werkstatt](../werkstatt/).
+</Wozu>

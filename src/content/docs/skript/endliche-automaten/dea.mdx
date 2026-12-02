@@ -1,0 +1,218 @@
+---
+title: Deterministische endliche Automaten
+description: Definition des DEA, erweiterte Übergangsfunktion δ*, Zustandsdiagramm, akzeptierte Sprache und erste Konstruktionen.
+sidebar:
+  label: Deterministische Automaten (DEA)
+  order: 2
+---
+
+import Box from '../../../../components/Box.astro';
+import Beweis from '../../../../components/Beweis.astro';
+import Wozu from '../../../../components/Wozu.astro';
+import Einfach from '../../../../components/Einfach.astro';
+import Automat from '../../../../components/Automat.astro';
+
+Endliche Automaten sind das einfachste Automatenkonzept dieser Vorlesung. Sie haben genau **eine Speicherzelle**, in der ein Zustand gespeichert wird. Mehr Gedächtnis haben sie nicht.
+
+<Box typ="definition" titel="Endlicher Automat" video="Tn4FZLBRfRY">
+Ein **endlicher Automat** (**DEA**) wird beschrieben durch ein Tupel $\deaAut{A}$. Dabei ist
+
+- $K$ eine endliche Menge von Zuständen,
+- $\Sigma$ ein endliches Alphabet (aus dessen Zeichen die Eingabewörter bestehen),
+- $\delta : K \times \Sigma \to K$ die (totale) Übergangsfunktion,
+- $s_0 \in K$ der Startzustand,
+- $F \subseteq K$ die Menge der finalen Zustände.
+
+<Einfach>
+Ein DEA ist eine Maschine mit einem Zeiger auf genau einen Zustand. Sie liest das Wort Zeichen für Zeichen, und für jede Kombination aus aktuellem Zustand und gelesenem Zeichen steht in einer Tabelle ($\delta$) genau ein nächster Zustand. Am Ende schaut man nur: Steht der Zeiger auf einem Endzustand? Dann ist das Wort angenommen. „Deterministisch“ heißt: Es gibt nie eine Wahl, der Ablauf ist immer eindeutig.
+</Einfach>
+</Box>
+
+Ein endlicher Automat bekommt ein Wort $w \in \SigmaStar$ als Eingabe und verarbeitet es mit der Übergangsfunktion $\delta$. Ist $\delta(q, a) = q'$, so liest der Automat im Zustand $q$ das Zeichen $a$ und geht in den Zustand $q'$ über. Um mehrere Schritte auf einmal zu betrachten, erweitern wir $\delta$ zu $\delta^* : K \times \SigmaStar \to K$, induktiv über $\SigmaStar$:
+
+$$
+\begin{array}{ccl}
+\delta^*(q, \epsilon) & := & q \\
+\delta^*(q, wa) & := & \delta(\delta^*(q, w), a)
+\end{array}
+$$
+
+Wenn klar ist, was gemeint ist, schreibt man statt $\delta^*$ einfach $\delta$.
+
+<Box typ="beispiel" titel="Ein erster DEA" video="udDUl76BDtQ">
+Gegeben sei der Automat $A = (\{q_0, q_1, q_2\}, \{a, b\}, \delta, q_0, \{q_0\})$ mit
+
+$$
+\begin{array}{lll}
+\delta(q_0, a) = q_1 & \delta(q_1, a) = q_0 & \delta(q_2, a) = q_2 \\
+\delta(q_0, b) = q_2 & \delta(q_1, b) = q_2 & \delta(q_2, b) = q_2
+\end{array}
+$$
+
+Um die Idee von $\delta^*$ zu sehen, berechnen wir $\delta^*(q_0, aab)$:
+
+$$
+\begin{array}{ccl}
+\delta^*(q_0, aab) & = & \delta(\delta^*(q_0, aa), b) \\
+& = & \delta(\delta(\delta^*(q_0, a), a), b) \\
+& = & \delta(\delta(\delta(\delta^*(q_0, \epsilon), a), a), b) \\
+& = & \delta(\delta(\delta(q_0, a), a), b) \\
+& = & \delta(\delta(q_1, a), b) \\
+& = & \delta(q_0, b) \\
+& = & q_2
+\end{array}
+$$
+
+In der [ToolBox TI ausprobieren](http://toolboxti.hs-osnabrueck.de/machine/finitestatemachine/definition/(q0,q1,q2)(a,b)((q0,a,q1),(q0,b,q2),(q1,a,q0),(q1,b,q2),(q2,a,q2),(q2,b,q2)),(q0),(q0))
+</Box>
+
+$\delta^*$ formalisiert also genau die Vorstellung, wie ein endlicher Automat arbeitet: Das Wort wird von links nach rechts Buchstabe für Buchstabe gelesen, und mit jedem Symbol ändert sich der Zustand gemäß $\delta$. $\delta^*(q, w) = p$ bedeutet: Liest der Automat im Zustand $q$ das Wort $w$, ist er danach im Zustand $p$.
+
+<Box typ="definition" titel="Automat als Zustandsdiagramm" video="2EK6sFrFoQI">
+Endliche Automaten lassen sich sehr anschaulich als **Zustandsdiagramm**, also als Graph aus Knoten und Kanten, darstellen.
+
+- Die Zustände des Automaten bilden die Knoten des Graphen.
+- Die Kanten repräsentieren die Übergangsfunktion: Ist $\delta(q, a) = q'$, so gibt es eine mit $a$ beschriftete Kante von $q$ nach $q'$.
+- Der Startzustand wird mit einem kleinen Pfeil gekennzeichnet, finale Zustände mit einem Doppelkreis.
+
+Zu einem Automaten $A$ bezeichnen wir den so konstruierten Graphen mit $G(A)$.
+
+<Einfach>
+Statt einer Tabelle malt man den Automaten als Landkarte: Jeder Zustand ist ein Kreis, jeder Übergang ein beschrifteter Pfeil. Ein Wort zu verarbeiten heißt dann, vom Startkreis aus den Pfeilen mit den passenden Buchstaben nachzulaufen. Landet man in einem Doppelkreis, ist das Wort akzeptiert.
+</Einfach>
+</Box>
+
+Der Automat aus dem Beispiel sieht als Graph so aus:
+
+<Automat
+  zustaende="q0@70,60 s e; q1@250,60; q2@160,180"
+  kanten="q0 >a> q1; q1 >a> q0; q0 >b> q2; q1 >b> q2; q2 >a, b> q2"
+  beschriftung="Der Automat A aus dem Beispiel als Graph G(A)"
+/>
+
+Hier sieht man auch einen typischen **Fehlerzustand** (auch Fangzustand): $q_2$ ist nicht final, und wer einmal dort ist, kommt nie wieder heraus, denn keine Kante führt aus $q_2$ hinaus.
+
+Ist ein Wort vollständig gelesen, ist der Automat entweder in einem finalen Zustand oder nicht. Gilt $\delta^*(s_0, w) \in F$, hat er das Wort **akzeptiert**, sonst nicht.
+
+<Box typ="definition" titel="Akzeptierte Sprache" video="hyAqRI1DWAM">
+Die von einem deterministischen endlichen Automaten $A$ **akzeptierte Sprache** ist
+
+$$
+L(A) := \{w \in \SigmaStar \mid \delta^*(s_0, w) \in F\}.
+$$
+
+Die Menge der von endlichen Automaten akzeptierten Sprachen
+
+$$
+\RAT := \{L \mid \exists \text{ DEA } A \text{ mit } L = L(A)\}
+$$
+
+heißt die Menge der **rationalen Sprachen**.
+
+<Einfach>
+$L(A)$ ist die Sammlung aller Wörter, bei denen der Automat am Ende auf einem Endzustand steht. Eine Sprache heißt **rational**, wenn es irgendeinen DEA gibt, der genau ihre Wörter annimmt. Das ist ein Gütesiegel: Für diese Sprache genügt eine Maschine mit endlichem Gedächtnis.
+</Einfach>
+</Box>
+
+Ein Wort wird also **nicht** akzeptiert, wenn der Automat in einem nicht-finalen Zustand hält:
+
+$$
+\overline{L(A)} = \{w \in \SigmaStar \mid \delta^*(s_0, w) \notin F\}.
+$$
+
+Probiere es selbst: Der Simulator zeigt Schritt für Schritt, wie der Automat das Wort $aab$ verarbeitet. Der aktuelle Zustand ist farbig markiert. Gib auch andere Wörter ein, etwa $aaaa$ oder $ab$.
+
+<Automat
+  zustaende="q0@70,60 s e; q1@250,60; q2@160,180"
+  kanten="q0 >a> q1; q1 >a> q0; q0 >b> q2; q1 >b> q2; q2 >a, b> q2"
+  simulieren wort="aab"
+  beschriftung="Verarbeitung durch einen DEA: Nach jedem gelesenen Zeichen ist genau ein Zustand aktiv."
+/>
+
+Das Zustandsdiagramm ist viel intuitiver als die oft unhandliche Übergangsfunktion. Der folgende Satz verbindet beide Sichtweisen.
+
+<Box typ="satz" titel="Graph zum DEA">
+Es sei $\deaAut{A}$ ein DEA und $G(A)$ sein Graph. Dann gilt für alle $q_i, q_j \in K$ und $w \in \Sigma^+$:
+
+$\delta^*(q_i, w) = q_j$ genau dann, wenn es in $G(A)$ einen Weg mit Beschriftung $w$ von $q_i$ nach $q_j$ gibt.
+
+<Einfach>
+Rechnen mit $\delta^*$ und Pfeilen-Nachlaufen im Bild sind genau dasselbe. Du darfst dich also immer auf das Bild verlassen.
+</Einfach>
+</Box>
+
+<Beweis>
+**„⇒“:** Es gelte $\delta^*(q_i, w) = q_j$. Wir zeigen die Existenz eines Weges per Induktion über $\abs{w}$.
+
+- Für $\abs{w} = 1$ folgt die Existenz direkt aus der Konstruktion des Graphen.
+- Die Behauptung gelte für alle $v$ mit $\abs{v} \le n$. Sei $w = va$ mit $\abs{w} = n + 1$ und $\delta^*(q_i, v) = q_k$. Nach Induktionsannahme gibt es einen Weg mit Beschriftung $v$ von $q_i$ nach $q_k$. Wegen $\delta^*(q_i, w) = q_j$ ist $\delta(q_k, a) = q_j$, also gibt es eine Kante von $q_k$ nach $q_j$ mit Beschriftung $a$. Zusammen ergibt das einen Weg von $q_i$ nach $q_j$ mit Beschriftung $w = va$.
+
+**„⇐“:** Es gebe einen Weg mit Beschriftung $w$ von $q_i$ nach $q_j$. Induktion über die Länge des Weges:
+
+- Für $\abs{w} = 1$ besteht der Weg aus einer Kante, und nach Konstruktion ist $\delta(q_i, w) = q_j$.
+- Die Behauptung gelte für Wege der Länge $\le n$. Sei $w = va$ und $q_k$ der Knoten nach dem Teilweg $v$. Nach Induktionsannahme ist $\delta^*(q_i, v) = q_k$, und es gibt eine Kante von $q_k$ nach $q_j$ mit Beschriftung $a$. Also
+  $$
+  \delta^*(q_i, w) = \delta(\delta^*(q_i, v), a) = \delta(q_k, a) = q_j.
+  $$
+</Beweis>
+
+<Box typ="lemma" titel="Akzeptanz und Weg im Graphen">
+Für ein Wort $w \in \SigmaStar$ gilt $w \in L(A)$ genau dann, wenn es in $G(A)$ einen Weg mit Beschriftung $w$ vom Startknoten zu einem finalen Knoten gibt.
+
+<Einfach>
+Ein Wort wird genau dann angenommen, wenn man es im Bild vom Startpfeil bis zu einem Doppelkreis „ablaufen“ kann.
+</Einfach>
+</Box>
+
+## Automaten konstruieren
+
+Wie einfach es sein kann, einen Automaten für eine bestimmte Anforderung zu bauen, zeigen die folgenden Beispiele.
+
+<Box typ="beispiel" titel="Automatenkonstruktion: Präfix ab" video="hE1szP3tThM">
+Gesucht ist ein DEA, der alle Wörter über $\Sigma = \{a, b\}$ akzeptiert, die mit $ab$ beginnen:
+
+$$
+L = \{abv \mid v \in \SigmaStar\}.
+$$
+
+Die relevante Information steckt in den ersten beiden Zeichen. Sind es $ab$, wird das Wort akzeptiert, egal was folgt. Sonst nicht. Dafür bekommt der Automat einen **Fehlerzustand** $q_3$: Er wird eingenommen, sobald feststeht, dass das Wort nicht akzeptiert werden kann, also wenn das erste Zeichen kein $a$ oder das zweite kein $b$ ist.
+
+<Automat
+  zustaende="q0@60,80 s; q1@190,80; q2@320,80 e; q3@190,200"
+  kanten="q0 >a> q1; q1 >b> q2; q2 >a, b> q2; q0 >b> q3; q1 >a> q3; q3 >a, b> q3"
+  simulieren wort="abba"
+/>
+
+[In der ToolBox TI ausprobieren](http://toolboxti.hs-osnabrueck.de/machine/finitestatemachine/definition/(q0,q1,q2,q3)(a,b)((q0,a,q1),(q0,b,q3),(q1,a,q3),(q1,b,q2),(q2,a,q2),(q2,b,q2),(q3,a,q3),(q3,b,q3)),(q0),(q2))
+</Box>
+
+Hier fiel die Entscheidung in den ersten beiden Zeichen. Im nächsten Beispiel hängt sie vom ersten **und** vom letzten Zeichen ab.
+
+<Box typ="beispiel" titel="Automatenkonstruktion: awa" video="d_6bBljtx40">
+Ist $L = \{awa \mid w \in \{a, b\}^*\}$ rational? Dazu brauchen wir einen DEA $A$ mit $L = L(A)$. Er muss prüfen, ob ein Wort mit $a$ beginnt und mit $a$ endet. Die Schwierigkeit: Ein Automat kann nicht vorausschauen. Er weiß nie, wie viele Zeichen noch kommen.
+
+Die Idee: Nach dem ersten $a$ wechselt er bei jedem weiteren $a$ in einen finalen Zustand und bleibt dort, solange $a$ kommen. Liest er ein $b$, verlässt er den finalen Zustand wieder. Er ist also immer genau dann in einem Endzustand, wenn das bisher gelesene Wort die Bedingung erfüllt.
+
+<Automat
+  zustaende="q0@60,80 s; q1@200,80; q2@340,80 e; q3@60,200"
+  kanten="q0 >a> q1; q1 >b> q1; q1 >a> q2; q2 >a> q2; q2 >b> q1; q0 >b> q3; q3 >a, b> q3"
+  simulieren wort="abba"
+/>
+
+[In der ToolBox TI ausprobieren](http://toolboxti.hs-osnabrueck.de/machine/finitestatemachine/definition/(q0,q1,q2,q3)(a,b)((q0,a,q1),(q0,b,q3),(q1,a,q2),(q1,b,q1),(q2,a,q2),(q2,b,q1),(q3,a,q3),(q3,b,q3)),(q0),(q2))
+</Box>
+
+<Box typ="beispiel" titel="Weitere Automaten">
+1. Der Automat aus dem ersten Beispiel akzeptiert die Sprache $L = \{a^{2n} \mid n \in \No\}$.
+2. Der folgende Automat $A'$ akzeptiert $L(A') = \{w \in \{a, b\}^* \mid \exists n \in \No : \#_a(w) = 2n\}$, also alle Wörter mit einer geraden Anzahl von $a$:
+
+<Automat zustaende="q0@60,70 s e; q1@220,70" kanten="q0 >a> q1; q1 >a> q0; q0 >b> q0 | loop=unten; q1 >b> q1 | loop=unten" beschriftung="DEA für die Sprache mit gerader Anzahl von a" />
+
+3. Die Sprache $L = \{w \in \{0, 1\}^* \mid w \text{ enthält genau zwei Einsen}\}$ wird von diesem Automaten akzeptiert:
+
+<Automat zustaende="q0@60,90 s; q1@190,90; q2@320,90 e; q3@320,210" kanten="q0 >0> q0; q0 >1> q1; q1 >0> q1; q1 >1> q2; q2 >0> q2; q2 >1> q3; q3 >0, 1> q3 | loop=unten" beschriftung="DEA für die Wörter mit genau zwei Einsen" />
+</Box>
+
+<Wozu titel="Wozu brauche ich das? Muster erkennen ohne Gedächtnis">
+Der „Trick“ aus den Beispielen ist der Kern jeder Automatenkonstruktion: **Jeder Zustand steht für eine Zusammenfassung dessen, was bisher gelesen wurde.** „Bisher gerade viele $a$“, „das letzte Zeichen war ein $a$“, „schon zwei Einsen gesehen“. Genau so denkt man beim Programmieren eines Parsers, eines Protokolls oder eines Spielablaufs. In den Übungen ([Aufgaben C4_1A4](../../../uebungen/kapitel-4/#aufgabe-c4_1a4-), [C4_1A10](../../../uebungen/kapitel-4/#aufgabe-c4_1a10-)) wirst du solche Zusammenfassungen selbst finden.
+</Wozu>

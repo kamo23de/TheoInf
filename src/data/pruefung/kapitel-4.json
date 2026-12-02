@@ -1,0 +1,153 @@
+{
+  "fragen": [
+    {
+      "thema": "Endliche Automaten",
+      "frage": "Welche Modelle und Konzepte gibt es, um die Sprachklasse $\\L_3$ zu beschreiben?",
+      "nachfragen": [
+        "Wie hängen die Beschreibungen zusammen? Welche Sätze verbinden sie?",
+        "Wofür ist welche Beschreibung besonders praktisch?",
+        "Wie lässt sich zeigen, dass die DEA genau die regulären Sprachen erkennen?"
+      ],
+      "stichpunkte": [
+        "DEA, NDEA (auch mit $\\epsilon$-Kanten), rechtslineare Grammatiken (Typ 3), reguläre Ausdrücke",
+        "Rabin & Scott: NDEA → DEA; $\\RAT = \\L_3$: Automat ↔ rechtslineare Grammatik; Kleene: $\\RAT = \\mathcal{REG}$",
+        "Automat zum Prüfen (Wortproblem), Grammatik zum Erzeugen, regulärer Ausdruck zum kompakten Hinschreiben"
+      ]
+    },
+    {
+      "thema": "Endliche Automaten",
+      "frage": "Was ist ein endlicher Automat? Erklären Sie die Definition eines DEA und die akzeptierte Sprache.",
+      "nachfragen": [
+        "Was ist $\\delta^*$ und wie ist sie definiert?",
+        "Wie sieht das Zustandsdiagramm aus, und wie hängt es mit $\\delta$ zusammen?",
+        "Kann ein DEA hängenbleiben?"
+      ],
+      "stichpunkte": [
+        "$A = (K, \\Sigma, \\delta, s_0, F)$, $\\delta : K \\times \\Sigma \\to K$ total",
+        "$\\delta^*(q, \\epsilon) = q$, $\\delta^*(q, wa) = \\delta(\\delta^*(q, w), a)$",
+        "$L(A) = \\{w \\mid \\delta^*(s_0, w) \\in F\\}$; Graph: Knoten = Zustände, Kanten = Übergänge, $w \\in L(A)$ gdw. Weg von $s_0$ nach $F$ mit Beschriftung $w$",
+        "Nein, $\\delta$ ist total"
+      ]
+    },
+    {
+      "thema": "Nichtdeterminismus",
+      "frage": "Was ist ein NDEA? Wie ist die akzeptierte Sprache definiert, und warum führt man das Konzept überhaupt ein?",
+      "nachfragen": [
+        "Wie wird der Nichtdeterminismus formal beschrieben?",
+        "Kann ein NDEA mehr als ein DEA?",
+        "Geben Sie ein Beispiel, bei dem ein NDEA viel kleiner ist als jeder DEA."
+      ],
+      "stichpunkte": [
+        "$A = (K, \\Sigma, \\Delta, I, F)$, Übergangsrelation $\\Delta \\subseteq (K \\times \\Sigma) \\times K$, mehrere Startzustände möglich",
+        "$w \\in L(A)$, wenn es mindestens einen akzeptierenden Weg gibt",
+        "Vorteil: oft viel einfacher und kleiner zu konstruieren (z. B. „$n$-letztes Zeichen ist 1“: $n + 1$ statt $2^n$ Zustände)",
+        "Nicht mächtiger: Satz von Rabin & Scott"
+      ]
+    },
+    {
+      "thema": "Potenzmengenkonstruktion",
+      "frage": "Was ist die Idee bei der Umwandlung eines NDEA in einen DEA?",
+      "nachfragen": [
+        "Was sind die Zustände des DEA, was der Startzustand, was die finalen Zustände?",
+        "Wie viele Zustände kann der DEA höchstens haben? Ist das schlimm?",
+        "Wie geht man mit $\\epsilon$-Kanten um?"
+      ],
+      "stichpunkte": [
+        "DEA merkt sich die Menge aller Zustände, in denen der NDEA sein könnte",
+        "$K' \\subseteq 2^K$, $s_0' = I$ (bzw. $\\epsilon$-Hülle), $\\delta'(M, a) = \\bigcup_{q \\in M} \\Delta(q, a)$, final: $M \\cap F \\ne \\varnothing$",
+        "Höchstens $2^{\\abs{K}}$ Zustände, praktisch nur erreichbare Mengen konstruieren (Queue)",
+        "Mit $\\epsilon$-Hülle $E(q)$ nach jedem Schritt"
+      ]
+    },
+    {
+      "thema": "Reguläre Ausdrücke",
+      "frage": "Was ist ein regulärer Ausdruck, und durch welche Grundoperationen wird er definiert?",
+      "nachfragen": [
+        "Welche Operationen bewirken, dass es unendliche Sprachen gibt?",
+        "Geben Sie ein Beispiel für einen regulären Ausdruck mit endlicher und einen mit unendlicher Sprache an.",
+        "Was sagt der Satz von Kleene, und wie geht der Beweis grob?"
+      ],
+      "stichpunkte": [
+        "Induktiv: $\\varnothing$, $\\epsilon$, $a \\in \\Sigma$; mit $r, s$ auch $r + s$, $rs$, $r^*$; Bindungsstärke $* > \\circ > +$",
+        "Nur der Kleene-Stern erzeugt unendlich viele Wörter, z. B. $ab + ba$ (endlich) und $(ab)^*$ (unendlich)",
+        "Kleene: $\\RAT = \\mathcal{REG}$; „⊇“ per struktureller Induktion und Abschlusseigenschaften, „⊆“ über die Mengen $R_{i,j}^k$"
+      ]
+    },
+    {
+      "thema": "Pumping-Lemma",
+      "frage": "Was ist die Aussage des Pumping-Lemmas, und was lässt sich damit zeigen? Skizzieren Sie die Beweisidee.",
+      "nachfragen": [
+        "Kann man mit dem Pumping-Lemma zeigen, dass eine Sprache regulär ist?",
+        "Zeigen Sie, dass $\\{a^nb^n \\mid n \\in \\N\\}$ nicht regulär ist.",
+        "Welches Automatenmodell erkennt $\\{a^nb^n \\mid n \\in \\N\\}$, und wie geht es dabei vor?"
+      ],
+      "stichpunkte": [
+        "$L$ unendlich, regulär ⇒ $\\exists n\\ \\forall w \\in L, \\abs{w} \\ge n\\ \\exists x, y, z$: $w = xyz$, $1 \\le \\abs{y} < n$, $\\forall m : xy^mz \\in L$",
+        "Beweisidee: langes Wort ⇒ Zustand doppelt besucht ⇒ Kreis, der beliebig oft durchlaufen werden kann",
+        "Nur notwendige Bedingung, Anwendung als Widerspruchsbeweis",
+        "$a^nb^n$: $y$ liegt im $a$-Block (Variante $\\abs{xy} \\le n$), $xy^2z = a^{n+j}b^n \\notin L$",
+        "Kellerautomat: zählt die $a$ im Keller und baut für jedes $b$ ein Symbol ab"
+      ]
+    },
+    {
+      "thema": "Abschlusseigenschaften",
+      "frage": "Zeigen Sie, dass die regulären Sprachen unter Durchschnitt und Konkatenation abgeschlossen sind.",
+      "nachfragen": [
+        "Ist das Komplement einer regulären Sprache wieder regulär? Wie zeigt man das formal?",
+        "Warum muss der Automat für das Komplement deterministisch und vollständig sein?",
+        "Wie lässt sich zeigen, dass die regulären Sprachen echt in den kontextfreien Sprachen liegen?"
+      ],
+      "stichpunkte": [
+        "Durchschnitt: Produktautomat mit Zustandspaaren, $F = F_1 \\times F_2$",
+        "Konkatenation: $\\epsilon$-Kanten von den finalen Zuständen von $A_1$ zum Start von $A_2$",
+        "Komplement: vollständigen DEA nehmen, $F$ durch $K \\setminus F$ ersetzen",
+        "Echte Inklusion: $\\L_3 \\subseteq \\L_2$ (rechtslinear ist kontextfrei) und $\\{a^nb^n\\} \\in \\L_2 \\setminus \\L_3$ (Pumping-Lemma)"
+      ]
+    },
+    {
+      "thema": "Myhill-Nerode",
+      "frage": "Was sagt der Satz von Myhill-Nerode, und wofür kann man ihn verwenden?",
+      "nachfragen": [
+        "Wie ist die Relation $\\sim_L$ definiert?",
+        "Was ist der Standardautomat $M_L$?",
+        "Was ist der Vorteil gegenüber dem Pumping-Lemma?"
+      ],
+      "stichpunkte": [
+        "$v \\sim_L w \\iff \\forall x : (vx \\in L \\Leftrightarrow wx \\in L)$, Rechtskongruenz",
+        "$L$ rational ⇔ $\\sim_L$ hat endlichen Index",
+        "$M_L$: Klassen als Zustände, $\\delta([w], a) = [wa]$, minimal",
+        "Notwendig und hinreichend: zeigt Regularität und Nicht-Regularität (z. B. $a^i \\not\\sim_L a^j$ für $a^nb^n$)"
+      ]
+    },
+    {
+      "thema": "Minimierung",
+      "frage": "Wann ist ein Automat minimal, und was ist die Idee bei der Minimierung eines endlichen Automaten?",
+      "nachfragen": [
+        "Wann sind zwei Zustände äquivalent?",
+        "Ist der minimale Automat eindeutig?",
+        "Welches Problem lässt sich mithilfe des minimalen Automaten entscheiden?",
+        "Warum endet der Algorithmus?"
+      ],
+      "stichpunkte": [
+        "Minimal: kein äquivalenter Automat mit weniger Zuständen; für erreichbare Automaten gleichwertig zu reduziert und zu isomorph zu $M_L$",
+        "$q \\sim q' \\iff \\forall w : \\delta^*(q, w) \\in F \\Leftrightarrow \\delta^*(q', w) \\in F$",
+        "Algorithmus: unerreichbare Zustände entfernen, mit $\\{F, K - F\\}$ starten, Klassen verfeinern, bis stabil (Partitionierungslemma, höchstens $\\abs{K} - 2$ Schritte)",
+        "Eindeutig bis auf Isomorphie ⇒ Äquivalenzproblem entscheidbar"
+      ]
+    },
+    {
+      "thema": "Entscheidbarkeit",
+      "frage": "Was versteht man unter dem Wortproblem, und wie kann man es für reguläre Sprachen entscheiden?",
+      "nachfragen": [
+        "Welche weiteren Fragen über reguläre Sprachen sind entscheidbar?",
+        "Wie entscheidet man, ob $L(A) = \\varnothing$ ist? Und ob $L(A)$ unendlich ist?",
+        "Wie prüft man, ob zwei Automaten dieselbe Sprache akzeptieren?"
+      ],
+      "stichpunkte": [
+        "Wortproblem: Gilt $w \\in L$? Für reguläre $L$: DEA auf $w$ laufen lassen, hält nach $\\abs{w}$ Schritten",
+        "Leerheit: Ist ein finaler Zustand erreichbar? Endlichkeit: Kreis im trimmen Automaten?",
+        "Äquivalenz: symmetrische Differenz per Produktautomat auf Leerheit prüfen oder Minimalautomaten vergleichen"
+      ]
+    }
+  ]
+}
