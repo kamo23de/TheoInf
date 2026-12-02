@@ -1,0 +1,54 @@
+---
+/**
+ * Leeres Kreuzworträtsel zum Hineinschreiben (ohne Lösung, ohne Prüfung).
+ * Verwendung: <Kreuzwort zeilen={6} spalten={7} woerter={[{ name: 'L1', zeile: 1, spalte: 2, richtung: 's', laenge: 3 }]} />
+ * Zeilen und Spalten zählen ab 1; richtung 'w' = waagerecht, 's' = senkrecht.
+ */
+interface Wort { name: string; zeile: number; spalte: number; richtung: 'w' | 's'; laenge: number }
+interface Props { zeilen: number; spalten: number; woerter: Wort[] }
+const { zeilen, spalten, woerter } = Astro.props;
+const felder = new Map<string, string[]>();
+for (const w of woerter) {
+  for (let i = 0; i < w.laenge; i++) {
+    const z = w.zeile + (w.richtung === 's' ? i : 0), s = w.spalte + (w.richtung === 'w' ? i : 0);
+    const k = `${z},${s}`;
+    felder.set(k, [...(felder.get(k) ?? []), ...(i === 0 ? [w.name] : [])]);
+  }
+}
+const beschr = woerter.map((w) => `${w.name} ${w.richtung === 'w' ? 'waagerecht' : 'senkrecht'}, ${w.laenge} Buchstaben`).join('; ');
+---
+<ti-kreuzwort class="ti-card" aria-label={`Kreuzworträtsel: ${beschr}`}>
+  <div class="ti-kw" style={`grid-template-columns: repeat(${spalten}, 2.4rem); grid-template-rows: repeat(${zeilen}, 2.4rem)`}>
+    {[...felder].map(([k, namen]) => {
+      const [z, s] = k.split(',').map(Number);
+      return (
+        <label style={`grid-row:${z}; grid-column:${s}`}>
+          {namen.length > 0 && <span class="ti-kw-nr">{namen.join('/')}</span>}
+          <input maxlength="1" autocomplete="off" aria-label={`Feld Zeile ${z}, Spalte ${s}`} />
+        </label>
+      );
+    })}
+  </div>
+  <p class="ti-muted">{beschr}. Nur Buchstaben a, b, c. Nichts wird gespeichert oder geprüft.</p>
+</ti-kreuzwort>
+
+<style>
+  ti-kreuzwort { display: block; overflow-x: auto; }
+  .ti-kw { display: grid; gap: 2px; margin-block: .5rem; }
+  .ti-kw label { position: relative; display: block; margin: 0 !important; }
+  .ti-kw input { width: 100%; height: 100%; box-sizing: border-box; text-align: center; font: 600 1.2rem var(--sl-font-mono);
+    border: 1.5px solid var(--sl-color-gray-3); border-radius: 3px; background: var(--sl-color-bg); color: var(--sl-color-text); padding: 0; }
+  .ti-kw input:focus { outline: 2px solid var(--sl-color-accent); }
+  .ti-kw-nr { position: absolute; top: 1px; left: 3px; font-size: .6rem; color: #c92a2a; font-weight: 700; pointer-events: none; }
+</style>
+
+<script>
+  class TiKreuzwort extends HTMLElement {
+    connectedCallback() {
+      this.querySelectorAll('input').forEach((i) => i.addEventListener('input', () => {
+        i.value = i.value.toLowerCase().replace(/[^abc]/g, '');
+      }));
+    }
+  }
+  customElements.define('ti-kreuzwort', TiKreuzwort);
+</script>

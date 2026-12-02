@@ -17,5 +17,6 @@ export const katexMacros = {
   '\\SigmaStar': '\\Sigma^{*}',
   '\\DeltaStar': '\\Delta^{*}',
   '\\GammaStar': '\\Gamma^{*}',
+  '\\ableitung': '\\Rightarrow^{*}_{#1}',
   '\\dcup': '\\mathbin{\\dot{\\cup}}',
 };

@@ -1,0 +1,220 @@
+---
+title: Chomsky-Hierarchie
+description: Rechtslineare, kontextfreie, kontextsensitive und beschränkte Grammatiken, die Sprachklassen L3 bis L0 und viele Beispiele.
+sidebar:
+  order: 4
+---
+
+import Box from '../../../../components/Box.astro';
+import Wozu from '../../../../components/Wozu.astro';
+import YouTube from '../../../../components/YouTube.astro';
+
+Nachdem das Konzept der Grammatik vorgestellt wurde, werden Grammatiken nun **klassifiziert**. Die Unterscheidung erfolgt nach dem Aufbau der Regeln: Je strenger die Regeln eingeschränkt sind, desto einfacher lassen sich die Sprachen später von Maschinen verarbeiten.
+
+<YouTube id="g1oTTtBdPHQ" title="Überblick: Grammatik-Typen" />
+
+Eine Grammatik $G=(V,T,R,S)$ heißt …
+
+<Box typ="definition" titel="rechtslinear" video="_NmUQvRRf7U">
+genau dann, wenn
+$$ \forall P \rightarrow Q \in R:\quad P \in V \ \text{ und } \ Q \in T^* \cup T^+ V. $$
+In jeder Regel wird eine einzelne Variable ersetzt. Bei jeder Regelanwendung entsteht höchstens eine Variable, und die steht ganz rechts im Wort.
+</Box>
+
+<Box typ="definition" titel="kontextfrei" video="GiMvCcZ7Y0M">
+genau dann, wenn
+$$ \forall P \rightarrow Q \in R:\quad P \in V \ \text{ und } \ Q \in (V \cup T)^*. $$
+Es wird eine einzelne Variable ersetzt. Die rechte Seite kann Variablen und Terminale in beliebiger Mischung enthalten.
+</Box>
+
+<Box typ="definition" titel="kontextsensitiv" video="Axc5epAxcbA">
+genau dann, wenn für alle $P \rightarrow Q \in R$ gilt:
+$$ \exists\ u, v, \alpha \in (V \cup T)^*,\ \exists\ A \in V:\quad P = uAv \ \text{ und } \ Q = u\alpha v \ \text{ mit } \ \abs{\alpha} \geq 1. $$
+Eine Variable $A$ wird **im Kontext** zweier Symbolfolgen $u$ und $v$ in eine Symbolfolge $\alpha$ der Länge mindestens $1$ überführt. Das Wort wird durch eine Regelanwendung also niemals kürzer.
+</Box>
+
+<Box typ="definition" titel="beschränkt" video="DiyCzx-IIRs">
+genau dann, wenn
+$$ \forall P \rightarrow Q \in R:\quad \abs{P} \leq \abs{Q}. $$
+Die linke Seite einer Regel ist nicht länger als die rechte. Ein Wort kann im Verlauf einer Ableitung also nur wachsen, nie kürzer werden.
+</Box>
+
+Daneben gibt es die **unbeschränkten** Grammatiken, deren Regeln keiner dieser Einschränkungen folgen.
+
+:::tip[Merkhilfe]
+Schau zuerst auf die **linke Seite**: Steht dort immer genau eine Variable, ist die Grammatik mindestens kontextfrei. Dann auf die **rechte Seite**: Kommt höchstens eine Variable vor, und zwar ganz am Ende, ist sie sogar rechtslinear. Der [Grammatik-Spielplatz](../spielplatz/) bestimmt den Typ jeder eingegebenen Grammatik automatisch.
+:::
+
+## Sprachklassen
+
+Auf Basis der Grammatiktypen werden nun **Sprachklassen** definiert. Grundlage ist jeweils ein Alphabet $\Sigma\neq\emptyset$, auf dem alle Grammatiken der Tabelle basieren. So ist $\L_3$ die Klasse der rechtslinearen Sprachen, also aller Sprachen, die eine rechtslineare Grammatik beschreiben kann.
+
+<YouTube id="wjVhCQOcoO0" title="Die Sprachklassen der Chomsky-Hierarchie" />
+
+| Sprachklasse | definiert als | eine Sprache dieser Klasse heißt |
+|---|---|---|
+| $\L_3$, $\mathcal{REG}$ | $\{L(G) \mid G$ ist rechtslinear$\}$ | regulär, Typ 3 |
+| $\L_2$, $\mathcal{CFL}$ | $\{L(G) \mid G$ ist kontextfrei$\}$ | kontextfrei, Typ 2 |
+| $\L_1$, $\mathcal{CSL}$ | $\{L(G) \mid G$ ist kontextsensitiv$\}$ $= \{L(G) \mid G$ ist beschränkt$\}$ | kontextsensitiv, Typ 1 |
+| $\L_0$ | $\{L(G) \mid G$ ist Grammatik$\}$ | rekursiv aufzählbar, Typ 0 |
+| $\L$ | $\{L \subseteq \SigmaStar \mid \Sigma$ ist ein Alphabet$\}$ | Sprache |
+
+Im Verlauf der Veranstaltung werden wir die folgende Hierarchie zeigen:
+
+$$ \L_3 \subset \L_2 \subset \L_1 \subset \L_0 \subset \L $$
+
+In dieser **Chomsky-Hierarchie**, benannt nach Noam Chomsky, kommen die beschränkten Sprachen nicht vor. Man kann zeigen, dass sie mit den kontextsensitiven Sprachen zusammenfallen. Die Chomsky-Hierarchie teilt die Sprachen somit in fünf Typklassen ein.
+
+<Wozu titel="Wozu brauche ich das? Jede Stufe hat ihre Maschine">
+Die Hierarchie ist der rote Faden der nächsten Kapitel. Zu jeder Stufe gehört ein Maschinenmodell, das genau diese Sprachen erkennt: reguläre Sprachen mit endlichen Automaten (Kapitel 4, z. B. für Suchmuster und Tokenizer), kontextfreie Sprachen mit Kellerautomaten (Kapitel 5, die Grundlage jedes Parsers), Typ 0 mit Turingmaschinen. Wer den Typ einer Sprache kennt, weiß also, welches Werkzeug zu ihrer Verarbeitung reicht.
+</Wozu>
+
+## Beispiele
+
+<Box typ="beispiel" titel="Eine unbeschränkte Grammatik">
+Die Grammatik $G_{4} = (\{S, A\}, \{a, b, c\}, \{R_1, \ldots, R_5\}, S)$ mit den Regeln
+
+$$
+\begin{array}{rcl}
+R_1 & : & S \rightarrow AS \\
+R_2 & : & S \rightarrow ccSb \\
+R_3 & : & cS \rightarrow a \\
+R_4 & : & AS \rightarrow Sbb \\
+R_5 & : & cSb \rightarrow c
+\end{array}
+$$
+
+ist eine Grammatik im Sinne der Definition. Sie ist **nicht rechtslinear**, da $R_1$ (und alle übrigen Regeln) nicht rechtslinear ist. Sie ist **nicht kontextfrei**, da $R_3$, $R_4$ und $R_5$ nicht kontextfrei sind. Sie ist **weder kontextsensitiv noch beschränkt**, da $R_3$ und $R_5$ die Wortlänge verkürzen. Also ist $G_4$ eine unbeschränkte Grammatik.
+
+[In der ToolBox TI ausprobieren](http://toolboxti.hs-osnabrueck.de/formallanguage/grammar/definition/(S,A,B)(a,b,c)(S--AS:ccSb,cS--a,AS--Sbb,cSb--c)(S))
+</Box>
+
+<Box typ="beispiel" titel="Eine rechtslineare Grammatik">
+Die Grammatik $G_a = (\{S\}, \{a\}, \{S \rightarrow aS \mid \epsilon\}, S)$ ist rechtslinear. Sie erzeugt die Sprache $L(G_a) = L_a = \{a^n \mid n \in \No\}$.
+
+In jeder Regel wird entweder mindestens ein Terminal erzeugt oder die rechte Seite ist $\epsilon$, und auf jeder rechten Seite steht höchstens eine Variable, und zwar am Ende. Damit ist $L_a$ eine Typ-3-Sprache.
+
+[In der ToolBox TI ausprobieren](http://toolboxti.hs-osnabrueck.de/formallanguage/grammar/definition/(S)(a)(S--aS:e_)(S))
+</Box>
+
+<Box typ="beispiel" titel="Eine kontextfreie Grammatik">
+Die Grammatik $G_{ab} = (\{S\}, \{a, b\}, \{S \rightarrow aSb \mid \epsilon\}, S)$ ist kontextfrei. Sie erzeugt $L(G_{ab}) = L_{ab} = \{a^n b^n \mid n \in \No\}$ (siehe [Grammatiken](../grammatiken/)).
+
+Auf der linken Seite jeder Regel steht genau eine Variable. Damit ist $L_{ab}$ ein Beispiel einer kontextfreien Sprache (Typ 2). Rechtslinear ist $G_{ab}$ nicht, denn in $aSb$ steht die Variable nicht am Ende.
+
+[In der ToolBox TI ausprobieren](http://toolboxti.hs-osnabrueck.de/formallanguage/grammar/definition/(S)(a,b)(S--aSb:e_)(S))
+</Box>
+
+<Box typ="beispiel" titel="Eine beschränkte Grammatik für aⁿbⁿcⁿ">
+Die Sprache $L_{abc} = \{a^nb^nc^n \mid n \in \N\}$ ist eine Typ-1-Sprache. Sie wird erzeugt von der beschränkten Grammatik $G_{abc} = (\{S, X_1, X_2\}, \{a, b, c\}, \{ R_1, \ldots, R_7 \}, S)$ mit
+
+$$
+\begin{array}{rcl}
+R_1 & : & S \rightarrow abc \\
+R_2 & : & S \rightarrow aX_1bc \\
+R_3 & : & X_1b \rightarrow bX_1 \\
+R_4 & : & X_1c \rightarrow X_2bcc \\
+R_5 & : & bX_2 \rightarrow X_2b \\
+R_6 & : & aX_2 \rightarrow aa \\
+R_7 & : & aX_2 \rightarrow aaX_1
+\end{array}
+$$
+
+In keiner Regel ist die rechte Seite kürzer als die linke, $G_{abc}$ ist also beschränkt. Sie ist aber **nicht kontextsensitiv**, weil $R_3$ und $R_5$ den Kontext verändern: Sie vertauschen jeweils zwei Symbole. Die Variable $X_1$ wandert nach rechts, bis sie auf das erste $c$ trifft, und legt dort ein neues $b$ und $c$ ab. $X_2$ wandert zurück nach links und erzeugt ein neues $a$.
+
+[In der ToolBox TI ausprobieren](http://toolboxti.hs-osnabrueck.de/formallanguage/grammar/definition/(S,X_1_,X_2_)(a,b,c)(S--abc:aX_1_bc,X_1_b--bX_1_,X_1_c--X_2_bcc,bX_2_--X_2_b,aX_2_--aa:aaX_1_)(S))
+</Box>
+
+:::caution[Grammatik beschränkt, Sprache kontextsensitiv]
+Hier muss man die Begriffe genau unterscheiden: Die **Grammatik** ist beschränkt. Die **Sprache** nennt man trotzdem kontextsensitiv. Dass beides zusammenfällt, ist ein Satz, den wir in einem späteren Kapitel beweisen. Dort wird auch diese Grammatik so umgeformt, dass alle Regeln kontextsensitiv sind.
+:::
+
+Die Grammatik für eine Sprache ist **nicht eindeutig**. Es gibt sogar beliebig viele Grammatiken für eine Sprache, schon weil man die Variablen umbenennen kann. Auch die folgende, ganz anders aufgebaute Grammatik beschreibt $L_{abc}$ ([ToolBox TI](http://toolboxti.hs-osnabrueck.de/formallanguage/grammar/definition/(A,B)(a,b,c)(A--aABc:aBc,cB--Bc,aB--ab,bB--bb)(A))):
+
+$$ G'_{abc} = (\{A, B\}, \{a, b, c\}, \{ A \rightarrow aABc \mid aBc,\ cB \rightarrow Bc,\ aB \rightarrow ab,\ bB \rightarrow bb \}, A) $$
+
+<Box typ="beispiel" titel="Natürliche Zahlen">
+Es sei $G_5 = (N, T, P, S)$ mit
+
+$$
+\begin{array}{rcl}
+N & = & \{ Z_0, Z_1, \text{Zif}_0, \text{Zif}_1 \} \\
+T & = & \{ 0, 1, 2, 3, 4, 5, 6, 7, 8, 9\} \\
+P & = & \{ Z_0 \rightarrow \text{Zif}_0 \mid \text{Zif}_1 Z_1,\ \ Z_1 \rightarrow \text{Zif}_0 \mid \text{Zif}_0 Z_1, \\
+  &   & \ \ \text{Zif}_0 \rightarrow 0 \mid 1 \mid \cdots \mid 9,\ \ \text{Zif}_1 \rightarrow 1 \mid 2 \mid \cdots \mid 9 \} \\
+S & = & Z_0
+\end{array}
+$$
+
+Diese Grammatik erzeugt die natürlichen Zahlen als Wörter, ohne führende Nullen. $G_5$ ist kontextfrei.
+
+[In der ToolBox TI ausprobieren](http://toolboxti.hs-osnabrueck.de/formallanguage/grammar/definition/(Z_0_,Z_1_,X_0_,X_1_)(0,1,2,3,4,5,6,7,8,9)(Z_0_--X_0_:X_1_Z_1_,Z_1_--Z_0_:X_0_Z_1_,X_0_--0:1:2:3:4:5:6:7:8:9,X_1_--1:2:3:4:5:6:7:8:9)(Z_0_))
+</Box>
+
+## Das leere Wort und eine kleine Korrektur
+
+Mit der bisherigen Definition gilt die Hierarchie noch nicht ganz, denn $\L_2 \subseteq \L_1$ wäre falsch: Kontextsensitive und beschränkte Grammatiken können das leere Wort nicht erzeugen, weil keine rechte Seite der Länge $0$ erlaubt ist. Kontextfreie Grammatiken lassen das hingegen zu. Wir modifizieren daher die Definition:
+
+<Box typ="definition" titel="kontextsensitiv und beschränkt, mit ε" video="DiyCzx-IIRs">
+Eine Grammatik $G=(V,T,R,S)$ heißt **kontextsensitiv** genau dann, wenn für alle $P \rightarrow Q \in R$ gilt:
+
+- entweder $\exists\ u, v, \alpha \in (V \cup T)^*,\ \exists\ A \in V: P = uAv$ und $Q = u\alpha v$ mit $\abs{\alpha} \geq 1$,
+- oder die Regel hat die Form $S \rightarrow\epsilon$ und $S$ kommt auf keiner rechten Seite einer Regel vor.
+
+Sie heißt **beschränkt** genau dann, wenn für alle $P \rightarrow Q \in R$ gilt:
+
+- entweder $\abs{P} \leq \abs{Q}$,
+- oder die Regel hat die Form $S \rightarrow\epsilon$ und $S$ kommt auf keiner rechten Seite einer Regel vor.
+</Box>
+
+<Box typ="bemerkung" titel="Neue Startvariable">
+Jede Grammatik $G$, die nach der alten Definition kontextsensitiv oder beschränkt war, lässt sich leicht in eine Grammatik $G'$ nach der neuen Definition umbauen. Dazu muss das Startsymbol von den rechten Seiten verschwinden: Man führt eine neue Startvariable $S_{neu}$ ein und eine neue Regel $S_{neu}\rightarrow S$. Alles andere übernimmt $G'$ aus $G$.
+
+Aber Vorsicht: Tritt die alte Startvariable $S$ auf einer rechten Seite auf und ist $S\to\epsilon$ die einzige Regel, mit der $S$ eliminiert werden kann, so sind zusätzliche Regeln aufzunehmen.
+</Box>
+
+Immer wenn wir im Folgenden von beschränkten oder kontextsensitiven Grammatiken sprechen, ist diese modifizierte Definition gemeint.
+
+<Box typ="beispiel" titel="Startvariable austauschen">
+Es sei $G$ die Grammatik mit den Regeln $S\rightarrow aSb \mid \epsilon$. Die Konstruktion liefert die Regeln
+
+$$ S_{neu}\rightarrow S \mid \epsilon, \quad S\rightarrow aSb \mid ab. $$
+
+Man ergänzt neue Regeln, indem man auf den rechten Seiten, die $S$ enthalten, $S$ durch $\epsilon$ ersetzt. Aus $S \rightarrow aSb$ wird so zusätzlich $S \rightarrow ab$.
+</Box>
+
+<Box typ="beispiel" titel="Eine reguläre Sprache" video="4vp30BCeyQU">
+Die Sprache $L = \{aa (ab)^n c \mid n\in\No\}$ ist regulär. Sie wird erzeugt durch $G = (\{S,A\}, \{a,b,c\}, R, S)$ mit
+
+$$ R = \{S \rightarrow aaA,\ A \rightarrow abA \mid c\}. $$
+
+[In der ToolBox TI ausprobieren](http://toolboxti.hs-osnabrueck.de/formallanguage/grammar/definition/(S,A)(a,b,c)(S--aaA,A--abA:c)(S))
+</Box>
+
+<Box typ="beispiel" titel="Kontextfrei, aber nicht regulär">
+Die Sprache $L = \{a^nww^Ra^m \mid n,m \in\N,\ w \in \{a,b\}^*\}$ ist kontextfrei, aber nicht regulär. Dabei ist $w^R$ das [Reverse](../woerter-sprachen/) von $w$. Eine kontextfreie Grammatik für $L$ ist $G = (\{S,T,A\}, \{a,b\},R,S)$ mit
+
+$$ R = \{ S \rightarrow ATA,\ T \rightarrow aTa \mid bTb \mid \epsilon,\ A \rightarrow aA \mid \epsilon \}. $$
+
+Die Idee: Man startet mit der einzigen Regel $S\rightarrow ATA$. Das erste $A$ wird zu $a^n$, das zweite zu $a^m$:
+
+$$ \underbrace{a^n}_{A}\ \underbrace{ww^R}_{T}\ \underbrace{a^m}_{A} $$
+
+Die Regeln für $T$ bauen links ein beliebiges Wort $w$ und gleichzeitig rechts dessen Reverse $w^R$ auf:
+
+$$
+\begin{array}{ccl}
+T & \Rightarrow & aTa \\
+  & \Rightarrow & abTba \\
+  & \Rightarrow & abaTaba \\
+  & \Rightarrow & ababTbaba \\
+  & \Rightarrow & \underbrace{abab}_{w}\ \underbrace{baba}_{w^R}
+\end{array}
+$$
+
+[In der ToolBox TI ausprobieren](http://toolboxti.hs-osnabrueck.de/formallanguage/grammar/definition/(S,A,T)(a,b)(S--ATA,T--aTa:bTb:e_,A--aA:e_)(S))
+</Box>
+
+:::note[Zum Üben]
+[C3_1A3](../../../uebungen/kapitel-3/#aufgabe-c3_1a3-) fragt nach dem Typ von $G_5$, [C3_1A9](../../../uebungen/kapitel-3/#aufgabe-c3_1a9-) nach der Sprachklasse einer Sprache ohne das Teilwort $bbbb$.
+:::

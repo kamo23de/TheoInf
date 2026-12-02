@@ -1,0 +1,121 @@
+---
+title: Kapitel 3 – Formale Sprachen
+description: Aufgaben zu Alphabeten, Sprachoperationen, Grammatiken, Ableitungen und der Chomsky-Hierarchie.
+sidebar:
+  order: 3
+---
+
+import Kreuzwort from '../../../components/Kreuzwort.astro';
+import kreuzwort from '../../../data/kreuzwort/kapitel-3.json';
+
+Die Schwierigkeit ist mit Sternen markiert: ★ einfach, ★★ mittel, ★★★ anspruchsvoll. Die Aufgaben stammen aus dem Skript, Musterlösungen werden hier nicht veröffentlicht.
+
+:::tip[So gehst du vor]
+Grammatiken, die du selbst aufstellst, kannst du im [Grammatik-Spielplatz](../../skript/formale-sprachen/spielplatz/) testen: Erzeugt sie die gewünschten Wörter, und **nur** diese? Für Mengengleichheiten wie $L(G) = L$ brauchst du beide Inklusionen, siehe die Bemerkung [Gleichheit von Mengen](../../skript/formale-sprachen/grammatiken/).
+:::
+
+### Aufgabe C3_1A1 ★
+
+Gegeben seien die folgenden Alphabete:
+
+$$
+\begin{array}{ccl}
+\Sigma_1 & = & \{1, 2, 3, 4, 5, 6, 7, 8, 9\} \\
+\Sigma_2 & = & \{0, 1, 2, 3, 4, 5, 6, 7, 8, 9\} \\
+\Sigma_3 & = & \{A, B, C, D, E, F\} \\
+\Sigma_4 & = & \{8, 9\}
+\end{array}
+$$
+
+Beschreiben Sie die nachfolgend definierten Sprachen umgangssprachlich:
+
+1. $\Sigma_2 \mid \Sigma_1 \Sigma_2^{*}$
+2. $(\Sigma_2\cup\Sigma_3) \mid (\Sigma_1\cup\Sigma_3)(\Sigma_2\cup\Sigma_3)^{*}$
+3. $(\Sigma_2\bsl\Sigma_4) \mid (\Sigma_1\bsl\Sigma_4)(\Sigma_2 \bsl\Sigma_4)^{*}$
+
+*Hinweis:* Das Zeichen $\mid$ bedeutet hier Vereinigung (*oder*). $\Sigma_2 \mid \Sigma_1 \Sigma_2^{*}$ meint also entweder ein Zeichen aus $\Sigma_2$ oder eine Konstruktion per $\Sigma_1 \Sigma_2^{*}$.
+
+### Aufgabe C3_1A2 ★
+
+Gegeben seien die Mengen
+
+$$ L_1 = \{aa, bb\}, \qquad L_2 = \{a\}^+, \qquad L_3 = \{b\}^+. $$
+
+Beschreiben Sie die nachfolgenden Sprachen:
+
+1. $L_1 \cup L_2$
+2. $L_1 \cup L_3$
+3. $L_1^* \cap L_2$
+4. $L_1^* \cap L_3$
+
+### Aufgabe C3_1A3 ★
+
+Im Beispiel [Natürliche Zahlen](../../skript/formale-sprachen/chomsky-hierarchie/#beispiele) ist eine Grammatik $G_5$ zur Darstellung von natürlichen Zahlen angegeben. Welchen Typ besitzt diese Grammatik? Kann man die Wörter aus der Menge der natürlichen Zahlen $\N$ auch mit Hilfe einer rechtslinearen Grammatik bilden?
+
+### Aufgabe C3_1A4 ★
+
+Geben Sie eine Grammatik an, um geklammerte arithmetische Ausdrücke auf natürlichen Zahlen zu beschreiben. Dabei seien die Operatoren $+$, $*$, $-$ und $/$ erlaubt, beispielsweise $(4+7)*(3/4-(7+3))$.
+
+### Aufgabe C3_1A6 ★
+
+Gegeben sei die Grammatik $G = (\{S\}, \{(,),[,]\}, R, S)$ mit der Regelmenge $S \to \epsilon \mid SS \mid [S] \mid (S)$. Welche der folgenden Wörter lassen sich mit der Grammatik ableiten? Geben Sie jeweils eine solche Ableitung an.
+
+1. $()[()]()$
+2. $()()[[]]$
+3. $()([][])$
+4. $([)]$
+5. $[([()[)]]$
+
+### Aufgabe C3_1A7 ★★
+
+Führen Sie den formalen Nachweis, dass die Sprache $L_{ab}$ tatsächlich von der Grammatik $G_{ab}$ aus dem Beispiel [Ableitung](../../skript/formale-sprachen/grammatiken/) erzeugt wird.
+
+### Aufgabe C3_1A8 ★★★
+
+Geben Sie eine Grammatik $G$ für die folgende Sprache über dem Alphabet $\Sigma = \{a,b\}$ an:
+
+$$ L_{a=b} = \{ w\in \{a,b\}^* \mid \#_a(w) = \#_b(w) \} $$
+
+Hierbei bezeichnet $\#_a(w)$ die Anzahl der $a$ im Wort $w$. Führen Sie einen formalen Nachweis, dass tatsächlich $L(G) = L_{a=b}$ gilt.
+
+### Aufgabe C3_1A9 ★★
+
+In welcher Sprachklasse liegt die Sprache
+
+$$ L = \{ w\in \{a,b\}^+ \mid \forall u,v\in\{a,b\}^*: w\neq ubbbbv\}? $$
+
+Wörter aus $L$ sind also mindestens ein Zeichen lang und dürfen das Teilwort $bbbb$ nicht enthalten. Geben Sie ferner eine Ableitung für das Wort $aabbbaabbaaabbbaa$ an.
+
+### Aufgabe C3_1A10 ★★
+
+Lösen Sie das folgende Kreuzworträtsel. Jedes gesuchte Wort ist Element der gegebenen Sprache über dem Alphabet $\Sigma = \{a,b,c\}$. Die Sprachen sind als Mengen oder als Grammatik gegeben. Lösen Sie das Rätsel und begründen Sie außerdem, dass es eindeutig lösbar ist.
+
+<Kreuzwort {...kreuzwort.a10} />
+
+1. $L_1 = L(G)$ für die Grammatik $G$ mit den Regeln
+   $$ S \to cA, \qquad A \to cA \mid cB \mid Ba \mid a, \qquad B \to A \mid \epsilon \mid a $$
+2. $L_2 = L(G)$ für die Grammatik $G$ mit den Regeln
+   $$ S \to ACB, \qquad A \to b, \qquad B \to bC \mid Cbb \mid bCb, \qquad C \to cC \mid c $$
+3. $L_3 = L(G)$ für die Grammatik $G$ mit den Regeln
+   $$ S \to bcS \mid bcA, \qquad A \to B\epsilon \mid ba, \qquad B \to bC, \qquad C \to ac \mid aca $$
+4. $L_4 = \{ww^R \mid w \in \{ abc, bca, cab\}\}$
+5. $L_5 = \{ a\}^2 \{b\}^* \cup \{ ab\}^2 \{a\} \cup \{ ab\}^+ \{c\}^*\{ba\} \cup \{ a\}^2 \{b\}\emptyset \{b\}^+$
+6. $L_6 = (\{a \} \{ b,c\})^3 \cap (\{ aba\}\{ bbb,bac,cab\})$
+
+### Aufgabe C3_1A11 ★★
+
+Lösen Sie das folgende Kreuzworträtsel. Die Sprachen $L_1$ bis $L_6$ sind **dieselben wie in Aufgabe C3_1A10**, nur das Gitter ist ein anderes. Lösen Sie das Rätsel und untersuchen Sie, ob die Lösung eindeutig ist.
+
+<Kreuzwort {...kreuzwort.a11} />
+
+:::note[Kreuzworträtsel]
+In die Gitter kann man direkt hineinschreiben. Ob ein Wort zu einer der Grammatik-Sprachen gehört, lässt sich mit „Ableitung suchen“ im [Grammatik-Spielplatz](../../skript/formale-sprachen/spielplatz/) prüfen. Bei den Mengen-Sprachen $L_4$ bis $L_6$ hilft es, sie von Hand aufzuzählen. Einzelne Teilausdrücke kann man mit dem [Sprachen-Rechner](../../skript/formale-sprachen/spielplatz/#mit-sprachen-rechnen) nachrechnen.
+:::
+
+## Typische Prüfungsfragen
+
+1. Was ist eine formale Sprache? Nennen Sie einige Beispiele.
+2. Wie lassen sich formale Sprachen kategorisieren?
+3. Was versteht man unter dem Begriff *Chomsky-Hierarchie*?
+
+Diese Fragen und passende Nachfragen gibt es auch in der [Prüfungssimulation](../../pruefung/).

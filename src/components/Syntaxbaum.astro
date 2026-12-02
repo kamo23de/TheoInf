@@ -1,0 +1,46 @@
+---
+/**
+ * Zeichnet einen Syntax- bzw. Ableitungsbaum als SVG.
+ *   <Syntaxbaum baum={{ l: 'S', c: [{ l: 'a' }, { l: 'S', c: [...] }, { l: 'b' }] }} />
+ * Knoten mit Kindern gelten als Variablen (Rahmen), Blätter als Terminale (fett).
+ */
+type Knoten = { l: string; c?: Knoten[] };
+interface Props { baum: Knoten; beschriftung?: string; spalte?: number; ebene?: number }
+const { baum, beschriftung, spalte = 92, ebene = 58 } = Astro.props;
+type Pos = { k: Knoten; x: number; y: number; kinder: Pos[] };
+let blatt = 0;
+let tiefe = 0;
+function layout(k: Knoten, d: number): Pos {
+  tiefe = Math.max(tiefe, d);
+  if (!k.c || k.c.length === 0) return { k, x: blatt++ * spalte, y: d, kinder: [] };
+  const kinder = k.c.map((c) => layout(c, d + 1));
+  return { k, x: (kinder[0].x + kinder[kinder.length - 1].x) / 2, y: d, kinder };
+}
+const wurzel = layout(baum, 0);
+// Blätter auf die unterste Ebene setzen
+function blaetterUnten(p: Pos) { if (p.kinder.length === 0) p.y = tiefe; p.kinder.forEach(blaetterUnten); }
+blaetterUnten(wurzel);
+const alle: Pos[] = [];
+(function sammle(p: Pos) { alle.push(p); p.kinder.forEach(sammle); })(wurzel);
+const rand = 55;
+const breite = (blatt - 1) * spalte + 2 * rand;
+const hoehe = tiefe * ebene + 50;
+const X = (p: Pos) => p.x + rand;
+const Y = (p: Pos) => p.y * ebene + 22;
+---
+<figure class="ti-figure" style="overflow-x:auto">
+  <svg viewBox={`0 0 ${breite} ${hoehe}`} width={breite} style="max-width:none" role="img" aria-label={beschriftung ?? 'Syntaxbaum'}>
+    {alle.flatMap((p) => p.kinder.map((c) => (
+      <line x1={X(p)} y1={Y(p) + 10} x2={X(c)} y2={Y(c) - 12} stroke="currentColor" stroke-width="1.2" opacity="0.7" />
+    )))}
+    {alle.map((p) => p.kinder.length ? (
+      <g>
+        <rect x={X(p) - (p.k.l.length * 4.2 + 10)} y={Y(p) - 12} width={p.k.l.length * 8.4 + 20} height="22" rx="11" fill="var(--sl-color-bg)" stroke="var(--sl-color-accent)" />
+        <text x={X(p)} y={Y(p) + 4} text-anchor="middle" font-size="13" font-style="italic" fill="currentColor">{p.k.l}</text>
+      </g>
+    ) : (
+      <text x={X(p)} y={Y(p) + 4} text-anchor="middle" font-size="14" font-weight="700" fill="currentColor">{p.k.l || 'ε'}</text>
+    ))}
+  </svg>
+  {beschriftung && <figcaption>{beschriftung}</figcaption>}
+</figure>

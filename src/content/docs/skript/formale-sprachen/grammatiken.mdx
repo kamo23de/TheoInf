@@ -1,0 +1,123 @@
+---
+title: Grammatiken
+description: Grammatik als Viertupel, Ableitung, erzeugte Sprache L(G) und ein erster Beweis über die Gleichheit zweier Sprachen.
+sidebar:
+  order: 3
+---
+
+import Box from '../../../../components/Box.astro';
+import Beweis from '../../../../components/Beweis.astro';
+import Wozu from '../../../../components/Wozu.astro';
+
+Im Folgenden wird das Konzept der Grammatik formalisiert. Grammatiken unterscheiden sich später in der Art, wie Regeln aussehen dürfen, daraus entstehen die Typen der [Chomsky-Hierarchie](../chomsky-hierarchie/).
+
+<Box typ="definition" titel="Grammatik" video="haf69V6GmdI">
+Eine **Grammatik** $G$ ist ein Viertupel $G = (V, T, R, S)$. Sie besteht aus
+
+- $V$, einer endlichen Menge von **Variablen** (Nonterminals),
+- $T$, einer endlichen Menge von **Terminalen**,
+- $R$, einer endlichen Menge von **Regeln**. Eine Regel ist ein Element $(P,Q)$ aus
+  $$ \big((V \cup T)^*\ V\ (V\cup T)^*\big)\times (V\cup T)^*. $$
+  Für eine Regel $(P,Q)\in R$ schreibt man üblicherweise $P\rightarrow Q$.
+- $S$, dem **Startsymbol**, $S\in V$.
+</Box>
+
+Wesentliches Element einer Grammatik sind ihre Regeln. Mit ihnen werden Zeichenketten in andere Zeichenketten transformiert. Gibt es beispielsweise eine Regel $x\to y$, so lässt sie sich auf eine Zeichenkette $w = uxv$ anwenden: Das vorkommende $x$ wird durch die rechte Seite $y$ ersetzt, und man erhält $uyv$.
+
+Durch sukzessive Anwendung von Regeln kann man so ein Wort erzeugen. Das nennt man eine **Ableitung**. Die Menge aller auf diese Weise erzeugbaren Wörter ist die von der Grammatik erzeugte Sprache. Nicht alle Sprachen lassen sich mit Grammatiken beschreiben. Diejenigen, bei denen es geht, heißen **formale Sprachen**. Die Theorie der formalen Sprachen beschäftigt sich also mit der systematischen Analyse, Klassifikation und Konstruktion von Wortmengen über einem endlichen Alphabet.
+
+<Box typ="vereinbarung" titel="Nomenklatur Grammatik">
+Bei der Angabe einer Grammatik $G=(V, T, R, S)$
+
+- werden Variablen in **Großbuchstaben** geschrieben,
+- werden Terminale in **Kleinbuchstaben** geschrieben,
+- werden Regeln mit identischer linker Seite zusammengefasst: Aus $P\rightarrow Q_1$, $P\rightarrow Q_2$ und $P\rightarrow Q_3$ wird $P\rightarrow Q_1 \mid Q_2 \mid Q_3$. Der senkrechte Strich bedeutet eine **Alternative**: $P$ kann zu $Q_1$ oder $Q_2$ oder $Q_3$ abgeleitet werden.
+</Box>
+
+Wir formalisieren nun den Begriff der Ableitung, den wir mit dem Symbol $\Rightarrow$ kennzeichnen. Eine Ableitung beginnt beim Startsymbol oder allgemeiner bei einem beliebigen Wort aus Variablen und Terminalen und geht schrittweise in ein anderes Wort über.
+
+<Box typ="definition" titel="Ableitung" video="OCmFG-uoteA">
+Sei $G = (V, T, R, S)$ eine Grammatik und seien $w, w'$ Wörter aus $(V\cup T)^*$.
+
+- Es ist $w \Rightarrow w'$ ($w$ **geht über in** $w'$), falls gilt:
+  $$ \exists\ u,v \in (V \cup T)^*,\ \exists\ P \rightarrow Q \in R :\quad w = uPv \ \text{ und } \ w' = uQv. $$
+- Gibt es Wörter $w_0, \ldots , w_n \in (V\cup T)^*$ mit $w = w_0$, $w_n = w'$ und $w_i \Rightarrow w_{i + 1}$ für $0 \leq i < n$, so schreibt man
+  $$ w \Rightarrow^* w'. $$
+  $n = 0$ ist erlaubt, d. h. $w \Rightarrow^* w$ gilt stets. Die Folge $w_0, \ldots, w_n$ heißt **Ableitung** oder **Rechnung** von $w_0$ nach $w_n$ in $G$ der Länge $n$.
+</Box>
+
+<Box typ="beispiel" titel="Ableitung" video="92lbQ483RWM">
+Es sei $G = (\{S\}, \{a, b\}, \{S \rightarrow aSb \mid \epsilon\}, S)$. Um ein Wort zu erzeugen, starten wir mit dem Startsymbol $S$:
+
+$$ S \Rightarrow aSb \Rightarrow aaSbb \Rightarrow aaaSbbb \Rightarrow aaabbb $$
+
+Ausführlich, mit der jeweils angewendeten Regel:
+
+$$ S \underbrace{\Rightarrow}_{S \rightarrow aSb} aSb \underbrace{\Rightarrow}_{S \rightarrow aSb} aaSbb \underbrace{\Rightarrow}_{S \rightarrow aSb} aaaSbbb \underbrace{\Rightarrow}_{S \rightarrow \epsilon} aaabbb $$
+
+Abgekürzt schreibt man $S \Rightarrow^* aaabbb$.
+</Box>
+
+:::tip[Selbst ableiten]
+Im [Grammatik-Spielplatz](../spielplatz/) kannst du diese Grammatik eingeben und Schritt für Schritt Regeln anwenden.
+:::
+
+**Wozu werden Grammatiken benötigt?** Eine endliche Sprache kann man einfach aufzählen. Meistens haben wir es aber mit unendlichen Sprachen zu tun, und da wird das Aufzählen schwer. Genau hier kommen Grammatiken ins Spiel: Sie sind eine **endliche Beschreibung** von endlichen und unendlichen Sprachen. Jedes Wort, das sich mit den Regeln ableiten lässt, gehört zur Sprache der Grammatik. In diesem Sinne ist eine Grammatik nichts anderes als die Definition einer Sprache.
+
+<Box typ="definition" titel="Erzeugte Sprache einer Grammatik" video="z4p4EkHnhEo">
+Die von einer Grammatik $G$ erzeugte **Sprache** $L(G)$ ist die Menge aller terminalen Wörter, die ausgehend vom Startsymbol $S$ durch Regelanwendung in $G$ erzeugt werden können:
+
+$$ L(G) := \{w \in T^* \mid S \ableitung{G} w\} $$
+
+Zwei Grammatiken $G_1, G_2$ heißen **äquivalent** genau dann, wenn sie dieselbe Sprache definieren, d. h. wenn $L(G_1) = L(G_2)$ gilt.
+</Box>
+
+Möchte man prüfen, ob ein Wort $w$ zu einer Sprache $L$ gehört, ob also $w \in L$ gilt, so kann man versuchen, es mit den Regeln der zugrundeliegenden Grammatik abzuleiten. Das ist nicht immer sofort ersichtlich. Diese Frage begegnet uns als **Wortproblem** in den weiteren Kapiteln immer wieder.
+
+<Wozu titel="Wozu brauche ich das? Der Compiler fragt genau das">
+Jeder Compiler muss für ein eingegebenes Programm entscheiden, ob es syntaktisch korrekt ist, also ob es ein Wort aus der Sprache aller gültigen Programme ist. Das ist das Wortproblem für die Grammatik der Programmiersprache. Die *semantische* Korrektheit ist damit noch lange nicht geprüft. Das ist ein weit schwierigeres Problem, und in Kapitel 8 sehen wir, dass es nicht in allen Fällen lösbar ist.
+</Wozu>
+
+<Box typ="beispiel" titel="Die Sprache L_ab" video="7fXIRWL-vLU">
+Die Grammatik $G_{ab} = (\{S\}, \{a, b\}, \{S \rightarrow aSb \mid \epsilon\}, S)$ aus dem Beispiel oben erzeugt die Sprache
+
+$$ L_{ab} = \{a^nb^n \mid n \in \No\}. $$
+</Box>
+
+<Beweis>
+Wir zeigen allgemein, wie die möglichen Ableitungen von $G_{ab}$ aussehen. Es sind zwei Richtungen zu zeigen.
+
+**„$\subseteq$“:** Jedes terminale Wort, das $G_{ab}$ erzeugt, hat die Form $a^nb^n$. Dazu zeigen wir für alle $w \in (V\cup T)^*$: Falls $S \ableitung{G} w$, dann gilt $w = a^nSb^n$ oder $w = a^nb^n$ für ein $n \in \No$. Wir verwenden eine Induktion über die Länge der Ableitung von $S$ nach $w$.
+
+- *Induktionsanfang:* $w = S = a^0 S b^0$.
+- *Induktionsschritt:* Es gelte $S \Rightarrow^* w \Rightarrow w'$, und nach Induktionsvoraussetzung sei $w = a^nb^n$ oder $w = a^nSb^n$. Zu zeigen ist $w' = a^mSb^m$ oder $w' = a^mb^m$ für ein $m \in \No$.
+  - *Fall 1:* $w = a^nb^n$. Dann ist keine Regel anwendbar, da $w$ schon terminal ist. Dieser Fall tritt also nie ein.
+  - *Fall 2:* $w = a^nSb^n$. Wird $S \rightarrow aSb$ angewendet, so ist $w' = a^naSbb^n = a^{n + 1}Sb^{n + 1}$. Wird $S \rightarrow \epsilon$ angewendet, so ist $w' = a^nb^n$, ein terminales Wort der geforderten Form.
+
+**„$\supseteq$“:** Für alle $n \in \No$ gilt $S \Rightarrow^* a^nb^n$: Man wende $n$-mal die Regel $S \rightarrow aSb$ und dann einmal $S \rightarrow \epsilon$ an.
+</Beweis>
+
+<Box typ="bemerkung" titel="Gleichheit von Mengen">
+Der Beweis eben ist ein typisches Muster, mit dem man die von einer Grammatik erzeugte Sprache formal nachweist. Allgemein wird damit die Gleichheit zweier Mengen gezeigt, hier $L_{ab} = L(G)$. Ein Beweis von $M = N$ läuft meistens in zwei Schritten:
+
+1. Zuerst wird $M \subseteq N$ gezeigt.
+2. Dann wird $N \subseteq M$ gezeigt.
+
+Für eine Grammatik heißt das: Einerseits erzeugt **jede** mögliche Ableitung ein Wort aus der beschriebenen Sprache. Andererseits lässt sich **jedes** Wort der Sprache ableiten, wofür man eine konkrete Ableitung angibt.
+</Box>
+
+<Box typ="beispiel" titel="Eine Grammatik für aⁿbⁿ⁺¹">
+Gesucht ist eine Grammatik für
+
+$$ L = \{a^nb^{n+1} \mid n \in \No\}. $$
+
+Dazu erweitert man die Grammatik $G_{ab}$: An die erzeugten Wörter muss nur ein zusätzliches $b$ angehängt werden. Es sei $G = (\{S, A\}, \{a, b\}, P, S)$ mit den Regeln
+
+$$ P = \{ S \rightarrow Ab,\ A \rightarrow aAb,\ A \rightarrow \epsilon\}. $$
+
+Überzeuge dich durch einige Ableitungen, dass diese Grammatik das Gewünschte leistet, zum Beispiel in der [ToolBox TI](http://toolboxti.hs-osnabrueck.de/formallanguage/grammar/definition/(S,A)(a,b)(S--Ab,A--aAb:e_)(S)) oder im [Grammatik-Spielplatz](../spielplatz/).
+</Box>
+
+:::note[Zum Üben]
+[Aufgabe C3_1A7](../../../uebungen/kapitel-3/#aufgabe-c3_1a7-) verlangt genau diesen Beweis noch einmal selbst, [C3_1A8](../../../uebungen/kapitel-3/#aufgabe-c3_1a8-) eine schwierigere Variante.
+:::

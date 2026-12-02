@@ -1,0 +1,56 @@
+---
+title: "Ausblick: Lindenmayer-Systeme"
+description: L-Systeme ersetzen alle Symbole parallel und zeichnen mit einer Turtle Fraktale und Pflanzen.
+sidebar:
+  order: 5
+---
+
+import LSystem from '../../../../components/LSystem.astro';
+
+Im Jahr 1968 führte der Biologe **Aristid Lindenmayer** eine leicht veränderte Form von Ersetzungssystemen ein. Der wesentliche Unterschied dieser **L-Systeme** zu unseren Grammatiken liegt in der Anwendung der Regeln: In einer Grammatik wird in jedem Schritt **eine** Regel an **einer** Stelle angewendet, also sequentiell. In L-Systemen werden die Regeln **parallel für alle Symbole gleichzeitig** angewendet. Dieser kleine Unterschied spiegelt die biologische Motivation wider: Alle Zellen teilen sich gleichzeitig.
+
+:::note[Definition: L-System]
+Ein **L-System** (auch **0L-System**) ist ein Tripel $G = (V, \omega, P)$. Dabei ist
+
+- $V$ ein nichtleeres Alphabet,
+- $\omega\in V^+$ ein nichtleeres Wort, das **Axiom**, und
+- $P\subset V\times V^*$ eine endliche Menge von Produktionsregeln, geschrieben $a \to \chi$.
+
+Für jedes $a\in V$ gibt es mindestens eine Regel $a\to\chi$. Fehlt eine explizite Regel, gilt die Identität $a\to a$. Gibt es für jedes $a\in V$ **genau** eine Regel, heißt das L-System **deterministisch** (**D0L-System**).
+:::
+
+:::note[Definition: Ableitung in einem D0L-System]
+Es sei $G = (V, \omega, P)$ ein D0L-System.
+
+- Für ein Wort $\mu = a_1\ldots a_m$ über $V$ ist $\nu = \chi_1 \ldots \chi_m$ **direkt abgeleitet**, $\mu \Rightarrow\nu$, genau dann, wenn $a_i \to \chi_i \in P$ für alle $i = 1,\ldots, m$.
+- $\nu$ wird durch eine Ableitung der Länge $n$ erzeugt, wenn es Wörter $\mu_0, \ldots, \mu_n$ gibt mit $\mu_0 = \omega$, $\mu_n = \nu$ und $\mu_0 \Rightarrow \mu_1 \Rightarrow \cdots \Rightarrow \mu_n$.
+:::
+
+## Turtle-Grafik
+
+Eine hübsche Anwendung der L-Systeme liegt in der Computergrafik. Die Idee ist ein einfacher Zeichenstift, die **Turtle**, die durch Befehle über eine Zeichenfläche geführt wird. Ihr Zustand ist ein Tripel $(x, y, \alpha)$: die Position $(x,y)$ und die Blickrichtung $\alpha$. Mit einer Schrittweite $d$ und einem Winkelinkrement $\delta$ versteht die Turtle diese Befehle:
+
+| Zeichen | Wirkung |
+|---|---|
+| `F` | Vorwärts um $d$ **mit** Linie: $(x,y,\alpha) \to (x + d\cos\alpha,\ y + d\sin\alpha,\ \alpha)$ |
+| `f` | Vorwärts um $d$ **ohne** Linie |
+| `+` | Drehung nach links: $(x,y,\alpha) \to (x,y,\alpha + \delta)$ |
+| `-` | Drehung nach rechts: $(x,y,\alpha) \to (x,y,\alpha - \delta)$ |
+
+Jedes Wort des L-Systems ist damit ein Zeichenprogramm. Die erste Vorlage im Zeichner zeigt das Wort `FFF-FF-F-F+F+FF-F-FFF` mit $\delta = 90°$, ganz ohne Regeln. Der rote Punkt markiert den Start. Wähle dann eine andere Vorlage und erhöhe $n$ schrittweise:
+
+<LSystem />
+
+:::tip[Was man hier sieht]
+- Die Wortlänge wächst **exponentiell**: Bei der Koch-Kurve ersetzt jeder Schritt jedes `F` durch vier neue. Nach $n$ Schritten gibt es also $4^n$ Strecken.
+- Bei der **Drachenkurve** stehen `X` und `Y` nur für die Ableitung. Die Turtle ignoriert sie.
+- Die **Pflanze** nutzt zwei zusätzliche Befehle, die nicht in der Tabelle stehen: `[` merkt sich den aktuellen Zustand, `]` springt dorthin zurück. So entstehen Verzweigungen.
+- Ändere $\delta$ bei der Pflanze von 25° auf 20° oder 35° und beobachte, wie sich die Wuchsform ändert.
+:::
+
+Mit komplexeren L-Systemen und der Übertragung in den dreidimensionalen Raum lassen sich sehr realistische Pflanzen erzeugen.
+
+## Zum Weiterlesen
+
+- **P. Prusinkiewicz, A. Lindenmayer: *The Algorithmic Beauty of Plants*** (Springer 1990). Das Standardwerk. Es ist auf der [Seite der Algorithmic Botany Group](https://algorithmicbotany.org/papers/abop/abop.pdf) der University of Calgary frei als PDF verfügbar, mit vielen farbigen Pflanzenbildern.
+- [Lindenmayer-System](https://de.wikipedia.org/wiki/Lindenmayer-System) in der Wikipedia, mit weiteren Beispielen.

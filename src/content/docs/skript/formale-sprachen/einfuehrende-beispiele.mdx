@@ -1,0 +1,146 @@
+---
+title: Einführende Beispiele
+description: Eine Grammatik für einfache deutsche Sätze, eine vereinfachte Programmiersprache und die Backus-Naur-Form.
+sidebar:
+  order: 2
+---
+
+import Box from '../../../../components/Box.astro';
+import Syntaxbaum from '../../../../components/Syntaxbaum.astro';
+
+Viele Sprachen in der Informatik werden durch **Grammatiken** beschrieben, und gültige Wörter einer Sprache lassen sich auf Basis der Grammatik bilden. Eine Grammatik definiert eine Menge von Umformungsregeln. Ausgehend von einem Startsymbol wird durch sukzessive Anwendung der Regeln ein Wort erzeugt, das aus **Variablen** und **Terminalen** besteht. Terminale werden nicht weiter ersetzt, und die Umformung endet, sobald das Wort nur noch aus Terminalen besteht. Die Menge aller so erzeugbaren Wörter bildet eine Sprache.
+
+Auch in einer natürlichen Sprache wie Deutsch oder Englisch ist die Grammatik die Grundlage, um syntaktisch korrekte Sätze zu bilden.
+
+<Box typ="beispiel" titel="Eine Grammatik für deutsche Sätze">
+Eine vereinfachte Grammatik zur Erzeugung einiger deutscher Sätze:
+
+$$
+\begin{array}{rcl}
+\langle \text{Satz} \rangle & \rightarrow & \langle \text{Subjekt} \rangle \langle \text{Prädikat} \rangle \langle \text{Objekt} \rangle \\
+\langle \text{Subjekt} \rangle & \rightarrow & \langle \text{Artikel} \rangle \langle \text{Attribut} \rangle \langle \text{Substantiv} \rangle \\
+\langle \text{Artikel} \rangle & \rightarrow & \epsilon \mid \text{der} \mid \text{die} \mid \text{das} \\
+\langle \text{Attribut} \rangle & \rightarrow & \epsilon \mid \langle \text{Adjektiv} \rangle \mid \langle \text{Adjektiv} \rangle \langle \text{Attribut} \rangle \\
+\langle \text{Adjektiv} \rangle & \rightarrow & \text{kleine} \mid \text{lustige} \mid \text{traurige} \\
+\langle \text{Substantiv} \rangle & \rightarrow & \text{Junge} \mid \text{Mädchen} \mid \text{Frau} \mid \text{Mann} \\
+\langle \text{Prädikat} \rangle & \rightarrow & \text{sucht} \\
+\langle \text{Objekt} \rangle & \rightarrow & \langle \text{Artikel} \rangle \langle \text{Attribut} \rangle \langle \text{Substantiv} \rangle
+\end{array}
+$$
+
+Jede Zeile beschreibt eine Regel. Die Begriffe in spitzen Klammern $\langle\ \rangle$ sind **Variablen**, die Wörter ohne Klammern sind **Terminale**. Ausgehend von der Startvariablen $\langle \text{Satz} \rangle$ ersetzt man Variablen schrittweise durch die rechte Seite einer Regel. Stehen rechts mehrere Möglichkeiten, durch $\mid$ getrennt, darf man eine davon wählen. Ein $\langle \text{Artikel} \rangle$ kann also zum leeren Wort, zu *der*, *die* oder *das* werden.
+
+So lässt sich zum Beispiel der Satz
+
+> *der traurige Mann sucht das kleine Mädchen*
+
+erzeugen. Der **Syntaxbaum** zeigt, welche Ersetzungen dafür durchgeführt wurden. Er ist zugleich der Nachweis, dass sich der Satz mit den Regeln der Grammatik bilden lässt.
+</Box>
+
+<Syntaxbaum
+  beschriftung="Syntaxbaum zur Erzeugung des Satzes „der traurige Mann sucht das kleine Mädchen“"
+  spalte={86}
+  baum={{ l: 'Satz', c: [
+    { l: 'Subjekt', c: [
+      { l: 'Artikel', c: [{ l: 'der' }] },
+      { l: 'Attribut', c: [{ l: 'Adjektiv', c: [{ l: 'traurige' }] }] },
+      { l: 'Substantiv', c: [{ l: 'Mann' }] },
+    ] },
+    { l: 'Prädikat', c: [{ l: 'sucht' }] },
+    { l: 'Objekt', c: [
+      { l: 'Artikel', c: [{ l: 'das' }] },
+      { l: 'Attribut', c: [{ l: 'Adjektiv', c: [{ l: 'kleine' }] }] },
+      { l: 'Substantiv', c: [{ l: 'Mädchen' }] },
+    ] },
+  ] }}
+/>
+
+:::tip[Kurz nachgedacht]
+Lässt sich auch „Mann sucht Frau“ erzeugen? Und „der kleine lustige traurige Junge sucht die Frau“? Warum ist das Attribut **rekursiv** definiert?
+:::
+
+## Eine vereinfachte Programmiersprache
+
+Das folgende Beispiel stammt aus Wagenknecht/Hielscher (2014).
+
+<Box typ="beispiel" titel="Vereinfachte Programmiersprache">
+Die Syntax einer vereinfachten Fassung von JavaScript lässt sich durch folgende Regeln beschreiben (Terminale sind eingerahmt):
+
+$$
+\begin{array}{rcl}
+\langle \text{Programm} \rangle & \rightarrow & \langle \text{Befehle} \rangle \\
+\langle \text{Befehle} \rangle & \rightarrow & \langle \text{Befehl} \rangle \mid \langle \text{Befehl} \rangle\ \boxed{;}\ \langle \text{Befehle} \rangle \\
+\langle \text{Befehl} \rangle & \rightarrow & \langle \text{Variable} \rangle\ \boxed{=}\ \langle \text{Ausdruck} \rangle \\
+ & \mid & \langle \text{Variable} \rangle\ \boxed{=}\ \boxed{\texttt{prompt}}\ \boxed{(}\ \boxed{,}\ \boxed{)} \\
+ & \mid & \boxed{\texttt{write}}\ \boxed{(}\ \langle \text{Ausdruck} \rangle\ \boxed{)} \mid \boxed{\texttt{write}}\ \boxed{(}\ \langle \text{Zeichenkette} \rangle\ \boxed{)} \\
+ & \mid & \boxed{\texttt{writeln}}\ \boxed{(}\ \langle \text{Ausdruck} \rangle\ \boxed{)} \mid \boxed{\texttt{writeln}}\ \boxed{(}\ \langle \text{Zeichenkette} \rangle\ \boxed{)} \\
+ & \mid & \boxed{\texttt{if}}\ \boxed{(}\ \langle \text{Kondition} \rangle\ \boxed{)}\ \boxed{\{}\ \langle \text{Befehle} \rangle\ \boxed{\}} \\
+ & \mid & \boxed{\texttt{while}}\ \boxed{(}\ \langle \text{Kondition} \rangle\ \boxed{)}\ \boxed{\{}\ \langle \text{Befehle} \rangle\ \boxed{\}} \\
+\langle \text{Kondition} \rangle & \rightarrow & \langle \text{Ausdruck} \rangle\ \boxed{\texttt{==}}\ \langle \text{Ausdruck} \rangle \mid \langle \text{Ausdruck} \rangle\ \boxed{<}\ \langle \text{Ausdruck} \rangle \mid \langle \text{Ausdruck} \rangle\ \boxed{>}\ \langle \text{Ausdruck} \rangle \\
+\langle \text{Ausdruck} \rangle & \rightarrow & \langle \text{Ausdruck} \rangle\ \boxed{+}\ \langle \text{Ausdruck} \rangle \mid \langle \text{Ausdruck} \rangle\ \boxed{-}\ \langle \text{Ausdruck} \rangle \\
+ & \mid & \langle \text{Variable} \rangle \mid \langle \text{Zahl} \rangle \mid \boxed{-}\ \langle \text{Zahl} \rangle \\
+\langle \text{Variable} \rangle & \rightarrow & \boxed{\texttt{A}} \mid \boxed{\texttt{B}} \mid \boxed{\texttt{C}} \\
+\langle \text{Zahl} \rangle & \rightarrow & \langle \text{Ziffer} \rangle \mid \langle \text{Ziffer} \rangle \langle \text{Zahl} \rangle \\
+\langle \text{Ziffer} \rangle & \rightarrow & \boxed{0} \mid \boxed{1} \mid \cdots \mid \boxed{9} \\
+\langle \text{Zeichenkette} \rangle & \rightarrow & \text{alle ASCII-Zeichen ohne "}
+\end{array}
+$$
+</Box>
+
+Erklärung dieser Beschreibung:
+
+- Die eingerahmten Zeichen sind die Schlüsselwörter und -elemente der Programmiersprache. Sie stehen tatsächlich im Programmtext. Sie sind die **Terminale** der Sprache.
+- Die Begriffe in spitzen Klammern wie $\langle \text{Befehl} \rangle$ sind Hilfsmittel mit beliebigem Namen. Sie heißen **Variablen** oder **Nichtterminale** und werden durch Anwendung der Regeln schrittweise ersetzt.
+- Der Pfeil $\rightarrow$ trennt linke und rechte Seite einer Regel. Links steht hier immer genau eine Variable, bei anderen Grammatiken können dort auch mehrere Variablen und Terminale stehen. Der senkrechte Strich $\mid$ fasst mehrere Regeln mit derselben linken Seite zusammen. Für $\langle \text{Kondition} \rangle$ gibt es also drei Regeln.
+- $\langle \text{Zeichenkette} \rangle$ steht verkürzt für eine beliebige Zeichenfolge ohne das Zeichen ".
+
+Diese Darstellung einer Syntax ist selbst eine Sprache, eine **Metasprache**. Die Zeichen $\rightarrow$ und $\mid$ gehören zu ihr. Sie geht auf John Warner Backus (1924–2007) zurück und heißt **Backus-Naur-Form (BNF)**. Sie wurde für Sprachen eingeführt, bei denen links in jeder Regel nur eine Variable steht.
+
+Mit dieser einfachen Sprache lassen sich durchaus anspruchsvolle Programme schreiben, etwa das **Nimm-Spiel**: Zwei Spieler nehmen abwechselnd 1, 2 oder 3 Streichhölzer von einem Stapel. Wer das letzte nehmen muss, hat verloren.
+
+```js title="Nimm-Spiel in der vereinfachten Sprache"
+writeln(" -- Streichholzspiel --");
+A = 20;
+C = 1;
+while (C == 1) {
+  write("Es liegen noch:");
+  writeln(A);
+  if (A == 0) {
+    writeln("Du hast verloren :-("); C = 0;
+  };
+  if (A > 0) {
+    writeln("Wie viele möchtest Du ziehen (1 2 3)?");
+    B = prompt("","");
+    if (B < 1) { writeln("Du schummelst ..."); C = 0; B = -1 };
+    if (B > 3) { writeln("Du schummelst ..."); C = 0; B = -1 };
+    if (B > A) { writeln("Du schummelst ..."); C = 0; B = -1 };
+    if (B > 0) {
+      A = A - B;
+      write("Du ziehst ");
+      writeln(B);
+      write("Es liegen noch:");
+      writeln(A);
+      B = A;
+      if (B > 10) { writeln("Ich ziehe 3"); A = A-3; B = -1 };
+      if (B > 8)  { writeln("Ich ziehe 2"); A = A-2; B = -1 };
+      if (B > 3)  { writeln("Ich ziehe 1"); A = A-1; B = -1 };
+      if (B == 3) { writeln("Ich ziehe 3"); A = A-3; B = -1 };
+      if (B == 2) { writeln("Ich ziehe 2"); A = A-2; B = -1 };
+      if (B == 1) { writeln("Ich ziehe 1"); A = A-1; B = -1 };
+      if (B == 0) {
+        writeln("Ich habe verloren :-( "); C = 0;
+      }
+    }
+  }
+}
+```
+
+Das Programm besteht im Wesentlichen aus einer Schleife, die läuft, bis die Streichhölzer aufgebraucht sind oder eine ungültige Anzahl gezogen wird. Der Computerspieler wird durch die `if`-Abfragen am Ende gesteuert. Da die Sprache kein `else` kennt, setzt das Programm `B = -1`, um einen weiteren Zug in derselben Runde zu verhindern.
+
+:::tip[Kurz nachgedacht]
+Prüfe an zwei, drei Zeilen des Programms, mit welchen Regeln der Grammatik sie erzeugt werden. Welche Regel erzeugt die Zeile `A = A - B;`?
+:::
+
+Nach diesen Beispielen wird das Konzept der Grammatik nun systematisch und formal eingeführt.
+
+**Weiter:** [Grammatiken](../grammatiken/)
