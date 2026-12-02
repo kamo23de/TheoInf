@@ -1,0 +1,154 @@
+---
+/**
+ * Ableitungsbaum zum Mitbauen: Variable anklicken, Regel wählen, der Baum wächst mit.
+ *   <Ableitungsbaum grammatik="S -> S+S | S*S | (S) | a" wort="a+a*a" />
+ * Mit `wort` gibt es das Ziel und die Suche nach zwei verschiedenen Linksableitungen (Mehrdeutigkeit).
+ */
+interface Props { grammatik: string; wort?: string; titel?: string; links?: boolean }
+const { grammatik, wort = '', links = true } = Astro.props;
+const titel = Astro.props.titel ?? 'Ableitungsbaum zum Mitbauen';
+const zeilen = grammatik.split(/;|\n/).map((z) => z.trim()).filter(Boolean).join('\n');
+---
+<ti-ableitungsbaum class="ti-card ti-algo ti-abaum" data-g={zeilen} data-w={wort}>
+  <p style="margin-top:0"><strong>{titel}</strong></p>
+  <p data-grammatik class="ti-muted"></p>
+  <div class="ti-row">
+    <label><input type="checkbox" data-links checked={links} /> nur Linksableitung (immer die linke Variable ersetzen)</label>
+  </div>
+  <p class="ta-form" data-form aria-live="polite"></p>
+  <div class="ti-row" data-regeln></div>
+  <div class="ti-row">
+    <button class="ti-btn" data-zurueck>Von vorn</button>
+    <button class="ti-btn" data-undo>Schritt zurück</button>
+    {wort && <button class="ti-btn" data-mehrdeutig>Zwei verschiedene Bäume für {wort} suchen</button>}
+  </div>
+  <p data-info aria-live="polite"></p>
+  <figure class="ti-figure" data-baum></figure>
+  <p data-ableitung class="ta-abl"></p>
+  <div data-vergleich class="ti-zwei"></div>
+</ti-ableitungsbaum>
+
+<script>
+  import { parse, baumSvg, linksableitungen, front, symHtml, formHtml, type Grammatik, type Baum } from '../lib/kontextfrei';
+  import { istVariable } from '../lib/grammatik';
+
+  type Teil = { s: string; k: Baum };
+  type Zustand = { form: Teil[]; wurzel: Baum; schritte: { regel: number; pos: number }[] };
+
+  const kopiere = (b: Baum): Baum => ({ l: b.l, c: b.c?.map(kopiere) });
+
+  /** Linksableitung zu einem fertigen Baum als Text, mit Regelnummern. */
+  function linksText(g: Grammatik, b: Baum): string {
+    let form: Baum[] = [b];
+    const teile = [formHtml([b.l])];
+    for (;;) {
+      const p = form.findIndex((x) => istVariable(x.l));
+      if (p < 0) break;
+      const x = form[p], kinder = (x.c ?? []).filter((c) => c.l !== 'ε');
+      const rechts = kinder.map((c) => c.l);
+      const nr = g.R.findIndex((r) => r.l[0] === x.l && r.r.join(' ') === rechts.join(' ')) + 1;
+      form = [...form.slice(0, p), ...kinder, ...form.slice(p + 1)];
+      teile.push(`⇒<sub>${nr}</sub> ${formHtml(form.map((y) => y.l))}`);
+    }
+    return teile.join(' ');
+  }
+
+  class TiAbleitungsbaum extends HTMLElement {
+    g!: Grammatik;
+    z!: Zustand;
+    verlauf: Zustand[] = [];
+    gewaehlt = -1;
+    connectedCallback() {
+      this.g = parse(this.dataset.g!);
+      this.q('[data-grammatik]').innerHTML = 'Regeln: ' + this.g.R.map((r, i) => `(${i + 1}) ${symHtml(r.l[0])} → ${formHtml(r.r)}`).join(', ') + (this.dataset.w ? ` · Ziel: <code>${this.dataset.w}</code>` : '');
+      this.q('[data-zurueck]').addEventListener('click', () => this.neu());
+      this.q('[data-undo]').addEventListener('click', () => { if (this.verlauf.length) { this.z = this.verlauf.pop()!; this.gewaehlt = -1; this.zeige(); } });
+      this.q('[data-links]').addEventListener('change', () => { this.gewaehlt = -1; this.zeige(); });
+      this.querySelector('[data-mehrdeutig]')?.addEventListener('click', () => this.vergleich());
+      this.neu();
+    }
+    q(s: string) { return this.querySelector(s) as HTMLElement; }
+    neu() { const w: Baum = { l: this.g.S, c: [] }; this.z = { form: [{ s: this.g.S, k: w }], wurzel: w, schritte: [] }; this.verlauf = []; this.gewaehlt = -1; this.q('[data-vergleich]').innerHTML = ''; this.zeige(); }
+    nurLinks() { return (this.q('[data-links]') as HTMLInputElement).checked; }
+    wende(pos: number, nr: number) {
+      // Zustand tief kopieren, damit „Schritt zurück“ funktioniert
+      const alt = this.z;
+      const wurzel = kopiere(alt.wurzel);
+      const knoten: Baum[] = [];
+      (function sammle(b: Baum) { if (b.c && b.c.length === 0) knoten.push(b); b.c?.forEach(sammle); })(wurzel);
+      const offenAlt: Baum[] = [];
+      (function sammle(b: Baum) { if (b.c && b.c.length === 0) offenAlt.push(b); b.c?.forEach(sammle); })(alt.wurzel);
+      const form: Teil[] = alt.form.map((t) => ({ s: t.s, k: istVariable(t.s) ? knoten[offenAlt.indexOf(t.k)] : t.k }));
+      this.verlauf.push(alt);
+      const r = this.g.R[nr];
+      const x = form[pos];
+      const kinder: Baum[] = r.r.length ? r.r.map((s) => (istVariable(s) ? { l: s, c: [] } : { l: s })) : [{ l: 'ε' }];
+      x.k.c = kinder;
+      const neuForm = [...form.slice(0, pos), ...r.r.map((s, i) => ({ s, k: kinder[i] })), ...form.slice(pos + 1)];
+      this.z = { form: neuForm, wurzel, schritte: [...alt.schritte, { regel: nr, pos }] };
+      this.gewaehlt = -1;
+      this.zeige(new Set(kinder));
+    }
+    zeige(markiert = new Set<Baum>()) {
+      const { form } = this.z;
+      const vars = form.map((t, i) => (istVariable(t.s) ? i : -1)).filter((i) => i >= 0);
+      const erlaubt = this.nurLinks() ? vars.slice(0, 1) : vars;
+      if (erlaubt.length === 1) this.gewaehlt = erlaubt[0];
+      // Satzform mit anklickbaren Variablen
+      this.q('[data-form]').innerHTML = form.length
+        ? form.map((t, i) => (istVariable(t.s)
+          ? `<button class="ta-var${i === this.gewaehlt ? ' gewaehlt' : ''}" data-pos="${i}" ${erlaubt.includes(i) ? '' : 'disabled'}>${symHtml(t.s)}</button>`
+          : `<span class="ta-t">${t.s}</span>`)).join('')
+        : '<span class="ta-t">ε</span>';
+      this.querySelectorAll<HTMLButtonElement>('[data-form] [data-pos]').forEach((b) => b.addEventListener('click', () => { this.gewaehlt = +b.dataset.pos!; this.zeige(); }));
+      // Regelknöpfe für die gewählte Variable
+      const rb = this.q('[data-regeln]');
+      if (this.gewaehlt >= 0 && vars.includes(this.gewaehlt)) {
+        const A = form[this.gewaehlt].s;
+        rb.innerHTML = `<span class="ti-muted">Ersetze ${symHtml(A)} durch:</span>` + this.g.R.map((r, i) => (r.l[0] === A ? `<button class="ti-btn" data-regel="${i}">${formHtml(r.r)}</button>` : '')).join('');
+        rb.querySelectorAll<HTMLButtonElement>('[data-regel]').forEach((b) => b.addEventListener('click', () => this.wende(this.gewaehlt, +b.dataset.regel!)));
+      } else rb.innerHTML = '';
+      // Baum
+      const offen = new Set(form.filter((t) => istVariable(t.s)).map((t) => t.k));
+      this.q('[data-baum]').innerHTML = baumSvg(this.z.wurzel, { offen, markiert, beschriftung: 'Ableitungsbaum' });
+      const fertig = !vars.length;
+      const ziel = this.dataset.w ?? '';
+      const fr = front(this.z.wurzel);
+      const info = this.q('[data-info]');
+      if (!this.z.schritte.length) info.innerHTML = `Klicke auf eine Variable der Satzform und wähle eine Regel. Die Wurzel des Baums ist das Startsymbol ${symHtml(this.g.S)}.`;
+      else if (!fertig) info.innerHTML = `${this.z.schritte.length} Schritte. Offene Variablen sind im Baum gestrichelt umrandet, die zuletzt erzeugten Knoten sind farbig.`;
+      else info.innerHTML = `Fertig: Alle Blätter sind Terminale. Die <strong>Front</strong> (Blätter von links nach rechts) ist <code>${fr || 'ε'}</code>.` + (ziel ? (fr === ziel ? ' <span class="ti-ok">Das ist genau das Zielwort.</span>' : ' <span class="ti-bad">Das ist nicht das Zielwort.</span>') : '');
+      this.q('[data-ableitung]').innerHTML = this.z.schritte.length ? `Ableitung: ${this.ableitung()}` : '';
+      (this.q('[data-undo]') as HTMLButtonElement).disabled = !this.verlauf.length;
+    }
+    ableitung() {
+      const teile = [symHtml(this.g.S)];
+      let form: string[] = [this.g.S];
+      for (const s of this.z.schritte) {
+        form = [...form.slice(0, s.pos), ...this.g.R[s.regel].r, ...form.slice(s.pos + 1)];
+        teile.push(`⇒<sub>${s.regel + 1}</sub> ${formHtml(form)}`);
+      }
+      return teile.join(' ');
+    }
+    vergleich() {
+      const w = [...(this.dataset.w ?? '')];
+      const b = linksableitungen(this.g, w, 2);
+      const v = this.q('[data-vergleich]');
+      if (b.length < 2) { v.innerHTML = `<p>${b.length ? 'Es gibt (im durchsuchten Bereich) nur einen Ableitungsbaum.' : 'Das Wort ist nicht ableitbar.'}</p>`; return; }
+      v.innerHTML = b.map((x, i) => `<figure>${baumSvg(x, { beschriftung: `Baum ${i + 1}` })}<figcaption>Baum ${i + 1}: ${linksText(this.g, x)}</figcaption></figure>`).join('') +
+        `<p style="flex-basis:100%">Zwei verschiedene Linksableitungen für <code>${w.join('')}</code>, also zwei verschiedene Ableitungsbäume: Die Grammatik ist <strong>mehrdeutig</strong>.</p>`;
+    }
+  }
+  customElements.define('ti-ableitungsbaum', TiAbleitungsbaum);
+</script>
+
+<style is:global>
+  .ti-abaum .ta-form { font-size: 1.3rem; font-family: var(--sl-font-mono); min-height: 2.2rem; display: flex; flex-wrap: wrap; align-items: center; gap: .1rem; }
+  .ti-abaum .ta-form > * { margin: 0 !important; }
+  .ti-abaum .ta-var { font: inherit; font-style: italic; border: 1.5px solid var(--sl-color-accent); background: var(--sl-color-bg); color: inherit; border-radius: .4rem; padding: 0 .35rem; cursor: pointer; }
+  .ti-abaum .ta-var:disabled { border-color: var(--sl-color-gray-5); cursor: default; }
+  .ti-abaum .ta-var.gewaehlt { background: var(--ti-neu-bg); border-color: var(--ti-neu); }
+  .ti-abaum .ta-t { font-weight: 700; padding: 0 .1rem; }
+  .ti-abaum .ta-abl { font-size: var(--sl-text-sm); overflow-wrap: anywhere; }
+  .ti-abaum figcaption { font-size: var(--sl-text-sm); }
+</style>

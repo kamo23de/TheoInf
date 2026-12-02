@@ -1,0 +1,179 @@
+---
+title: Kellerautomaten und kontextfreie Grammatiken
+description: Satz PDA = ℒ₂ mit beiden Konstruktionen, Grammatik in Greibach-Normalform → PDA mit einem Zustand, PDA → Grammatik mit Tripel-Variablen.
+sidebar:
+  label: PDA = ℒ₂
+  order: 7
+---
+
+import Box from '../../../../components/Box.astro';
+import Beweis from '../../../../components/Beweis.astro';
+import Wozu from '../../../../components/Wozu.astro';
+import Einfach from '../../../../components/Einfach.astro';
+import YouTube from '../../../../components/YouTube.astro';
+import Kellerautomat from '../../../../components/Kellerautomat.astro';
+import Umformer from '../../../../components/Umformer.astro';
+
+Endliche Automaten und rechtslineare Grammatiken beschreiben dieselben Sprachen. Für Kellerautomaten und kontextfreie Grammatiken gilt dasselbe: Sie sind zwei Seiten derselben Medaille.
+
+<Box typ="satz" titel="PDA = ℒ₂" video="UIaKb7Wlme8">
+Die Klasse der von Push-Down-Automaten akzeptierten Sprachen ist genau $\L_2$.
+
+<Einfach>
+Was eine kontextfreie Grammatik erzeugen kann, kann ein Kellerautomat erkennen, und umgekehrt. Die Grammatik beschreibt, wie Wörter **gebaut** werden, der Kellerautomat, wie man sie **prüft**. Der Keller merkt sich dabei genau die Teile der Ableitung, die noch „offen“ sind.
+</Einfach>
+</Box>
+
+Der Beweis hat zwei Teile:
+
+1. Zu jeder kontextfreien Grammatik $G$ gibt es einen PDA $M$ mit $L(G) = L(M)$.
+2. Zu jedem PDA $M$ gibt es eine kontextfreie Grammatik $G$ mit $L(M) = L(G)$.
+
+Beide Teile sind konstruktiv: Aus der Grammatik wird ein Automat gebaut und umgekehrt. Den formalen Nachweis, dass die Konstruktionen das Gewünschte leisten, führen wir hier nicht. Er ist eine [Übungsaufgabe](../../../uebungen/kapitel-5/#aufgabe-c5_4a1).
+
+## Von der Grammatik zum Kellerautomaten
+
+Es sei $G = (V, T, R, S)$ eine kontextfreie Grammatik in [Greibach-Normalform](../normalformen/#greibach-normalform). (Die Greibach-Normalform ist nicht zwingend nötig, macht die Konstruktion aber besonders übersichtlich.) Der PDA $M$ **simuliert eine Linksableitung**:
+
+- Im Keller stehen die Variablen, die im bisher abgeleiteten Wort noch vorkommen und noch ersetzt werden müssen. Die am weitesten links stehende liegt oben, denn bei Linksableitungen wird sie zuerst ersetzt.
+- In Greibach-Normalform hat jede Regel die Form $A \to a\alpha$ mit $\alpha \in V^*$. Bei einer Linksableitung stehen deshalb alle Terminale vor allen noch vorkommenden Variablen.
+- Am Anfang liegt das Startsymbol $S$ im Keller. Gibt es zum Beispiel die Regel $S \to aAB$ und beginnt die Eingabe mit $a$, simuliert der PDA diese Regel: $a$ lesen und $S$ im Keller durch $AB$ ersetzen. Das nächste Zeichen muss dann von einer Regel $A \to a_2\alpha$ stammen, also liest der Automat $a_2$ und ersetzt $A$ durch $\alpha$.
+- Gibt es mehrere passende Regeln, **rät** der PDA.
+
+Der PDA hat nur einen Zustand und akzeptiert über den leeren Keller: Am Ende des Wortes dürfen keine Variablen mehr übrig sein, aus denen noch Buchstaben entstehen müssten. Formal ist $M = (K, \Sigma, \Gamma, \Delta, q_0, Z_0, F)$ mit
+
+$$
+K = \{q_0\},\quad \Sigma = T,\quad \Gamma = V,\quad Z_0 = S,\quad F = \emptyset
+$$
+
+$$
+\Delta := \{((q_0, a, A), (q_0, \alpha)) \mid A \to a\alpha \in R,\ a \in T \cup \{\epsilon\},\ \alpha \in V^*\}
+$$
+
+($a = \epsilon$ kommt nur bei der Regel $S \to \epsilon$ vor.) Damit kann man zeigen:
+
+> In $G$ gibt es eine Linksableitung $S \Rightarrow^*_G x\alpha$ mit $x \in T^*$ und $\alpha \in V^*$ $\gdw$ $M$ rechnet $(q_0, x, S) \vdash_M^* (q_0, \epsilon, \alpha)$.
+
+Also gilt $L(G) = L_e(M)$.
+
+<Box typ="beispiel" titel="Konstruktion eines PDA aus einer Grammatik">
+Die Sprache $L = \{ww^R \mid w \in \{a, b\}^+\}$ wird erzeugt von $G = (\{S, A, B\}, \{a, b\}, R, S)$ mit
+
+$$
+R = \{S \to aSA \mid bSB \mid aA \mid bB,\ A \to a,\ B \to b\}
+$$
+
+$G$ ist in Greibach-Normalform. Die Konstruktion liefert diese Übergänge:
+
+$$
+\begin{array}{rcl}
+(q_0, a, S) & \Delta & (q_0, SA) \\
+(q_0, a, S) & \Delta & (q_0, A) \\
+(q_0, b, S) & \Delta & (q_0, SB) \\
+(q_0, b, S) & \Delta & (q_0, B) \\
+(q_0, a, A) & \Delta & (q_0, \epsilon) \\
+(q_0, b, B) & \Delta & (q_0, \epsilon)
+\end{array}
+$$
+
+Vergleiche die Rechnung mit einer Linksableitung von $abba$: $S \Rightarrow aSA \Rightarrow abBA \Rightarrow abbA \Rightarrow abba$. Der Keller enthält in jedem Schritt genau die Variablen der Satzform.
+
+<Kellerautomat grammatik="S -> aSA | bSB | aA | bB; A -> a; B -> b" wort="abba" beschriftung="PDA aus der Grammatik für wwᴿ" />
+
+<YouTube id="UIaKb7Wlme8" title="PDA = ℒ₂: Beispiel" start={384} />
+
+[Grammatik in der ToolBox TI ausprobieren](http://toolboxti.hs-osnabrueck.de/formallanguage/grammar/definition/(S,A,B)(a,b)(S--aSA:bSB:aA:bB,A--a,B--b)(S))
+</Box>
+
+## Vom Kellerautomaten zur Grammatik
+
+Nun sei $M$ ein PDA, der eine Sprache über den leeren Keller akzeptiert. Wir bauen aus seiner Übergangsrelation eine kontextfreie Grammatik. Um ein Wort zu akzeptieren, muss jedes Symbol aus dem Keller genommen werden, und jeder Schritt verkleinert den Keller um höchstens ein Symbol. Für jedes Symbol, das irgendwann in den Keller kommt, muss also irgendwann ein Schritt (mit einem Buchstaben oder mit $\epsilon$) kommen, der es wieder entfernt.
+
+Die Variablen der Grammatik sind **Tripel** $[q, A, p]$. Ihre Bedeutung:
+
+> $[q, A, p]$ erzeugt genau die Wörter, mit denen $M$ vom Zustand $q$ in den Zustand $p$ kommt und dabei (unter dem Strich) das Symbol $A$ aus dem Keller entfernt.
+
+Ein Übergang $(q, a, A)\ \Delta\ (q_1, B_1 \ldots B_m)$ liest $a$ und legt $B_1 \ldots B_m$ in den Keller. Die Grammatik muss also ein $a$ erzeugen. Danach müssen $B_1, \ldots, B_m$ nacheinander wieder verschwinden, und der Automat kann dabei durch beliebige Zustände $q_2, \ldots, q_{m+1}$ laufen. Aus jedem $[q_i, B_i, q_{i+1}]$ entsteht das Teilwort, das der Automat liest, während er $B_i$ abbaut (das kann ein beliebig langes Wort sein). Formal: Aus $M = (K, \Sigma, \Gamma, \Delta, q_0, Z_0, F)$ wird $G = (V, T, R, S)$ mit $V = \{[q, A, p] \mid q, p \in K,\ A \in \Gamma\} \cup \{S\}$, $T = \Sigma$ und den Regeln
+
+- $S \to [q_0, Z_0, q]$ für alle $q \in K$,
+- $[q, A, q_{m+1}] \to a\,[q_1, B_1, q_2][q_2, B_2, q_3] \cdots [q_m, B_m, q_{m+1}]$ für jeden Übergang $(q, a, A)\ \Delta\ (q_1, B_1 \ldots B_m)$ mit $m \ge 1$ und alle $q_2, \ldots, q_{m+1} \in K$,
+- $[q, A, q_1] \to a$ für jeden Übergang $(q, a, A)\ \Delta\ (q_1, \epsilon)$.
+
+Dabei ist jeweils $a \in \Sigma \cup \{\epsilon\}$. Per Induktion über die Länge einer Rechnung bzw. Ableitung zeigt man
+
+$$
+([q, A, p] \Rightarrow^* x) \gdw ((q, x, A) \vdash^* (p, \epsilon, \epsilon))
+$$
+
+für $p, q \in K$, $A \in \Gamma$, $x \in \SigmaStar$. Daraus folgt $L_e(M) = L(G)$ (ausführlich bei Erk/Priese).
+
+<Box typ="beispiel" titel="Konstruktion einer Grammatik aus einem PDA">
+Der PDA $M = (\{q_0, q_1\}, \{a, b\}, \{Z_0, A\}, \Delta, q_0, Z_0, \emptyset)$ mit den Übergängen
+
+1. $(q_0, \epsilon, Z_0)\ \Delta\ (q_0, \epsilon)$
+2. $(q_0, a, Z_0)\ \Delta\ (q_0, A)$
+3. $(q_0, a, A)\ \Delta\ (q_0, AA)$
+4. $(q_0, b, A)\ \Delta\ (q_1, \epsilon)$
+5. $(q_1, b, A)\ \Delta\ (q_1, \epsilon)$
+
+akzeptiert über den leeren Keller die Sprache $\{a^nb^n \mid n \ge 0\}$ (wegen Übergang 1 auch das leere Wort).
+
+<Kellerautomat
+  pda={`start: q0
+keller: Z0
+akzeptanz: leer
+layout: q0@100,170 q1@340,170
+q0 eps Z0 -> q0 eps
+q0 a Z0 -> q0 A
+q0 a A -> q0 AA
+q0 b A -> q1 eps
+q1 b A -> q1 eps`}
+  wort="aabb"
+  beschriftung="PDA für aⁿbⁿ mit n ≥ 0"
+/>
+
+Die Konstruktion liefert, nach Übergängen sortiert (der Index gibt an, wie die Variable später umbenannt wird):
+
+| zu | Regeln |
+| --- | --- |
+| Start | $S \to [q_0, Z_0, q_0]_A \mid [q_0, Z_0, q_1]_B$ |
+| 1 | $[q_0, Z_0, q_0]_A \to \epsilon$ |
+| 2 | $[q_0, Z_0, q_0]_A \to a\,[q_0, A, q_0]_C$, $\quad [q_0, Z_0, q_1]_B \to a\,[q_0, A, q_1]_D$ |
+| 3 | $[q_0, A, q_0]_C \to a\,[q_0, A, q_0]_C\,[q_0, A, q_0]_C$, $\quad [q_0, A, q_0]_C \to a\,[q_0, A, q_1]_D\,[q_1, A, q_0]_E$ |
+| 3 | $[q_0, A, q_1]_D \to a\,[q_0, A, q_0]_C\,[q_0, A, q_1]_D$, $\quad [q_0, A, q_1]_D \to a\,[q_0, A, q_1]_D\,[q_1, A, q_1]_F$ |
+| 4 | $[q_0, A, q_1]_D \to b$ |
+| 5 | $[q_1, A, q_1]_F \to b$ |
+
+Benennt man die Tripel in einzelne Buchstaben um, erhält man:
+
+$$
+\begin{array}{rcl}
+S & \to & A \mid B \\
+A & \to & aC \mid \epsilon \\
+B & \to & aD \\
+C & \to & aCC \mid aDE \\
+D & \to & aCD \mid aDF \mid b \\
+F & \to & b
+\end{array}
+$$
+
+Diese Grammatik enthält noch nutzlose Symbole: $E$ hat keine Regel, damit ist auch $C$ nicht co-erreichbar. Außerdem gibt es Kettenproduktionen und nullbare Variablen. Räumt man auf, bleibt:
+
+$$
+\begin{array}{rcl}
+S & \to & \epsilon \mid aD \\
+D & \to & aDF \mid b \\
+F & \to & b
+\end{array}
+$$
+
+Das Aufräumen der nutzlosen Symbole Schritt für Schritt:
+
+<Umformer grammatik="S -> A | B; A -> aC | eps; B -> aD; C -> aCC | aDE; D -> aCD | aDF | b; F -> b" modus="nutzlos" titel="Nutzlose Symbole der konstruierten Grammatik entfernen" />
+
+[Ergebnis in der ToolBox TI ausprobieren](http://toolboxti.hs-osnabrueck.de/formallanguage/grammar/definition/(S,D,F)(a,b)(S--e_:aD,D--aDF:b,F--b)(S))
+</Box>
+
+<Wozu titel="Wozu brauche ich das?">
+Die erste Konstruktion ist im Kern ein **Top-down-Parser**: Er hält auf einem Stapel fest, was er noch erwartet, und liest die Eingabe von links nach rechts. Genau so arbeiten LL-Parser und Parser mit rekursivem Abstieg, nur dass sie durch einen Blick auf das nächste Zeichen deterministisch entscheiden, statt zu raten. Die Äquivalenz bedeutet auch: Wenn du für eine Sprache leichter einen Automaten findest als eine Grammatik (oder umgekehrt), darfst du den bequemeren Weg nehmen.
+</Wozu>

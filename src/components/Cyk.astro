@@ -1,0 +1,167 @@
+---
+/**
+ * CYK-Algorithmus Zelle für Zelle. Die Grammatik muss in Chomsky-Normalform sein.
+ *   <Cyk grammatik="S -> AB | BC; A -> BA | a; B -> CC | b; C -> AB | a" wort="abaab" />
+ *   <Cyk … erweitert />   erweiterter CYK: Regeln und k speichern, am Ende den Ableitungsbaum zeigen
+ *   <Cyk … editierbar />  Grammatik und Wort selbst eingeben
+ */
+interface Props { grammatik: string; wort: string; erweitert?: boolean; editierbar?: boolean; titel?: string }
+const { grammatik, wort, erweitert = false, editierbar = false } = Astro.props;
+const titel = Astro.props.titel ?? (erweitert ? 'Erweiterter CYK-Algorithmus Schritt für Schritt' : 'CYK-Algorithmus Schritt für Schritt');
+const zeilen = grammatik.split(/;|\n/).map((z) => z.trim()).filter(Boolean).join('\n');
+---
+<ti-cyk class="ti-card ti-algo ti-cyk" data-g={zeilen} data-w={wort} data-erweitert={erweitert ? '1' : ''}>
+  <p style="margin-top:0"><strong>{titel}</strong></p>
+  {editierbar ? (
+    <div class="tc-eingabe">
+      <label>Grammatik in Chomsky-Normalform<textarea data-text rows="5" spellcheck="false">{zeilen}</textarea></label>
+      <div class="ti-row">
+        <label>Wort <input type="text" data-wort value={wort} spellcheck="false" autocomplete="off" /></label>
+        <button class="ti-btn" data-laden>Tabelle neu aufbauen</button>
+      </div>
+      <p data-fehler class="ti-bad" aria-live="polite"></p>
+    </div>
+  ) : (
+    <p data-grammatik></p>
+  )}
+  <div class="ti-scroll"><table class="tc-tab" data-tabelle></table></div>
+  <div class="ti-row">
+    <button class="ti-btn" data-zurueck>Von vorn</button>
+    <button class="ti-btn primary" data-weiter>Nächste Zelle</button>
+    <button class="ti-btn" data-zeile>Ganze Zeile</button>
+    <button class="ti-btn" data-alles>Alles auf einmal</button>
+    <span class="ti-schritt" data-zaehler></span>
+  </div>
+  <div data-info aria-live="polite"></div>
+  <div data-baum class="ti-figure"></div>
+</ti-cyk>
+
+<script>
+  import { parse, cyk, cykBaum, baumSvg, istCNF, symHtml, formHtml, grammatikHtml, type Cyk, type Eintrag, type Baum } from '../lib/kontextfrei';
+
+  class TiCyk extends HTMLElement {
+    c!: Cyk;
+    S = 'S';
+    n = 0;
+    erw = false;
+    connectedCallback() {
+      this.erw = !!this.dataset.erweitert;
+      this.q('[data-weiter]').addEventListener('click', () => this.geh(this.n + 1));
+      this.q('[data-zurueck]').addEventListener('click', () => this.geh(0));
+      this.q('[data-alles]').addEventListener('click', () => this.geh(this.c.schritte.length));
+      this.q('[data-zeile]').addEventListener('click', () => {
+        const s = this.c.schritte; if (this.n >= s.length) return;
+        const j = s[this.n].j; let m = this.n; while (m < s.length && s[m].j === j) m++; this.geh(m);
+      });
+      this.querySelector('[data-laden]')?.addEventListener('click', () => this.baue());
+      this.querySelector('[data-wort]')?.addEventListener('keydown', (e) => { if ((e as KeyboardEvent).key === 'Enter') this.baue(); });
+      this.baue();
+    }
+    q(s: string) { return this.querySelector(s) as HTMLElement; }
+    baue() {
+      const ta = this.querySelector('[data-text]') as HTMLTextAreaElement | null;
+      const wi = this.querySelector('[data-wort]') as HTMLInputElement | null;
+      const f = this.querySelector('[data-fehler]');
+      try {
+        const g = parse(ta ? ta.value : this.dataset.g!);
+        const fehler = istCNF(g);
+        if (fehler) throw new Error(`${fehler} Der CYK-Algorithmus braucht eine Grammatik in Chomsky-Normalform.`);
+        const w = [...(wi ? wi.value : this.dataset.w!).trim().replace(/\s+/g, '')];
+        if (!w.length) throw new Error('Bitte ein Wort mit mindestens einem Zeichen eingeben.');
+        if (w.length > 12) throw new Error('Bitte höchstens 12 Zeichen, sonst wird die Tabelle zu groß.');
+        this.c = cyk(g, w); this.S = g.S;
+        if (f) f.textContent = '';
+        const gp = this.querySelector('[data-grammatik]');
+        if (gp) gp.innerHTML = `Grammatik: ${grammatikHtml(g).replace(/<br>/g, ', ')} &nbsp;·&nbsp; Wort w = <code>${w.join('')}</code>`;
+        this.geh(0);
+      } catch (e) { if (f) f.textContent = (e as Error).message; }
+    }
+    eintragHtml(e: Eintrag) {
+      if (!this.erw) return symHtml(e.A);
+      return e.regel.r.length === 1 ? `${symHtml(e.A)}→${e.regel.r[0]}` : `${symHtml(e.A)}→${formHtml(e.regel.r)},${e.k}`;
+    }
+    zelle(i: number, j: number, sichtbar: boolean) {
+      const E = this.c.N[i][j];
+      if (!sichtbar) return '';
+      if (!E.length) return '∅';
+      if (this.erw) return E.map((e) => this.eintragHtml(e)).join('<br>');
+      return [...new Set(E.map((e) => e.A))].map(symHtml).join(', ');
+    }
+    geh(n: number) {
+      const c = this.c, s = c.schritte;
+      this.n = Math.max(0, Math.min(n, s.length));
+      const fertig = this.n === s.length;
+      const aktiv = this.n > 0 && (fertig ? null : s[this.n - 1]);
+      const gefuellt = new Set(s.slice(0, this.n).map((x) => `${x.i},${x.j}`));
+      // Quellen der aktuellen Zelle
+      const quelle = new Map<string, string>();
+      if (aktiv && aktiv.j > 1) aktiv.paare.forEach((p) => {
+        const cls = p.neu.length ? 'treffer' : 'quelle';
+        for (const [a, b] of [p.links, p.rechts]) { const k = `${a},${b}`; if (quelle.get(k) !== 'treffer') quelle.set(k, cls); }
+      });
+      // Baum-Zellen nach Ende
+      const baumZ = new Set<string>();
+      let baum: Baum | null = null;
+      if (fertig && c.enthalten && this.erw) {
+        baum = cykBaum(c, this.S, 1, c.n);
+        (function lauf(b: Baum) { if (b.id) baumZ.add(b.id); b.c?.forEach(lauf); })(baum);
+      }
+      let html = `<tr><th>N</th>${c.w.map((_, i) => `<th>i=${i + 1}</th>`).join('')}</tr><tr class="tc-wort"><td></td>${c.w.map((a) => `<td>${a}</td>`).join('')}</tr>`;
+      for (let j = 1; j <= c.n; j++) {
+        html += `<tr><th>j=${j}</th>`;
+        for (let i = 1; i <= c.n; i++) {
+          if (i + j > c.n + 1) { html += '<td class="tc-aus"></td>'; continue; }
+          const key = `${i},${j}`;
+          const cls = [aktiv && aktiv.i === i && aktiv.j === j ? 'aktiv' : '', quelle.get(key) ?? '', baumZ.has(key) ? 'baum' : '', i === 1 && j === c.n && fertig ? (c.enthalten ? 'ja' : 'nein') : ''].filter(Boolean).join(' ');
+          html += `<td class="${cls}" title="N[${i},${j}]: Teilwort ${c.w.slice(i - 1, i + j - 1).join('')}">${this.zelle(i, j, gefuellt.has(key))}</td>`;
+        }
+        html += '</tr>';
+      }
+      this.q('[data-tabelle]').innerHTML = html;
+      this.q('[data-zaehler]').textContent = `Zelle ${this.n} von ${s.length}`;
+      (this.q('[data-weiter]') as HTMLButtonElement).disabled = fertig;
+      (this.q('[data-zeile]') as HTMLButtonElement).disabled = fertig;
+      const info = this.q('[data-info]');
+      const menge = (i: number, j: number) => { const E = [...new Set(c.N[i][j].map((e) => e.A))]; return E.length ? `{${E.map(symHtml).join(', ')}}` : '∅'; };
+      const tw = (i: number, j: number) => `<code>${c.w.slice(i - 1, i + j - 1).join('')}</code>`;
+      if (this.n === 0) {
+        info.innerHTML = `<p>Das Feld N<sub>i,j</sub> soll am Ende alle Variablen enthalten, aus denen sich das Teilwort ab Position i mit Länge j ableiten lässt. Wir füllen die Tabelle Zeile für Zeile: zuerst die Teilwörter der Länge 1, dann der Länge 2 und so weiter. Am Ende entscheidet die unterste Zelle N<sub>1,${c.n}</sub>: Steht dort ${symHtml(this.S)}, dann ist w in L(G).</p>`;
+      } else if (aktiv && aktiv.j === 1) {
+        const E = aktiv.paare[0].neu;
+        info.innerHTML = `<p>N<sub>${aktiv.i},1</sub> für das Zeichen ${tw(aktiv.i, 1)}: ${E.length ? `Die Regeln ${E.map((e) => `${symHtml(e.A)} → ${c.w[aktiv.i - 1]}`).join(', ')} erzeugen es, also N<sub>${aktiv.i},1</sub> = ${menge(aktiv.i, 1)}.` : 'Keine Regel erzeugt dieses Zeichen, also N = ∅.'}</p>`;
+      } else if (aktiv) {
+        const { i, j } = aktiv;
+        const zeilen = aktiv.paare.map((p) => {
+          const L = c.N[p.links[0]][p.links[1]], R = c.N[p.rechts[0]][p.rechts[1]];
+          const kand = [...new Set(L.map((e) => e.A))].flatMap((B) => [...new Set(R.map((e) => e.A))].map((C) => formHtml([B, C])));
+          return `<li>k = ${p.k}: ${tw(i, p.k)} aus N<sub>${p.links[0]},${p.links[1]}</sub> = ${menge(p.links[0], p.links[1])} und ${tw(i + p.k, j - p.k)} aus N<sub>${p.rechts[0]},${p.rechts[1]}</sub> = ${menge(p.rechts[0], p.rechts[1])}. ` +
+            (kand.length ? `Mögliche rechte Seiten: ${kand.join(', ')}. ` : 'Eine Seite ist leer, hier geht nichts. ') +
+            (p.neu.length ? `Passende Regeln: <strong>${p.neu.map((e) => `${symHtml(e.A)} → ${formHtml(e.regel.r)}`).join(', ')}</strong>.` : kand.length ? 'Keine Regel hat eine dieser rechten Seiten.' : '') + '</li>';
+        });
+        info.innerHTML = `<p>N<sub>${i},${j}</sub> für das Teilwort ${tw(i, j)}: Wir probieren alle Stellen k, an denen man es in zwei Teile zerlegen kann.</p><ul>${zeilen.join('')}</ul><p>Ergebnis: N<sub>${i},${j}</sub> = ${menge(i, j)}.</p>`;
+      } else {
+        const N1n = menge(1, c.n);
+        info.innerHTML = `<p>Fertig. N<sub>1,${c.n}</sub> = ${N1n}. ${c.enthalten ? `Das Startsymbol ${symHtml(this.S)} ist dabei, also <strong>w = ${c.w.join('')} ∈ L(G)</strong>.` : `Das Startsymbol ${symHtml(this.S)} fehlt, also <strong>w = ${c.w.join('')} ∉ L(G)</strong>.`}` +
+          (this.erw && c.enthalten ? ' Folgt man den gespeicherten Regeln und Längen k von unten nach oben, erhält man einen Ableitungsbaum (in der Tabelle markiert):' : '') +
+          (!this.erw && c.enthalten ? ' Der erweiterte CYK-Algorithmus merkt sich zusätzlich die Regeln und liefert damit auch einen Ableitungsbaum.' : '') + '</p>';
+      }
+      this.q('[data-baum]').innerHTML = baum ? baumSvg(baum, { beschriftung: `Ableitungsbaum für ${c.w.join('')}` }) : '';
+    }
+  }
+  customElements.define('ti-cyk', TiCyk);
+</script>
+
+<style is:global>
+  .ti-cyk .tc-tab { border-collapse: collapse; margin-inline: auto; }
+  .ti-cyk .tc-tab td, .ti-cyk .tc-tab th { border: 1px solid var(--sl-color-gray-5); padding: .3rem .5rem; text-align: center; min-width: 3.2rem; vertical-align: middle; }
+  .ti-cyk .tc-tab td.tc-aus { border: none; }
+  .ti-cyk .tc-tab tr.tc-wort td { font-weight: 700; border-bottom: 2px solid var(--sl-color-gray-3); }
+  .ti-cyk .tc-tab td.aktiv { outline: 3px solid var(--ti-neu); outline-offset: -2px; background: var(--ti-neu-bg); }
+  .ti-cyk .tc-tab td.quelle { background: var(--sl-color-gray-6); }
+  .ti-cyk .tc-tab td.treffer { background: var(--sl-color-accent-low); }
+  .ti-cyk .tc-tab td.baum { background: var(--sl-color-accent-low); font-weight: 700; }
+  .ti-cyk .tc-tab td.ja { outline: 3px solid #2f9e44; outline-offset: -2px; }
+  .ti-cyk .tc-tab td.nein { outline: 3px solid #c92a2a; outline-offset: -2px; }
+  .ti-cyk [data-info] ul { margin-top: .3rem; font-size: var(--sl-text-sm); }
+  .ti-cyk .tc-eingabe label { display: block; }
+</style>

@@ -4,6 +4,7 @@
 // Die einzelnen Aufgaben sind in aufgaben.ts beschrieben.
 
 import { istVariable, parse, schritte, suche, tokens, typ, zeige, type Grammatik, type Sym } from './grammatik';
+import { lies as liesPda, suche as suchePda, type PDA } from './keller';
 
 export type Meldung = { art: 'ok' | 'fehler' | 'hinweis' | 'info'; text: string };
 // In Meldungstexten wird «…» als Code (Wort, Satzform) dargestellt.
@@ -271,6 +272,39 @@ export function pruefeDea(text: string, spec: DeaSpec): Meldung[] {
   }
   if (falsch.length) return [...m, ...falsch];
   m.push(ok(`Dein Automat entscheidet alle ${alleWoerter(spec.alphabet, spec.bisLaenge).length} Wörter bis Länge ${spec.bisLaenge} richtig.`));
+  return m;
+}
+
+// ---------------------------------------------------------------------------
+// Kellerautomaten: Textformat wie in der Komponente <Kellerautomat> (siehe keller.ts)
+// ---------------------------------------------------------------------------
+
+export function pruefePda(text: string, spec: DeaSpec): Meldung[] {
+  let M: PDA;
+  try { M = liesPda(text); } catch (e) { return [fehler((e as Error).message)]; }
+  if (!M.delta.length) return [hinweis('Gib mindestens einen Übergang an, z. B. «q0 a Z0 -> q0 AZ0».')];
+  const fremd = M.delta.map((d) => d.ein).filter((c) => c && !spec.alphabet.includes(c));
+  if (fremd.length) return [fehler(`Das Zeichen ${w_(fremd[0])} gehört nicht zum Eingabealphabet {${spec.alphabet.join(', ')}}. Für ε-Übergänge schreibst du «eps».`)];
+  const m: Meldung[] = [info(`${M.zustaende.length} Zustände, ${M.delta.length} Übergänge, Akzeptanz ${M.leer ? 'über leeren Keller' : `über Endzustand (${M.F.join(', ') || 'keiner angegeben'})`}.`)];
+  if (!M.leer && !M.F.length) m.push(hinweis('Es ist kein Endzustand angegeben. Schreib «final: q2» oder «akzeptanz: leer».'));
+  const falsch: Meldung[] = [];
+  let unsicher = 0, anzahl = 0;
+  const konf = (q: string, rest: string, k: string[]) => `(${q}, ${rest || 'ε'}, ${k.join('') || 'ε'})`;
+  for (const w of alleWoerter(spec.alphabet, spec.bisLaenge)) {
+    anzahl++;
+    const soll = spec.gehoert(w), r = suchePda(M, w, { maxKonf: 20000 });
+    if (!r.akzeptiert && r.abgebrochen) { if (soll) unsicher++; continue; }
+    if (r.akzeptiert === soll) continue;
+    const grund = spec.grund ? ` (${spec.grund(w, soll)})` : '';
+    if (r.akzeptiert) {
+      const rechnung = r.pfad.map((k) => konf(k.q, w.slice(k.pos), k.keller)).join(' ⊢ ');
+      falsch.push(fehler(`Akzeptiert ${w_(w)}, sollte es aber nicht${grund}. Rechnung: ${rechnung}`));
+    } else falsch.push(fehler(`Akzeptiert ${w_(w)} nicht, sollte es aber${grund}. Keine der ${r.besucht} erreichbaren Konfigurationen führt zur Akzeptanz.`));
+    if (falsch.length >= 3) break;
+  }
+  if (falsch.length) return [...m, ...falsch];
+  m.push(ok(`Dein Kellerautomat entscheidet alle ${anzahl} Wörter bis Länge ${spec.bisLaenge} richtig. Das ist ein gutes Zeichen, aber noch kein Beweis.`));
+  if (unsicher) m.push(hinweis(`Bei ${unsicher} Wörtern wurde die Suche abgebrochen, weil dein Automat den Keller sehr hoch füllen kann. Prüfe diese Fälle selbst.`));
   return m;
 }
 

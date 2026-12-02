@@ -1,0 +1,140 @@
+---
+title: Pumping-Lemma für ℒ₂
+description: Das Pumping-Lemma für kontextfreie Sprachen mit Beweisidee über Ableitungsbäume, Anwendungen auf aⁿbⁿcⁿ, ww, a^(n²)bⁿ und a^(n!) und ein Pumping-Spiel mit uvwxy.
+sidebar:
+  label: Pumping-Lemma
+  order: 5
+---
+
+import Box from '../../../../components/Box.astro';
+import Beweis from '../../../../components/Beweis.astro';
+import Wozu from '../../../../components/Wozu.astro';
+import Einfach from '../../../../components/Einfach.astro';
+import PumpingSpiel2 from '../../../../components/PumpingSpiel2.astro';
+
+Wie für die rationalen Sprachen gibt es auch für die kontextfreien Sprachen ein [Pumping-Lemma](../../endliche-automaten/pumping-lemma/). Mit ihm zeigt man, dass eine Sprache **nicht** kontextfrei ist. Die Argumentation ist ganz ähnlich: Bei rationalen Sprachen besucht ein Automat bei langen Wörtern einen Zustand $q$ mehrfach, und das Teilwort zwischen den beiden Besuchen lässt sich aufpumpen. Bei kontextfreien Sprachen ist das Werkzeug die Grammatik: Ist ein Wort lang genug, muss im Ableitungsbaum eine Variable $A$ auf einem Weg **doppelt** vorkommen. Dann kann man das Stück des Baums vom oberen $A$ bis zum unteren $A$ beliebig oft wiederholen oder ganz herausnehmen.
+
+<figure class="ti-figure">
+<svg viewBox="0 0 520 330" width="520" style="max-width:100%;height:auto" role="img" aria-label="Ableitungsbaum mit zweimal derselben Variablen A auf einem Weg">
+  <polygon points="260,20 30,280 490,280" fill="none" stroke="currentColor" stroke-width="1.3" />
+  <polygon points="250,110 120,280 380,280" fill="var(--sl-color-accent-low)" stroke="var(--sl-color-accent)" stroke-width="1.5" />
+  <polygon points="245,185 190,280 300,280" fill="color-mix(in srgb, #2f9e44 25%, transparent)" stroke="#2f9e44" stroke-width="1.5" />
+  <path d="M260 20 C 240 60, 270 80, 250 110 C 235 140, 260 160, 245 185" fill="none" stroke="var(--ti-neu)" stroke-width="2" stroke-dasharray="5 4" />
+  <circle cx="260" cy="20" r="11" fill="var(--sl-color-bg)" stroke="currentColor" /><text x="260" y="25" text-anchor="middle" font-size="13" font-style="italic" fill="currentColor">S</text>
+  <circle cx="250" cy="110" r="11" fill="var(--sl-color-bg)" stroke="var(--sl-color-accent)" stroke-width="1.6" /><text x="250" y="115" text-anchor="middle" font-size="13" font-style="italic" fill="currentColor">A</text>
+  <circle cx="245" cy="185" r="11" fill="var(--sl-color-bg)" stroke="#2f9e44" stroke-width="1.6" /><text x="245" y="190" text-anchor="middle" font-size="13" font-style="italic" fill="currentColor">A</text>
+  <text x="300" y="112" font-size="12" fill="currentColor">oberes A (Teilbaum Bᵢ)</text>
+  <text x="290" y="187" font-size="12" fill="currentColor">unteres A (Teilbaum Bⱼ)</text>
+  <g font-size="15" font-style="italic" fill="currentColor" text-anchor="middle">
+    <text x="75" y="302">u</text><text x="155" y="302">v</text><text x="245" y="302">w</text><text x="340" y="302">x</text><text x="435" y="302">y</text>
+  </g>
+  <g stroke="currentColor" stroke-width="1" opacity=".6"><line x1="120" y1="285" x2="120" y2="310"/><line x1="190" y1="285" x2="190" y2="310"/><line x1="300" y1="285" x2="300" y2="310"/><line x1="380" y1="285" x2="380" y2="310"/></g>
+  <text x="260" y="326" text-anchor="middle" font-size="12" fill="currentColor">vwx ist die Front des oberen A-Baums, w die Front des unteren</text>
+</svg>
+<figcaption>Kommt dieselbe Variable A zweimal auf einem Weg vor, lässt sich das Stück dazwischen (v links, x rechts) beliebig oft einsetzen.</figcaption>
+</figure>
+
+<Box typ="satz" titel="Pumping-Lemma für ℒ₂" video="qAtXZqdDzNA">
+Zu jeder kontextfreien Sprache $L \subseteq \SigmaStar$ gibt es ein $n \in \N$ mit: Für alle $z \in L$ mit $\abs{z} \ge n$ gibt es $u, v, w, x, y \in \SigmaStar$, so dass
+
+- $z = uvwxy$,
+- $vx \ne \epsilon$,
+- $\abs{vwx} < n$ und
+- $uv^iwx^iy \in L$ für alle $i \in \No$.
+
+<Einfach>
+Jedes genügend lange Wort einer kontextfreien Sprache hat **zwei** Stellen $v$ und $x$, die man gleichzeitig gleich oft wiederholen (oder beide weglassen) kann, ohne die Sprache zu verlassen. Die beiden Stellen liegen nah beieinander (zusammen mit $w$ kürzer als $n$). Beim Pumping-Lemma für $\L_3$ war es nur **eine** Stelle $y$, hier sind es zwei, weil eine Grammatik links und rechts gleichzeitig wachsen kann, wie bei $S \to aSb$.
+</Einfach>
+</Box>
+
+<Beweis zu>
+Ist $L$ endlich, wähle $n := \max\{\abs{z} \mid z \in L\} + 1$. Dann gibt es kein $z \in L$ mit $\abs{z} \ge n$, und alle Bedingungen sind trivial erfüllt.
+
+Sei nun $L = L(G)$ unendlich und $G$ in [Chomsky-Normalform](../normalformen/). Erzeugt eine Grammatik mit endlich vielen Variablen eine unendliche Sprache, muss es bei langen Wörtern eine Variable $A$ geben mit $A \Rightarrow^* \alpha A \beta$. Diese Ableitungsfolge kann man beliebig oft durchlaufen.
+
+Ein Weg im Ableitungsbaum mit $\abs{V} + 1$ Kanten hat $\abs{V} + 2$ Knoten. Der letzte ist ein Blatt (markiert mit einem Terminal), die übrigen $\abs{V} + 1$ sind mit Variablen markiert. Also kommt auf so einem Weg eine Variable doppelt vor.
+
+Wie lang muss die Front sein, damit der Baum sicher so tief ist? Hat in einem Baum $B$ jeder Knoten höchstens $p$ Nachfolger und ist $t_B$ seine Tiefe, so hat er höchstens $p^{t_B}$ Blätter. In CNF ist $p = 2$ (Regeln $A \to BC$ und $A \to a$; die Ebene der Terminale fügt nur einen Schritt ohne Verzweigung hinzu). Mit $m_0 := \abs{V} + 1$ setzen wir $n := 2^{m_0} + 1$. Ein Baum mit mindestens $n$ Blättern hat dann einen Weg, auf dem eine Variable doppelt vorkommt.
+
+Sei $z \in L$ mit $\abs{z} \ge n$, $B$ ein Ableitungsbaum mit Front $z$ und $W = v_0, v_1, \ldots, v_l$ ein längster Weg in $B$ (von der Wurzel $v_0$ zum Blatt $v_l$). Unter den Variablenknoten auf $W$ wählen wir zwei Knoten $v_i$, $v_j$ mit $i < j$ und **derselben** Markierung $A$, und zwar so weit unten wie möglich: Auf dem Teilweg $v_i, \ldots, v_l$ kommt außer $A$ keine Variable doppelt vor. Dann hat der Teilbaum ab $v_i$ höchstens die Tiefe $m_0$ (das ist die Situation im Bild oben).
+
+Es sei $B_i$ der Teilbaum mit Wurzel $v_i$ und $B_j$ der mit Wurzel $v_j$. Dann gibt es $u, v, w, x, y \in \SigmaStar$ mit $z = uvwxy$, wobei $vwx$ die Front von $B_i$ und $w$ die Front von $B_j$ ist. Wir prüfen die Eigenschaften:
+
+- Weil $B_i$ höchstens die Tiefe $m_0$ hat, gilt $\abs{vwx} \le 2^{m_0} < n$.
+- Da aus $v_i$ der Variablenknoten $v_j$ hervorgeht, wurde an $v_i$ eine Regel $A \to BC$ angewendet. In CNF gibt es außer $S \to \epsilon$ keine $\epsilon$-Regeln, also entsteht aus $B$ und $C$ je mindestens ein Terminal. Eines davon liegt neben $B_j$, also ist $vx \ne \epsilon$.
+- $v_i$ und $v_j$ tragen beide die Markierung $A$. Man kann an $v_i$ also gleich $B_j$ einhängen (das ergibt $uwy = uv^0wx^0y$) oder an $v_j$ noch einmal $B_i$ (das ergibt $uv^2wx^2y$) und so weiter. Folglich ist $uv^iwx^iy \in L$ für alle $i \in \No$.
+</Beweis>
+
+Genau wie bei $\L_3$ beschreibt das Pumping-Lemma eine Eigenschaft, die **jede** kontextfreie Sprache hat. Kann man von einer Sprache nachweisen, dass sie diese Eigenschaft nicht hat, ist sie nicht kontextfrei. Das Vorgehen ist das bekannte Kochrezept: Annahme $L$ kontextfrei, $n$ ist die Zahl aus dem Lemma, geschickt ein Wort $z$ wählen, **alle** erlaubten Zerlegungen betrachten und für jede ein $i$ finden, das aus $L$ herausführt.
+
+<Box typ="beispiel" titel="L_abc ist nicht kontextfrei" video="SiWghgXzw7U">
+Die Sprache $L_{abc} = \{a^ib^ic^i \mid i \in \N\}$ ist nicht kontextfrei.
+
+Angenommen, $L_{abc}$ sei kontextfrei. Dann gibt es $n \in \N$ mit den Eigenschaften des Pumping-Lemmas. Wir wählen $m \ge n/3$ und $z = a^mb^mc^m$, also $\abs{z} \ge n$. Für jede Zerlegung $z = uvwxy$ aus dem Lemma gibt es zwei Fälle:
+
+- **Fall 1:** $v$ und $x$ bestehen jeweils aus nur einer Buchstabensorte. Dann kommen in $vx$ höchstens zwei der drei Buchstaben vor, und $uv^2wx^2y$ hat ungleich viele $a$, $b$ und $c$. Also $uv^2wx^2y \notin L_{abc}$.
+- **Fall 2:** $v$ oder $x$ enthält mindestens zwei verschiedene Buchstaben. Dann hat $uv^2wx^2y$ nicht mehr die Form $a^ib^ic^i$ (es kommt zum Beispiel ein $b$ vor einem $a$), also $uv^2wx^2y \notin L_{abc}$.
+
+In beiden Fällen ist die Aussage des Pumping-Lemmas verletzt. Die Annahme war falsch, $L_{abc}$ ist nicht kontextfrei.
+</Box>
+
+<Box typ="beispiel" titel="L_ww ist nicht kontextfrei">
+Die Sprache $L = \{ww \mid w \in \{a, b\}^*\}$ ist nicht kontextfrei.
+
+Angenommen, $L$ ist kontextfrei, und $n$ ist die Zahl aus dem Pumping-Lemma. Wähle $z = a^nb^na^nb^n$. Wegen $\abs{vwx} < n$ liegt $vwx$ in einem Block oder in zwei benachbarten Blöcken. Wir pumpen mit $i = 0$, nehmen also $v$ und $x$ heraus. Mit $k := \abs{vx}$, $1 \le k < n$, hat $z' = uwy$ die Länge $4n - k$. Ist $k$ ungerade, ist die Länge ungerade und $z' \notin L$. Sonst müsste $z' = tt$ sein mit $\abs{t} = 2n - k/2$, also $\tfrac{3}{2}n < \abs{t} < 2n$. Das scheitert in jedem Fall:
+
+1. **$vwx$ liegt in der ersten Hälfte** $a^nb^n$ von $z$. Dann bleibt das Ende $a^nb^n$ unverändert, das zweite $t$ besteht aus den letzten $2n - k/2$ Zeichen und endet auf $b$. Das erste $t$ umfasst die gekürzte erste Hälfte (Länge $2n - k$) und noch $k/2$ Zeichen aus dem dritten Block, endet also auf $a$. Widerspruch.
+2. **$vwx$ liegt in der zweiten Hälfte.** Spiegelbildlich: Das erste $t = a^nb^{n - k/2}$ beginnt mit $a$, das zweite beginnt mit den letzten $k/2$ Zeichen des zweiten Blocks, also mit $b$. Widerspruch.
+3. **$vwx$ liegt in der Mitte** (im $b$-Block, im $a$-Block oder über beiden). Dann bleiben vorn $a^n$ und hinten $b^n$ unverändert. $t$ müsste also mit $a^n$ beginnen und mit $b^n$ enden, dafür braucht es $\abs{t} \ge 2n$. Widerspruch zu $\abs{t} < 2n$.
+
+Ein Beispiel für Fall 1: $v$ liegt im ersten $a$-Block, $x$ im ersten $b$-Block:
+
+$$
+z = \overbrace{\underbrace{aa\ldots}_{u}\underbrace{\ldots}_{v}\underbrace{\ldots a}_{w}}^{a^n}\ \overbrace{\underbrace{bb\ldots}_{x}\ldots b}^{b^n}\ \overbrace{aa \ldots a}^{a^n}\ \overbrace{bb\ldots b}^{b^n}
+$$
+
+Mit $i = 0$ ergibt sich $uv^0wx^0y = a^{n-k_1}b^{n-k_2}a^nb^n$ mit $k_1 + k_2 = k$. Die Mitte dieses Wortes liegt im dritten Block, die erste Hälfte endet also auf $a$, die zweite auf $b$.
+</Box>
+
+<Box typ="beispiel" titel="a^(n²)bⁿ ist nicht kontextfrei">
+Die Sprache $L = \{a^{m^2}b^m \mid m \ge 0\}$ ist nicht kontextfrei. (Wir nennen den Exponenten hier $m$, weil $n$ schon die Zahl aus dem Pumping-Lemma ist.)
+
+Es sei $n$ die Zahl aus dem Pumping-Lemma und $z = a^{n^2}b^n$. Alle Zerlegungen führen zu einem Widerspruch:
+
+1. Enthält $v$ oder $x$ sowohl $a$ als auch $b$, so steht nach dem Aufpumpen mit $i = 2$ ein $b$ vor einem $a$. Das Ergebnis liegt nicht in $L$.
+2. Sonst ist $v = a^{k_1}$ und $x = b^{k_2}$ (andere Lagen, etwa beide im $a$-Block, sind noch einfacher). Aufpumpen mit $i$ ergibt $n^2 + (i-1)k_1$ viele $a$ und $n + (i-1)k_2$ viele $b$.
+   - Für $k_1 \ne 0$ und $k_2 \ne 0$ führt $i = 0$ zu $n^2 - k_1$ vielen $a$ und $n - k_2$ vielen $b$. Wegen
+     $$
+     \begin{array}{rcll}
+     (n-k_2)^2 & \le & (n-1)^2 & \text{wegen } k_2 \ge 1 \\
+     & = & n^2 - 2n + 1 & \\
+     & < & n^2 - k_1 & \text{wegen } k_1 < \abs{vwx} < n
+     \end{array}
+     $$
+     stimmt das Verhältnis nicht mehr, das Wort liegt nicht in $L$.
+   - Ist $k_1 = 0$ oder $k_2 = 0$ (aber nicht beide), so verändert jedes $i \ne 1$ nur eine Sorte von Buchstaben, und das Wort liegt ebenfalls nicht in $L$.
+
+Also ist $L$ nicht kontextfrei.
+</Box>
+
+<Box typ="beispiel" titel="a^(n!) ist nicht kontextfrei">
+Die Sprache $L = \{a^{m!} \mid m \ge 0\}$ ist nicht kontextfrei.
+
+Es sei $n$ die Zahl aus dem Pumping-Lemma (ohne Einschränkung $n \ge 3$) und $z = a^{n!}$. Für eine Zerlegung $z = uvwxy$ mit $vx \ne \epsilon$ und $\abs{vwx} < n$ gibt es $k, l \in \No$ mit $v = a^k$, $x = a^l$ und $k + l \ge 1$. Dann hat $z_0 = uwy$ die Länge $n! - (k+l)$, und $z_0 \in L$ hieße $n! - (k+l) = j!$ für ein $j$. Wegen $\abs{vwx} < n$ ist auch $k + l < n$, also
+
+$$
+n! \;\underbrace{>}_{k+l \ge 1}\; n! - (k+l) \;\underbrace{>}_{k+l < n}\; (n-1)!
+$$
+
+Die rechte Ungleichung gilt, weil $n! - (n-1)! = (n-1)!\,(n-1) \ge n$ für $n \ge 3$. Zwischen $(n-1)!$ und $n!$ liegt aber keine Fakultät. Also ist $uv^0wx^0y \notin L$, ein Widerspruch.
+</Box>
+
+## Pumping-Spiel
+
+Wie bei $\L_3$ kann man das Pumping-Lemma als Spiel gegen einen Gegner sehen: Der Gegner wählt $n$, du wählst das Wort, der Gegner wählt die Zerlegung, du wählst $i$. Du gewinnst, wenn $uv^iwx^iy$ nicht in $L$ liegt. Für einen Beweis musst du gegen **jede** Zerlegung gewinnen können.
+
+<PumpingSpiel2 />
+
+<Wozu titel="Wozu brauche ich das?">
+Das Pumping-Lemma zeigt die Grenzen kontextfreier Grammatiken, und damit die Grenzen dessen, was ein Parser allein prüfen kann. Ein Beispiel aus der Praxis: „Jede Variable muss vor ihrer Benutzung deklariert sein“ hat die Struktur von $ww$ (derselbe Name taucht zweimal auf) und ist nicht kontextfrei. Compiler prüfen so etwas deshalb nicht in der Grammatik, sondern in einem eigenen Schritt, der **semantischen Analyse**, mit einer Symboltabelle.
+</Wozu>

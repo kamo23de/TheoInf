@@ -14,14 +14,15 @@ const platzhalter: Record<string, string> = {
   grammatik: 'S -> aSb | ε',
   dea: 'Start: q0\nEnde: q1\nq0 a q1\nq0 b q0\n…',
   partition: '{…}\n{…}',
+  pda: 'start: q0\nkeller: Z0\nakzeptanz: leer\nq0 a Z0 -> q0 AZ0\n…',
 };
 ---
 <ti-abgabe class="ti-card" data-ti-aufgabe={aufgabe}>
   <p class="ti-abgabe-kopf">Lösungsvorschlag prüfen</p>
   <p class="ti-abgabe-auf">{a.aufforderung}</p>
 
-  {(a.art === 'grammatik' || a.art === 'dea' || a.art === 'partition') && (
-    <textarea data-ti-feld="haupt" data-ti-gruppe="0" rows={a.art === 'partition' ? 4 : 6} spellcheck="false" placeholder={platzhalter[a.art]} aria-label="Dein Lösungsvorschlag" style={textfeld}></textarea>
+  {(a.art === 'grammatik' || a.art === 'dea' || a.art === 'pda' || a.art === 'partition') && (
+    <textarea data-ti-feld="haupt" data-ti-gruppe="0" rows={a.art === 'partition' ? 4 : a.art === 'pda' ? 8 : 6} spellcheck="false" placeholder={platzhalter[a.art]} aria-label="Dein Lösungsvorschlag" style={textfeld}></textarea>
   )}
   {a.art === 'grammatik' && (
     <p class="ti-muted" style="margin-top:.3rem">Großbuchstaben (auch mit Ziffer, z. B. Z1) sind Variablen, alle anderen Zeichen Terminale. Alternativen mit |, das leere Wort als ε oder eps. Startsymbol ist die linke Seite der ersten Regel.</p>
@@ -35,6 +36,9 @@ const platzhalter: Record<string, string> = {
     <p class="ti-muted" style="margin-top:.3rem">Übergänge auch als „δ(q0, a) = q1“ oder „q0, a -> q1“. Mehrere akzeptierende Zustände durch Kommas trennen.</p>
   )}
 
+  {a.art === 'pda' && (
+    <p class="ti-muted" style="margin-top:.3rem">Pro Zeile ein Übergang «Zustand Zeichen Kellersymbol -&gt; neuer Zustand neuer Kellerinhalt», z. B. <code>q0 a Z0 -&gt; q0 AZ0</code> (oberstes Symbol links, <code>eps</code> für ε). Dazu <code>start:</code>, <code>keller:</code> und <code>akzeptanz: leer</code> oder <code>final: q2</code>. Geprüft wird mit allen kurzen Wörtern. Deinen Automaten Schritt für Schritt ansehen kannst du in der <a href="/TheoInf/skript/kontextfreie-sprachen/werkstatt/">Werkstatt</a>.</p>
+  )}
   {a.art === 'sprachen' && (
     <div class="ti-row">
       {a.felder.map((f, i) => (
@@ -93,7 +97,7 @@ const platzhalter: Record<string, string> = {
 
 <script>
   import { AUFGABEN } from '../lib/aufgaben';
-  import { erkennt, pruefeAbleitung, pruefeDea, pruefeGrammatik, leseSprache, sternZerlegbar, type Meldung } from '../lib/abgabe';
+  import { erkennt, pruefeAbleitung, pruefeDea, pruefePda, pruefeGrammatik, leseSprache, sternZerlegbar, type Meldung } from '../lib/abgabe';
   import { parse, tokens } from '../lib/grammatik';
   import { meldeErgebnis } from '../lib/fortschritt';
 
@@ -156,6 +160,9 @@ const platzhalter: Record<string, string> = {
         }
         case 'dea':
           this.zeige(0, leer(this.feld('haupt')) ? [{ art: 'hinweis', text: 'Gib zuerst deinen Automaten ein.' }] : pruefeDea(this.feld('haupt'), a.spec));
+          break;
+        case 'pda':
+          this.zeige(0, leer(this.feld('haupt')) ? [{ art: 'hinweis', text: 'Gib zuerst deinen Kellerautomaten ein.' }] : pruefePda(this.feld('haupt'), a.spec));
           break;
         case 'sprachen':
           this.zeige(0, a.bewerte(a.felder.map((_, i) => leseSprache(this.feld(`s${i}`)))));

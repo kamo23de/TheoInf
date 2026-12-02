@@ -1,0 +1,63 @@
+---
+title: Grammatik-Werkstatt
+description: Eigene kontextfreie Grammatiken umformen und in Chomsky-Normalform bringen, Wörter mit dem CYK-Algorithmus prüfen, Kellerautomaten bauen und Endlichkeit testen. Dazu das Pumping-Spiel für ℒ₂.
+sidebar:
+  order: 10
+---
+
+import Umformer from '../../../../components/Umformer.astro';
+import Cyk from '../../../../components/Cyk.astro';
+import Kellerautomat from '../../../../components/Kellerautomat.astro';
+import Endlichkeit from '../../../../components/Endlichkeit.astro';
+import Ableitungsbaum from '../../../../components/Ableitungsbaum.astro';
+import PumpingSpiel2 from '../../../../components/PumpingSpiel2.astro';
+
+Hier kannst du alle Werkzeuge des Kapitels mit eigenen Grammatiken und Automaten benutzen, zum Beispiel um deine Lösungen der Übungsaufgaben zu überprüfen. Jedes Werkzeug zeigt nicht nur das Ergebnis, sondern auch den Weg dorthin.
+
+Grammatiken schreibst du zeilenweise in der Form `S -> aSb | eps`. Variablen sind Großbuchstaben (auch mit Index wie `X1` oder `A'`), alles andere sind Terminale, `eps` oder `ε` steht für das leere Wort.
+
+## Grammatik umformen
+
+Wähle eine Umformung aus dem Skript und schau zu, wie sie Runde für Runde abläuft. Die Umwandlung in Chomsky-Normalform führt alle Schritte nacheinander aus.
+
+<Umformer grammatik="S -> S+S | S*S | (S) | a" modus="cnf" editierbar titel="Umwandlung in Chomsky-Normalform" />
+
+<Umformer grammatik="S -> AB | C; A -> aA | eps; B -> bB | eps; C -> c | D; D -> dD" modus="nutzlos" editierbar titel="Nutzlose Variablen entfernen" />
+
+## Ableitungsbäume bauen
+
+<Ableitungsbaum grammatik="S -> S+S | S*S | (S) | a" wort="a+a*a" titel="Ableitungsbaum zum Mitbauen" />
+
+## Wortproblem mit CYK
+
+Die Grammatik muss in Chomsky-Normalform sein. Wenn sie es noch nicht ist, bring sie zuerst mit dem Umformer oben in diese Form.
+
+<Cyk grammatik="S -> AB | AC; C -> SB; A -> a; B -> b" wort="aabb" editierbar erweitert titel="CYK zum Ausprobieren (erweitert, mit Ableitungsbaum)" />
+
+## Kellerautomaten simulieren
+
+Öffne „Automat bearbeiten“ und gib einen eigenen Kellerautomaten ein. Bei einem nichtdeterministischen Automaten sucht das Programm eine akzeptierende Rechnung und zeigt dir in jedem Schritt, welche Übergänge noch gepasst hätten.
+
+<Kellerautomat
+  pda={`start: q0
+keller: Z0
+akzeptanz: leer
+q0 a Z0 -> q0 AZ0
+q0 a A -> q0 AA
+q0 b A -> q1 eps
+q1 b A -> q1 eps
+q1 eps Z0 -> q1 eps`}
+  wort="aabb"
+  editierbar
+  titel="Eigener Kellerautomat"
+/>
+
+## Leer oder endlich?
+
+<Endlichkeit grammatik="S -> AB; A -> BC | a; B -> CC | b; C -> a" />
+
+## Das Pumping-Spiel für ℒ₂
+
+<PumpingSpiel2 />
+
+Noch mehr Möglichkeiten bieten die [ToolBox TI](http://toolboxti.hs-osnabrueck.de/) der Hochschule Osnabrück und [FLACI](https://flaci.com/). Dort kann man Kellerautomaten auch grafisch zeichnen.

@@ -1,0 +1,124 @@
+{
+  "fragen": [
+    {
+      "frage": "Welche Regel ist in einer <strong>kontextfreien</strong> Grammatik erlaubt, in einer rechtslinearen aber nicht?",
+      "optionen": [
+        "$S \\to aSb$",
+        "$S \\to aS$",
+        "$S \\to a$",
+        "$S \\to \\epsilon$"
+      ],
+      "richtig": 0,
+      "erklaerung": "Bei $S \\to aSb$ steht die Variable in der Mitte (innere Rekursion). Rechtslineare Regeln dürfen eine Variable nur ganz rechts haben. Mit innerer Rekursion entstehen Paare wie in $a^nb^n$.",
+      "abschnitt": {
+        "titel": "Kontextfreie Grammatiken",
+        "link": "/skript/kontextfreie-sprachen/einfuehrung/"
+      }
+    },
+    {
+      "frage": "Ein Wort hat in einer Grammatik zwei verschiedene Ableitungsbäume. Was folgt daraus?",
+      "optionen": [
+        "Die Grammatik ist mehrdeutig",
+        "Die Sprache ist nicht kontextfrei",
+        "Das Wort hat genau zwei Ableitungen",
+        "Die Sprache ist inhärent mehrdeutig"
+      ],
+      "richtig": 0,
+      "erklaerung": "Zwei Bäume (gleichbedeutend: zwei Linksableitungen) machen die <em>Grammatik</em> mehrdeutig. Inhärent mehrdeutig ist eine Sprache erst, wenn <em>jede</em> Grammatik für sie mehrdeutig ist.",
+      "abschnitt": {
+        "titel": "Ableitungsbäume",
+        "link": "/skript/kontextfreie-sprachen/ableitungsbaeume/"
+      }
+    },
+    {
+      "frage": "Welche Grammatik ist in Chomsky-Normalform?",
+      "optionen": [
+        "$S \\to AB \\mid a,\\ A \\to a,\\ B \\to b$",
+        "$S \\to aB,\\ B \\to b$",
+        "$S \\to ABC,\\ A \\to a,\\ B \\to b,\\ C \\to c$",
+        "$S \\to A,\\ A \\to a$"
+      ],
+      "richtig": 0,
+      "erklaerung": "In CNF hat jede Regel die Form $A \\to BC$ oder $A \\to a$. $S \\to aB$ mischt Terminal und Variable (das wäre Greibach-Form), $S \\to ABC$ ist zu lang, $S \\to A$ ist eine Kettenproduktion.",
+      "abschnitt": {
+        "titel": "Chomsky- und Greibach-Normalform",
+        "link": "/skript/kontextfreie-sprachen/normalformen/"
+      }
+    },
+    {
+      "frage": "Beim Pumping-Lemma für $\\L_2$ wird $z = uvwxy$ zerlegt. Welche Bedingung gehört <strong>nicht</strong> dazu?",
+      "optionen": [
+        "$\\abs{uv} \\le n$",
+        "$\\abs{vwx} < n$",
+        "$vx \\neq \\epsilon$",
+        "$uv^iwx^iy \\in L$ für alle $i \\ge 0$"
+      ],
+      "richtig": 0,
+      "erklaerung": "$\\abs{uv} \\le n$ stammt aus dem Pumping-Lemma für <em>reguläre</em> Sprachen. Hier liegt das Fenster $vwx$ der Länge kleiner als $n$ irgendwo im Wort, nicht unbedingt am Anfang.",
+      "abschnitt": {
+        "titel": "Pumping-Lemma für ℒ₂",
+        "link": "/skript/kontextfreie-sprachen/pumping-lemma/"
+      }
+    },
+    {
+      "frage": "Ein PDA akzeptiert über <strong>leeren Keller</strong>. Wann ist ein Wort akzeptiert?",
+      "optionen": [
+        "Wenn es eine Rechnung gibt, nach der das Wort ganz gelesen und der Keller leer ist",
+        "Wenn jede Rechnung mit leerem Keller endet",
+        "Wenn der Automat nach dem Lesen in einem Endzustand ist",
+        "Wenn der Keller irgendwann einmal leer ist"
+      ],
+      "richtig": 0,
+      "erklaerung": "Es genügt <em>eine</em> akzeptierende Rechnung, und am Ende muss sowohl die Eingabe vollständig gelesen als auch der Keller (samt $Z_0$) leer sein. Der Zustand ist dabei egal.",
+      "abschnitt": {
+        "titel": "Kellerautomaten",
+        "link": "/skript/kontextfreie-sprachen/kellerautomaten/"
+      }
+    },
+    {
+      "frage": "Aus einer Grammatik in Greibach-Normalform wird ein PDA gebaut. Wie viele Zustände braucht er?",
+      "optionen": [
+        "Einen",
+        "Einen pro Variable",
+        "Einen pro Regel",
+        "Zwei: einen zum Lesen, einen zum Prüfen"
+      ],
+      "richtig": 0,
+      "erklaerung": "Ein Zustand $q_0$ genügt: Der Keller hält den noch abzuleitenden Teil der Satzform. Für jede Regel $A \\to a\\alpha$ liest der PDA $a$ und ersetzt $A$ oben im Keller durch $\\alpha$.",
+      "abschnitt": {
+        "titel": "Kellerautomaten und Grammatiken",
+        "link": "/skript/kontextfreie-sprachen/pda-und-grammatik/"
+      }
+    },
+    {
+      "frage": "$L_1$ und $L_2$ sind kontextfrei, $R$ ist regulär. Was ist <strong>sicher</strong> kontextfrei?",
+      "optionen": [
+        "$L_1 \\cap R$",
+        "$L_1 \\cap L_2$",
+        "$\\overline{L_1}$",
+        "Alle drei"
+      ],
+      "richtig": 0,
+      "erklaerung": "Den Durchschnitt mit einer regulären Sprache schafft ein PDA, der einen DEA in seinen Zuständen mitlaufen lässt. Gegen Durchschnitt und Komplement ist $\\L_2$ nicht abgeschlossen: $\\{a^nb^nc^m\\} \\cap \\{a^mb^nc^n\\} = \\{a^nb^nc^n\\}$.",
+      "abschnitt": {
+        "titel": "Abschlusseigenschaften",
+        "link": "/skript/kontextfreie-sprachen/abschlusseigenschaften/"
+      }
+    },
+    {
+      "frage": "Was steht nach dem CYK-Algorithmus im Feld $N_{2,3}$ für das Wort $w = a_1 \\ldots a_n$?",
+      "optionen": [
+        "Alle Variablen, aus denen sich $a_2a_3a_4$ ableiten lässt",
+        "Alle Variablen, aus denen sich $a_2a_3$ ableiten lässt",
+        "Die Regeln, die an Position 2 und 3 angewendet werden",
+        "Alle Variablen, aus denen sich $a_3a_4a_5$ ableiten lässt"
+      ],
+      "richtig": 0,
+      "erklaerung": "$N_{i,j}$ gehört zum Teilwort, das bei Position $i$ beginnt und $j$ Zeichen lang ist, also $a_i \\ldots a_{i+j-1}$. Für $i = 2$, $j = 3$ ist das $a_2a_3a_4$.",
+      "abschnitt": {
+        "titel": "Entscheidungsprobleme",
+        "link": "/skript/kontextfreie-sprachen/entscheidbarkeit/"
+      }
+    }
+  ]
+}
