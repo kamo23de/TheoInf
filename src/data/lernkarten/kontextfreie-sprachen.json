@@ -1,0 +1,195 @@
+{
+ "titel": "Kapitel 5: Kontextfreie Sprachen",
+ "karten": [
+  {
+   "frage": "Was ist eine kontextfreie Grammatik?",
+   "antwort": "Eine Grammatik $G = (V, T, R, S)$, bei der jede Regel die Form $A \\to \\alpha$ hat mit einer einzelnen Variablen $A \\in V$ links und beliebigem $\\alpha \\in (V \\cup T)^*$ rechts. Die Ersetzung von $A$ hängt also nicht vom Kontext ab.",
+   "abschnitt": "einfuehrung"
+  },
+  {
+   "frage": "Was können kontextfreie Grammatiken, was rechtslineare nicht können?",
+   "antwort": "Innere Rekursion wie $S \\to aSb$: Variablen dürfen mitten in der rechten Seite stehen. Damit lassen sich verschachtelte, paarweise passende Strukturen erzeugen, etwa $a^nb^n$, Klammerausdrücke oder öffnende und schließende Tags.",
+   "abschnitt": "einfuehrung"
+  },
+  {
+   "frage": "Wo werden kontextfreie Grammatiken in der Praxis eingesetzt?",
+   "antwort": "Zur Beschreibung der Syntax von Programmiersprachen (Compilerbau, Parser) und von Markup-Sprachen wie XML, deren Aufbau eine DTD als kontextfreie Grammatik festlegt.",
+   "abschnitt": "einfuehrung"
+  },
+  {
+   "frage": "Was ist ein Ableitungsbaum?",
+   "antwort": "Ein geordneter Baum, dessen Wurzel das Startsymbol ist. Jeder innere Knoten ist eine Variable $A$, deren Kinder von links nach rechts die rechte Seite einer Regel $A \\to \\alpha$ bilden. Die Blätter von links nach rechts gelesen ergeben das abgeleitete Wort (die Front).",
+   "abschnitt": "ableitungsbaeume"
+  },
+  {
+   "frage": "Was ist eine Linksableitung?",
+   "antwort": "Eine Ableitung, bei der in jedem Schritt die am weitesten links stehende Variable ersetzt wird. Zu jedem Ableitungsbaum gehört genau eine Linksableitung.",
+   "abschnitt": "ableitungsbaeume"
+  },
+  {
+   "frage": "Wann heißt eine kontextfreie Grammatik mehrdeutig?",
+   "antwort": "Wenn es ein Wort gibt, das zwei verschiedene Ableitungsbäume hat (gleichbedeutend: zwei verschiedene Linksableitungen). Beispiel: $S \\to S+S \\mid S*S \\mid a$ für $a+a*a$.",
+   "abschnitt": "ableitungsbaeume"
+  },
+  {
+   "frage": "Was ist eine inhärent mehrdeutige Sprache?",
+   "antwort": "Eine kontextfreie Sprache, für die jede kontextfreie Grammatik mehrdeutig ist. Man kann die Mehrdeutigkeit also nicht durch eine bessere Grammatik beseitigen.",
+   "abschnitt": "ableitungsbaeume"
+  },
+  {
+   "frage": "Wann heißt eine Variable nutzlos?",
+   "antwort": "Wenn sie nicht erreichbar ist (kommt in keiner Satzform vor, die aus $S$ entsteht) oder nicht co-erreichbar ist (aus ihr lässt sich kein Wort aus Terminalen ableiten).",
+   "abschnitt": "umformungen"
+  },
+  {
+   "frage": "In welcher Reihenfolge entfernt man nutzlose Variablen, und warum?",
+   "antwort": "Erst die nicht co-erreichbaren, dann die nicht erreichbaren. Beim Entfernen nicht co-erreichbarer Variablen können andere Variablen unerreichbar werden, umgekehrt nicht.",
+   "abschnitt": "umformungen"
+  },
+  {
+   "frage": "Was ist eine nullbare Variable?",
+   "antwort": "Eine Variable $A$ mit $A \\Rightarrow^* \\epsilon$. Man findet alle nullbaren Variablen rundenweise: erst die mit $A \\to \\epsilon$, dann die mit einer rechten Seite nur aus nullbaren Variablen.",
+   "abschnitt": "umformungen"
+  },
+  {
+   "frage": "Wie entfernt man $\\epsilon$-Regeln?",
+   "antwort": "Für jede Regel $A \\to \\alpha$ nimmt man alle Varianten auf, bei denen beliebige nullbare Variablen in $\\alpha$ weggelassen werden (außer der leeren Variante), und streicht alle $\\epsilon$-Regeln. Liegt $\\epsilon$ in der Sprache, bleibt nur $S \\to \\epsilon$ mit einem Startsymbol, das rechts nicht vorkommt.",
+   "abschnitt": "umformungen"
+  },
+  {
+   "frage": "Was ist eine Kettenproduktion und wie entfernt man sie?",
+   "antwort": "Eine Regel $A \\to B$ mit einer einzelnen Variablen rechts. Man bestimmt für jede Variable alle $B$ mit $A \\Rightarrow^* B$ über Ketten und übernimmt deren Nicht-Ketten-Regeln direkt für $A$.",
+   "abschnitt": "umformungen"
+  },
+  {
+   "frage": "Wann ist eine Grammatik in Chomsky-Normalform (CNF)?",
+   "antwort": "Wenn jede Regel die Form $A \\to BC$ (zwei Variablen) oder $A \\to a$ (ein Terminal) hat, wobei höchstens noch $S \\to \\epsilon$ erlaubt ist, falls $S$ auf keiner rechten Seite vorkommt.",
+   "abschnitt": "normalformen"
+  },
+  {
+   "frage": "Wie bringt man eine Grammatik in Chomsky-Normalform?",
+   "antwort": "Nutzlose Variablen, $\\epsilon$-Regeln und Kettenproduktionen entfernen; dann Terminale in langen rechten Seiten durch neue Variablen $V_a \\to a$ ersetzen; schließlich lange rechte Seiten $A \\to A_1 \\ldots A_n$ mit Hilfsvariablen in Zweierstücke zerlegen.",
+   "abschnitt": "normalformen"
+  },
+  {
+   "frage": "Wann ist eine Grammatik in Greibach-Normalform (GNF)?",
+   "antwort": "Wenn jede Regel die Form $A \\to a\\alpha$ hat mit einem Terminal $a$ vorn und $\\alpha \\in V^*$ (nur Variablen dahinter). Jeder Ableitungsschritt erzeugt also genau ein Terminal.",
+   "abschnitt": "normalformen"
+  },
+  {
+   "frage": "Warum ist ein Ableitungsbaum in CNF praktisch?",
+   "antwort": "Er ist bis auf die letzte Ebene ein Binärbaum. Daraus folgt: Ein Wort der Länge $> 2^{k-1}$ braucht einen Pfad mit mehr als $k$ Variablen. Das nutzen das Pumping-Lemma, der CYK-Algorithmus und der Endlichkeitstest.",
+   "abschnitt": "normalformen"
+  },
+  {
+   "frage": "Wie lautet das Pumping-Lemma für kontextfreie Sprachen?",
+   "antwort": "Zu jeder kontextfreien Sprache $L$ gibt es ein $n$, so dass sich jedes $z \\in L$ mit $\\abs{z} \\ge n$ zerlegen lässt als $z = uvwxy$ mit $\\abs{vx} \\ge 1$, $\\abs{vwx} < n$ und $uv^iwx^iy \\in L$ für alle $i \\in \\No$.",
+   "abschnitt": "pumping-lemma"
+  },
+  {
+   "frage": "Woher kommen beim Pumping-Lemma für $\\L_2$ die Teile $v$ und $x$?",
+   "antwort": "In einem hohen Ableitungsbaum (CNF) wiederholt sich auf einem langen Pfad eine Variable $A$. Der obere $A$-Teilbaum erzeugt $vwx$, der untere $w$. Den Teil zwischen den beiden $A$ kann man weglassen oder beliebig oft einsetzen.",
+   "abschnitt": "pumping-lemma"
+  },
+  {
+   "frage": "Welche Sprache ist das Standardbeispiel für eine nicht kontextfreie Sprache?",
+   "antwort": "$L_{abc} = \\{a^nb^nc^n \\mid n \\in \\N\\}$. Das Fenster $vwx$ ist kürzer als $n$ und berührt daher höchstens zwei der drei Blöcke; beim Pumpen gerät das Gleichgewicht durcheinander.",
+   "abschnitt": "pumping-lemma"
+  },
+  {
+   "frage": "Wofür benutzt man das Pumping-Lemma für $\\L_2$, und wofür nicht?",
+   "antwort": "Um zu zeigen, dass eine Sprache nicht kontextfrei ist (Widerspruchsbeweis). Es ist nur eine notwendige Bedingung: Dass sich eine Sprache pumpen lässt, beweist nicht, dass sie kontextfrei ist.",
+   "abschnitt": "pumping-lemma"
+  },
+  {
+   "frage": "Wie ist ein Kellerautomat (PDA) definiert?",
+   "antwort": "$M = (K, \\Sigma, \\Gamma, \\Delta, q_0, Z_0, F)$ mit Zuständen $K$, Eingabealphabet $\\Sigma$, Kelleralphabet $\\Gamma$, Startzustand $q_0$, Kellerstartsymbol $Z_0$, Endzuständen $F$ und einer endlichen Übergangsrelation $\\Delta \\subseteq (K \\times (\\Sigma \\cup \\{\\epsilon\\}) \\times \\Gamma) \\times (K \\times \\Gamma^*)$.",
+   "abschnitt": "kellerautomaten"
+  },
+  {
+   "frage": "Was bedeutet ein Übergang $((q, a, A), (p, \\gamma))$ beim PDA?",
+   "antwort": "Im Zustand $q$, wenn $a$ gelesen wird (oder bei $a = \\epsilon$ nichts) und $A$ oben im Keller liegt: $A$ vom Keller nehmen, $\\gamma$ auflegen (erstes Symbol von $\\gamma$ liegt dann oben) und in den Zustand $p$ wechseln.",
+   "abschnitt": "kellerautomaten"
+  },
+  {
+   "frage": "Was ist eine Konfiguration eines PDA?",
+   "antwort": "Ein Tripel $(q, w, \\gamma)$ aus aktuellem Zustand $q$, noch zu lesendem Rest $w$ der Eingabe und aktuellem Kellerinhalt $\\gamma$ (oberstes Symbol links).",
+   "abschnitt": "kellerautomaten"
+  },
+  {
+   "frage": "Welche zwei Akzeptanzbegriffe gibt es beim PDA?",
+   "antwort": "Über Endzustände: $L_f(M) = \\{w \\mid (q_0, w, Z_0) \\vdash^* (q, \\epsilon, \\gamma),\\ q \\in F\\}$. Über leeren Keller: $L_e(M) = \\{w \\mid (q_0, w, Z_0) \\vdash^* (q, \\epsilon, \\epsilon)\\}$. Beide sind gleich mächtig.",
+   "abschnitt": "kellerautomaten"
+  },
+  {
+   "frage": "Warum braucht der Palindrom-Automat Nichtdeterminismus?",
+   "antwort": "Er muss die Wortmitte erraten: Bis zur Mitte legt er die Zeichen auf den Keller, danach vergleicht er sie in umgekehrter Reihenfolge. Wo die Mitte ist, sieht man beim Lesen von links nicht.",
+   "abschnitt": "kellerautomaten"
+  },
+  {
+   "frage": "Sind deterministische Kellerautomaten so mächtig wie nichtdeterministische?",
+   "antwort": "Nein. Anders als bei endlichen Automaten gibt es kontextfreie Sprachen, etwa die Palindrome, die kein deterministischer Kellerautomat erkennt.",
+   "abschnitt": "kellerautomaten"
+  },
+  {
+   "frage": "Was besagt der Satz PDA $= \\L_2$?",
+   "antwort": "Eine Sprache ist genau dann kontextfrei, wenn sie von einem Kellerautomaten akzeptiert wird.",
+   "abschnitt": "pda-und-grammatik"
+  },
+  {
+   "frage": "Wie baut man aus einer Grammatik in Greibach-Normalform einen PDA?",
+   "antwort": "Ein einziger Zustand $q_0$, der Keller beginnt mit $S$. Für jede Regel $A \\to a\\alpha$ gibt es den Übergang $((q_0, a, A), (q_0, \\alpha))$. Akzeptiert wird über leeren Keller; der Keller enthält stets den noch abzuleitenden Teil der Satzform.",
+   "abschnitt": "pda-und-grammatik"
+  },
+  {
+   "frage": "Welche Variablen benutzt man, um aus einem PDA eine Grammatik zu machen?",
+   "antwort": "Tripel $[q, A, p]$ mit der Bedeutung: Der Automat kann vom Zustand $q$ aus mit $A$ oben im Keller in den Zustand $p$ gelangen und dabei $A$ vom Keller entfernen. Aus $[q, A, p]$ wird genau das dabei gelesene Wort abgeleitet.",
+   "abschnitt": "pda-und-grammatik"
+  },
+  {
+   "frage": "Unter welchen Operationen ist $\\L_2$ abgeschlossen?",
+   "antwort": "Unter Vereinigung, Konkatenation, Kleene-Stern und Homomorphismen, außerdem unter Durchschnitt mit einer regulären Sprache. Nicht abgeschlossen ist $\\L_2$ unter Durchschnitt und Komplement.",
+   "abschnitt": "abschlusseigenschaften"
+  },
+  {
+   "frage": "Warum ist $\\L_2$ nicht abgeschlossen unter Durchschnitt?",
+   "antwort": "$\\{a^nb^nc^m\\}$ und $\\{a^mb^nc^n\\}$ sind kontextfrei, ihr Durchschnitt ist $\\{a^nb^nc^n\\}$, und der ist nach dem Pumping-Lemma nicht kontextfrei.",
+   "abschnitt": "abschlusseigenschaften"
+  },
+  {
+   "frage": "Warum ist der Durchschnitt einer kontextfreien mit einer regulären Sprache kontextfrei?",
+   "antwort": "Produktkonstruktion: Der PDA lässt den DEA in seinen Zuständen mitlaufen (Zustände sind Paare). Den Keller braucht nur der PDA. Akzeptiert wird, wenn beide akzeptieren.",
+   "abschnitt": "abschlusseigenschaften"
+  },
+  {
+   "frage": "Was berechnet der CYK-Algorithmus?",
+   "antwort": "Für eine Grammatik in CNF und ein Wort $w = a_1 \\ldots a_n$ die Mengen $N_{i,j}$ aller Variablen, aus denen sich das Teilwort $a_i \\ldots a_{i+j-1}$ ableiten lässt. Es gilt $w \\in L(G)$ genau dann, wenn $S \\in N_{1,n}$.",
+   "abschnitt": "entscheidbarkeit"
+  },
+  {
+   "frage": "Wie wird beim CYK-Algorithmus ein Feld $N_{i,j}$ mit $j > 1$ gefüllt?",
+   "antwort": "Für jede Trennstelle $k = 1, \\ldots, j-1$ und jede Regel $A \\to BC$: Ist $B \\in N_{i,k}$ und $C \\in N_{i+k,j-k}$, so kommt $A$ in $N_{i,j}$.",
+   "abschnitt": "entscheidbarkeit"
+  },
+  {
+   "frage": "Welche Laufzeit hat der CYK-Algorithmus?",
+   "antwort": "$\\mathcal{O}(n^3 \\cdot \\abs{R})$ für ein Wort der Länge $n$: drei geschachtelte Schleifen über $j$, $i$ und $k$.",
+   "abschnitt": "entscheidbarkeit"
+  },
+  {
+   "frage": "Was speichert der erweiterte CYK-Algorithmus zusätzlich?",
+   "antwort": "Statt nur der Variablen $A$ die Regel $A \\to BC$ und die Trennstelle $k$. Damit lässt sich am Ende ein Ableitungsbaum rückwärts ablesen; mehrere Einträge mit $S$ in $N_{1,n}$ zeigen Mehrdeutigkeit.",
+   "abschnitt": "entscheidbarkeit"
+  },
+  {
+   "frage": "Wie entscheidet man, ob $L(G)$ für eine kontextfreie Grammatik leer ist?",
+   "antwort": "$L(G) \\neq \\emptyset$ genau dann, wenn das Startsymbol co-erreichbar ist, also ein Terminalwort ableiten kann.",
+   "abschnitt": "entscheidbarkeit"
+  },
+  {
+   "frage": "Wie entscheidet man, ob $L(G)$ endlich ist?",
+   "antwort": "$G$ in CNF ohne nutzlose Variablen bringen, dann den Graphen mit Kanten $A \\to B$ und $A \\to C$ für jede Regel $A \\to BC$ bilden. $L(G)$ ist genau dann endlich, wenn dieser Graph keinen gerichteten Kreis hat.",
+   "abschnitt": "entscheidbarkeit"
+  }
+ ]
+}

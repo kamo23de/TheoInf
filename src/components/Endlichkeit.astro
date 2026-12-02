@@ -1,0 +1,113 @@
+---
+/**
+ * Leerheits- und Endlichkeitstest für kontextfreie Grammatiken, Schritt für Schritt:
+ * co-erreichbare Variablen → Chomsky-Normalform → Variablengraph → Kreis gesucht.
+ *   <Endlichkeit grammatik="S -> AB | AC; C -> SB; A -> a; B -> b" />
+ */
+interface Props { grammatik: string; titel?: string; editierbar?: boolean }
+const { grammatik, titel = 'Leer? Endlich? Schritt für Schritt', editierbar = true } = Astro.props;
+const zeilen = grammatik.split(/;|\n/).map((z) => z.trim()).filter(Boolean).join('\n');
+---
+<ti-endlich class="ti-card ti-algo ti-endlich" data-g={zeilen}>
+  <p style="margin-top:0"><strong>{titel}</strong></p>
+  {editierbar && (
+    <details>
+      <summary>Eigene Grammatik eingeben</summary>
+      <textarea data-text rows="5" spellcheck="false" aria-label="Grammatik">{zeilen}</textarea>
+      <button class="ti-btn" data-laden>Übernehmen</button>
+      <span data-fehler class="ti-bad" aria-live="polite"></span>
+    </details>
+  )}
+  <p data-grammatik></p>
+  <div class="ti-row">
+    <button class="ti-btn" data-zurueck>Von vorn</button>
+    <button class="ti-btn primary" data-weiter>Nächster Schritt</button>
+    <button class="ti-btn" data-alles>Alles auf einmal</button>
+    <span class="ti-schritt" data-zaehler></span>
+  </div>
+  <div data-info aria-live="polite"></div>
+  <figure class="ti-figure" data-graph></figure>
+</ti-endlich>
+
+<script>
+  import { parse, erzeugend, zuCNF, istCNF, variablenGraph, woerterBis, symHtml, grammatikHtml, istKontextfrei, type Grammatik } from '../lib/kontextfrei';
+
+  function graphSvg(V: string[], kanten: [string, string][], kreis: string[] | null): string {
+    const n = V.length, R = 18, rad = Math.max(60, 26 * n);
+    const pos = new Map(V.map((v, i) => [v, [rad + 30 + rad * Math.cos(-Math.PI / 2 + (2 * Math.PI * i) / n), rad + 30 + rad * Math.sin(-Math.PI / 2 + (2 * Math.PI * i) / n)] as [number, number]]));
+    const imKreis = (a: string, b: string) => !!kreis && kreis.some((x, i) => i < kreis.length - 1 && x === a && kreis[i + 1] === b);
+    const gegen = (a: string, b: string) => kanten.some(([x, y]) => x === b && y === a);
+    const pfeile = kanten.map(([a, b]) => {
+      const [x1, y1] = pos.get(a)!, [x2, y2] = pos.get(b)!;
+      const hl = imKreis(a, b);
+      const farbe = hl ? 'var(--ti-neu)' : 'currentColor';
+      if (a === b) return `<path d="M ${x1 - 8} ${y1 - R + 2} C ${x1 - 34} ${y1 - R - 40}, ${x1 + 34} ${y1 - R - 40}, ${x1 + 8} ${y1 - R + 2}" fill="none" stroke="${farbe}" stroke-width="${hl ? 2.6 : 1.3}" marker-end="url(#vg${hl ? 'n' : 'p'})"/>`;
+      const dx = x2 - x1, dy = y2 - y1, l = Math.hypot(dx, dy), nx = -dy / l, ny = dx / l, b0 = gegen(a, b) ? 0.18 * l : 0;
+      const qx = (x1 + x2) / 2 + nx * b0, qy = (y1 + y2) / 2 + ny * b0;
+      const u = (px: number, py: number, d: number) => { const ll = Math.hypot(px, py); return [px / ll * d, py / ll * d]; };
+      const [sx, sy] = u(qx - x1, qy - y1, R), [ex, ey] = u(x2 - qx, y2 - qy, R + 3);
+      return `<path d="M ${x1 + sx} ${y1 + sy} Q ${qx} ${qy} ${x2 - ex} ${y2 - ey}" fill="none" stroke="${farbe}" stroke-width="${hl ? 2.6 : 1.3}" marker-end="url(#vg${hl ? 'n' : 'p'})"/>`;
+    });
+    const knoten = V.map((v) => { const [x, y] = pos.get(v)!; const hl = !!kreis?.includes(v); return `<circle cx="${x}" cy="${y}" r="${R}" fill="${hl ? 'var(--ti-neu-bg)' : 'var(--sl-color-bg)'}" stroke="${hl ? 'var(--ti-neu)' : 'currentColor'}" stroke-width="1.4"/><text x="${x}" y="${y + 5}" text-anchor="middle" font-style="italic" font-size="14" fill="currentColor">${symHtml(v, true)}</text>`; });
+    const gr = 2 * rad + 60;
+    const mk = (id: string, f: string) => `<marker id="vg${id}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="${f}"/></marker>`;
+    return `<svg viewBox="0 -20 ${gr} ${gr + 20}" width="${gr}" style="max-width:100%;height:auto" role="img" aria-label="Variablengraph"><defs>${mk('p', 'currentColor')}${mk('n', 'var(--ti-neu)')}</defs>${pfeile.join('')}${knoten.join('')}</svg>`;
+  }
+
+  class TiEndlich extends HTMLElement {
+    schritte: { info: string; graph?: string }[] = [];
+    n = 0;
+    connectedCallback() {
+      this.q('[data-weiter]').addEventListener('click', () => this.geh(this.n + 1));
+      this.q('[data-zurueck]').addEventListener('click', () => this.geh(0));
+      this.q('[data-alles]').addEventListener('click', () => this.geh(this.schritte.length - 1));
+      this.querySelector('[data-laden]')?.addEventListener('click', () => this.baue((this.q('[data-text]') as HTMLTextAreaElement).value));
+      this.baue(this.dataset.g!);
+    }
+    q(s: string) { return this.querySelector(s) as HTMLElement; }
+    baue(text: string) {
+      const f = this.querySelector('[data-fehler]');
+      try {
+        const g = parse(text);
+        const kf = istKontextfrei(g); if (kf) throw new Error(kf);
+        this.q('[data-grammatik]').innerHTML = `Grammatik G: ${grammatikHtml(g).replace(/<br>/g, ', ')}`;
+        const s: { info: string; graph?: string }[] = [];
+        s.push({ info: '<p>Zwei Fragen: Ist L(G) leer? Und wenn nicht: Ist L(G) endlich oder unendlich? Beide lassen sich mit einem festen Verfahren beantworten.</p>' });
+        const r = erzeugend(g), E = r.length ? r[r.length - 1].menge : [];
+        const leer = !E.includes(g.S);
+        s.push({ info: `<p><strong>1. Leerheit.</strong> Co-erreichbar (es lässt sich ein Terminalwort ableiten) sind: {${E.map(symHtml).join(', ')}}. ` +
+          (leer ? `Das Startsymbol ${symHtml(g.S)} ist <em>nicht</em> dabei. Also ist <strong>L(G) = ∅</strong>. Damit ist die Sprache auch endlich, wir sind fertig.</p>` : `Das Startsymbol ${symHtml(g.S)} ist dabei, also ist <strong>L(G) ≠ ∅</strong>.</p>`) });
+        if (!leer) {
+          let G: Grammatik = g;
+          if (istCNF(g)) { const k = zuCNF(g); G = k[k.length - 1].g; }
+          const Ge = { ...G, R: G.R.filter((x) => x.r.length) };
+          s.push({ info: `<p><strong>2. Chomsky-Normalform ohne nutzlose Symbole.</strong> ${G === g ? 'Die Grammatik ist schon in CNF.' : 'Umgewandelt:'}</p><p class="te-g">${grammatikHtml(G)}</p>` });
+          const { kanten, kreis } = variablenGraph(Ge);
+          const V = Ge.V.filter((v) => Ge.R.some((x) => x.l[0] === v));
+          s.push({ info: `<p><strong>3. Variablengraph.</strong> Knoten sind die Variablen. Für jede Regel A → BC gibt es Kanten A → B und A → C: „Aus A kann B entstehen.“</p>`, graph: graphSvg(V, kanten, null) });
+          const w = woerterBis(g, 6, 12);
+          s.push({ info: kreis
+            ? `<p><strong>4. Kreis gefunden:</strong> ${kreis.map(symHtml).join(' → ')}. Also gibt es eine Ableitung ${symHtml(kreis[0])} ⇒* α${symHtml(kreis[0])}β mit αβ ≠ ε, die man beliebig oft wiederholen kann. <strong>L(G) ist unendlich.</strong></p><p class="ti-muted">Einige Wörter: ${w.map((x) => `<code>${x}</code>`).join(', ')} …</p>`
+            : `<p><strong>4. Kein Kreis.</strong> Keine Variable kann sich selbst wieder erzeugen. Jeder Ableitungsbaum hat also höchstens die Höhe |V|, und es gibt nur endlich viele solche Bäume. <strong>L(G) ist endlich.</strong></p><p class="ti-muted">L(G) = {${w.map((x) => `<code>${x}</code>`).join(', ')}${w.length >= 12 ? ', …' : ''}}</p>`, graph: graphSvg(V, kanten, kreis) });
+        }
+        this.schritte = s;
+        if (f) f.textContent = '';
+        this.geh(0);
+      } catch (e) { if (f) f.textContent = (e as Error).message; }
+    }
+    geh(n: number) {
+      this.n = Math.max(0, Math.min(n, this.schritte.length - 1));
+      this.q('[data-zaehler]').textContent = `Schritt ${this.n} von ${this.schritte.length - 1}`;
+      this.q('[data-info]').innerHTML = this.schritte.slice(0, this.n + 1).map((x) => x.info).join('');
+      let g = '';
+      for (const x of this.schritte.slice(0, this.n + 1)) if (x.graph) g = x.graph;
+      this.q('[data-graph]').innerHTML = g;
+      (this.q('[data-weiter]') as HTMLButtonElement).disabled = this.n === this.schritte.length - 1;
+    }
+  }
+  customElements.define('ti-endlich', TiEndlich);
+</script>
+
+<style is:global>
+  .ti-endlich .te-g { font-family: var(--sl-font-mono); font-size: .9rem; }
+</style>

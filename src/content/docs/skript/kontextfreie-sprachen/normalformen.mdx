@@ -1,0 +1,171 @@
+---
+title: Chomsky- und Greibach-Normalform
+description: Chomsky-Normalform (CNF) und Greibach-Normalform (GNF), Existenzsätze und die Umwandlung in CNF als Schritt-für-Schritt-Animation.
+sidebar:
+  label: Normalformen
+  order: 4
+---
+
+import Box from '../../../../components/Box.astro';
+import Beweis from '../../../../components/Beweis.astro';
+import Wozu from '../../../../components/Wozu.astro';
+import Einfach from '../../../../components/Einfach.astro';
+import Umformer from '../../../../components/Umformer.astro';
+import BaumBild from '../../../../components/BaumBild.astro';
+
+Jeder Grammatiktyp ist durch Einschränkungen der Regeln definiert. Eine **Normalform** schränkt die Regeln noch weiter ein als der Grammatiktyp selbst. Trotzdem kann man mit Grammatiken in Normalform noch **alle** Sprachen der Klasse erzeugen. Der Vorteil: Bei Konstruktionen und Beweisen muss man viel weniger Regelformen berücksichtigen.
+
+## Chomsky-Normalform
+
+<Box typ="definition" titel="Chomsky-Normalform" video="qr9DezOdWVw">
+Eine kontextfreie Grammatik $G = (V, T, R, S)$ ist in **Chomsky-Normalform** (CNF), wenn gilt:
+
+- $G$ hat nur Regeln der Form
+  - $A \to BC$ mit $A, B, C \in V$ und
+  - $A \to a$ mit $A \in V$, $a \in T$.
+
+  Ist $\epsilon \in L(G)$, so darf $G$ zusätzlich die Regel $S \to \epsilon$ enthalten. Dann darf $S$ auf keiner rechten Seite vorkommen.
+- $G$ enthält keine nutzlosen Symbole.
+
+<Einfach>
+In Chomsky-Normalform macht jede Regel genau eins von zwei Dingen: Eine Variable **teilt sich in zwei** Variablen, oder sie wird zu **genau einem Buchstaben**. Jeder Ableitungsbaum ist dann ein Binärbaum, und ein Wort der Länge $n$ braucht immer genau $2n - 1$ Ableitungsschritte.
+</Einfach>
+</Box>
+
+Zu jeder kontextfreien Grammatik lässt sich eine äquivalente Grammatik in Chomsky-Normalform konstruieren.
+
+<Box typ="satz" titel="CFG = CNF">
+Zu jeder kontextfreien Grammatik $G$ gibt es eine äquivalente kontextfreie Grammatik $G'$ in Chomsky-Normalform.
+
+<Einfach>
+Die Chomsky-Normalform kostet nichts an Ausdruckskraft. Man kann jede kontextfreie Grammatik mechanisch umbauen. Die neue Grammatik ist oft länger und weniger lesbar, aber für Algorithmen wie CYK viel bequemer.
+</Einfach>
+</Box>
+
+<Beweis zu>
+Auf eine beliebige kontextfreie Grammatik $G$ wendet man zunächst die Umformungen aus dem Satz [Zusammenfassung](../umformungen/#alles-zusammen) an. Dann hat die Grammatik keine nutzlosen Symbole, und es gibt (außer eventuell $S \to \epsilon$) nur noch Regeln der Form
+
+1. $A \to \alpha$ mit $A \in V$, $\alpha \in V^*$ und $\abs{\alpha} \ge 2$ und
+2. $A \to a$ mit $A \in V$ und $a \in T$.
+
+Regeln vom Typ 1 gibt es, weil die Grammatik die Form aus dem Satz „Umformung“ hat. Regeln vom Typ 2 sind in CNF erlaubt. Es bleiben also die Regeln vom Typ 1, deren rechte Seite länger als $2$ ist. Jede Regel $A \to A_1 A_2 \cdots A_n$ mit $A, A_i \in V$ und $n \ge 3$ ersetzt man durch die Regeln
+
+$$
+A \to A_1 C_1,\quad C_1 \to A_2 C_2,\quad \ldots,\quad C_{n-2} \to A_{n-1} A_n
+$$
+
+mit neuen Variablen $C_1, \ldots, C_{n-2}$.
+</Beweis>
+
+<Box typ="beispiel" titel="Umformung in CNF">
+Die Grammatik $G = (\{S, A, B\}, \{a, b, c\}, R, S)$ mit den Regeln
+
+$$
+\begin{array}{rcl}
+S & \to & ABa \\
+A & \to & aab \\
+B & \to & Ac
+\end{array}
+$$
+
+soll in Chomsky-Normalform überführt werden. Sie enthält keine $\epsilon$-Regeln, keine nutzlosen Symbole und keine Kettenproduktionen.
+
+1. Zuerst werden die Terminale auf den rechten Seiten durch neue Variablen $V_a, V_b, V_c$ ersetzt:
+$$
+\begin{array}{rcl}
+S & \to & ABV_a \\
+A & \to & V_aV_aV_b \\
+B & \to & AV_c \\
+V_a & \to & a \\
+V_b & \to & b \\
+V_c & \to & c
+\end{array}
+$$
+2. Dann werden die rechten Seiten auf die zulässige Länge $2$ gekürzt. Dazu verteilen neue Variablen die zu langen rechten Seiten auf mehrere Regeln:
+$$
+\begin{array}{rcl}
+S & \to & AX_1 \\
+X_1 & \to & BV_a \\
+A & \to & V_aX_2 \\
+X_2 & \to & V_aV_b \\
+B & \to & AV_c \\
+V_a & \to & a \\
+V_b & \to & b \\
+V_c & \to & c
+\end{array}
+$$
+
+Diese Regelmenge ist in Chomsky-Normalform. Die Animation führt alle Schritte der Umwandlung aus, auch die, bei denen sich hier nichts ändert:
+
+<Umformer grammatik="S -> ABa; A -> aab; B -> Ac" modus="cnf" editierbar />
+</Box>
+
+Ein Beispiel, bei dem jeder Schritt etwas zu tun hat: die Grammatik der korrekt geklammerten Ausdrücke. Hier ist $S$ nullbar und kommt auf rechten Seiten vor, deshalb braucht man ein neues Startsymbol.
+
+<Umformer grammatik="S -> SS | (S) | eps" modus="cnf" titel="Umwandlung in CNF: S → SS | (S) | ε" />
+
+## Greibach-Normalform
+
+<Box typ="definition" titel="Greibach-Normalform" video="Z6d9t5V8lZM">
+Eine kontextfreie Grammatik $G$ ist in **Greibach-Normalform** (GNF), wenn alle Regeln von $G$ die Form
+
+$$
+A \to a\alpha \quad \text{mit } A \in V,\ a \in T,\ \alpha \in V^*
+$$
+
+haben. Ist $\epsilon \in L(G)$, so enthält $G$ zusätzlich die Regel $S \to \epsilon$, und $S$ darf dann auf keiner rechten Seite vorkommen.
+
+<Einfach>
+In Greibach-Normalform beginnt jede rechte Seite mit genau einem Buchstaben, danach kommen nur Variablen. Jeder Ableitungsschritt schreibt also einen Buchstaben des Wortes fest, von links nach rechts. Genau das macht später die Konstruktion eines Kellerautomaten so einfach.
+</Einfach>
+</Box>
+
+Die Umwandlung in Greibach-Normalform ist im Allgemeinen mühsam. Es gibt aber Fälle, in denen sie ganz einfach ist.
+
+<Box typ="beispiel" titel="Umwandlung in GNF durch Einsetzen">
+Die Grammatik $G = (\{S, A, B\}, \{a, b\}, R, S)$ mit $R = \{S \to AB,\ A \to aA \mid bB \mid b,\ B \to b\}$ ist nicht in Greibach-Normalform. Mit der [Variablensubstitution](../umformungen/) setzt man in $S \to AB$ für $A$ alle rechten Seiten von $A$ ein:
+
+$$
+S \to aAB \mid bBB \mid bB
+$$
+
+Insgesamt ist $R' = \{S \to aAB \mid bBB \mid bB,\ A \to aA \mid bB \mid b,\ B \to b\}$, und das ist Greibach-Normalform.
+</Box>
+
+<Box typ="beispiel" titel="Umwandlung in GNF durch neue Variablen">
+Die Grammatik $G = (\{S\}, \{a, b\}, R, S)$ mit $R = \{S \to abSb \mid aa\}$ ist nicht in Greibach-Normalform. Man führt zwei neue Variablen $A$ und $B$ ein und ersetzt wie beim Satz „Umformung“ einige Terminale durch sie:
+
+$$
+R' = \{S \to aBSB \mid aA,\ A \to a,\ B \to b\}
+$$
+
+Diese Grammatik ist in Greibach-Normalform.
+</Box>
+
+<Box typ="satz" titel="Existenz der GNF">
+Zu jeder kontextfreien Grammatik $G$ gibt es eine äquivalente kontextfreie Grammatik $G'$ in Greibach-Normalform.
+
+<Einfach>
+Auch die Greibach-Normalform ist immer erreichbar. Der Weg dorthin ist allerdings länger, weil man Linksrekursionen wie $A \to A\ldots$ auflösen muss. Für Beweise reicht es meistens zu wissen, dass es geht.
+</Einfach>
+</Box>
+
+<Beweis zu>
+Die Umformung ist relativ aufwändig und hier nur angedeutet, die vollständige Herleitung steht bei Erk/Priese. Es sei $G = (V, T, R, S)$ in Chomsky-Normalform. Wir bringen die Variablen in eine feste Reihenfolge, $V = \{A_1, \ldots, A_m\}$.
+
+1. Für jede Regel $A_i \to Q$ gilt: Entweder ist $Q \in T$ (dann ist die Regel schon in GNF), oder $Q$ beginnt mit einer Variablen. Diese Regeln formt man so um, dass sie die Form $A_i \to A_jQ'$ mit $j > i$ haben.
+2. Danach haben alle $A_m$-Regeln ein Terminal an erster Stelle, denn es gibt keine Variable mit größerer Nummer. Nun ersetzt man von $A_m, A_{m-1}, \ldots, A_1$ aus nacheinander die Variable an erster Stelle jeder rechten Seite.
+3. In den ersten beiden Schritten entstehen beim Auflösen von Linksrekursionen neue Variablen $B_i$ mit Regeln $B_i \to Q$. Diese formt man zum Schluss so um, dass auch sie ein Terminal an erster Stelle haben.
+</Beweis>
+
+<Box typ="bemerkung" titel="Greibach-Normalform und rechtslineare Grammatiken">
+Eine Grammatik in Greibach-Normalform (benannt nach Sheila Greibach, die 1965 als Erste ein Verfahren dafür beschrieb) ist mit den rechtslinearen Grammatiken verwandt. Bei beiden steht auf der rechten Seite vorne ein Terminal, danach optional eine Variable bzw. mehrere Variablen. In beiden Fällen entsteht in jedem Ableitungsschritt mindestens ein Terminal. Ein Wort $w$ ist also in höchstens $\abs{w}$ Schritten abgeleitet: Die Greibach-Normalform beschränkt die Länge einer Ableitung.
+
+<div class="ti-figure-row">
+<BaumBild baum="S[ a B[b] S[ a A[a] ] B[b] ]" beschriftung="GNF: S → aBSB | aA, Wort abaab" />
+</div>
+</Box>
+
+<Wozu titel="Wozu brauche ich das?">
+Normalformen sind Werkzeuge für Beweise und Algorithmen. Die **Chomsky-Normalform** ist die Grundlage des CYK-Algorithmus, mit dem man das Wortproblem für kontextfreie Sprachen löst, und des Pumping-Lemmas für $\L_2$ (Binärbäume lassen sich gut abzählen). Die **Greibach-Normalform** liefert direkt einen Kellerautomaten mit nur einem Zustand und zeigt, dass ein Parser nach höchstens $\abs{w}$ Schritten fertig ist. Viele Parser im Compilerbau verlangen ähnliche Formen, zum Beispiel Grammatiken ohne Linksrekursion bei rekursivem Abstieg.
+</Wozu>

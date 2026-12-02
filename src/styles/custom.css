@@ -67,6 +67,10 @@ ti-relation, ti-diagonal, ti-selbsttest { display: block; }
 .ti-ok { color: #2f9e44; font-weight: 600; }
 .ti-bad { color: #c92a2a; font-weight: 600; }
 .katex { white-space: nowrap; }
+/* Lange abgesetzte Formeln auf schmalen Bildschirmen seitlich scrollen statt die ganze Seite zu verbreitern */
+.katex-display { overflow-x: auto; overflow-y: hidden; padding-block: 0.15em; }
+/* Auf dem Handy dürfen lange Formeln im Fließtext nach Relationszeichen umbrechen (KaTeX setzt dort Bruchstellen) */
+@media (max-width: 50rem) { .sl-markdown-content .katex { white-space: normal; } .sl-markdown-content .katex-display .katex { white-space: nowrap; } }
 .ti-btn.ti-falsch { border-color: #c92a2a; color: #c92a2a; opacity: 1; }
 
 /* Hervorhebungen in Automaten-Animationen (Klassen werden per Skript gesetzt) */
@@ -87,3 +91,28 @@ ti-relation, ti-diagonal, ti-selbsttest { display: block; }
 .ti-algo .ti-zwei figure { margin-block: .5rem; flex: 1 1 14rem; }
 .ti-algo .ti-scroll { overflow-x: auto; }
 .ti-algo code.hl { background: var(--sl-color-accent-low); outline: 1px solid var(--sl-color-accent); }
+
+/* Kapitel 5: Kellerautomat, CYK, Umformungen, Ableitungsbäume */
+:root { --ti-neu: #d9480f; --ti-neu-bg: #ffe8cc; }
+:root[data-theme='dark'] { --ti-neu: #ffa94d; --ti-neu-bg: #5c2d0a; }
+.ti-algo mark { background: var(--ti-neu-bg); color: inherit; padding: 0 .15em; border-radius: .2em; }
+.ti-algo del { opacity: .6; }
+.ti-keller .tk-buehne { display: flex; flex-wrap: wrap; gap: 1.5rem; align-items: flex-start; justify-content: center; margin-top: 1rem; }
+.ti-keller .tk-band { display: flex; flex-wrap: wrap; gap: 2px; margin-top: .3rem; }
+.ti-keller .tk-zelle { min-width: 1.9rem; height: 2rem; display: inline-flex; align-items: center; justify-content: center; border: 1px solid var(--sl-color-gray-4); font-family: var(--sl-font-mono); margin: 0 !important; transition: background .25s; }
+.ti-keller .tk-zelle.gelesen { color: var(--sl-color-gray-4); background: var(--sl-color-gray-6); }
+.ti-keller .tk-zelle.neu { background: var(--ti-neu-bg); color: inherit; }
+.ti-keller .tk-zelle.kopf { outline: 2.5px solid var(--sl-color-accent); outline-offset: -1px; }
+.ti-keller .tk-zelle.leer { color: var(--sl-color-gray-4); }
+.ti-keller .tk-konf { margin-top: .5rem !important; font-size: var(--sl-text-sm); }
+.ti-keller .tk-keller { display: flex; flex-direction: column; min-width: 3.2rem; min-height: 2.2rem; border: 2px solid var(--sl-color-gray-3); border-top: none; padding: 3px; gap: 2px; margin-top: .3rem; }
+.ti-keller .tk-k { display: block; text-align: center; padding: .15rem .5rem; border: 1px solid var(--sl-color-accent); background: var(--sl-color-accent-low); font-style: italic; margin: 0 !important; animation: tk-rein .35s ease-out; }
+.ti-keller .tk-k.neu { background: var(--ti-neu-bg); border-color: var(--ti-neu); }
+.ti-keller .tk-leer { color: var(--sl-color-gray-3); font-size: var(--sl-text-sm); text-align: center; margin: 0 !important; }
+@keyframes tk-rein { from { transform: translateY(-6px); opacity: .3; } to { transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .ti-keller .tk-k { animation: none; } }
+.ti-keller .tk-alt { margin: .2rem 0 0; font-size: var(--sl-text-sm); }
+.ti-keller .tk-alt li.gewaehlt { font-weight: 700; color: var(--ti-neu); }
+.ti-keller .tk-folge { line-height: 2; }
+.ti-keller .tk-folge .hl { background: var(--ti-neu-bg); }
+.ti-keller textarea, .ti-algo textarea { width: 100%; font-family: var(--sl-font-mono); font-size: .9rem; padding: .4rem; margin-top: .3rem; }

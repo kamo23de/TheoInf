@@ -1,0 +1,55 @@
+---
+title: 5 Kontextfreie Sprachen
+description: Kontextfreie Grammatiken, Ableitungsbäume, Normalformen, Kellerautomaten, Pumping-Lemma und der CYK-Algorithmus – die Sprachen mit verschachtelter Struktur.
+sidebar:
+  label: Überblick
+  order: 0
+---
+
+import { LinkCard, CardGrid } from '@astrojs/starlight/components';
+import Wozu from '../../../../components/Wozu.astro';
+import Selbsttest from '../../../../components/Selbsttest.astro';
+
+Endliche Automaten können nicht zählen: Schon die Sprache $\{a^nb^n \mid n \in \N\}$ ist nicht regulär. Genau solche Strukturen, bei denen zu jedem „Auf“ ein passendes „Zu“ gehört, sind aber überall: Klammern in Formeln, `begin` und `end` in Programmen, öffnende und schließende Tags in HTML und XML. Die passende Sprachklasse sind die **kontextfreien Sprachen** $\L_2$, die Typ-2-Sprachen der [Chomsky-Hierarchie](../formale-sprachen/chomsky-hierarchie/).
+
+Auf der Grammatikseite erlaubt man dazu beliebige rechte Seiten, auf der Automatenseite bekommt der endliche Automat einen **Keller**, einen Stapel, auf dem er sich beliebig viel merken kann, aber immer nur an das oberste Element herankommt.
+
+<Wozu titel="Worum es in diesem Kapitel geht">
+- Wie sieht eine **Ableitung als Baum** aus, und was bedeutet es, wenn ein Wort zwei verschiedene Bäume hat (**Mehrdeutigkeit**)?
+- Wie räumt man eine Grammatik auf und bringt sie in eine **Normalform** (Chomsky, Greibach), mit der Algorithmen bequem arbeiten können?
+- Wie arbeitet ein **Kellerautomat**, und warum erkennen Kellerautomaten genau die kontextfreien Sprachen?
+- Wo liegen die **Grenzen**? Mit dem **Pumping-Lemma für ℒ₂** zeigt man, dass etwa $a^nb^nc^n$ nicht kontextfrei ist.
+- Welche Operationen führen nicht aus $\L_2$ heraus, und wie entscheidet der **CYK-Algorithmus**, ob ein Wort zur Sprache gehört?
+</Wozu>
+
+## Erst testen, dann lesen
+
+Acht kurze Fragen quer durch das Kapitel. Wer alles sicher weiß, kann gleich in die [Werkstatt](werkstatt/) springen, sonst führen die Links zum passenden Abschnitt.
+
+<Selbsttest name="kontextfreie-sprachen" />
+
+## Die Abschnitte
+
+<CardGrid>
+  <LinkCard title="Kontextfreie Grammatiken und ihre Anwendung" description="Innere Rekursion, verschachtelte Strukturen, Compilerbau, XML und DTD" href="einfuehrung/" />
+  <LinkCard title="Ableitungsbäume" description="Baum, Front, Links- und Rechtsableitung, Mehrdeutigkeit – mit einem Ableitungsbaum zum Mitbauen" href="ableitungsbaeume/" />
+  <LinkCard title="Umformung von Grammatiken" description="Substitution, nutzlose Variablen, ε-Regeln, Kettenproduktionen – jede Umformung Schritt für Schritt" href="umformungen/" />
+  <LinkCard title="Chomsky- und Greibach-Normalform" description="CNF und GNF, die Umwandlung in CNF als Animation" href="normalformen/" />
+  <LinkCard title="Pumping-Lemma für ℒ₂" description="Beweisidee über Ableitungsbäume, aⁿbⁿcⁿ, ww und das Pumping-Spiel" href="pumping-lemma/" />
+  <LinkCard title="Kellerautomaten" description="PDA, Konfigurationen, Akzeptanz über Endzustand und leeren Keller – alle Beispiele als Animation" href="kellerautomaten/" />
+  <LinkCard title="Kellerautomaten und Grammatiken" description="Satz PDA = ℒ₂: aus einer Grammatik in GNF wird ein PDA, aus einem PDA eine Grammatik" href="pda-und-grammatik/" />
+  <LinkCard title="Abschlusseigenschaften" description="∪, ∘, * und hom ja, ∩ und Komplement nein; Durchschnitt mit regulären Sprachen" href="abschlusseigenschaften/" />
+  <LinkCard title="Entscheidungsprobleme" description="Wortproblem mit dem CYK-Algorithmus (auch erweitert), Leerheit und Endlichkeit" href="entscheidbarkeit/" />
+  <LinkCard title="Grammatik-Werkstatt" description="Eigene Grammatiken umformen, CYK, Kellerautomaten, Endlichkeitstest und Pumping-Spiel" href="werkstatt/" />
+</CardGrid>
+
+Zum Üben: [Aufgaben zu Kapitel 5](../../uebungen/kapitel-5/), [Lernkarten Kapitel 5](../../lernkarten/kontextfreie-sprachen/) und Prüfungsfragen in der [Prüfungssimulation](../../pruefung/).
+
+## Gute Quellen zum Nachlesen
+
+- **[ToolBox TI](http://toolboxti.hs-osnabrueck.de/)** der Hochschule Osnabrück: Grammatiken und Kellerautomaten definieren und simulieren. Viele Beispiele im Skript verlinken direkt dorthin.
+- **[FLACI](https://flaci.com/)**: interaktive Lernumgebung mit Kellerautomaten, Grammatiken und einem Compilerbaukasten.
+- **J. E. Hopcroft, R. Motwani, J. D. Ullman: Einführung in die Automatentheorie, formale Sprachen und Berechenbarkeit** (Pearson): ausführliche Kapitel zu kontextfreien Grammatiken, Kellerautomaten und ihren Eigenschaften.
+- **K. Erk, L. Priese: Theoretische Informatik** (Springer): eine sorgfältige deutschsprachige Darstellung, an der sich auch die Konstruktionen im Skript orientieren.
+- **I. Wegener: Theoretische Informatik** (Teubner/Springer): kompakt, mit einem guten Kapitel zum CYK-Algorithmus.
+- **B. Hollas: Grundkurs Theoretische Informatik** (Springer): kompakt und gut lesbar.

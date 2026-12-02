@@ -12,6 +12,7 @@ import { konkat, type DeaSpec, type GrammatikSpec, type Meldung, zeigeSprache } 
 export type Aufgabe =
   | { art: 'grammatik'; aufforderung: string; spec: GrammatikSpec; ableitung?: { wort: string; aufforderung: string } }
   | { art: 'dea'; aufforderung: string; spec: DeaSpec }
+  | { art: 'pda'; aufforderung: string; spec: DeaSpec }
   | { art: 'ableitbar'; aufforderung: string; regeln: string; woerter: string[]; tippNicht?: string }
   | { art: 'zerlegung'; aufforderung: string; L: string[]; woerter: string[] }
   | { art: 'partition'; aufforderung: string; menge: number[]; klasse: (x: number) => number; erklaere: (x: number) => string }
@@ -65,6 +66,35 @@ const dea = (alphabet: string[], gehoert: (w: string) => boolean, grund: (w: str
 const regex = (r: RegExp, text: string) => (w: string, soll: boolean) => `«${w || 'ε'}» ${soll ? 'liegt in' : 'liegt nicht in'} ${text}`;
 const rev = (w: string) => [...w].reverse().join('');
 const r3A3 = /^(ab*c|(ab)*c)$/, r3A4 = /^a(ab)*ba*b*$/, r3A5 = /^(b|ab)*aa(abb|b)*$/, r3A6 = /^[01]*101$/;
+
+// --- Kapitel 5: Sprachen direkt aus der Aufgabenstellung ---
+const istGeradesPalindrom = (w: string) => w.length % 2 === 0 && w === rev(w);
+// a^x b^y a^z: bei y = 0 ist die Trennung zwischen den beiden a-Blöcken nicht eindeutig, also alle Trennstellen probieren.
+const abaFormen = (w: string, mitte: string): [number, number, number][] => {
+  const m = w.match(new RegExp(`^(a*)(${mitte}*)(a*)$`));
+  if (!m) return [];
+  const [, x, y, z] = m;
+  if (y.length) return [[x.length, y.length, z.length]];
+  return Array.from({ length: x.length + 1 }, (_, i) => [i, 0, x.length - i] as [number, number, number]);
+};
+const formA6 = (w: string) => abaFormen(w, 'b').some(([n, m, k]) => k === n + m);
+const formA4 = (w: string) => {
+  const m = w.match(/^(a*)((?:cc)*)(b*)(a*)$/);
+  if (!m) return false;
+  const [, x, , y, z] = m;
+  if (m[2].length || y.length) return x.length === y.length + z.length;
+  return (x.length + z.length) % 2 === 0; // nur a's: aᵐ aᵖ mit m = p
+};
+const gram = (alphabet: string[], gehoert: (w: string) => boolean, grund: (w: string) => string, bisLaenge: number, teil = ''): Aufgabe => ({
+  art: 'grammatik',
+  aufforderung: `${teil}Gib deine Grammatik ein. Sie wird mit allen Wörtern über {${alphabet.join(', ')}} bis zur Länge ${bisLaenge} verglichen.`,
+  spec: { alphabet, gehoert, grund, bisLaenge },
+});
+const pda = (alphabet: string[], gehoert: (w: string) => boolean, grund: (w: string, soll: boolean) => string, bisLaenge: number, teil = ''): Aufgabe => ({
+  art: 'pda',
+  aufforderung: `${teil}Gib deinen Kellerautomaten ein. Er wird mit allen Wörtern über {${alphabet.join(', ')}} bis zur Länge ${bisLaenge} getestet.`,
+  spec: { alphabet, gehoert, grund, bisLaenge },
+});
 
 export const AUFGABEN: Record<string, Aufgabe> = {
   // ------------------------------------------------------------------ Kapitel 2
@@ -199,6 +229,29 @@ export const AUFGABEN: Record<string, Aufgabe> = {
       bisLaenge: 7,
     },
   },
+
+  // ------------------------------------------------------------------ Kapitel 5
+  C5_1A2: gram(ab, (w) => w.length > 0 && anzahl(w, 'b') === 2 * anzahl(w, 'a'),
+    (w) => (w === '' ? 'L enthält nur Wörter mit mindestens einem Zeichen' : `es enthält ${anzahl(w, 'a')}-mal a und ${anzahl(w, 'b')}-mal b`), 9),
+  C5_1A3: gram(ab, (w) => !istGeradesPalindrom(w),
+    (w) => `«${w || 'ε'}» = uuᴿ mit u = «${w.slice(0, w.length / 2) || 'ε'}»`, 8),
+  C5_1A4: {
+    ...gram(ab, (w) => w.length === 8 && istGeradesPalindrom(w),
+      (w) => (w.length !== 8 ? `es hat die Länge ${w.length}, nicht 8` : 'es ist nicht von der Form vvᴿ'), 8, 'Teil 1. '),
+    ableitung: { wort: 'abbaabba', aufforderung: 'Teil 2: Ableitung von abbaabba mit deiner Grammatik (eine Satzform pro Zeile oder getrennt durch ⇒). Den Baum dazu zeichnest du selbst:' },
+  },
+  C5_1A6: gram(ab, formA6, () => 'es hat nicht die Form aⁿbᵐaⁿ⁺ᵐ', 8),
+  C5_2A2_1: pda(ab, (w) => { const m = w.match(/^(a+)(b+)$/); return !!m && m[2].length <= 2 * m[1].length; },
+    (w, soll) => (soll ? `«${w}» = aⁿbᵐ mit n, m ≥ 1 und m ≤ 2n` : `«${w || 'ε'}» ist nicht von der Form aⁿbᵐ mit n, m ≥ 1 und m ≤ 2n`), 7, 'Teil 1, Sprache L₁. '),
+  C5_2A2_2: pda(ab, (w) => { const m = w.match(/^(a+)(b+)$/); return !!m && m[1].length <= m[2].length && m[2].length <= 2 * m[1].length; },
+    (w, soll) => (soll ? `«${w}» = aⁿbᵐ mit n ≤ m ≤ 2n` : `«${w || 'ε'}» ist nicht von der Form aⁿbᵐ mit n, m ≥ 1 und n ≤ m ≤ 2n`), 7, 'Teil 2, Sprache L₂. '),
+  C5_2A4: pda(abc, formA4,
+    (w, soll) => (soll ? `«${w || 'ε'}» = aᵐc^q bⁿaᵖ mit m = n + p und q gerade` : `«${w}» ist nicht von der Form aᵐc^q bⁿaᵖ mit m = n + p und geradem q`), 6),
+  C5_2A5: pda(ab, (w) => /^(aab)*$/.test(w), (w, soll) => (soll ? `«${w || 'ε'}» = (a²b)ⁿ` : `«${w}» ist nicht von der Form (a²b)ⁿ`), 9, 'Teil 1, Kellerautomat A₁. '),
+  C5_5A2_1: gram(['a', 'b', 'c'], (w) => { const m = w.match(/^(a+)(b+)(a+)$/); return !!m && m[3].length === 2 * m[1].length; },
+    () => 'es hat nicht die Form aⁿbᵐa²ⁿ mit n, m ≥ 1', 8, 'Falls du meinst, dass L₁ kontextfrei ist: Gib deine Grammatik ein. '),
+  C5_5A2_2: gram(['a', 'b', 'c'], (w) => anzahl(w, 'a') === anzahl(w, 'b') && anzahl(w, 'c') === 2 * anzahl(w, 'a'),
+    (w) => `es enthält ${anzahl(w, 'a')}-mal a, ${anzahl(w, 'b')}-mal b und ${anzahl(w, 'c')}-mal c`, 6, 'Falls du meinst, dass L₂ kontextfrei ist: Gib deine Grammatik ein. '),
 };
 
 // Sprachen der Kreuzworträtsel (C3_1A10 und C3_1A11), direkt aus der Aufgabenstellung

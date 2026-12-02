@@ -1,0 +1,311 @@
+---
+title: Kapitel 5 – Kontextfreie Sprachen
+description: Aufgaben zu kontextfreien Grammatiken, Ableitungsbäumen, Kellerautomaten, Normalformen, CYK-Algorithmus, Abschlusseigenschaften und Pumping-Lemma für ℒ₂.
+sidebar:
+  order: 5
+---
+
+import Abgabe from '../../../components/Abgabe.astro';
+import BaumBild from '../../../components/BaumBild.astro';
+
+Die Schwierigkeit ist mit Sternen markiert: ★ einfach, ★★ mittel, ★★★ anspruchsvoll. Die Aufgaben stammen aus dem Skript, Musterlösungen werden hier nicht veröffentlicht.
+
+Bei vielen Konstruktionsaufgaben kannst du deine **Grammatik** oder deinen **Kellerautomaten** direkt unter der Aufgabe eingeben und prüfen lassen. Die Prüfung vergleicht mit allen kurzen Wörtern und nennt dir Gegenbeispiele. Sie kennt keine Musterlösung, und „kein Gegenbeispiel gefunden“ ersetzt nicht den Beweis.
+
+:::tip[So gehst du vor]
+In der [Grammatik-Werkstatt](../../skript/kontextfreie-sprachen/werkstatt/) kannst du Grammatiken in Chomsky-Normalform umwandeln, Wörter mit dem CYK-Algorithmus prüfen und Kellerautomaten Schritt für Schritt laufen lassen. Rechne zuerst selbst von Hand und nutze die Werkstatt danach zur Kontrolle. In der Prüfung hast du keine Werkstatt.
+:::
+
+## Kontextfreie Grammatiken
+
+### Aufgabe C5_1A1 ★★★
+
+Es sei $G$ eine Grammatik über dem Alphabet $\Sigma = \{a, b\}$ mit den folgenden Regeln:
+
+$$
+\begin{aligned}
+S &\to aB \mid bA \\
+A &\to a \mid aS \mid bAA \\
+B &\to b \mid bS \mid aBB
+\end{aligned}
+$$
+
+[In der ToolBox TI öffnen](http://toolboxti.hs-osnabrueck.de/formallanguage/grammar/definition/(S,A,B)(a,b)(S--aB:bA,A--a:aS:bAA,B--b:bS:aBB)(S))
+
+1. Geben Sie für das Wort $aaabbabbba$ eine Linksableitung und eine Rechtsableitung an.
+2. Zeichnen Sie zu dem Wort $abba$ einen Ableitungsbaum.
+3. Was ist die von $G$ erzeugte Sprache? Begründen Sie Ihre Aussage.
+
+### Aufgabe C5_1A2 ★★
+
+Zeigen Sie, dass die über dem Alphabet $\Sigma = \{a, b\}$ definierte Sprache
+
+$$
+L = \{w \in \Sigma^+ \mid w \text{ enthält genau doppelt so viele } b \text{ wie } a\}
+$$
+
+durch eine kontextfreie Grammatik definiert werden kann, indem Sie eine geeignete Grammatik angeben.
+
+*Hinweis:* Es könnte hilfreich sein, sich zunächst einen Kellerautomaten zu überlegen, der genau $L$ akzeptiert.
+
+<Abgabe aufgabe="C5_1A2" />
+
+### Aufgabe C5_1A3 ★★
+
+Geben Sie eine kontextfreie Grammatik an, die die Sprache
+
+$$
+L := \{w \in \{a, b\}^* \mid \forall u \in \{a, b\}^*:\ w \neq uu^R\}
+$$
+
+erzeugt. Erläutern Sie kurz die zugrunde liegende Idee.
+
+<Abgabe aufgabe="C5_1A3" />
+
+### Aufgabe C5_1A4 ★
+
+Es sei $L_8$ die Sprache der Palindrome der Länge 8:
+
+$$
+L_8 = \{w \in \{a, b\}^* \mid \exists v \in \{a, b\}^*: \abs{v} = 4 \text{ und } w = vv^R\}
+$$
+
+1. Gesucht ist eine kontextfreie Grammatik $G$ mit $L_8 = L(G)$.
+2. Zeichnen Sie einen Ableitungsbaum für das Wort $abbaabba$.
+3. Existiert auch eine rechtslineare Grammatik $G_r$, die diese Sprache erzeugt?
+
+<Abgabe aufgabe="C5_1A4" />
+
+### Aufgabe C5_1A5 ★★
+
+Welche Sprache erzeugt die folgende Grammatik $G = (\{S, Z\}, \{a, b, c\}, R, S)$ mit der Regelmenge $R = \{S \to aSc \mid Z,\ Z \to aZb \mid \epsilon\}$?
+
+Beweisen Sie Ihre Behauptung.
+
+### Aufgabe C5_1A6 ★★
+
+Es sei $L = \{a^nb^ma^{n+m} \mid n, m \in \No\}$. Geben Sie eine Grammatik $G$ an, die $L$ erzeugt.
+
+Beweisen Sie, dass für Ihre Grammatik $L(G) = L$ gilt.
+
+<Abgabe aufgabe="C5_1A6" />
+
+### Aufgabe C5_1A7 ★
+
+Welche der folgenden Grammatiken erzeugt eine Teilmenge der Sprache
+
+$$
+\{w \mid w \text{ enthält } a \text{ und } b \text{ im Verhältnis } 4:3 \text{ und enthält kein } bb\}?
+$$
+
+1. $S \to \epsilon \mid aSbSbaSaSbSaS$
+2. $S \to abababa \mid SaSaSaSbSaSbSaS$
+3. $S \to \epsilon \mid aababab \mid SaSbSaSbSaSbSa$
+4. $S \to \epsilon \mid SabSaSbSaSbSaS$
+
+### Aufgabe C5_1A8 ★
+
+Betrachten Sie den folgenden Ableitungsbaum.
+
+<BaumBild baum="S[ a S[ε] S[a] b ]" beschriftung="Ableitungsbaum zu Aufgabe C5_1A8" />
+
+Beschreiben Sie eine Grammatik $G$, für die dies ein Ableitungsbaum des Wortes $aab$ ist. Finden Sie ein Wort in $L(G)$ mit einem Ableitungsbaum der Höhe 4 oder größer.
+
+### Aufgabe C5_1A9 ★
+
+Es sei $G = (\{S, A, B\}, \{a, b\}, R, S)$ die Grammatik mit der Regelmenge
+
+$$
+R = \{S \to aaB,\ A \to bBb \mid \epsilon,\ B \to Aa\}
+$$
+
+[In der ToolBox TI öffnen](http://toolboxti.hs-osnabrueck.de/formallanguage/grammar/definition/(S,A,B)(a,b)(S--aaB,A--bBb:e_,B--Aa)(S))
+
+Zeigen Sie, dass das Wort $aabbabba$ nicht mit den Regeln der Grammatik ableitbar ist.
+
+### Aufgabe C5_1A10 ★★
+
+Geben Sie eine kontextfreie Grammatik $G$ an, mit deren Hilfe alle regulären Ausdrücke über dem Alphabet $\{a, b\}$ erzeugt werden können.
+
+### Aufgabe C5_1A11 ★★
+
+Es sei $G = (\{S, A\}, \{a, b\}, R, S)$ die Grammatik mit der Regelmenge
+
+$$
+R = \{S \to AA,\ A \to AAA \mid a \mid bA \mid Ab\}
+$$
+
+[In der ToolBox TI öffnen](http://toolboxti.hs-osnabrueck.de/formallanguage/grammar/definition/(S,A)(a,b)(S--AA,A--AAA:a:bA:Ab)(S))
+
+1. Welche Wörter können durch Ableitungen mit vier oder weniger Schritten erzeugt werden?
+2. Geben Sie wenigstens drei verschiedene Ableitungen für das Wort $babbab$ an.
+3. Beschreiben Sie für beliebige $m, n, p > 0$ eine Ableitung für das Wort $b^mab^nab^p$ mittels der Regeln aus $G$.
+
+## Kellerautomaten
+
+### Aufgabe C5_2A1 ★
+
+Es sei $G$ eine Grammatik mit den Regeln
+
+$$
+S \to SS \mid (S) \mid \epsilon
+$$
+
+[In der ToolBox TI öffnen](http://toolboxti.hs-osnabrueck.de/formallanguage/grammar/definition/(S)((,))(S--SS:(S):e_)(S))
+
+Konstruieren Sie einen PDA, der $L(G)$ erkennt.
+
+### Aufgabe C5_2A2 ★
+
+Geben Sie einen PDA an, der die folgenden Sprachen erkennt:
+
+1. $L_1 = \{a^nb^m \mid n, m \in \N,\ m \le 2n\}$
+2. $L_2 = \{a^nb^m \mid n, m \in \N,\ n \le m \le 2n\}$
+
+<Abgabe aufgabe="C5_2A2_1" />
+
+<Abgabe aufgabe="C5_2A2_2" />
+
+### Aufgabe C5_2A3 ★★
+
+Es sei $G = (V, T, R, S)$ mit der Regelmenge $R = \{S \to aSa \mid bSb \mid c\}$.
+
+[In der ToolBox TI öffnen](http://toolboxti.hs-osnabrueck.de/formallanguage/grammar/definition/(S)(a,b,c)(S--aSa:bSb:c)(S))
+
+1. Was ist die von der Grammatik $G$ erzeugte Sprache? Begründen Sie Ihre Behauptung.
+2. Konstruieren Sie einen PDA $M$ mit $L(M) = L(G)$.
+
+### Aufgabe C5_2A4 ★
+
+Konstruieren Sie einen Kellerautomaten für die Sprache
+
+$$
+L = \{w \in \{a, b, c\}^* \mid w = a^mc^qb^na^p \text{ mit } m = n + p,\ q = 2r,\ m, n, p, r \in \No\}
+$$
+
+<Abgabe aufgabe="C5_2A4" />
+
+### Aufgabe C5_2A5 ★
+
+Es sei $L = \{w \in \{a, b\}^* \mid w = (a^2b)^n \text{ mit } n \in \No\}$.
+
+1. Konstruieren Sie einen Kellerautomaten $A_1$ mit $L = L(A_1)$.
+2. Lässt sich auch ein endlicher Automat $A_2$ finden mit $L = L(A_2)$?
+3. Zu welcher Sprachklasse der Chomsky-Hierarchie gehört die Sprache $L$?
+
+<Abgabe aufgabe="C5_2A5" />
+
+## Normalformen und CYK-Algorithmus
+
+### Aufgabe C5_3A1 ★★
+
+Formulieren Sie den Nachweis, dass zu jeder kontextfreien Grammatik $G$ ein äquivalenter PDA existiert, und zwar so, dass man ohne die Voraussetzung auskommt, dass $G$ in Greibach-Normalform vorliegt. (Das ist der erste Teil des Satzes [PDA = ℒ₂](../../skript/kontextfreie-sprachen/pda-und-grammatik/).)
+
+### Aufgabe C5_3A2 ★★
+
+Es sei $L = \{w \in \{a, b\}^* \mid w = (ab)^n(ba)^n \text{ mit } n \in \No\}$.
+
+1. Konstruieren Sie einen Kellerautomaten $A$ mit $L = L(A)$.
+2. Geben Sie eine kontextfreie Grammatik $G$ an mit $L(G) = L$.
+3. Geben Sie eine kontextfreie Grammatik $G_1$ in Chomsky-Normalform an mit $L(G_1) = L$.
+4. Geben Sie eine kontextfreie Grammatik $G_2$ in Greibach-Normalform an mit $L(G_2) = L$.
+5. Zeigen Sie, dass $L$ keine reguläre Sprache ist.
+6. Geben Sie für das Wort $abba$ jeweils eine Rechnung in $A$ und eine Ableitung in $G$ an.
+
+### Aufgabe C5_3A3 ★
+
+Es sei $G$ die folgende Grammatik:
+
+$$
+\begin{aligned}
+S &\to AB \mid BC \\
+A &\to BA \mid a \\
+B &\to CC \mid b \\
+C &\to AB \mid a
+\end{aligned}
+$$
+
+- Prüfen Sie, ob sich das Wort $ababaa$ mit der Grammatik $G$ ableiten lässt.
+- Prüfen Sie, ob sich das Wort $baabaa$ mit der Grammatik $G$ ableiten lässt.
+- Prüfen Sie, ob sich das Wort $abaaaa$ mit der Grammatik $G$ ableiten lässt.
+
+### Aufgabe C5_3A4 ★
+
+Es sei $G$ die folgende Grammatik:
+
+$$
+\begin{aligned}
+S &\to AB \mid CD \mid AD \\
+C &\to AB \mid SC \\
+D &\to BC \mid AD \mid BB \\
+A &\to a \\
+B &\to b
+\end{aligned}
+$$
+
+- Prüfen Sie, ob sich das Wort $ababbabbb$ mit der Grammatik $G$ ableiten lässt, und geben Sie im positiven Fall einen Ableitungsbaum an.
+- Wie lässt sich überprüfen, ob die Ableitung eindeutig ist?
+
+## Sprachklasse ℒ₂
+
+### Aufgabe C5_4A1
+
+Führen Sie den formalen Nachweis (per Induktion), dass die Konstruktion im ersten Teil des Satzes [PDA = ℒ₂](../../skript/kontextfreie-sprachen/pda-und-grammatik/) wirklich das Gewünschte leistet. Zeigen Sie also:
+
+> In $G$ gibt es eine Linksableitung $S \Rightarrow^*_G x\alpha$ mit $x \in T^*$ und $\alpha \in V^*$
+> $\gdw$ $M$ rechnet $(q_0, x, S) \vdash_M^* (q_0, \epsilon, \alpha)$.
+
+Das zeigt man jeweils in beide Richtungen durch eine Induktion über die Länge einer Rechnung in $M$ bzw. über die Länge einer Ableitung.
+
+### Aufgabe C5_4A2
+
+Zeigen Sie, dass der Durchschnitt einer regulären Sprache und einer kontextfreien Sprache wieder eine kontextfreie Sprache ist.
+
+### Aufgabe C5_4A3 ★★
+
+Gegeben sei ein Alphabet mit $n \in \N$ Zeichen:
+
+$$
+\Sigma = \{a_1, a_2, \ldots, a_n\}
+$$
+
+Man kann zeigen, dass man die Menge $\Sigma^*$ aller über $\Sigma$ gebildeten Wörter aufzählen bzw. durchnummerieren kann. Die Menge $\Sigma^*$ erhält damit eine Darstellung als Folge:
+
+$$
+\Sigma^* = \{w_0, w_1, w_2, w_3, w_4, \ldots\}
+$$
+
+Eine Möglichkeit der Nummerierung ergibt sich, indem man
+
+- dem leeren Wort $\epsilon$ die Nummer 0,
+- den einzelnen Zeichen $a_i \in \Sigma$ ihren Index (die Indizes laufen lückenlos von 1 bis $n$): $a_i \mapsto i$ für $i = 1, \ldots, n$,
+- einem beliebigen Wort positiver Länge $w = a_{i_0}a_{i_1}\ldots a_{i_{k-1}}$ den Wert $i_0 + i_1 \cdot n + i_2 \cdot n^2 + \ldots + i_{k-1} \cdot n^{k-1}$
+
+zuordnet. Listen Sie für die beiden Alphabete $\Sigma_1 = \{0, 1\}$ und $\Sigma_2 = \{a, b, c\}$ alle Wörter bis zur Nummer 60 auf.
+
+*Hinweis:* Es lohnt sich, hierfür ein kleines Programm zu schreiben.
+
+## Pumping-Lemma
+
+### Aufgabe C5_5A1 ★★
+
+Zeigen Sie, dass die Sprache
+
+$$
+L = \{0^i1^j \mid i, j \in \N,\ i = j^3\}
+$$
+
+nicht kontextfrei ist.
+
+### Aufgabe C5_5A2 ★
+
+Prüfen Sie, ob die folgenden Sprachen über dem Alphabet $\Sigma = \{a, b, c\}$ kontextfrei sind. Falls eine Sprache nicht kontextfrei ist, beweisen Sie dies mit dem Pumping-Lemma für kontextfreie Sprachen. Andernfalls geben Sie eine kontextfreie Grammatik an, die die Sprache erzeugt.
+
+1. $L_1 = \{a^nb^ma^{2n} \mid n \ge 1,\ m \ge 1\}$
+2. $L_2 = \{w \in \Sigma^* \mid \#_a(w) = \#_b(w),\ \#_c(w) = 2\#_a(w)\}$
+
+<Abgabe aufgabe="C5_5A2_1" />
+
+<Abgabe aufgabe="C5_5A2_2" />
+
+Mit dem [Pumping-Spiel für ℒ₂](../../skript/kontextfreie-sprachen/pumping-lemma/) kannst du üben, wie man eine Sprache aus $\L_2$ herauspumpt.

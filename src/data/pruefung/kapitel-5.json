@@ -1,0 +1,132 @@
+{
+  "fragen": [
+    {
+      "thema": "Pumping-Lemma",
+      "frage": "Was ist die Aussage des Pumping-Lemmas für kontextfreie Sprachen, und was lässt sich damit zeigen? Skizzieren Sie die Beweisidee.",
+      "nachfragen": [
+        "Worin unterscheidet es sich vom Pumping-Lemma für reguläre Sprachen?",
+        "Warum ist $\\abs{vwx} < n$ wichtig?",
+        "Zeigen Sie damit, dass $\\{a^nb^nc^n\\}$ nicht kontextfrei ist."
+      ],
+      "stichpunkte": [
+        "$z = uvwxy$, $vx \\neq \\epsilon$, $\\abs{vwx} < n$, $uv^iwx^iy \\in L$ für alle $i \\in \\No$",
+        "Beweis: CNF, langer Ableitungsbaum, auf einem langen Pfad wiederholt sich eine Variable $A$; den Teil zwischen den beiden $A$ weglassen oder wiederholen",
+        "Nur notwendige Bedingung: zeigt, dass eine Sprache nicht kontextfrei ist",
+        "$a^nb^nc^n$: $vwx$ berührt höchstens zwei Blöcke"
+      ]
+    },
+    {
+      "thema": "Kellerautomaten",
+      "frage": "Welches Automatenmodell lässt sich verwenden, um die Sprache $\\{a^nb^n \\mid n \\in \\N\\}$ zu erkennen? Wie geht der Automat bei der Akzeptanz eines Wortes vor?",
+      "nachfragen": [
+        "Wie ist ein PDA formal definiert?",
+        "Was ist eine Konfiguration, was eine Rechnung?",
+        "Warum reicht ein endlicher Automat nicht?"
+      ],
+      "stichpunkte": [
+        "Kellerautomat $M = (K, \\Sigma, \\Gamma, \\Delta, q_0, Z_0, F)$",
+        "Für jedes $a$ ein $A$ auf den Keller, für jedes $b$ ein $A$ herunter, am Ende $Z_0$ entfernen (leerer Keller) oder in einen Endzustand",
+        "Konfiguration $(q, w, \\gamma)$, Rechnung $\\vdash^*$",
+        "DEA kann nicht beliebig weit zählen (Pumping-Lemma für $\\L_3$)"
+      ]
+    },
+    {
+      "thema": "Entscheidbarkeit",
+      "frage": "Wie kann man das Wortproblem für kontextfreie Sprachen entscheiden? Beschreiben Sie kurz das Verfahren, auf dem es beruht.",
+      "nachfragen": [
+        "Warum braucht der Algorithmus die Chomsky-Normalform?",
+        "Was steht in $N_{i,j}$, und wie wird es berechnet?",
+        "Welche Laufzeit hat der Algorithmus? Wie erhält man einen Ableitungsbaum?"
+      ],
+      "stichpunkte": [
+        "CYK-Algorithmus, dynamische Programmierung",
+        "$N_{i,j}$ = Variablen, aus denen $a_i \\ldots a_{i+j-1}$ ableitbar ist; $A \\in N_{i,j}$, wenn $A \\to BC$, $B \\in N_{i,k}$, $C \\in N_{i+k,j-k}$",
+        "$w \\in L(G) \\gdw S \\in N_{1,n}$; Laufzeit $\\mathcal{O}(n^3)$",
+        "Erweiterter CYK: Regel und $k$ speichern, Baum rückwärts ablesen"
+      ]
+    },
+    {
+      "thema": "Kellerautomaten",
+      "frage": "Wie kann man zeigen, dass es für jede kontextfreie Sprache $L$ einen Kellerautomaten gibt, der $L$ akzeptiert?",
+      "nachfragen": [
+        "Welche Normalform hilft dabei?",
+        "Was steht während der Rechnung im Keller?",
+        "Wie geht die Gegenrichtung, vom PDA zur Grammatik?"
+      ],
+      "stichpunkte": [
+        "Grammatik in Greibach-Normalform bringen",
+        "PDA mit einem Zustand, Keller startet mit $S$; für $A \\to a\\alpha$ Übergang $(q_0, a, A)\\ \\Delta\\ (q_0, \\alpha)$; Akzeptanz über leeren Keller",
+        "Keller = noch abzuleitender Rest der Satzform (Linksableitung)",
+        "Gegenrichtung: Tripel-Variablen $[q, A, p]$"
+      ]
+    },
+    {
+      "thema": "Chomsky-Hierarchie",
+      "frage": "Wie lässt sich zeigen, dass die regulären Sprachen echt in den kontextfreien Sprachen liegen?",
+      "nachfragen": [
+        "Warum ist jede reguläre Sprache kontextfrei?",
+        "Nennen Sie eine kontextfreie, nicht reguläre Sprache und begründen Sie."
+      ],
+      "stichpunkte": [
+        "$\\L_3 \\subseteq \\L_2$: jede rechtslineare Grammatik ist kontextfrei",
+        "Echt: $\\{a^nb^n\\}$ wird von $S \\to aSb \\mid ab$ erzeugt, ist aber nach dem Pumping-Lemma für $\\L_3$ nicht regulär"
+      ]
+    },
+    {
+      "thema": "Chomsky-Hierarchie",
+      "frage": "Wie kann man zeigen, dass die Klasse der kontextsensitiven Sprachen wirklich größer ist als die Klasse der kontextfreien Sprachen?",
+      "nachfragen": [
+        "Welche Sprache eignet sich als Beispiel?",
+        "Wie sieht eine kontextsensitive Grammatik dafür aus (grob)?"
+      ],
+      "stichpunkte": [
+        "$\\L_2 \\subseteq \\L_1$ (bis auf die $\\epsilon$-Sonderregel)",
+        "$\\{a^nb^nc^n\\}$ ist kontextsensitiv (Grammatik aus Kapitel 3), aber nach dem Pumping-Lemma für $\\L_2$ nicht kontextfrei"
+      ]
+    },
+    {
+      "thema": "Abschlusseigenschaften",
+      "frage": "Sind die kontextfreien Sprachen unter Durchschnitt abgeschlossen?",
+      "nachfragen": [
+        "Geben Sie ein Gegenbeispiel an.",
+        "Was folgt daraus für das Komplement?",
+        "Gibt es einen Sonderfall, in dem der Durchschnitt doch kontextfrei bleibt?"
+      ],
+      "stichpunkte": [
+        "Nein: $\\{a^nb^nc^m\\} \\cap \\{a^mb^nc^n\\} = \\{a^nb^nc^n\\} \\notin \\L_2$",
+        "Komplement: sonst wäre wegen De Morgan und Abschluss unter $\\cup$ auch $\\cap$ abgeschlossen",
+        "Durchschnitt mit einer regulären Sprache ist kontextfrei (Produktkonstruktion PDA × DEA)"
+      ]
+    },
+    {
+      "thema": "Normalformen",
+      "frage": "Betrachten Sie die Grammatik $G$ mit den Regeln $S \\to AB$, $A \\to AA$, $A \\to a$, $B \\to b$. Ist $G$ kontextfrei? Besitzt $G$ irgendeine Normalform? Leiten Sie mindestens drei Wörter von $G$ ab.",
+      "nachfragen": [
+        "Welche Sprache erzeugt $G$?",
+        "Wie sähe eine Grammatik in Greibach-Normalform für diese Sprache aus?",
+        "Ist $G$ mehrdeutig?"
+      ],
+      "stichpunkte": [
+        "Kontextfrei: links steht immer eine einzelne Variable",
+        "Chomsky-Normalform: alle Regeln $A \\to BC$ oder $A \\to a$",
+        "Wörter $ab$, $aab$, $aaab$, …; $L(G) = \\{a^nb \\mid n \\ge 1\\}$ (sogar regulär)",
+        "Mehrdeutig: $aaab$ hat verschiedene Bäume für $A \\to AA$"
+      ]
+    },
+    {
+      "thema": "Kellerautomaten",
+      "frage": "Es gibt zwei verschiedene Akzeptanzbedingungen für einen Kellerautomaten. Welche sind das? Warum sind sie äquivalent?",
+      "nachfragen": [
+        "Wie macht man aus einem PDA mit Endzustand-Akzeptanz einen mit Leerkeller-Akzeptanz?",
+        "Und umgekehrt?",
+        "Wozu braucht man dabei ein neues Kellerbodensymbol?"
+      ],
+      "stichpunkte": [
+        "$L_f(M)$: Wort gelesen und Endzustand erreicht; $L_e(M)$: Wort gelesen und Keller leer",
+        "$L_f \\to L_e$: in einem Endzustand per $\\epsilon$ in einen neuen Zustand wechseln, der den Keller vollständig leert",
+        "$L_e \\to L_f$: neues Bodensymbol unter $Z_0$; taucht es auf, war der alte Keller leer, dann in einen Endzustand",
+        "Neues Bodensymbol verhindert, dass der Keller versehentlich leer wird bzw. erkennt das Leerwerden"
+      ]
+    }
+  ]
+}

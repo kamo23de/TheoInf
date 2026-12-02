@@ -1,0 +1,152 @@
+---
+/**
+ * Pumping-Spiel für kontextfreie Sprachen (z = uvwxy): Du gegen den Computer.
+ *   <PumpingSpiel2 />
+ * Der Computer wählt n und die Zerlegung, du wählst das Wort z und den Exponenten i.
+ */
+interface Props { titel?: string }
+const { titel = 'Pumping-Spiel für ℒ₂: Du gegen den Computer' } = Astro.props;
+---
+<ti-pumping2 class="ti-card ti-pumping ti-pumping2">
+  <p><strong>{titel}</strong></p>
+  <div class="ti-row">
+    <label>Sprache
+      <select data-sprache>
+        <option value="abc">L = &#123; aⁿbⁿcⁿ | n ≥ 1 &#125;</option>
+        <option value="ww">L = &#123; ww | w ∈ &#123;a,b&#125;* &#125;</option>
+        <option value="quadrat">L = &#123; aᵏ | k ist Quadratzahl &#125;</option>
+        <option value="gleich3">L = &#123; w ∈ &#123;a,b,c&#125;* | #a = #b = #c &#125;</option>
+        <option value="anbn">L = &#123; aⁿbⁿ | n ≥ 1 &#125; (kontextfrei!)</option>
+        <option value="pal">L = Palindrome über &#123;a,b&#125; (kontextfrei!)</option>
+      </select>
+    </label>
+    <button class="ti-btn" data-neu>Neues Spiel</button>
+  </div>
+  <ol class="ti-pumping-zuege">
+    <li data-z1></li>
+    <li>
+      <span>Wähle ein Wort z ∈ L mit |z| ≥ n:</span>
+      <input data-wort spellcheck="false" autocomplete="off" />
+      <button class="ti-btn primary" data-wort-ok>Wort festlegen</button>
+      <span data-wort-info class="ti-muted"></span>
+    </li>
+    <li data-z3 hidden></li>
+    <li data-z4 hidden>
+      <span>Wähle i, so dass uvⁱwxⁱy ∉ L:</span>
+      <input data-m type="number" min="0" max="20" value="2" />
+      <button class="ti-btn primary" data-m-ok>Aufpumpen</button>
+      <p data-m-info aria-live="polite"></p>
+    </li>
+  </ol>
+  <details data-alle-box hidden>
+    <summary>Hält dein Wort jeder Zerlegung stand?</summary>
+    <p class="ti-muted">Für einen Beweis musst du für <em>jede</em> erlaubte Zerlegung (vx ≠ ε, |vwx| &lt; n) ein passendes i angeben, denn die Zerlegung darf sich der Gegner aussuchen. Gezeigt werden alle Zerlegungen mit dem kleinsten i ≤ 4, das aus L herausführt.</p>
+    <div data-alle class="ti-scroll"></div>
+  </details>
+</ti-pumping2>
+
+<style is:global>
+  .ti-pumping2 .tu { background: color-mix(in srgb, #1971c2 16%, transparent); }
+  .ti-pumping2 .tv { background: color-mix(in srgb, #e8590c 30%, transparent); font-weight: 700; }
+  .ti-pumping2 .tw { background: color-mix(in srgb, #868e96 22%, transparent); }
+  .ti-pumping2 .tx2 { background: color-mix(in srgb, #ae3ec9 26%, transparent); font-weight: 700; }
+  .ti-pumping2 .ty2 { background: color-mix(in srgb, #2f9e44 16%, transparent); }
+</style>
+
+<script>
+  type Pruef = (w: string) => boolean;
+  const zaehle = (w: string, c: string) => [...w].filter((x) => x === c).length;
+  const SPRACHEN: Record<string, { pruef: Pruef; tipp: (n: number) => string; kf: boolean }> = {
+    abc: { pruef: (w) => { const m = /^(a+)(b+)(c+)$/.exec(w); return !!m && m[1].length === m[2].length && m[2].length === m[3].length; }, tipp: (n) => 'a'.repeat(n) + 'b'.repeat(n) + 'c'.repeat(n), kf: false },
+    ww: { pruef: (w) => /^[ab]*$/.test(w) && w.length % 2 === 0 && w.slice(0, w.length / 2) === w.slice(w.length / 2), tipp: (n) => ('a'.repeat(n) + 'b'.repeat(n)).repeat(2), kf: false },
+    quadrat: { pruef: (w) => /^a*$/.test(w) && Number.isInteger(Math.sqrt(w.length)), tipp: (n) => 'a'.repeat(n * n), kf: false },
+    gleich3: { pruef: (w) => /^[abc]*$/.test(w) && zaehle(w, 'a') === zaehle(w, 'b') && zaehle(w, 'b') === zaehle(w, 'c'), tipp: (n) => 'a'.repeat(n) + 'b'.repeat(n) + 'c'.repeat(n), kf: false },
+    anbn: { pruef: (w) => { const m = /^(a+)(b+)$/.exec(w); return !!m && m[1].length === m[2].length; }, tipp: (n) => 'a'.repeat(n) + 'b'.repeat(n), kf: true },
+    pal: { pruef: (w) => /^[ab]*$/.test(w) && w === [...w].reverse().join(''), tipp: (n) => 'a'.repeat(n) + 'b' + 'a'.repeat(n), kf: true },
+  };
+  type Z = [string, string, string, string, string];
+  const pump = (t: Z, i: number) => t[0] + t[1].repeat(i) + t[2] + t[3].repeat(i) + t[4];
+
+  class TiPumping2 extends HTMLElement {
+    n = 3; zer: Z = ['', '', '', '', ''];
+    connectedCallback() {
+      this.q('[data-neu]').addEventListener('click', () => this.neu());
+      this.q('[data-sprache]').addEventListener('change', () => this.neu());
+      this.q('[data-wort-ok]').addEventListener('click', () => this.wortFest());
+      this.q('[data-wort]').addEventListener('keydown', (e) => { if ((e as KeyboardEvent).key === 'Enter') this.wortFest(); });
+      this.q('[data-m-ok]').addEventListener('click', () => this.pumpen());
+      this.neu();
+    }
+    q<T extends HTMLElement = HTMLInputElement>(s: string) { return this.querySelector(s) as unknown as T; }
+    get sprache() { return SPRACHEN[this.q<HTMLSelectElement>('[data-sprache]').value]; }
+    zerlegungen(z: string): Z[] {
+      const erg: Z[] = [];
+      for (let a = 0; a < z.length; a++) for (let e = a + 1; e <= z.length && e - a < this.n; e++)
+        // vwx = z[a..e); v = z[a..b), w = z[b..c), x = z[c..e)
+        for (let b = a; b <= e; b++) for (let c = b; c <= e; c++) {
+          if (b === a && c === e) continue; // vx = ε
+          erg.push([z.slice(0, a), z.slice(a, b), z.slice(b, c), z.slice(c, e), z.slice(e)]);
+        }
+      // Doppelte (gleiche Teilwörter) entfernen
+      const s = new Set<string>();
+      return erg.filter((t) => { const k = t.join('|'); if (s.has(k)) return false; s.add(k); return true; });
+    }
+    teile(t: Z) {
+      const s = (x: string, k: string, n: string) => `${n} = <span class="teil ${k}">${x || 'ε'}</span>`;
+      return [s(t[0], 'tu', 'u'), s(t[1], 'tv', 'v'), s(t[2], 'tw', 'w'), s(t[3], 'tx2', 'x'), s(t[4], 'ty2', 'y')].join(', ');
+    }
+    neu() {
+      this.n = 3 + Math.floor(Math.random() * 2);
+      this.q('[data-z1]').innerHTML = `Der Computer wählt die Pumping-Zahl <strong>n = ${this.n}</strong>. (Im Beweis kennst du n nicht, dein Wort muss also für jedes n funktionieren.)`;
+      this.q('[data-wort]').value = '';
+      this.q('[data-wort]').placeholder = `z. B. ${this.sprache.tipp(this.n)}`;
+      this.q('[data-wort-info]').textContent = '';
+      this.q('[data-z3]').hidden = true;
+      this.q('[data-z4]').hidden = true;
+      this.q('[data-alle-box]').hidden = true;
+      this.q('[data-m-info]').textContent = '';
+    }
+    wortFest() {
+      const z = this.q('[data-wort]').value.replace(/\s/g, '');
+      const info = this.q('[data-wort-info]');
+      if (!this.sprache.pruef(z)) { info.textContent = `„${z || 'ε'}“ liegt nicht in L.`; return; }
+      if (z.length < this.n) { info.textContent = `|z| = ${z.length} ist kleiner als n = ${this.n}.`; return; }
+      if (z.length > 40) { info.textContent = 'Bitte ein Wort mit höchstens 40 Zeichen.'; return; }
+      info.textContent = '✓';
+      const alle = this.zerlegungen(z);
+      const p = this.sprache.pruef;
+      const guete = (t: Z) => { let g = 0; for (let i = 0; i <= 4; i++) if (p(pump(t, i))) g++; return g; };
+      const beste = Math.max(...alle.map(guete));
+      const kand = alle.filter((t) => guete(t) === beste);
+      this.zer = kand[Math.floor(Math.random() * kand.length)];
+      const z3 = this.q('[data-z3]');
+      z3.hidden = false;
+      z3.innerHTML = `Der Computer zerlegt dein Wort: ${this.teile(this.zer)} (vx ≠ ε, |vwx| = ${this.zer[1].length + this.zer[2].length + this.zer[3].length} &lt; n).`;
+      this.q('[data-z4]').hidden = false;
+      this.q('[data-m-info]').textContent = '';
+      const offen: Z[] = [];
+      const bewertet = alle.map((t) => {
+        let m = -1;
+        for (let i = 0; i <= 4; i++) if (!p(pump(t, i))) { m = i; break; }
+        if (m < 0) offen.push(t);
+        return { t, m };
+      }).sort((a, b) => (a.m < 0 ? -1 : 0) - (b.m < 0 ? -1 : 0));
+      const MAX = 40;
+      const zeilen = bewertet.slice(0, MAX).map(({ t, m }) => `<tr><td>${this.teile(t)}</td><td>${m >= 0 ? `<span class="ja">i = ${m}: ${pump(t, m) || 'ε'} ∉ L</span>` : '<span class="nein">bleibt für i = 0 … 4 in L</span>'}</td></tr>`);
+      if (bewertet.length > MAX) zeilen.push(`<tr><td colspan="2" class="ti-muted">… und ${bewertet.length - MAX} weitere Zerlegungen${offen.length > MAX ? '' : ', die sich alle herauspumpen lassen'}.</td></tr>`);
+      const kf = this.sprache.kf ? '<p class="ti-muted">Diese Sprache ist kontextfrei. Dann muss es zu jedem langen Wort eine Zerlegung geben, die sich beliebig aufpumpen lässt. Das Pumping-Lemma kann hier keinen Widerspruch liefern.</p>' : '';
+      this.q('[data-alle]').innerHTML = `${kf}<p>${offen.length === 0 ? '<span class="ja">Gut gewählt: Jede Zerlegung lässt sich aus L herauspumpen.</span>' : `<span class="nein">${offen.length} von ${alle.length} Zerlegungen lassen sich nicht aus L herauspumpen. Mit diesem Wort gelingt der Beweis nicht.</span>`}</p><table><tr><th>Zerlegung</th><th>Gegenbeispiel</th></tr>${zeilen.join('')}</table>`;
+      this.q('[data-alle-box]').hidden = false;
+    }
+    pumpen() {
+      const i = Math.max(0, Math.min(20, Number(this.q('[data-m]').value) || 0));
+      const v = pump(this.zer, i);
+      const drin = this.sprache.pruef(v);
+      const kurz = v.length > 70 ? v.slice(0, 70) + '…' : v;
+      this.q('[data-m-info]').innerHTML = `uv<sup>${i}</sup>wx<sup>${i}</sup>y = <code>${kurz || 'ε'}</code> (Länge ${v.length}) ` +
+        (drin ? '<span class="nein">liegt in L. Das widerspricht dem Pumping-Lemma nicht. Versuche ein anderes i.</span>'
+              : '<span class="ja">liegt nicht in L. Widerspruch zum Pumping-Lemma, diese Runde geht an dich!</span>');
+    }
+  }
+  customElements.define('ti-pumping2', TiPumping2);
+</script>

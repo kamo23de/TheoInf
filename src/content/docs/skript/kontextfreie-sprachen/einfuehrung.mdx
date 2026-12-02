@@ -1,0 +1,165 @@
+---
+title: Kontextfreie Grammatiken und ihre Anwendung
+description: Kontextfreie Grammatiken erlauben innere Rekursion und verschachtelte Strukturen. Anwendung im Compilerbau und bei Markup-Sprachen (XML und DTD).
+sidebar:
+  label: Einführung und Anwendung
+  order: 1
+---
+
+import Box from '../../../../components/Box.astro';
+import Wozu from '../../../../components/Wozu.astro';
+import Einfach from '../../../../components/Einfach.astro';
+import YouTube from '../../../../components/YouTube.astro';
+import GrammatikSpielplatz from '../../../../components/GrammatikSpielplatz.astro';
+
+Kontextfreie Sprachen bilden eine wichtige Grundlage im **Compilerbau**. Programmiersprachen werden im Allgemeinen durch eine kontextfreie Grammatik beschrieben, und mit einer solchen Grammatik lässt sich relativ einfach ein **Parser** erstellen. Im Compiler ist der Parser der Arbeitsschritt, der die Eingabe analysiert, auf syntaktische Korrektheit prüft und in ein Zwischenformat (den Ableitungsbaum) umwandelt. Danach folgt die semantische Analyse des Programms.
+
+Kontextfreie Sprachen werden von kontextfreien Grammatiken (siehe [Grammatiktypen](../../formale-sprachen/chomsky-hierarchie/)) **erzeugt** und von Kellerautomaten (Push-Down-Automaten) **akzeptiert**. Auf der rechten Seite einer Regel darf ein beliebiges Wort aus Variablen und Terminalen stehen, links steht genau eine Variable:
+
+$$
+P \to Q, \quad P \in V, \quad Q \in (V \cup T)^*
+$$
+
+<Box typ="beispiel" titel="Kontextfreie Grammatik">
+Die Grammatik $G = (\{S, A, B\}, \{a, b\}, R, S)$ mit der Regelmenge
+
+$$
+R = \{S \to abB,\ A \to aaBb \mid \epsilon,\ B \to bbAa\}
+$$
+
+ist kontextfrei. Eine mögliche Ableitung ist
+
+$$
+S \Rightarrow abB \Rightarrow abbbAa \Rightarrow abbbaaBba \Rightarrow abbbaabbAaba \Rightarrow abbbaabbaba
+$$
+
+Es gilt $L(G) = \{ab(bbaa)^n bba(ba)^n \mid n \ge 0\}$.
+
+[In der ToolBox TI ausprobieren](http://toolboxti.hs-osnabrueck.de/formallanguage/grammar/definition/(S,A,B)(a,b)(S--abB,A--aaBb:e_,B--bbAa)(S))
+</Box>
+
+Im Gegensatz zu rechtslinearen Grammatiken sind kontextfreie Grammatiken zu **innerer Rekursion** fähig. Das braucht man zum Beispiel, um verschachtelte Programmkonstrukte zu erkennen. Ein Ausschnitt aus der Beschreibung einer Programmiersprache:
+
+```
+Statement = … | if Bedingung then Statement end | …
+```
+
+Nach dem Schlüsselwort `then` kann wieder jede Form von `Statement` stehen, auch eine weitere if-Anweisung. Wer prüfen will, ob ein solches Programm syntaktisch korrekt ist, muss zu jedem `if` auch das passende `end` finden. Eine rechtslineare Grammatik kann eine derart verschachtelte Struktur mit korrekter Klammerung nicht erkennen. Die Sprache $\{a^nb^n \mid n \in \N\}$ aus Kapitel 3 ist eine abstrakte Form genau dieser Klammerung: $a$ steht für `if … then`, $b$ für `end`.
+
+<GrammatikSpielplatz vorlage={0} />
+
+<Einfach>
+Eine reguläre Grammatik schreibt ein Wort von links nach rechts und merkt sich dabei nur „wo sie gerade ist“. Eine kontextfreie Grammatik darf in die Mitte schreiben: Bei $S \to aSb$ entstehen das öffnende $a$ und das schließende $b$ im selben Schritt. So bleibt die Klammerung automatisch richtig, egal wie tief verschachtelt.
+</Einfach>
+
+## Anwendung kontextfreier Grammatiken
+
+<YouTube id="6xKXuBP9Rqg" title="Anwendung kontextfreier Grammatiken" />
+
+Kontextfreie Sprachen kennen Rekursion und verschachtelte Strukturen, deshalb eignen sich kontextfreie Grammatiken gut zu deren Beschreibung. Generell werden Grammatiken zur Beschreibung von Programmiersprachen eingesetzt. Einzelne Aspekte lassen sich durch reguläre Ausdrücke beschreiben, zum Beispiel die zulässigen Bezeichner von Variablen. Für wichtige Konzepte wie die verschachtelte Definition eines Befehls genügen Typ-3-Sprachen aber nicht.
+
+Aus der Beschreibung durch eine kontextfreie Grammatik lassen sich Compilerkomponenten **generieren**, die die Struktur eines Quelltextes erkennen und in einem Parsebaum darstellen (Parsergeneratoren wie yacc, bison oder ANTLR). Das ist einer der frühesten Einsätze von Konzepten der theoretischen Informatik in der Praxis.
+
+## Grammatiken und Markup-Sprachen
+
+<YouTube id="cAop_EMd-jI" title="Grammatiken und Markup-Sprachen" />
+
+Bei **XML** (eXtensible Markup Language) wird die Sprache mit einer **DTD** (Document Type Definition) oder einem XML-Schema definiert. Beide beschreiben die zulässigen Sprachelemente (die Tags) und wie sie verschachtelt werden dürfen. XML gibt einem Dokument eine Struktur und dem Inhalt eine Bedeutung. Eine Adresse sieht in XML zum Beispiel so aus:
+
+```xml
+<ADRESSE>
+  <PLZ>49076</PLZ>
+  <ORT>Osnabrück</ORT>
+  <STRASSE>Albrechtstraße</STRASSE>
+  <HAUSNR>30</HAUSNR>
+</ADRESSE>
+```
+
+Die Elemente und ihr Zusammenhang werden in einer DTD festgelegt. Eine DTD ist im Grunde eine kontextfreie Grammatik mit eigener Schreibweise für Variablen und Regeln. Sie hat die Form
+
+```
+<!DOCTYPE Name-DTD [
+  Liste der Elementdefinitionen
+]>
+```
+
+und jedes Element wird so definiert:
+
+```
+<!ELEMENT Elementname (Beschreibung des Elements)>
+```
+
+Die Elementbeschreibungen sind im Grunde reguläre Ausdrücke aus
+
+- anderen Elementnamen (so können Elemente in anderen Elementen enthalten sein, hierarchische Verschachtelung) und
+- dem Begriff `#PCDATA` für einen Text ohne weitere XML-Tags.
+
+Zulässige Verknüpfungen sind `|` für die Vereinigung, `,` (Komma) für die Verkettung und die Hülloperatoren `*` (null oder mehr Vorkommen), `+` (ein oder mehr Vorkommen) und `?` (null oder ein Vorkommen).
+
+<Box typ="beispiel" titel="DTD für eine Computer-Beschreibung">
+Die folgende DTD beschreibt den Aufbau einer Computer-Beschreibung (in Anlehnung an Hopcroft/Ullman):
+
+```
+<!DOCTYPE PcSpec [
+  <!ELEMENT PCS    (PC*)>
+  <!ELEMENT PC     (MODELL, PREIS, PROZ, RAM, DISK+)>
+  <!ELEMENT MODELL (#PCDATA)>
+  <!ELEMENT PREIS  (#PCDATA)>
+  <!ELEMENT PROZ   (MANF, MODELL, SPEED)>
+  <!ELEMENT MANF   (#PCDATA)>
+  <!ELEMENT SPEED  (#PCDATA)>
+  <!ELEMENT RAM    (#PCDATA)>
+  <!ELEMENT DISK   (HD | CD | DVD)>
+  <!ELEMENT HD     (MANF, MODELL, SIZE)>
+  <!ELEMENT SIZE   (#PCDATA)>
+  <!ELEMENT CD     (SPEED)>
+  <!ELEMENT DVD    (SPEED)>
+]>
+```
+
+Die DTD heißt `PcSpec`. Das erste Element `PCS` entspricht der Startvariablen einer Grammatik: Es enthält null oder mehr Elemente vom Typ `PC`. Ein `PC` ist die Verkettung von `MODELL`, `PREIS`, `PROZ`, `RAM` und `DISK+`. Der Eintrag `DISK+` heißt: mindestens eine, aber beliebig viele Festplatten. `MODELL`, `PREIS` und `RAM` sind einfache Texte. `PROZ` besteht selbst aus `MANF`, `MODELL` und `SPEED`. `DISK` ist eine Alternative aus `HD`, `CD` oder `DVD`.
+
+Ein Dokument, das zu dieser DTD passt:
+
+```xml
+<PCS>
+  <PC>
+    <MODELL>Office 7</MODELL>
+    <PREIS>1798 EUR</PREIS>
+    <PROZ>
+      <MANF>Intel</MANF>
+      <MODELL>Core i7</MODELL>
+      <SPEED>3,2 GHz</SPEED>
+    </PROZ>
+    <RAM>8192</RAM>
+    <DISK><HD>
+      <MANF>Iomega</MANF>
+      <MODELL>Firedisk</MODELL>
+      <SIZE>500 GB</SIZE>
+    </HD></DISK>
+    <DISK><CD>
+      <SPEED>32x</SPEED>
+    </CD></DISK>
+  </PC>
+  <PC>
+    …
+  </PC>
+</PCS>
+```
+</Box>
+
+Der Aufbau einer DTD ist nicht vollkommen gleich der Struktur einer kontextfreien Grammatik, aber sehr ähnlich, und jede DTD lässt sich in Regeln einer kontextfreien Grammatik umwandeln:
+
+| DTD | Grammatikregeln |
+| --- | --- |
+| `<!ELEMENT PROZ (MANF, MODELL, SPEED)>` | $\mathtt{Proz} \to \mathtt{Manf\ Modell\ Speed}$ |
+| `<!ELEMENT DISK (HD \| CD \| DVD)>` | $\mathtt{Disk} \to \mathtt{HD} \mid \mathtt{CD} \mid \mathtt{DVD}$ |
+| `<!ELEMENT PC (MODELL, PREIS, PROZ, RAM, DISK+)>` | $\mathtt{Pc} \to \mathtt{Modell\ Preis\ Proz\ Ram\ Disks}$, $\ \mathtt{Disks} \to \mathtt{Disk} \mid \mathtt{Disk\ Disks}$ |
+
+Der senkrechte Strich der DTD bedeutet dasselbe wie bei Grammatiken: eine Auswahl zwischen Alternativen. Das mehrfache Vorkommen von `DISK` erreicht man mit einer zusätzlichen Variablen `Disks`, die über zwei Regeln eine oder mehrere `Disk` erzeugt.
+
+Das lässt sich verallgemeinern: Die Regeln einer DTD enthalten auf der rechten Seite reguläre Ausdrücke, und man kann allgemein nachweisen, dass sich kontextfreie Grammatiken mit regulären Ausdrücken auf der rechten Seite in gewöhnliche kontextfreie Grammatiken umwandeln lassen. Bei Hopcroft/Ullman ist der Beweis skizziert.
+
+<Wozu titel="Wozu brauche ich das?">
+Jedes Mal, wenn ein Compiler, ein JSON- oder XML-Parser, ein SQL-Interpreter oder ein Taschenrechner eine Eingabe auf korrekte Struktur prüft, steckt eine kontextfreie Grammatik dahinter. Wer die Grammatik einer Sprache lesen kann (zum Beispiel in der Java Language Specification), versteht genau, welche Programme erlaubt sind. Und wer selbst eine kleine Sprache entwirft, etwa ein Konfigurationsformat, schreibt zuerst ihre Grammatik.
+</Wozu>
