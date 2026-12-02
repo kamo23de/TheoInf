@@ -17,7 +17,7 @@ const namen = {
 };
 ---
 <section class={`ti-box ti-box-${typ}`}>
-  <header class="ti-box-head">
+  <header class="ti-box-head" data-feedback={`${namen[typ]}${titel ? ` (${titel})` : ''}`}>
     <span>{namen[typ]}{titel ? ` (${titel})` : ''}</span>
   </header>
   <div class="ti-box-body">
