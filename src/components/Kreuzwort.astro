@@ -1,12 +1,14 @@
 ---
 /**
- * Leeres Kreuzworträtsel zum Hineinschreiben (ohne Lösung, ohne Prüfung).
+ * Leeres Kreuzworträtsel zum Hineinschreiben (ohne Lösung).
  * Verwendung: <Kreuzwort zeilen={6} spalten={7} woerter={[{ name: 'L1', zeile: 1, spalte: 2, richtung: 's', laenge: 3 }]} />
+ * Mit pruefen="C3_1A10" gibt es einen Knopf, der jedes eingetragene Wort gegen seine Sprache testet
+ * (Sprachen in src/lib/aufgaben.ts, KREUZWORT).
  * Zeilen und Spalten zählen ab 1; richtung 'w' = waagerecht, 's' = senkrecht.
  */
 interface Wort { name: string; zeile: number; spalte: number; richtung: 'w' | 's'; laenge: number }
-interface Props { zeilen: number; spalten: number; woerter: Wort[] }
-const { zeilen, spalten, woerter } = Astro.props;
+interface Props { zeilen: number; spalten: number; woerter: Wort[]; pruefen?: string }
+const { zeilen, spalten, woerter, pruefen } = Astro.props;
 const felder = new Map<string, string[]>();
 for (const w of woerter) {
   for (let i = 0; i < w.laenge; i++) {
@@ -17,19 +19,26 @@ for (const w of woerter) {
 }
 const beschr = woerter.map((w) => `${w.name} ${w.richtung === 'w' ? 'waagerecht' : 'senkrecht'}, ${w.laenge} Buchstaben`).join('; ');
 ---
-<ti-kreuzwort class="ti-card" aria-label={`Kreuzworträtsel: ${beschr}`}>
+<ti-kreuzwort class="ti-card" aria-label={`Kreuzworträtsel: ${beschr}`} data-ti-woerter={JSON.stringify(woerter)} data-ti-sprachen={pruefen}>
   <div class="ti-kw" style={`grid-template-columns: repeat(${spalten}, 2.4rem); grid-template-rows: repeat(${zeilen}, 2.4rem)`}>
     {[...felder].map(([k, namen]) => {
       const [z, s] = k.split(',').map(Number);
       return (
-        <label style={`grid-row:${z}; grid-column:${s}`}>
+        <label style={`grid-row:${z}; grid-column:${s}`} data-ti-zelle={k}>
           {namen.length > 0 && <span class="ti-kw-nr">{namen.join('/')}</span>}
           <input maxlength="1" autocomplete="off" aria-label={`Feld Zeile ${z}, Spalte ${s}`} />
         </label>
       );
     })}
   </div>
-  <p class="ti-muted">{beschr}. Nur Buchstaben a, b, c. Nichts wird gespeichert oder geprüft.</p>
+  <p class="ti-muted">{beschr}. Nur Buchstaben a, b, c.{pruefen ? '' : ' Nichts wird gespeichert oder geprüft.'}</p>
+  {pruefen && (
+    <div class="ti-row">
+      <button class="ti-btn primary" data-ti-kw-pruefen>Eingetragene Wörter prüfen</button>
+      <button class="ti-btn" data-ti-kw-leeren>Leeren</button>
+    </div>
+  )}
+  {pruefen && <ul class="ti-kw-meldungen" data-ti-kw-meldungen></ul>}
 </ti-kreuzwort>
 
 <style>
@@ -39,15 +48,63 @@ const beschr = woerter.map((w) => `${w.name} ${w.richtung === 'w' ? 'waagerecht'
   .ti-kw input { width: 100%; height: 100%; box-sizing: border-box; text-align: center; font: 600 1.2rem var(--sl-font-mono);
     border: 1.5px solid var(--sl-color-gray-3); border-radius: 3px; background: var(--sl-color-bg); color: var(--sl-color-text); padding: 0; }
   .ti-kw input:focus { outline: 2px solid var(--sl-color-accent); }
+  .ti-kw label.ok input { border-color: #2f9e44; background: color-mix(in srgb, #2f9e44 12%, var(--sl-color-bg)); }
+  .ti-kw label.falsch input { border-color: #c92a2a; background: color-mix(in srgb, #c92a2a 12%, var(--sl-color-bg)); }
+  .ti-kw-meldungen { list-style: none; padding-left: 0; }
+  .ti-kw-meldungen:empty { display: none; }
+  .ti-kw-meldungen li { margin-top: .3rem; }
   .ti-kw-nr { position: absolute; top: 1px; left: 3px; font-size: .6rem; color: #c92a2a; font-weight: 700; pointer-events: none; }
 </style>
 
 <script>
+  import { KREUZWORT } from '../lib/aufgaben';
+  import { erkennt } from '../lib/abgabe';
+  import { parse, tokens } from '../lib/grammatik';
+
+  type Wort = { name: string; zeile: number; spalte: number; richtung: 'w' | 's'; laenge: number };
+
   class TiKreuzwort extends HTMLElement {
     connectedCallback() {
       this.querySelectorAll('input').forEach((i) => i.addEventListener('input', () => {
         i.value = i.value.toLowerCase().replace(/[^abc]/g, '');
+        this.querySelectorAll('label.ok, label.falsch').forEach((l) => l.classList.remove('ok', 'falsch'));
       }));
+      this.querySelector('[data-ti-kw-pruefen]')?.addEventListener('click', () => this.pruefen());
+      this.querySelector('[data-ti-kw-leeren]')?.addEventListener('click', () => {
+        this.querySelectorAll('input').forEach((i) => { i.value = ''; });
+        this.querySelectorAll('label.ok, label.falsch').forEach((l) => l.classList.remove('ok', 'falsch'));
+        this.querySelector('[data-ti-kw-meldungen]')!.innerHTML = '';
+      });
+    }
+    zellen(w: Wort) {
+      return Array.from({ length: w.laenge }, (_, i) =>
+        this.querySelector(`[data-ti-zelle="${w.zeile + (w.richtung === 's' ? i : 0)},${w.spalte + (w.richtung === 'w' ? i : 0)}"]`) as HTMLElement);
+    }
+    pruefen() {
+      const sprachen = KREUZWORT[this.dataset.tiSprachen!];
+      const woerter: Wort[] = JSON.parse(this.dataset.tiWoerter!);
+      const zeilen: string[] = [];
+      let alleRichtig = true;
+      this.querySelectorAll('label.ok, label.falsch').forEach((l) => l.classList.remove('ok', 'falsch'));
+      const ergebnis = woerter.map((w) => {
+        const zellen = this.zellen(w);
+        const wort = zellen.map((z) => z.querySelector('input')!.value).join('');
+        if (wort.length < w.laenge) { alleRichtig = false; return { w, zellen, wort, drin: null as boolean | null }; }
+        const s = sprachen[w.name];
+        const drin = s.regeln ? erkennt(parse(s.regeln), tokens(wort)) : s.gehoert!(wort);
+        if (!drin) alleRichtig = false;
+        return { w, zellen, wort, drin };
+      });
+      for (const r of ergebnis) {
+        if (r.drin === true) r.zellen.forEach((z) => { if (!z.classList.contains('falsch')) z.classList.add('ok'); });
+        if (r.drin === false) r.zellen.forEach((z) => { z.classList.remove('ok'); z.classList.add('falsch'); });
+        const n = r.w.name.replace(/(\d+)/, '<sub>$1</sub>');
+        zeilen.push(r.drin === null ? `<li>… ${n}: noch nicht vollständig ausgefüllt.</li>`
+          : r.drin ? `<li><span class="ti-ok">✓</span> ${n}: <code>${r.wort}</code> ∈ ${n}</li>`
+          : `<li><span class="ti-bad">✗</span> ${n}: <code>${r.wort}</code> ∉ ${n}</li>`);
+      }
+      if (alleRichtig) zeilen.push('<li><strong>Alle Wörter passen zu ihren Sprachen.</strong> Ob die Lösung eindeutig ist, musst du selbst begründen.</li>');
+      this.querySelector('[data-ti-kw-meldungen]')!.innerHTML = zeilen.join('');
     }
   }
   customElements.define('ti-kreuzwort', TiKreuzwort);
