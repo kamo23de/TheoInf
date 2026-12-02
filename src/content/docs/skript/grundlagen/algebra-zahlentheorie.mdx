@@ -7,6 +7,7 @@ sidebar:
 
 import Box from '../../../../components/Box.astro';
 import Wozu from '../../../../components/Wozu.astro';
+import Einfach from '../../../../components/Einfach.astro';
 
 ## Grundbegriffe aus der Algebra
 
@@ -16,6 +17,10 @@ Es sei $M$ eine nichtleere Menge. Eine **Verknüpfung** $\circ$ auf $M$ ist eine
 $$ \circ: M \times M \to M. $$
 
 Sie ordnet jedem Paar $(a,b) \in M \times M$ ein eindeutig bestimmtes Element $a \circ b \in M$ zu.
+
+<Einfach>
+Eine Verknüpfung ist eine Rechenregel, die aus zwei Elementen einer Menge wieder ein Element **derselben** Menge macht. Plus auf den ganzen Zahlen ist eine: Zwei ganze Zahlen ergeben wieder eine ganze Zahl. Geteilt durch ist auf den ganzen Zahlen keine, denn $1/2$ ist keine ganze Zahl.
+</Einfach>
 </Box>
 
 <Box typ="beispiel">
@@ -29,6 +34,10 @@ Sei $\circ$ eine Verknüpfung auf $M$.
 
 1. $\circ$ heißt **assoziativ**, wenn für alle $a,b,c \in M$ gilt: $(a \circ b) \circ c = a \circ (b \circ c)$.
 2. $\circ$ heißt **kommutativ**, wenn für alle $a,b \in M$ gilt: $a \circ b = b \circ a$.
+
+<Einfach>
+**Assoziativ** heißt: Klammern sind egal, $(2+3)+4 = 2+(3+4)$. Man darf also in beliebiger Reihenfolge zusammenfassen. **Kommutativ** heißt: Die Reihenfolge der beiden Partner ist egal, $2 \cdot 3 = 3 \cdot 2$. Die Konkatenation von Wörtern ist assoziativ, aber nicht kommutativ: $ab$ ist nicht dasselbe wie $ba$.
+</Einfach>
 </Box>
 
 <Wozu>
@@ -51,6 +60,10 @@ Für $a, b \in \R$ gilt:
 3. $\abs{a+b} \leq \abs{a} + \abs{b}$ (**Dreiecksungleichung**)
 4. $\abs{a-b} \leq \abs{a} + \abs{b}$
 5. $\abs{a+b} \geq \big|\abs{a} - \abs{b}\big|$
+
+<Einfach>
+Der Betrag $\abs{a}$ ist der Abstand von $a$ zur Null auf dem Zahlenstrahl, ohne Vorzeichen. Die Dreiecksungleichung sagt: Ein Umweg ist nie kürzer als der direkte Weg. Läufst du erst $a$ und dann $b$ Schritte, bist du höchstens $\abs{a} + \abs{b}$ Schritte vom Start entfernt, wenn du zwischendurch umdrehst, sogar weniger.
+</Einfach>
 </Box>
 
 ## Elementare Zahlentheorie
@@ -61,12 +74,20 @@ Es sei $m \in \N$. Für $a, b \in \Z$ schreibt man
 $$ a \equiv b \bmod m $$
 
 (gelesen: *$a$ ist kongruent $b$ modulo $m$*), genau wenn $m$ ein Teiler von $a - b$ ist.
+
+<Einfach>
+Rechnen modulo $m$ ist Rechnen wie auf einer Uhr mit $m$ Stunden. Zwei Zahlen sind kongruent, wenn sie auf der Uhr an derselben Stelle landen, also beim Teilen durch $m$ denselben Rest lassen. Auf einer 12-Stunden-Uhr sind 14 Uhr und 2 Uhr dasselbe: $14 \equiv 2 \bmod 12$.
+</Einfach>
 </Box>
 
 Der Modulo-Operator beschreibt den Rest bei ganzzahliger Division durch $m$. Dabei können nur die Reste $0, 1, \ldots, m-1$ auftreten.
 
 <Box typ="lemma">
 Für $m \in \N$ ist die Relation $\tau_m := \{ (x,y) \in \Z \times \Z \mid (x \bmod m) = (y \bmod m) \}$ eine Äquivalenzrelation auf $\Z$.
+
+<Einfach>
+Diese Relation steckt alle Zahlen mit demselben Rest in eine gemeinsame Schublade. Das ist eine Äquivalenzrelation, weil „hat denselben Rest wie“ sich genauso verhält wie „ist gleich“: Jede Zahl hat denselben Rest wie sie selbst, man kann die Aussage umdrehen, und man kann sie weiterreichen.
+</Einfach>
 </Box>
 
 $\tau_m$ zerlegt die ganzen Zahlen in Äquivalenzklassen, hier **Restklassen** genannt:
@@ -87,6 +108,10 @@ Es sei $m \in \N$.
 3. Zu jedem $a \in \Z$ gibt es $x \in \Z$ und $a_0 \in \{0, \ldots, m-1\}$ mit $a = mx + a_0$, also $[a]_m = [a_0]_m$. Es folgt
    $$ \{ [a]_m \mid a \in \Z \} = \{ [0]_m, [1]_m, \ldots, [m-1]_m \}, $$
    und diese $m$ Restklassen sind paarweise verschieden.
+
+<Einfach>
+Eine Restklasse ist eine dieser Schubladen: alle Zahlen, die beim Teilen durch $m$ denselben Rest lassen. Modulo 3 gibt es genau drei Schubladen, für die Reste 0, 1 und 2. Jede ganze Zahl liegt in genau einer davon. Statt mit unendlich vielen Zahlen rechnet man dann nur noch mit $m$ Schubladen.
+</Einfach>
 </Box>
 
 :::tip[Ausprobieren]

@@ -7,6 +7,7 @@ sidebar:
 
 import Box from '../../../../components/Box.astro';
 import Wozu from '../../../../components/Wozu.astro';
+import Einfach from '../../../../components/Einfach.astro';
 
 Ein wichtiger Bereich der Theoretischen Informatik ist die Behandlung von *formalen Sprachen*, deren Erzeugung und maschineller Verarbeitung. Eine Sprache ist zunächst nichts anderes als eine Menge von Wörtern, die ihrerseits aus Buchstaben eines Alphabets bestehen.
 
@@ -15,6 +16,10 @@ Ein wichtiger Bereich der Theoretischen Informatik ist die Behandlung von *forma
 - Ein **Wort** $w$ über $\Sigma$ ist eine endliche, eventuell leere Folge von Buchstaben aus $\Sigma$. Für $w = (a_1, \ldots, a_n)$ schreibt man auch $w = a_1 \ldots a_n$.
 - Das **leere Wort**, das Wort mit 0 Buchstaben, schreibt man als $\epsilon$.
 - $\abs{w}$ bezeichnet die **Wortlänge** von $w$, also die Anzahl der Buchstaben. $\#_a(w)$ bezeichnet die Anzahl des Zeichens $a$ in $w$.
+
+<Einfach>
+Ein Alphabet ist der Vorrat an Zeichen, die du benutzen darfst, wie die Tasten einer Tastatur. Ein Wort ist eine beliebige endliche Folge dieser Zeichen, ob sinnvoll oder nicht: $abba$ und $bbbb$ sind beides Wörter. Auch das leere Wort $\epsilon$ zählt, das ist der Text, wenn du noch gar nichts getippt hast.
+</Einfach>
 </Box>
 
 Der intuitive Gedanke zu einem Alphabet ist unser lateinisches Alphabet mit 26 Buchstaben. Die Definition ist aber weitreichender: Ein Alphabet ist einfach eine endliche, nicht-leere Menge, und die Elemente können beliebiger Natur sein.
@@ -44,6 +49,10 @@ Auf Wörtern und Sprachen lassen sich nun Operationen vereinbaren, mit denen man
   Vereinfacht schreibt man auch $vw$.
 - $\SigmaStar$ bezeichnet die Menge aller Wörter über $\Sigma$ einschließlich des leeren Wortes.
 - $\Sigma^+$ bezeichnet die Menge aller Wörter über $\Sigma$ mit mindestens einem Zeichen.
+
+<Einfach>
+Konkatenation heißt einfach Hintereinanderschreiben, wie Wörter in einem Kompositum: „Haus“ und „tür“ ergibt „Haustür“. $\SigmaStar$ ist die Menge aller Texte, die man mit dem Alphabet überhaupt tippen kann, $\Sigma^+$ dasselbe ohne den leeren Text.
+</Einfach>
 </Box>
 
 Mit dem $*$-Operator wird aus einem Alphabet eine Sprache: $\SigmaStar$ ist die Menge aller Wörter über $\Sigma$, das leere Wort eingeschlossen. Zum Beispiel ist
@@ -64,6 +73,10 @@ Die **Iteration** $w^i$ eines Wortes $w \in \SigmaStar$ ist induktiv definiert:
 Das **Reverse** $w^R$ eines Wortes $w \in \SigmaStar$ ist per Induktion über den Aufbau von $w$ definiert:
 - Für $w = \epsilon$ ist $\epsilon^R := \epsilon$.
 - Für $w = va$ mit $v \in \SigmaStar$, $a \in \Sigma$ ist $(va)^R := a\,(v^R)$.
+
+<Einfach>
+**Iteration** heißt: dasselbe Wort mehrmals hintereinander. Für $w = ab$ ist $w^3 = ababab$, und $w^0$ ist das leere Wort. **Reverse** heißt: das Wort rückwärts lesen, aus $abc$ wird $cba$. Ein Palindrom wie „anna“ ist ein Wort, das rückwärts gleich bleibt.
+</Einfach>
 </Box>
 
 Das Reverse ist mit einer **strukturellen Induktion** definiert (siehe [Beweistechniken](../../grundlagen/beweistechniken/#strukturelle-induktion)). Wir betrachten alle Fälle, wie ein Wort aufgebaut sein kann: Entweder ist $w$ leer, oder $w$ hat ein letztes Zeichen $a$ und davor ein Stück $v$. Für beide Fälle wird festgelegt, was das Reverse ist, im zweiten Fall mit dem Selbstbezug $v^R$.
@@ -79,6 +92,10 @@ Wörter lassen sich zu Sprachen zusammenfassen. Formal ist eine Sprache zunächs
 - Der **Kleene-Stern-Abschluss** ist $L^* := \bigcup_{i \geq 0} L^i$.
 - Der **Kleene-Plus-Abschluss** ist $L^+ := \bigcup_{i \geq 1} L^i$.
 - $\cup$ und $\cap$ sind die übliche Vereinigung bzw. der Durchschnitt. Für die Vereinigung schreiben wir manchmal auch $\mid$.
+
+<Einfach>
+Eine Sprache ist einfach eine Auswahl von Wörtern, die „dazugehören“, zum Beispiel alle gültigen E-Mail-Adressen oder alle Java-Programme. Mit Sprachen kann man rechnen wie mit Mengen. Dazu kommt die Konkatenation: Nimm vorne ein Wort aus $L_1$, hinten eins aus $L_2$ und klebe sie zusammen. Der Stern $L^*$ heißt: beliebig viele Wörter aus $L$ hintereinander, auch keins.
+</Einfach>
 </Box>
 
 :::caution[Leere Sprache ≠ Sprache mit leerem Wort]
@@ -123,12 +140,20 @@ Sei $\Sigma = \{a_1, \ldots, a_n\}$ ein Alphabet mit $\abs{\Sigma} = n$.
 - Sei $\tau: \SigmaStar \to \N$ definiert durch $\tau(\epsilon) = 0$ und
   $$ \tau(a_{i_k} a_{i_{k-1}} \cdots a_{i_1} a_{i_0}) = i_k n^k + i_{k-1} n^{k-1} + \cdots + i_1 n + i_0. $$
 - Die Abbildung $\nu_\Sigma := \tau^{-1}: \N \to \SigmaStar$ heißt **Standardnummerierung** von $\Sigma$.
+
+<Einfach>
+Die Standardnummerierung gibt jedem Wort eine Hausnummer: erst das leere Wort, dann alle Wörter der Länge 1, dann alle der Länge 2 und so weiter, innerhalb einer Länge alphabetisch. Wie im Telefonbuch, nur zuerst nach Länge sortiert. So bekommt jedes Wort genau eine Nummer.
+</Einfach>
 </Box>
 
 Die Aufzählung im Beispiel oben ist genau die Standardnummerierung mit $a_1 = a$, $a_2 = b$, $a_3 = c$. So ist $\tau(aab) = 1 \cdot 3^2 + 1 \cdot 3 + 2 = 14$: $aab$ ist das Wort Nummer 14 (das leere Wort hat die Nummer 0). Umgekehrt ist $\nu_\Sigma(13) = aaa$.
 
 <Box typ="lemma">
 Für ein endliches Alphabet $\Sigma$ ist die Menge aller Wörter $\SigmaStar$ abzählbar.
+
+<Einfach>
+Es gibt zwar unendlich viele Wörter, aber man kann sie trotzdem vollständig durchnummerieren, mit der Standardnummerierung von eben. Weil jedes Programm ein Wort ist, gibt es also nur abzählbar viele Programme.
+</Einfach>
 </Box>
 
 <Wozu>

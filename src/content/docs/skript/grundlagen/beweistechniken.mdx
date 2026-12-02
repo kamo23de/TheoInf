@@ -10,6 +10,7 @@ import Beweis from '../../../../components/Beweis.astro';
 import Wozu from '../../../../components/Wozu.astro';
 import Diagonalisierung from '../../../../components/Diagonalisierung.astro';
 import ReduktionBild from '../../../../components/ReduktionBild.astro';
+import Einfach from '../../../../components/Einfach.astro';
 
 Ein zentrales Anliegen der Mathematik und der Theoretischen Informatik ist die stichhaltige Argumentation. Meist bedeutet das: Man formuliert eine Vermutung und weist sie formal in einem Beweis nach. Ausgehend von einer als wahr bekannten Aussage $A$ zeigt man Schritt für Schritt die Gültigkeit einer Aussage $B$, in Zeichen
 
@@ -126,6 +127,10 @@ Das **Diagonalisierungsverfahren** geht auf Georg Cantor zurück. Es heißt auch
 
 <Box typ="satz" video="43grR48BGtQ">
 Die Menge $[0,1] \subset \R$ (das geschlossene Intervall zwischen 0 und 1) ist nicht abzählbar.
+
+<Einfach>
+Selbst das kleine Stück Zahlenstrahl zwischen 0 und 1 enthält „zu viele“ Zahlen, um sie durchzunummerieren. Jede Liste, die du aufschreibst, verpasst mindestens eine Zahl. Das zeigt der Beweis mit dem Diagonaltrick: Man baut aus der Liste selbst eine Zahl, die sich von jeder Zeile an mindestens einer Stelle unterscheidet.
+</Einfach>
 </Box>
 
 <Beweis>
@@ -145,6 +150,10 @@ Jede Zahl $x \in [0,1]$ müsste in diesem Schema als eine der Zeilen vorkommen. 
 
 <Box typ="satz">
 Ist $M$ eine abzählbar unendliche Menge, so ist die Potenzmenge $2^M$ überabzählbar.
+
+<Einfach>
+Die natürlichen Zahlen kann man durchnummerieren, die Menge **aller ihrer Teilmengen** aber nicht mehr. Der Schritt zur Potenzmenge macht eine unendliche Menge also noch einmal echt größer. Genau dieses Argument zeigt später: Es gibt mehr Probleme als Programme, also muss es Probleme geben, die kein Programm lösen kann.
+</Einfach>
 </Box>
 
 <Beweis>

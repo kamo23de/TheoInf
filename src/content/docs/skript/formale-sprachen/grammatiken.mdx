@@ -8,6 +8,7 @@ sidebar:
 import Box from '../../../../components/Box.astro';
 import Beweis from '../../../../components/Beweis.astro';
 import Wozu from '../../../../components/Wozu.astro';
+import Einfach from '../../../../components/Einfach.astro';
 
 Im Folgenden wird das Konzept der Grammatik formalisiert. Grammatiken unterscheiden sich später in der Art, wie Regeln aussehen dürfen, daraus entstehen die Typen der [Chomsky-Hierarchie](../chomsky-hierarchie/).
 
@@ -20,6 +21,10 @@ Eine **Grammatik** $G$ ist ein Viertupel $G = (V, T, R, S)$. Sie besteht aus
   $$ \big((V \cup T)^*\ V\ (V\cup T)^*\big)\times (V\cup T)^*. $$
   Für eine Regel $(P,Q)\in R$ schreibt man üblicherweise $P\rightarrow Q$.
 - $S$, dem **Startsymbol**, $S\in V$.
+
+<Einfach>
+Eine Grammatik ist ein Baukasten mit Bauanleitung. Die **Terminale** sind die fertigen Bausteine, die am Ende im Wort stehen. Die **Variablen** sind Platzhalter für „hier kommt noch etwas hin“. Die **Regeln** sagen, wodurch ein Platzhalter ersetzt werden darf, und das **Startsymbol** ist der erste Platzhalter, mit dem alles beginnt.
+</Einfach>
 </Box>
 
 Wesentliches Element einer Grammatik sind ihre Regeln. Mit ihnen werden Zeichenketten in andere Zeichenketten transformiert. Gibt es beispielsweise eine Regel $x\to y$, so lässt sie sich auf eine Zeichenkette $w = uxv$ anwenden: Das vorkommende $x$ wird durch die rechte Seite $y$ ersetzt, und man erhält $uyv$.
@@ -32,6 +37,10 @@ Bei der Angabe einer Grammatik $G=(V, T, R, S)$
 - werden Variablen in **Großbuchstaben** geschrieben,
 - werden Terminale in **Kleinbuchstaben** geschrieben,
 - werden Regeln mit identischer linker Seite zusammengefasst: Aus $P\rightarrow Q_1$, $P\rightarrow Q_2$ und $P\rightarrow Q_3$ wird $P\rightarrow Q_1 \mid Q_2 \mid Q_3$. Der senkrechte Strich bedeutet eine **Alternative**: $P$ kann zu $Q_1$ oder $Q_2$ oder $Q_3$ abgeleitet werden.
+
+<Einfach>
+Damit man Grammatiken schnell lesen kann, gilt: Großbuchstaben sind Platzhalter, Kleinbuchstaben fertige Zeichen. Der senkrechte Strich heißt „oder“: $S \to aSb \mid \epsilon$ sind zwei Regeln in einer Zeile.
+</Einfach>
 </Box>
 
 Wir formalisieren nun den Begriff der Ableitung, den wir mit dem Symbol $\Rightarrow$ kennzeichnen. Eine Ableitung beginnt beim Startsymbol oder allgemeiner bei einem beliebigen Wort aus Variablen und Terminalen und geht schrittweise in ein anderes Wort über.
@@ -44,6 +53,10 @@ Sei $G = (V, T, R, S)$ eine Grammatik und seien $w, w'$ Wörter aus $(V\cup T)^*
 - Gibt es Wörter $w_0, \ldots , w_n \in (V\cup T)^*$ mit $w = w_0$, $w_n = w'$ und $w_i \Rightarrow w_{i + 1}$ für $0 \leq i < n$, so schreibt man
   $$ w \Rightarrow^* w'. $$
   $n = 0$ ist erlaubt, d. h. $w \Rightarrow^* w$ gilt stets. Die Folge $w_0, \ldots, w_n$ heißt **Ableitung** oder **Rechnung** von $w_0$ nach $w_n$ in $G$ der Länge $n$.
+
+<Einfach>
+Ableiten heißt: Suche im aktuellen Wort eine Stelle, die zur linken Seite einer Regel passt, und ersetze sie durch die rechte Seite. Das ist wie „Suchen und Ersetzen“ im Texteditor, aber immer nur an einer Stelle. $w \Rightarrow^* w'$ heißt: Mit beliebig vielen solchen Schritten, auch null, kommt man von $w$ nach $w'$.
+</Einfach>
 </Box>
 
 <Box typ="beispiel" titel="Ableitung" video="92lbQ483RWM">
@@ -70,6 +83,10 @@ Die von einer Grammatik $G$ erzeugte **Sprache** $L(G)$ ist die Menge aller term
 $$ L(G) := \{w \in T^* \mid S \ableitung{G} w\} $$
 
 Zwei Grammatiken $G_1, G_2$ heißen **äquivalent** genau dann, wenn sie dieselbe Sprache definieren, d. h. wenn $L(G_1) = L(G_2)$ gilt.
+
+<Einfach>
+Die Sprache einer Grammatik sind alle fertigen Wörter, die man vom Startsymbol aus bauen kann, also Wörter ganz ohne Platzhalter. Zwischenstände mit Variablen zählen nicht. Zwei Grammatiken sind äquivalent, wenn am Ende genau dieselben Wörter herauskommen, auch wenn die Regeln ganz anders aussehen.
+</Einfach>
 </Box>
 
 Möchte man prüfen, ob ein Wort $w$ zu einer Sprache $L$ gehört, ob also $w \in L$ gilt, so kann man versuchen, es mit den Regeln der zugrundeliegenden Grammatik abzuleiten. Das ist nicht immer sofort ersichtlich. Diese Frage begegnet uns als **Wortproblem** in den weiteren Kapiteln immer wieder.

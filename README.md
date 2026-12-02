@@ -39,8 +39,14 @@ Eine Box aus dem LaTeX-Skript wird so übernommen:
 ```mdx
 <Box typ="definition" titel="Teilmenge" video="YOUTUBE_ID">
 Es seien $M$ und $N$ Mengen. …
+
+<Einfach>
+Eine Teilmenge ist eine Auswahl aus einer Kiste …
+</Einfach>
 </Box>
 ```
+
+**Regel:** Jede Definition, jeder Satz, jedes Lemma und jede Vereinbarung bekommt am Ende ein `<Einfach>` mit einer intuitiven Erklärung in einfacher Sprache (Du-Form, zwei bis vier Sätze, gern mit einem Bild aus dem Alltag, ohne neue Formeln). Import: `import Einfach from '../../../../components/Einfach.astro';`
 
 `typ` ist `definition`, `satz`, `lemma`, `beispiel`, `bemerkung`, `algorithmus` oder `vereinbarung`. Die Makros aus `Definitionen.tex` funktionieren in Formeln direkt.
 
