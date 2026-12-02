@@ -2,12 +2,50 @@
 // Große, ganz anklickbare Kacheln für die Startseite
 import { Icon } from '@astrojs/starlight/components';
 const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+
+// Anzahlen werden beim Build aus den Inhalten gezählt, nichts davon ist hart codiert.
+const seiten = (glob: Record<string, string>, ordner: string) =>
+  Object.entries(glob).filter(([pfad]) => pfad.includes(`/docs/${ordner}/`));
+const docs = import.meta.glob<string>('../../content/docs/**/*.mdx', { query: '?raw', import: 'default', eager: true });
+
+// Skript: Abschnitte (ohne Kapitelübersichten) und verschiedene verlinkte Videos
+const skript = seiten(docs, 'skript');
+const abschnitte = skript.filter(([pfad]) => !pfad.endsWith('/index.mdx')).length;
+const videos = new Set(skript.flatMap(([, text]) => [...text.matchAll(/(?:<YouTube[^>]*\sid|\svideo)="([^"]+)"/g)].map((m) => m[1]))).size;
+
+// Lernkarten und Selbsttests
+const lernkarten = Object.values(import.meta.glob<{ karten: unknown[] }>('../../data/lernkarten/*.json', { eager: true, import: 'default' }))
+  .reduce((n, d) => n + d.karten.length, 0);
+const selbsttest = Object.values(import.meta.glob<{ fragen: unknown[] }>('../../data/selbsttest/*.json', { eager: true, import: 'default' }))
+  .reduce((n, d) => n + d.fragen.length, 0);
+
+// Simulatoren: abgehakte Einträge der Übersichtsseite
+const simulatoren = seiten(docs, 'simulatoren').reduce((n, [, text]) => n + (text.match(/^- \[x\]/gm) ?? []).length, 0);
+
+// Übungen: Aufgaben-Überschriften auf den Kapitelseiten
+const aufgaben = seiten(docs, 'uebungen').reduce((n, [, text]) => n + (text.match(/^### Aufgabe /gm) ?? []).length, 0);
+
+// Prüfungssimulation: Leitfragen der Pools, die die Prüfungsseite tatsächlich einbindet
+type Pool = { fragen: { nachfragen: string[] }[] };
+const pools = import.meta.glob<Pool>('../../data/pruefung/*.json', { eager: true, import: 'default' });
+const genutzt = seiten(docs, 'pruefung').flatMap(([, text]) => [...text.matchAll(/<Pruefungssimulation[^>]*pool="([^"]+)"/g)].flatMap((m) => m[1].split(',').map((n) => n.trim())));
+const fragen = [...new Set(genutzt)].flatMap((n) => pools[`../../data/pruefung/${n}.json`]?.fragen ?? []);
+const leitfragen = fragen.length;
+const nachfragen = fragen.reduce((n, f) => n + f.nachfragen.length, 0);
+
+const zahl = (n: number, eins: string, mehr: string) => `${n.toLocaleString('de-DE')} ${n === 1 ? eins : mehr}`;
+
 const kacheln = [
-  { titel: 'Skript & Videos', icon: 'open-book', link: 'skript/', text: 'Alle Kapitel der Vorlesung mit Lernvideos und Erklärungen in einfacher Sprache.' },
-  { titel: 'Lernkarten', icon: 'document', link: 'lernkarten/', text: 'Begriffe und Definitionen wiederholen. Dein Lernstand bleibt in deinem Browser.' },
-  { titel: 'Simulatoren', icon: 'puzzle', link: 'simulatoren/', text: 'Automaten, Grammatiken und Turingmaschinen selbst ausprobieren.' },
-  { titel: 'Übungen', icon: 'pencil', link: 'uebungen/', text: 'Aufgaben zu jedem Kapitel, zum Knobeln allein oder in der Gruppe.' },
-  { titel: 'Prüfungssimulation', icon: 'comment-alt', link: 'pruefung/', text: 'Typische Fragen der mündlichen Prüfung mit Nachfragen und Zeitvorgabe.' },
+  { titel: 'Skript & Videos', icon: 'open-book', link: 'skript/', text: 'Alle Kapitel der Vorlesung mit Lernvideos und Erklärungen in einfacher Sprache.',
+    zahlen: [zahl(abschnitte, 'Abschnitt', 'Abschnitte'), zahl(videos, 'Video', 'Videos'), zahl(selbsttest, 'Selbsttest-Frage', 'Selbsttest-Fragen')] },
+  { titel: 'Lernkarten', icon: 'document', link: 'lernkarten/', text: 'Begriffe und Definitionen wiederholen. Dein Lernstand bleibt in deinem Browser.',
+    zahlen: [zahl(lernkarten, 'Karte', 'Karten')] },
+  { titel: 'Simulatoren', icon: 'puzzle', link: 'simulatoren/', text: 'Automaten, Grammatiken und Turingmaschinen selbst ausprobieren.',
+    zahlen: [zahl(simulatoren, 'Simulator', 'Simulatoren')] },
+  { titel: 'Übungen', icon: 'pencil', link: 'uebungen/', text: 'Aufgaben zu jedem Kapitel, zum Knobeln allein oder in der Gruppe.',
+    zahlen: [zahl(aufgaben, 'Aufgabe', 'Aufgaben')] },
+  { titel: 'Prüfungssimulation', icon: 'comment-alt', link: 'pruefung/', text: 'Typische Fragen der mündlichen Prüfung mit Nachfragen und Zeitvorgabe.',
+    zahlen: [zahl(leitfragen, 'Leitfrage', 'Leitfragen'), zahl(nachfragen, 'Nachfrage', 'Nachfragen')] },
 ] as const;
 ---
 <div class="kacheln not-content">
@@ -16,6 +54,7 @@ const kacheln = [
       <span class="symbol"><Icon name={k.icon} size="1.5rem" /></span>
       <span class="titel">{k.titel}</span>
       <span class="text">{k.text}</span>
+      <span class="zahlen">{k.zahlen.map((z) => <span class="zahl">{z}</span>)}</span>
       <span class="weiter" aria-hidden="true">→</span>
     </a>
   ))}
@@ -64,6 +103,16 @@ const kacheln = [
   }
   .titel { font-size: var(--sl-text-lg); font-weight: 600; color: var(--sl-color-white); }
   .text { font-size: var(--sl-text-sm); line-height: 1.5; }
+  .zahlen { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: auto; padding-top: 0.5rem; }
+  .zahl {
+    font-size: var(--sl-text-xs);
+    font-weight: 600;
+    padding: 0.15rem 0.55rem;
+    border-radius: 999px;
+    background: var(--sl-color-accent-low);
+    color: var(--sl-color-text-accent);
+    font-variant-numeric: tabular-nums;
+  }
   .weiter {
     position: absolute;
     top: 1.2rem;

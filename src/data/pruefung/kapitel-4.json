@@ -148,6 +148,106 @@
         "Leerheit: Ist ein finaler Zustand erreichbar? Endlichkeit: Kreis im trimmen Automaten?",
         "Äquivalenz: symmetrische Differenz per Produktautomat auf Leerheit prüfen oder Minimalautomaten vergleichen"
       ]
+    },
+    {
+      "thema": "ε-Kanten",
+      "frage": "Was ist eine $\\epsilon$-Kante in einem NDEA, und was versteht man unter der $\\epsilon$-Hülle eines Zustands?",
+      "nachfragen": [
+        "Wozu sind $\\epsilon$-Kanten bei Konstruktionen praktisch?",
+        "Wie wird man die $\\epsilon$-Kanten wieder los?",
+        "Wann heißt ein Zustand erreichbar, und warum interessiert das?"
+      ],
+      "stichpunkte": [
+        "$\\epsilon$-Kante: Zustandswechsel, ohne ein Eingabezeichen zu lesen",
+        "$\\epsilon$-Hülle $E(q)$: alle Zustände, die von $q$ aus nur über $\\epsilon$-Kanten erreichbar sind, $q$ selbst eingeschlossen",
+        "Praktisch beim Zusammensetzen von Automaten (Konkatenation, Vereinigung, Kleene-Stern) und bei der Umwandlung regulärer Ausdrücke",
+        "Entfernen: Potenzmengenkonstruktion mit $E(\\cdot)$ nach jedem Schritt, Startzustand $E(s_0)$; keine größere Mächtigkeit",
+        "Erreichbar: Weg vom Startzustand zu $q$ im Zustandsgraphen; unerreichbare Zustände ändern $L(A)$ nicht und werden bei der Minimierung zuerst entfernt"
+      ]
+    },
+    {
+      "thema": "Rechtslineare Grammatiken",
+      "frage": "Was ist eine rechtslineare Grammatik, und warum erzeugen rechtslineare Grammatiken genau die Sprachen, die endliche Automaten akzeptieren?",
+      "nachfragen": [
+        "Wie sieht eine typische Regel aus? Woran erkennt man, dass eine Grammatik nicht rechtslinear ist?",
+        "Wie konstruiert man aus einem DEA eine rechtslineare Grammatik, und wie geht es umgekehrt?",
+        "Welche Sprache erzeugt $S \\to aS \\mid bS \\mid \\epsilon$? Und $S \\to aA$, $A \\to bS \\mid \\epsilon$?",
+        "Kann eine rechtslineare Grammatik die Palindrome über $\\{a, b\\}$ erzeugen?",
+        "Wie löst man das Wortproblem für eine rechtslineare Grammatik?"
+      ],
+      "stichpunkte": [
+        "Jede Regel $A \\to Q$ mit $Q \\in T^* \\cup T^+V$: höchstens eine Variable, und die steht ganz rechts",
+        "Ob eine Grammatik rechtslinear ist, sieht man an den Regeln; ob eine Sprache regulär ist, ist eine andere Frage (es könnte eine andere, rechtslineare Grammatik geben)",
+        "DEA → Grammatik: Variable pro Zustand, $q \\to a\\,q'$ für $\\delta(q, a) = q'$, $q \\to \\epsilon$ für $q \\in F$",
+        "Grammatik → Automat: Variablen als Zustände, Regeln als Übergänge, bei längeren Terminalfolgen Zwischenzustände; ergibt einen NDEA",
+        "$S \\to aS \\mid bS \\mid \\epsilon$ erzeugt $\\{a, b\\}^*$; die zweite Grammatik erzeugt $a(ba)^*$",
+        "Palindrome: nein, die Sprache ist nicht regulär (Pumping-Lemma bzw. Myhill-Nerode)",
+        "Wortproblem: Automat konstruieren, ggf. determinisieren und auf $w$ laufen lassen"
+      ]
+    },
+    {
+      "thema": "Reguläre Ausdrücke",
+      "frage": "Wie hängen reguläre Ausdrücke und endliche Automaten zusammen? Wie kommt man vom einen zum anderen?",
+      "nachfragen": [
+        "Wie baut man zu einem regulären Ausdruck einen Automaten?",
+        "Wie gewinnt man aus einem DEA einen regulären Ausdruck?",
+        "Wie prüft man, ob zwei reguläre Ausdrücke dieselbe Sprache beschreiben?",
+        "Können reguläre Ausdrücke geschachtelte Klammern korrekt zählen?"
+      ],
+      "stichpunkte": [
+        "Satz von Kleene: beide Modelle beschreiben genau die regulären Sprachen",
+        "Ausdruck → Automat: strukturelle Induktion; Automaten für $\\varnothing$, $\\epsilon$, $a$ und Konstruktionen für $+$, Konkatenation und $^*$ (z. B. mit $\\epsilon$-Kanten)",
+        "Automat → Ausdruck: Mengen $R_{i,j}^k$ (Wege, die nur Zwischenzustände bis $k$ benutzen) schrittweise aufbauen, oder Zustände eliminieren",
+        "Gleichheit: beide in DEA umwandeln, minimieren und auf Isomorphie prüfen, oder symmetrische Differenz auf Leerheit testen",
+        "Klammern zählen: nein, korrekt geklammerte Ausdrücke sind nicht regulär, man bräuchte einen unbeschränkten Zähler"
+      ]
+    },
+    {
+      "thema": "Reguläre Ausdrücke",
+      "frage": "Welche Sprache beschreibt der reguläre Ausdruck $(ab + ba)^*$? Und welche beschreibt $\\epsilon + a(a + b)^*$?",
+      "nachfragen": [
+        "Wie unterscheiden sich Konkatenation, Vereinigung und Kleene-Stern?",
+        "Geben Sie einen regulären Ausdruck für alle Binärwörter gerader Länge an.",
+        "Und für alle Wörter über $\\{0, 1\\}$, die mit $1$ enden?",
+        "Ist $(a + b)^*abb(a + b)^*$ ein regulärer Ausdruck? Welche Sprache beschreibt er?"
+      ],
+      "stichpunkte": [
+        "$(ab + ba)^*$: alle Wörter, die sich in Blöcke $ab$ und $ba$ zerlegen lassen, einschließlich $\\epsilon$",
+        "$\\epsilon + a(a + b)^*$: das leere Wort und alle Wörter über $\\{a, b\\}$, die mit $a$ beginnen",
+        "Konkatenation hängt Wörter aneinander, Vereinigung lässt die Wahl, Stern erlaubt beliebig viele Wiederholungen (auch null)",
+        "Gerade Länge: $((0 + 1)(0 + 1))^*$; Endung $1$: $(0 + 1)^*1$",
+        "$(a + b)^*abb(a + b)^*$ ist aus den Grundbausteinen gebaut, also regulär: alle Wörter, die das Teilwort $abb$ enthalten"
+      ]
+    },
+    {
+      "thema": "Endliche Automaten",
+      "frage": "Wie konstruieren Sie einen DEA, der genau die Wörter über $\\{a, b\\}$ akzeptiert, die auf $ab$ enden?",
+      "nachfragen": [
+        "Was merkt sich jeder Zustand?",
+        "Und ein DEA für alle Binärwörter, die das Teilwort $101$ nicht enthalten?",
+        "Welche Sprachen kann ein Automat mit nur einem Zustand akzeptieren?",
+        "Wie zeigt man durch Simulation, dass ein Wort nicht akzeptiert wird?"
+      ],
+      "stichpunkte": [
+        "Drei Zustände: „kein relevanter Anfang“, „zuletzt $a$“, „zuletzt $ab$“ (final); Zustände merken sich das längste passende Suffix",
+        "Ohne $101$: Automat für „enthält $101$“ bauen (Fangzustand nach $101$) und Endzustände vertauschen",
+        "Ein Zustand (vollständiger DEA): akzeptiert $\\Sigma^*$, falls er final ist, sonst $\\varnothing$; beim unvollständigen Automaten $\\Gamma^*$ für die Zeichen $\\Gamma$ mit Schleife",
+        "Simulation: $\\delta^*(s_0, w)$ Zeichen für Zeichen ausrechnen; landet man in keinem Endzustand (beim NDEA: auf keinem Weg), wird $w$ verworfen"
+      ]
+    },
+    {
+      "thema": "Endliche Automaten",
+      "frage": "Wie nutzt man endliche Automaten zur Modellierung technischer Systeme, zum Beispiel eines Getränkeautomaten?",
+      "nachfragen": [
+        "Was sind dabei Zustände, was Eingabezeichen, was Endzustände?",
+        "Wie stellt man einen Automaten graphisch dar?",
+        "Wozu dient die Minimierung in der Praxis?"
+      ],
+      "stichpunkte": [
+        "Zustände: das, was sich das System merken muss (z. B. bisher eingeworfener Betrag); Eingaben: Ereignisse (Münze, Taste); Endzustände: erwünschte Situationen (Ausgabe möglich)",
+        "Zustandsdiagramm: Knoten = Zustände, beschriftete Kanten = Übergänge, Pfeil auf den Startzustand, Doppelkreis für Endzustände",
+        "Minimierung: kleinster äquivalenter Automat, weniger Zustände bedeuten weniger Hardware bzw. einfacheren Code; zugleich Vergleich zweier Modelle möglich"
+      ]
     }
   ]
 }

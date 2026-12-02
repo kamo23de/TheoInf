@@ -309,3 +309,34 @@ Prüfen Sie, ob die folgenden Sprachen über dem Alphabet $\Sigma = \{a, b, c\}$
 <Abgabe aufgabe="C5_5A2_2" />
 
 Mit dem [Pumping-Spiel für ℒ₂](../../skript/kontextfreie-sprachen/pumping-lemma/) kannst du üben, wie man eine Sprache aus $\L_2$ herauspumpt.
+
+## Kurzaufgaben zur mündlichen Prüfung
+
+Diese Aufgaben greifen Fragen aus dem Prüfungsdialog auf. Sie sind kurz, eignen sich aber gut, um die Antworten laut zu formulieren. Passende Leitfragen findest du in der [Prüfungssimulation](../../pruefung/).
+
+### Aufgabe P5_1 ★
+
+1. Geben Sie eine kontextfreie Grammatik an, die genau die Palindrome über $\{a, b\}$ erzeugt, also alle Wörter $w$ mit $w = w^R$ (gerade und ungerade Länge, einschließlich $\epsilon$).
+2. Geben Sie für das Wort $abbba$ eine Linksableitung an und zeichnen Sie den Ableitungsbaum.
+3. Warum gibt es keine rechtslineare Grammatik für diese Sprache?
+
+<Abgabe aufgabe="P5_1_1" />
+
+### Aufgabe P5_2 ★★
+
+Es sei $G$ die Grammatik mit den Regeln $E \to E + E \mid E * E \mid a$ über dem Alphabet $\{a, +, *\}$.
+
+1. Zeigen Sie, dass $G$ mehrdeutig ist, indem Sie für $a + a * a$ zwei verschiedene Ableitungsbäume angeben. Welcher Baum passt zur üblichen Regel „Punkt vor Strich“?
+2. Geben Sie eine eindeutige Grammatik an, die dieselbe Sprache erzeugt und „Punkt vor Strich“ berücksichtigt.
+
+<Abgabe aufgabe="P5_2_2" />
+
+### Aufgabe P5_3 ★★
+
+1. Konstruieren Sie einen Kellerautomaten für $L_1 = \{w \in \{a, b\}^* \mid \#_a(w) = \#_b(w)\}$. Was steht im Keller, wenn bisher mehr $b$ als $a$ gelesen wurden?
+2. Konstruieren Sie einen Kellerautomaten für $L_2 = \{ww^R \mid w \in \{a, b\}^*\}$. An welcher Stelle nutzt Ihr Automat Nichtdeterminismus?
+3. Vergleichen Sie $L_2$ mit der Sprache aus Aufgabe C5_2A3. Warum kommt man dort ohne Raten aus?
+
+<Abgabe aufgabe="P5_3_1" />
+
+<Abgabe aufgabe="P5_3_2" />

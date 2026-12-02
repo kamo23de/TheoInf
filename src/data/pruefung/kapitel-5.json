@@ -127,6 +127,100 @@
         "$L_e \\to L_f$: neues Bodensymbol unter $Z_0$; taucht es auf, war der alte Keller leer, dann in einen Endzustand",
         "Neues Bodensymbol verhindert, dass der Keller versehentlich leer wird bzw. erkennt das Leerwerden"
       ]
+    },
+    {
+      "thema": "Kontextfreie Grammatiken",
+      "frage": "Was ist eine kontextfreie Grammatik, und was bedeutet „kontextfrei“ im Gegensatz zu „kontextsensitiv“?",
+      "nachfragen": [
+        "Was ist eine Ableitung, was eine Links- bzw. Rechtsableitung?",
+        "Was ist ein Ableitungsbaum, und wie hängt er mit den Ableitungen zusammen?",
+        "Geben Sie eine Grammatik für $\\{a^nb^n \\mid n \\in \\No\\}$ an.",
+        "Wie sieht eine Grammatik für die Palindrome über $\\{a, b\\}$ aus?"
+      ],
+      "stichpunkte": [
+        "$G = (V, T, R, S)$, jede Regel $A \\to Q$ mit $A \\in V$, $Q \\in (V \\cup T)^*$",
+        "Kontextfrei: eine Variable wird unabhängig von ihrer Umgebung ersetzt; kontextsensitiv: Regeln $uAv \\to uQv$, die Ersetzung darf vom Kontext abhängen",
+        "Ableitung: Folge von Regelanwendungen; Links- bzw. Rechtsableitung ersetzt immer die am weitesten links bzw. rechts stehende Variable",
+        "Ableitungsbaum: Wurzel $S$, innere Knoten Variablen, Kinder = rechte Regelseite, Blätter von links gelesen = Wort; zu jedem Baum genau eine Linksableitung",
+        "$S \\to aSb \\mid \\epsilon$; Palindrome: $S \\to aSa \\mid bSb \\mid a \\mid b \\mid \\epsilon$"
+      ]
+    },
+    {
+      "thema": "Kontextfreie Grammatiken",
+      "frage": "Wann heißt eine kontextfreie Grammatik mehrdeutig, und warum ist das für Programmiersprachen ein Problem?",
+      "nachfragen": [
+        "Geben Sie ein Beispiel für eine mehrdeutige Grammatik an.",
+        "Welche Rolle spielen kontextfreie Grammatiken bei der Syntaxanalyse?",
+        "Wie modelliert man verschachtelte Strukturen wie if-then-else oder Klammern?"
+      ],
+      "stichpunkte": [
+        "Mehrdeutig: ein Wort hat zwei verschiedene Ableitungsbäume (gleichwertig: zwei Linksableitungen)",
+        "Beispiel: $E \\to E + E \\mid E * E \\mid a$, das Wort $a + a * a$ hat zwei Bäume",
+        "Der Parser baut den Syntaxbaum, die Bedeutung (z. B. Auswertungsreihenfolge) hängt am Baum; Mehrdeutigkeit heißt mehrdeutige Semantik",
+        "Verschachtelung durch Rekursion im Inneren einer Regel, z. B. $S \\to (S) \\mid SS \\mid \\epsilon$ oder $\\text{Stmt} \\to \\texttt{if}\\ \\dots\\ \\texttt{then}\\ \\text{Stmt}\\ \\texttt{end}$"
+      ]
+    },
+    {
+      "thema": "Normalformen",
+      "frage": "Was sind die Chomsky- und die Greibach-Normalform, und wofür braucht man sie?",
+      "nachfragen": [
+        "Wie überführt man eine kontextfreie Grammatik in Chomsky-Normalform?",
+        "Warum möchte man $\\epsilon$-Regeln und Kettenregeln loswerden?",
+        "Was ist mit dem leeren Wort, falls es zur Sprache gehört?"
+      ],
+      "stichpunkte": [
+        "Chomsky-NF: nur Regeln $A \\to BC$ und $A \\to a$; Ableitungsbäume sind Binärbäume, Grundlage für CYK und das Pumping-Lemma",
+        "Greibach-NF: nur Regeln $A \\to aB_1 \\dots B_k$; jeder Schritt erzeugt ein Terminal, hilft bei der Konstruktion des PDA aus der Grammatik",
+        "Weg zur Chomsky-NF: nutzlose Variablen, $\\epsilon$-Regeln und Kettenregeln entfernen, Terminale durch neue Variablen ersetzen, lange rechte Seiten aufspalten",
+        "Ohne $\\epsilon$- und Kettenregeln wird jedes Wort in beschränkt vielen Schritten abgeleitet ($2\\abs{w} - 1$ in Chomsky-NF)",
+        "$\\epsilon \\in L$: Sonderregel $S \\to \\epsilon$ mit $S$ nicht auf einer rechten Seite"
+      ]
+    },
+    {
+      "thema": "Kellerautomaten",
+      "frage": "Was unterscheidet deterministische von nichtdeterministischen Kellerautomaten? Warum ist der Unterschied wichtig?",
+      "nachfragen": [
+        "Wie würde ein Kellerautomat für $\\{ww^R \\mid w \\in \\{a, b\\}^*\\}$ arbeiten?",
+        "Was bedeutet es, wenn ein PDA für ein Eingabewort mehrere mögliche Konfigurationsfolgen hat?",
+        "Wo werden Kellerautomaten in der Praxis eingesetzt?"
+      ],
+      "stichpunkte": [
+        "Deterministisch: in jeder Konfiguration höchstens ein möglicher Schritt (auch unter Berücksichtigung von $\\epsilon$-Übergängen)",
+        "Anders als bei endlichen Automaten sind nichtdeterministische PDA echt mächtiger: Die deterministisch kontextfreien Sprachen sind eine echte Teilklasse von $\\L_2$",
+        "$ww^R$: erste Hälfte auf den Keller schreiben, die Mitte raten ($\\epsilon$-Übergang), zweite Hälfte mit dem Keller vergleichen; ohne Raten geht es nicht",
+        "Mehrere Rechnungen: akzeptiert wird, wenn mindestens eine akzeptiert",
+        "Praxis: Parser (LR-Parser sind deterministische PDA), Klammerprüfung, Validierung verschachtelter Daten wie XML oder JSON"
+      ]
+    },
+    {
+      "thema": "Kellerautomaten",
+      "frage": "Wie prüft ein Kellerautomat, ob ein Klammerausdruck korrekt geklammert ist? Und wie arbeitet ein PDA, der genau die Wörter mit gleich vielen $a$ und $b$ akzeptiert?",
+      "nachfragen": [
+        "Was steht im Keller, wenn mehr $b$ als $a$ gelesen wurden?",
+        "Warum kann kein PDA die Sprache $\\{a^nb^nc^n \\mid n \\in \\N\\}$ erkennen?",
+        "Wie entscheidet man, ob ein PDA ein bestimmtes Wort akzeptiert?"
+      ],
+      "stichpunkte": [
+        "Klammern: bei „(“ ein Symbol ablegen, bei „)“ eins entfernen; geht nicht, wenn der Keller leer ist; am Ende leerer Keller",
+        "$\\#_a = \\#_b$: Keller speichert den aktuellen Überschuss; liegt oben das andere Zeichen, wird abgebaut, sonst aufgebaut; akzeptiert wird, wenn nur noch das Kellerbodensymbol übrig ist",
+        "$a^nb^nc^n$: ein Keller reicht nur für einen Vergleich, nach dem Abgleich mit den $b$ ist die Anzahl der $a$ verloren; formal: Pumping-Lemma für $\\L_2$",
+        "Wortproblem: direkte Simulation kann wegen $\\epsilon$-Übergängen endlos laufen; besser in eine Grammatik umwandeln, Chomsky-NF, CYK-Algorithmus"
+      ]
+    },
+    {
+      "thema": "Entscheidbarkeit",
+      "frage": "Welche Entscheidungsprobleme sind für kontextfreie Sprachen lösbar, und wie?",
+      "nachfragen": [
+        "Wie entscheidet man, ob $L(G) = \\varnothing$ ist?",
+        "Wie entscheidet man, ob $L(G)$ endlich ist?",
+        "Ist auch die Gleichheit zweier kontextfreier Sprachen entscheidbar?"
+      ],
+      "stichpunkte": [
+        "Wortproblem: CYK-Algorithmus auf einer Grammatik in Chomsky-NF, Laufzeit $O(n^3)$",
+        "Leerheit: $L(G) \\ne \\varnothing$ gdw. aus $S$ ein Terminalwort ableitbar ist (co-erreichbare Variablen berechnen)",
+        "Endlichkeit: nach Entfernen nutzloser Variablen in Chomsky-NF den Graphen „$A$ hat $B$ auf der rechten Seite“ auf Kreise prüfen",
+        "Äquivalenz ist für kontextfreie Grammatiken nicht entscheidbar (Ausblick auf Kapitel 8)"
+      ]
     }
   ]
 }
