@@ -1,9 +1,11 @@
 ---
 // Große, ganz anklickbare Kacheln für die Startseite
 import { Icon } from '@astrojs/starlight/components';
-const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+import { spracheVon, link, zahlFormat } from '../../lib/i18n';
+const s = spracheVon(Astro);
 
-// Anzahlen werden beim Build aus den Inhalten gezählt, nichts davon ist hart codiert.
+// Anzahlen werden beim Build aus den (deutschen) Inhalten gezählt, nichts davon ist hart codiert.
+// Die englische Startseite zeigt dieselben Zahlen, denn es ist derselbe Kurs.
 const seiten = (glob: Record<string, string>, ordner: string) =>
   Object.entries(glob).filter(([pfad]) => pfad.includes(`/docs/${ordner}/`));
 const docs = import.meta.glob<string>('../../content/docs/**/*.mdx', { query: '?raw', import: 'default', eager: true });
@@ -33,9 +35,20 @@ const fragen = [...new Set(genutzt)].flatMap((n) => pools[`../../data/pruefung/$
 const leitfragen = fragen.length;
 const nachfragen = fragen.reduce((n, f) => n + f.nachfragen.length, 0);
 
-const zahl = (n: number, eins: string, mehr: string) => `${n.toLocaleString('de-DE')} ${n === 1 ? eins : mehr}`;
+const zahl = (n: number, eins: string, mehr: string) => `${zahlFormat(n, s)} ${n === 1 ? eins : mehr}`;
 
-const kacheln = [
+const kacheln = s === 'en' ? [
+  { titel: 'Lecture notes & videos', icon: 'open-book', link: 'skript/', text: 'All chapters of the lecture with videos (in German) and explanations in plain language.',
+    zahlen: [zahl(abschnitte, 'section', 'sections'), zahl(videos, 'video', 'videos'), zahl(selbsttest, 'self-test question', 'self-test questions')] },
+  { titel: 'Flashcards', icon: 'document', link: 'lernkarten/', text: 'Review terms and definitions. Your progress stays in your browser.',
+    zahlen: [zahl(lernkarten, 'card', 'cards')] },
+  { titel: 'Simulators', icon: 'puzzle', link: 'simulatoren/', text: 'Try out automata, grammars and Turing machines yourself.',
+    zahlen: [zahl(simulatoren, 'simulator', 'simulators')] },
+  { titel: 'Exercises', icon: 'pencil', link: 'uebungen/', text: 'Exercises for every chapter, to puzzle over alone or in a group.',
+    zahlen: [zahl(aufgaben, 'exercise', 'exercises')] },
+  { titel: 'Oral exam practice', icon: 'comment-alt', link: 'pruefung/', text: 'Typical questions of the oral exam with follow-up questions and a time limit.',
+    zahlen: [zahl(leitfragen, 'main question', 'main questions'), zahl(nachfragen, 'follow-up question', 'follow-up questions')] },
+] as const : [
   { titel: 'Skript & Videos', icon: 'open-book', link: 'skript/', text: 'Alle Kapitel der Vorlesung mit Lernvideos und Erklärungen in einfacher Sprache.',
     zahlen: [zahl(abschnitte, 'Abschnitt', 'Abschnitte'), zahl(videos, 'Video', 'Videos'), zahl(selbsttest, 'Selbsttest-Frage', 'Selbsttest-Fragen')] },
   { titel: 'Lernkarten', icon: 'document', link: 'lernkarten/', text: 'Begriffe und Definitionen wiederholen. Dein Lernstand bleibt in deinem Browser.',
@@ -50,7 +63,7 @@ const kacheln = [
 ---
 <div class="kacheln not-content">
   {kacheln.map((k) => (
-    <a class="kachel" href={base + k.link}>
+    <a class="kachel" href={link(k.link, s)}>
       <span class="symbol"><Icon name={k.icon} size="1.5rem" /></span>
       <span class="titel">{k.titel}</span>
       <span class="text">{k.text}</span>

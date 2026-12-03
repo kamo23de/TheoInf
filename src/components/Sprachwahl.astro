@@ -1,0 +1,30 @@
+---
+/**
+ * Sprachschalter DE | EN in der Kopfzeile (auch auf dem Handy sichtbar).
+ * Führt zur selben Seite in der anderen Sprache. Gibt es die englische Fassung noch nicht,
+ * zeigt Starlight dort den deutschen Inhalt mit einem Hinweis, der Link funktioniert also immer.
+ * Der Abschnitt (#…) wird nicht mitgenommen, weil die Überschriften je Sprache andere Anker haben.
+ */
+import { oberflaecheVon, andereSprache } from '../lib/i18n';
+const s = oberflaecheVon(Astro);
+const ziele = { de: andereSprache(Astro.url.pathname, 'de'), en: andereSprache(Astro.url.pathname, 'en') };
+---
+<nav class="ti-sprache not-content" aria-label={s === 'en' ? 'Language' : 'Sprache'}>
+  <a href={ziele.de} hreflang="de" lang="de" aria-current={s === 'de' ? 'true' : undefined} title="Deutsch">DE</a>
+  <a href={ziele.en} hreflang="en" lang="en" aria-current={s === 'en' ? 'true' : undefined} title="English">EN</a>
+</nav>
+
+<style>
+  .ti-sprache { display: inline-flex; flex: none; border: 1px solid var(--sl-color-gray-5); border-radius: .45rem; overflow: hidden;
+    font-size: var(--sl-text-xs); font-weight: 600; line-height: 1; }
+  .ti-sprache a { padding: .4rem .45rem; color: var(--sl-color-gray-3); text-decoration: none; letter-spacing: .03em; }
+  .ti-sprache a:hover { color: var(--sl-color-white); background: var(--sl-color-gray-6); }
+  .ti-sprache a[aria-current] { color: var(--sl-color-black); background: var(--sl-color-text-accent); pointer-events: none; }
+  .ti-sprache a + a { border-inline-start: 1px solid var(--sl-color-gray-5); }
+  /* Handy: wenig Platz in der Kopfzeile, dort steht nur die jeweils andere Sprache als Knopf */
+  @media (max-width: 50rem) {
+    .ti-sprache a[aria-current] { display: none; }
+    .ti-sprache a + a { border-inline-start: 0; }
+    .ti-sprache a { padding: .45rem .5rem; }
+  }
+</style>

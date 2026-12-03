@@ -1,0 +1,163 @@
+---
+title: Relations and equivalences
+description: Relations and their properties, equivalence relations, orders, equivalence classes, refinement and right congruence.
+sidebar:
+  order: 2
+---
+
+import Box from '../../../../../components/Box.astro';
+import Wozu from '../../../../../components/Wozu.astro';
+import RelationenChecker from '../../../../../components/RelationenChecker.astro';
+import Einfach from '../../../../../components/Einfach.astro';
+
+<Box typ="definition" titel="Relation">
+Let $M$ be a set. Every set $R$ with $R \subseteq M \times M$ is called a **relation** on $M$. We write $x \sim_R y$ for $(x,y) \in R$ and $x \not\sim_R y$ for $(x,y) \notin R$.
+
+<Einfach>
+A relation is a connection between elements, for example “is smaller than” or “knows”. Formally it is simply the list of all pairs that are connected in this way. Whether $x \sim y$ holds, you look up in this list.
+</Einfach>
+</Box>
+
+Fixed names have become established for some properties of relations.
+
+<Box typ="definition" titel="Properties of relations">
+A relation $\sim$ on the set $M$ is called
+
+| Property | Condition (for all $x, y, z \in M$) |
+| --- | --- |
+| **reflexive** | $x \sim x$ |
+| **irreflexive** | $x \not\sim x$ |
+| **symmetric** | $x \sim y$ implies $y \sim x$ |
+| **asymmetric** | $x \sim y$ implies $y \not\sim x$ |
+| **antisymmetric** | $x \sim y$ and $y \sim x$ imply $x = y$ |
+| **transitive** | $x \sim y$ and $y \sim z$ imply $x \sim z$ |
+| **left-unique** | $x \sim z$ and $y \sim z$ imply $x = y$ |
+| **right-unique** | $x \sim y$ and $x \sim z$ imply $y = z$ |
+| **left-total** | for every $x$ there is a $y$ with $x \sim y$ |
+| **right-total** | for every $y$ there is an $x$ with $x \sim y$ |
+| **connex** (total) | $x \sim y$ or $y \sim x$ |
+
+<Einfach>
+The properties describe how a relationship behaves. **Reflexive**: everyone is related to themselves, like “is as tall as”. **Symmetric**: the relationship holds in both directions, like “is married to”. **Antisymmetric**: in both directions only if it is the same element, like “$\leq$”. **Transitive**: it can be passed on, like “is an ancestor of”. You can try this out in the relation checker on this page.
+</Einfach>
+</Box>
+
+To prove that a relation has one of these properties, you have to show the rule for **all** elements. To refute it, **a single counterexample** is enough. If, say, you want to show that $R$ is reflexive, $x \sim x$ must hold for every $x \in M$. If there is even one element for which this fails, $R$ is not reflexive.
+
+## Try it out: the relation checker
+
+Choose a template or click together your own relation. The checker tests all important properties and gives you a counterexample for every property that is violated. If the relation is an equivalence relation, you also see the equivalence classes right away.
+
+<RelationenChecker />
+
+:::tip[Small challenges]
+- Build a relation on $\{1,2,3\}$ that is symmetric and transitive but **not** reflexive.
+- Is there a relation that is both symmetric and antisymmetric?
+- Start with “empty” and turn it into an equivalence relation with exactly two classes using as few clicks as possible.
+:::
+
+<Box typ="beispiel" titel="Properties of relations">
+1. On a set $P$ of people, “is related to” is a relation.
+2. On $\Z$, the comparison operators $<, >, \leq, \geq, =, \neq$ are relations:
+   - $\leq$ is reflexive and transitive.
+   - $\neq$ is symmetric, since $x \neq y$ implies $y \neq x$. It is neither reflexive nor transitive.
+   - $=$ is reflexive, symmetric and transitive.
+
+For $=$, the proof in detail:
+- reflexive, since $x = x$ holds for arbitrary $x \in \Z$,
+- symmetric, since for arbitrary $x, y \in \Z$ with $x = y$ also $y = x$ holds,
+- transitive, since for arbitrary $x, y, z \in \Z$ with $x = y$ and $y = z$ also $x = z$ holds.
+</Box>
+
+<Box typ="definition" titel="Equivalence relation, order">
+1. An **equivalence relation** is a reflexive, symmetric and transitive relation.
+2. An **order** (partial order) is a reflexive, antisymmetric and transitive relation.
+3. A **linear order** (total order) is a connex order.
+
+<Einfach>
+An **equivalence relation** behaves like “is equal to”, only coarser, for example “has their birthday on the same day”. It sorts things into groups of equivalent items. An **order** behaves like “$\leq$”: it puts things into a ranking. In a **linear** order all pairs can be compared, as with numbers on the number line.
+</Einfach>
+</Box>
+
+<Box typ="beispiel" titel="Properties of relations" video="HldQVc2N79c">
+Let $R_1, R_2, R_3$ be the following relations on $\N$:
+
+- $R_1 = \{ (x,y) \in \N \times \N \mid x \leq y \}$
+- $R_2 = \{ (x,y) \in \N \times \N \mid x \text{ divides } y \}$
+- $R_3 = \{ (x,y) \in \N \times \N \mid 4 \text{ divides } y - x \}$
+
+$R_1$ is a linear order and not symmetric, since $1 \leq 2$ but not $2 \leq 1$. $R_2$ is an order, but not a linear one, since neither does 2 divide 3 nor 3 divide 2. $R_3$ is an equivalence relation, neither antisymmetric nor connex.
+</Box>
+
+## Equivalence classes
+
+An equivalence relation $\sim \subseteq A \times A$ splits $A$ into subsets in which all elements are equivalent to each other. A well-known example is the **modulo operator** $\bmod$ (division with remainder). The equivalence relation
+
+$$\sim \; = \{ (x,y) \in \N \times \N \mid (x \bmod 2) = (y \bmod 2) \}$$
+
+splits $\N$ into the even and the odd numbers. Such subsets are called equivalence classes.
+
+<Box typ="definition" titel="Equivalence classes">
+Let $\sim \subseteq M \times M$ be an equivalence relation. For $a \in M$,
+
+$$ [a]_\sim := \{ b \in M \mid a \sim b \} $$
+
+is called the **equivalence class** of $a$, and $a$ is called a **representative** of this class. The set of all equivalence classes
+
+$$ M/_\sim := \{ [a]_\sim \mid a \in M \} $$
+
+is called the **partitioning** (quotient set) of $M$. The number $\abs{M/_\sim}$ of equivalence classes is called the **index** of $\sim$.
+
+<Einfach>
+An equivalence class is a group of equivalent items, for example all people whose birthday is in March. Every member can represent the group as its representative. Together the classes split the whole set, and the index counts how many groups there are, so 12 for birth months.
+</Einfach>
+</Box>
+
+<Box typ="bemerkung" titel="Equivalence classes">
+For an equivalence relation $\sim$:
+
+- Two elements are related if and only if they lie in the same class: $a \sim b \gdw [a]_\sim = [b]_\sim$.
+- Equivalence classes are either identical or disjoint: $[a]_\sim = [b]_\sim$ or $[a]_\sim \cap [b]_\sim = \emptyset$.
+- $M$ is the disjoint union of all equivalence classes: $M = \dot{\bigcup}_{a \in M} [a]_\sim$.
+</Box>
+
+<Box typ="definition" titel="Refinement">
+Let $\sim$ and $\approx$ be two equivalence relations on $M$. $\approx$ is called a **refinement** of $\sim$ if for all $x, y \in M$:
+
+$$ x \approx y \;\Longrightarrow\; x \sim y. $$
+
+<Einfach>
+A refinement divides even more finely. Anyone whose birthday is on the same **day** also has their birthday in the same **month**. So “same day” is a refinement of “same month”: every month group breaks down into several day groups.
+</Einfach>
+</Box>
+
+<Box typ="bemerkung" titel="Refinement of equivalence classes">
+Let $\approx$ be a refinement of $\sim$.
+
+1. Then $[x]_\approx \subseteq [x]_\sim$, since for every $y \in [x]_\approx$
+   $$ y \in [x]_\approx \Rightarrow x \approx y \Rightarrow x \sim y \Rightarrow y \in [x]_\sim. $$
+   So every class of $\sim$ is a union of classes of $\approx$.
+2. For the index it follows that $\abs{M/_\approx} \geq \abs{M/_\sim}$. In particular: if the index of $\approx$ is finite, then so is the index of $\sim$.
+</Box>
+
+Sometimes one wants to combine a relation with an operation: if $a$ and $b$ are related, does the same hold for $a \circ c$ and $b \circ c$? Relations with this property are called **right congruences**.
+
+<Box typ="definition" titel="Right congruence">
+Let $\sim \subseteq M \times M$ and let $\circ$ be an operation on $M$. $\sim$ is called a **right congruence** if $\sim$ is an equivalence relation and in addition:
+
+$$ \forall a, b, c \in M: \; a \sim b \Longrightarrow a \circ c \sim b \circ c. $$
+
+<Einfach>
+A right congruence is an equivalence relation that survives appending: if $a$ and $b$ are equivalent, they remain so when the same $c$ is appended to both. We need this in chapter 4 to understand how many states a finite automaton needs at least.
+</Einfach>
+</Box>
+
+<Wozu>
+Refinement, index and right congruence still seem very abstract here. In chapter 4 they become the star: the **Myhill–Nerode theorem** says that a language is regular if and only if a certain right congruence on words has **finite index**. And the index is exactly the number of states of the minimal automaton.
+</Wozu>
+
+## Further reading
+
+- Book of Proof, [chapter 11 “Relations”](https://www.people.vcu.edu/~rhammack/BookOfProof/) (freely available)
+
+**Next:** [Functions and countability](../abbildungen/)

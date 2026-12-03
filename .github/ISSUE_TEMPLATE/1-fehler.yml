@@ -1,5 +1,5 @@
-name: Fehler
-description: Ein inhaltlicher oder formaler Fehler im Skript, in einer Aufgabe oder einem interaktiven Element
+name: Fehler / Error
+description: Ein inhaltlicher oder formaler Fehler im Skript, in einer Aufgabe oder einem interaktiven Element / A mistake in the notes, an exercise or an interactive element
 title: "[Fehler] "
 labels: ["fehler", "rückmeldung"]
 assignees: ["kamo23de"]
@@ -8,11 +8,12 @@ body:
     attributes:
       value: |
         Danke für deine Rückmeldung! Bitte keine Lösungen zu Übungsaufgaben posten, Issues sind öffentlich sichtbar.
+        Thank you for your feedback! Please do not post solutions to exercises, issues are public. You may write in English.
   - type: input
     id: seite
     attributes:
-      label: Seite
-      description: Adresse der Seite (wird über den Rückmelde-Knopf automatisch eingetragen)
+      label: Seite / Page
+      description: Adresse der Seite (wird über den Rückmelde-Knopf automatisch eingetragen) / Address of the page (filled in by the feedback button)
       placeholder: https://kamo23de.github.io/TheoInf/skript/...
     validations:
       required: true
@@ -20,12 +21,12 @@ body:
     id: element
     attributes:
       label: Element
-      description: Welche Box, Aufgabe oder welches interaktive Element ist gemeint?
+      description: Welche Box, Aufgabe oder welches interaktive Element ist gemeint? / Which box, exercise or interactive element?
       placeholder: z. B. Definition (Grammatik) oder Aufgabe C3_1A6
   - type: textarea
     id: beschreibung
     attributes:
-      label: Was ist falsch?
-      description: Was steht dort, und was müsste stattdessen stehen (falls du es weißt)?
+      label: Was ist falsch? / What is wrong?
+      description: Was steht dort, und was müsste stattdessen stehen (falls du es weißt)? / What does it say, and what should it say instead (if you know)?
     validations:
       required: true

@@ -1,11 +1,15 @@
 ---
-/** Kopfzeile: Starlight-Suche, Anzeige des Lernfortschritts dieser Sitzung und Schalter für die Seitenleisten. */
+/** Kopfzeile: Starlight-Suche, Anzeige des Lernfortschritts dieser Sitzung, Schalter für die Seitenleisten und Sprachschalter. */
 import Default from '@astrojs/starlight/components/Search.astro';
 import Fortschritt from './Fortschritt.astro';
 import Seitenleisten from './Seitenleisten.astro';
+import Sprachwahl from './Sprachwahl.astro';
+const rueckfall = !!Astro.locals.starlightRoute?.isFallback;
 ---
-<div class="ti-suche-zeile"><Default /><Fortschritt /><Seitenleisten /></div>
+{rueckfall && <script is:inline>document.documentElement.setAttribute('data-ti-rueckfall', '');</script>}
+<div class="ti-suche-zeile"><Default /><Fortschritt /><Seitenleisten /><Sprachwahl /></div>
 
 <style>
   .ti-suche-zeile { display: flex; align-items: center; gap: .75rem; }
+  @media (max-width: 50rem) { .ti-suche-zeile { gap: .5rem; } }
 </style>

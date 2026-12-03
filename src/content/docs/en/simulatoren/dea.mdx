@@ -1,0 +1,19 @@
+---
+title: DFA simulator
+description: Run a deterministic finite automaton step by step.
+---
+
+import DfaSimulator from '../../../../components/DfaSimulator.astro';
+
+The following automaton accepts all words over $\{0, 1\}$ with an **even number of ones**. Enter a word and follow the run step by step.
+
+<DfaSimulator
+  states={['q0', 'q1']}
+  alphabet={['0', '1']}
+  start="q0"
+  accept={['q0']}
+  delta={{ q0: { '0': 'q0', '1': 'q1' }, q1: { '0': 'q1', '1': 'q0' } }}
+  word="10110"
+/>
+
+**Think about it:** How do you have to change the automaton so that it accepts words with an *odd* number of ones?

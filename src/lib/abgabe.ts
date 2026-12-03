@@ -3,6 +3,7 @@
 // (eine Eigenschaft der gesuchten Sprache, eine gegebene Grammatik, eine Rechenregel).
 // Die einzelnen Aufgaben sind in aufgaben.ts beschrieben.
 
+import { tl } from './i18n';
 import { istVariable, parse, schritte, suche, tokens, typ, zeige, type Grammatik, type Sym } from './grammatik';
 import { lies as liesPda, suche as suchePda, type PDA } from './keller';
 
@@ -235,13 +236,13 @@ export function leseDea(text: string): Dea {
     if (m) { m[1].replace(/[{}]/g, ' ').split(/[\s,]+/).filter(Boolean).forEach((q) => { ende.add(q); zustaende.add(q); }); return; }
     // „q0 a q1“, „q0, a -> q1“, „δ(q0, a) = q1“
     const teile = z.replace(/^δ/, '').replace(/->|→|=|[(),]/g, ' ').trim().split(/\s+/);
-    if (teile.length !== 3 || [...teile[1]].length !== 1) throw new Error(`Zeile ${i + 1} verstehe ich nicht: „${z}“. Erwartet z. B. „q0 a q1“, „Start: q0“ oder „Ende: q2“.`);
+    if (teile.length !== 3 || [...teile[1]].length !== 1) throw new Error(tl(`Zeile ${i + 1} verstehe ich nicht: „${z}“. Erwartet z. B. „q0 a q1“, „Start: q0“ oder „Ende: q2“.`, `I don't understand line ${i + 1}: “${z}”. Expected e.g. “q0 a q1”, “Start: q0” or “End: q2”.`));
     const [p, c, q] = teile, k = `${p}\u0001${c}`;
-    if (delta.has(k) && delta.get(k) !== q) throw new Error(`Für Zustand ${p} und Zeichen ${c} gibt es zwei Übergänge (nach ${delta.get(k)} und ${q}). Ein DEA hat für jedes Paar höchstens einen.`);
+    if (delta.has(k) && delta.get(k) !== q) throw new Error(tl(`Für Zustand ${p} und Zeichen ${c} gibt es zwei Übergänge (nach ${delta.get(k)} und ${q}). Ein DEA hat für jedes Paar höchstens einen.`, `For state ${p} and symbol ${c} there are two transitions (to ${delta.get(k)} and ${q}). A DFA has at most one for each pair.`));
     delta.set(k, q); zustaende.add(p); zustaende.add(q);
   });
-  if (!start) throw new Error('Es fehlt der Startzustand, z. B. „Start: q0“.');
-  if (!ende.size) throw new Error('Es fehlen die akzeptierenden Zustände, z. B. „Ende: q2“.');
+  if (!start) throw new Error(tl('Es fehlt der Startzustand, z. B. „Start: q0“.', 'The start state is missing, e.g. “Start: q0”.'));
+  if (!ende.size) throw new Error(tl('Es fehlen die akzeptierenden Zustände, z. B. „Ende: q2“.', 'The accepting states are missing, e.g. “End: q2”.'));
   return { start, ende, delta, zustaende };
 }
 
@@ -249,7 +250,7 @@ export function laufDea(a: Dea, w: string): { pfad: string; akzeptiert: boolean 
   let q: string | null = a.start, pfad = a.start;
   for (const c of w) {
     q = a.delta.get(`${q}\u0001${c}`) ?? null;
-    pfad += ` –${c}→ ${q ?? '(kein Übergang)'}`;
+    pfad += ` –${c}→ ${q ?? tl('(kein Übergang)', '(no transition)')}`;
     if (q === null) break;
   }
   return { pfad, akzeptiert: q !== null && a.ende.has(q) };
@@ -260,18 +261,20 @@ export function pruefeDea(text: string, spec: DeaSpec): Meldung[] {
   try { a = leseDea(text); } catch (e) { return [fehler((e as Error).message)]; }
   const m: Meldung[] = [];
   const fremd = [...a.delta.keys()].map((k) => k.split('\u0001')[1]).filter((c) => !spec.alphabet.includes(c));
-  if (fremd.length) return [fehler(`Das Zeichen ${w_(fremd[0])} gehört nicht zum Alphabet {${spec.alphabet.join(', ')}}.`)];
+  if (fremd.length) return [fehler(tl(`Das Zeichen ${w_(fremd[0])} gehört nicht zum Alphabet {${spec.alphabet.join(', ')}}.`, `The symbol ${w_(fremd[0])} does not belong to the alphabet {${spec.alphabet.join(', ')}}.`))];
   const fehlend = [...a.zustaende].flatMap((q) => spec.alphabet.filter((c) => !a.delta.has(`${q}\u0001${c}`)).map((c) => `δ(${q}, ${c})`));
-  m.push(info(`${a.zustaende.size} Zustände, ${a.delta.size} Übergänge.${fehlend.length ? ` Nicht angegeben: ${fehlend.slice(0, 4).join(', ')}${fehlend.length > 4 ? ' …' : ''}. Fehlende Übergänge führen in einen Fehlerzustand, das Wort wird dann abgelehnt.` : ''}`));
+  m.push(info(tl(`${a.zustaende.size} Zustände, ${a.delta.size} Übergänge.${fehlend.length ? ` Nicht angegeben: ${fehlend.slice(0, 4).join(', ')}${fehlend.length > 4 ? ' …' : ''}. Fehlende Übergänge führen in einen Fehlerzustand, das Wort wird dann abgelehnt.` : ''}`,
+    `${a.zustaende.size} states, ${a.delta.size} transitions.${fehlend.length ? ` Not given: ${fehlend.slice(0, 4).join(', ')}${fehlend.length > 4 ? ' …' : ''}. Missing transitions lead to an error state, the word is then rejected.` : ''}`)));
   const falsch: Meldung[] = [];
   for (const w of alleWoerter(spec.alphabet, spec.bisLaenge)) {
     const soll = spec.gehoert(w), r = laufDea(a, w);
     if (r.akzeptiert === soll) continue;
-    falsch.push(fehler(`${r.akzeptiert ? 'Akzeptiert' : 'Lehnt'} ${w_(w)}${r.akzeptiert ? '' : ' ab'}, ${r.akzeptiert ? 'sollte es aber nicht' : 'sollte es aber akzeptieren'}${spec.grund ? ` (${spec.grund(w, soll)})` : ''}. Lauf: ${r.pfad}`));
+    falsch.push(fehler(tl(`${r.akzeptiert ? 'Akzeptiert' : 'Lehnt'} ${w_(w)}${r.akzeptiert ? '' : ' ab'}, ${r.akzeptiert ? 'sollte es aber nicht' : 'sollte es aber akzeptieren'}${spec.grund ? ` (${spec.grund(w, soll)})` : ''}. Lauf: ${r.pfad}`,
+      `${r.akzeptiert ? 'Accepts' : 'Rejects'} ${w_(w)}, ${r.akzeptiert ? 'but should not' : 'but should accept it'}${spec.grund ? ` (${spec.grund(w, soll)})` : ''}. Run: ${r.pfad}`)));
     if (falsch.length >= 3) break;
   }
   if (falsch.length) return [...m, ...falsch];
-  m.push(ok(`Dein Automat entscheidet alle ${alleWoerter(spec.alphabet, spec.bisLaenge).length} Wörter bis Länge ${spec.bisLaenge} richtig.`));
+  m.push(ok(tl(`Dein Automat entscheidet alle ${alleWoerter(spec.alphabet, spec.bisLaenge).length} Wörter bis Länge ${spec.bisLaenge} richtig.`, `Your automaton decides all ${alleWoerter(spec.alphabet, spec.bisLaenge).length} words up to length ${spec.bisLaenge} correctly.`)));
   return m;
 }
 

@@ -15,16 +15,18 @@ interface Props {
   delta: Record<string, Record<string, string>>;
   word?: string;
 }
+import { spracheVon, uebersetzer } from '../lib/i18n';
 const { states, alphabet, start, accept, delta, word = '' } = Astro.props;
+const tx = uebersetzer(spracheVon(Astro));
 ---
 <ti-dfa class="ti-card" data-dfa={JSON.stringify({ states, alphabet, start, accept, delta })}>
-  <label>Eingabewort über &#123;{alphabet.join(', ')}&#125;:
+  <label>{tx('Eingabewort über', 'Input word over')} &#123;{alphabet.join(', ')}&#125;:
     <input data-word value={word} style="font-family: var(--sl-font-mono); margin-left: .5rem; padding: .2rem .4rem" />
   </label>
   <div class="ti-row">
-    <button class="ti-btn" data-reset>Von vorn</button>
-    <button class="ti-btn primary" data-step>Schritt</button>
-    <button class="ti-btn" data-run>Bis zum Ende</button>
+    <button class="ti-btn" data-reset>{tx('Von vorn', 'Restart')}</button>
+    <button class="ti-btn primary" data-step>{tx('Schritt', 'Step')}</button>
+    <button class="ti-btn" data-run>{tx('Bis zum Ende', 'Run to the end')}</button>
   </div>
   <p data-tape style="font-family: var(--sl-font-mono); font-size: 1.3rem; letter-spacing: .2em; margin-top: 1rem"></p>
   <p data-status></p>
@@ -39,10 +41,11 @@ const { states, alphabet, start, accept, delta, word = '' } = Astro.props;
       ))}
     </tbody>
   </table>
-  <p class="ti-muted">→ Startzustand, (q) akzeptierender Zustand.</p>
+  <p class="ti-muted">{tx('→ Startzustand, (q) akzeptierender Zustand.', '→ start state, (q) accepting state.')}</p>
 </ti-dfa>
 
 <script>
+  import { tl } from '../lib/i18n';
   type Dfa = { states: string[]; alphabet: string[]; start: string; accept: string[]; delta: Record<string, Record<string, string>> };
 
   class TiDfa extends HTMLElement {
@@ -74,7 +77,7 @@ const { states, alphabet, start, accept, delta, word = '' } = Astro.props;
       const a = this.word[this.pos];
       if (!this.dfa.alphabet.includes(a)) {
         this.state = null;
-        this.render(`Zeichen „${a}“ gehört nicht zum Alphabet.`);
+        this.render(tl(`Zeichen „${a}“ gehört nicht zum Alphabet.`, `Symbol “${a}” is not in the alphabet.`));
         return false;
       }
       this.state = this.dfa.delta[this.state]?.[a] ?? null;
@@ -98,10 +101,10 @@ const { states, alphabet, start, accept, delta, word = '' } = Astro.props;
         (tr as HTMLElement).style.background = tr.getAttribute('data-state') === this.state ? 'var(--sl-color-accent-low)' : '';
       });
       const done = this.pos >= w.length || this.state === null;
-      let msg = `Lauf: ${this.trace.join(' → ')}`;
+      let msg = `${tl('Lauf', 'Run')}: ${this.trace.join(' → ')}`;
       if (error) msg = error;
-      else if (this.state === null) msg += ' · kein Übergang definiert: abgelehnt';
-      else if (done) msg += this.dfa.accept.includes(this.state) ? ' · Wort wird akzeptiert ✓' : ' · Wort wird abgelehnt ✗';
+      else if (this.state === null) msg += tl(' · kein Übergang definiert: abgelehnt', ' · no transition defined: rejected');
+      else if (done) msg += this.dfa.accept.includes(this.state) ? tl(' · Wort wird akzeptiert ✓', ' · word is accepted ✓') : tl(' · Wort wird abgelehnt ✗', ' · word is rejected ✗');
       this.q('[data-status]').textContent = msg;
     }
   }

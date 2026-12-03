@@ -3,19 +3,25 @@
  * Interaktive Demo zum zweiten Cantorschen Diagonalargument mit 0-1-Folgen.
  * Verwendung: <Diagonalisierung />
  */
+import { spracheVon, uebersetzer } from '../lib/i18n';
+const tx = uebersetzer(spracheVon(Astro));
 ---
 <ti-diagonal class="ti-card">
-  <p style="margin-top:0">Angenommen, diese Liste enthält <em>alle</em> unendlichen 0-1-Folgen. Klicke Ziffern an, um die Liste zu ändern, oder würfle neu.</p>
+  {tx(
+    <p style="margin-top:0">Angenommen, diese Liste enthält <em>alle</em> unendlichen 0-1-Folgen. Klicke Ziffern an, um die Liste zu ändern, oder würfle neu.</p>,
+    <p style="margin-top:0">Suppose this list contains <em>all</em> infinite 0-1 sequences. Click digits to change the list, or roll again.</p>
+  )}
   <div data-tab style="overflow-x:auto"></div>
   <div class="ti-row">
-    <button class="ti-btn" data-wuerfeln>Neu würfeln</button>
-    <button class="ti-btn" data-diag>Diagonale markieren</button>
-    <button class="ti-btn primary" data-flip>Diagonale invertieren</button>
+    <button class="ti-btn" data-wuerfeln>{tx('Neu würfeln', 'Roll again')}</button>
+    <button class="ti-btn" data-diag>{tx('Diagonale markieren', 'Mark diagonal')}</button>
+    <button class="ti-btn primary" data-flip>{tx('Diagonale invertieren', 'Invert diagonal')}</button>
   </div>
   <div data-erg aria-live="polite"></div>
 </ti-diagonal>
 
 <script>
+  import { tl } from '../lib/i18n';
   const N = 6;
   class TiDiagonal extends HTMLElement {
     t: number[][] = [];
@@ -59,8 +65,10 @@
       const box = this.q('[data-tab]'); box.innerHTML = ''; box.append(tab);
       const erg = this.q('[data-erg]');
       if (!this.neu) { erg.innerHTML = ''; return; }
-      const li = this.neu.map((v, i) => `<li>$z \\neq t_${i + 1}$, denn an Stelle ${i + 1} steht bei $t_${i + 1}$ eine ${this.t[i][i]}, bei $z$ eine ${v}.</li>`).join('');
-      erg.innerHTML = `<p>Die neue Folge <strong>z</strong> unterscheidet sich von jeder Zeile:</p><ul>${li}<li>… und so weiter für jede Zeile $t_n$.</li></ul><p><strong>Also fehlt z in der Liste. Widerspruch!</strong> Keine Liste kann alle 0-1-Folgen enthalten, die Menge ist überabzählbar.</p>`;
+      const li = this.neu.map((v, i) => tl(`<li>$z \\neq t_${i + 1}$, denn an Stelle ${i + 1} steht bei $t_${i + 1}$ eine ${this.t[i][i]}, bei $z$ eine ${v}.</li>`,
+        `<li>$z \\neq t_${i + 1}$, because at position ${i + 1}, $t_${i + 1}$ has a ${this.t[i][i]} and $z$ has a ${v}.</li>`)).join('');
+      erg.innerHTML = tl(`<p>Die neue Folge <strong>z</strong> unterscheidet sich von jeder Zeile:</p><ul>${li}<li>… und so weiter für jede Zeile $t_n$.</li></ul><p><strong>Also fehlt z in der Liste. Widerspruch!</strong> Keine Liste kann alle 0-1-Folgen enthalten, die Menge ist überabzählbar.</p>`,
+        `<p>The new sequence <strong>z</strong> differs from every row:</p><ul>${li}<li>… and so on for every row $t_n$.</li></ul><p><strong>So z is missing from the list. Contradiction!</strong> No list can contain all 0-1 sequences, the set is uncountable.</p>`);
       import('katex/contrib/auto-render').then(({ default: r }) => r(erg, { delimiters: [{ left: '$', right: '$', display: false }] }));
     }
   }

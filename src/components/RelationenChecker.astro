@@ -3,26 +3,31 @@
  * Interaktiver Relationen-Checker: Relation als Matrix anklicken, Eigenschaften werden live geprüft.
  * Verwendung: <RelationenChecker />
  */
+import { spracheVon, uebersetzer } from '../lib/i18n';
+const tx = uebersetzer(spracheVon(Astro));
 const vorlagen = [
-  { name: '≤ auf {1,…,4}', menge: '1,2,3,4', regel: 'le' },
-  { name: '„teilt“ auf {1,…,6}', menge: '1,2,3,4,5,6', regel: 'teilt' },
-  { name: 'gleicher Rest mod 3 auf {1,…,6}', menge: '1,2,3,4,5,6', regel: 'mod3' },
-  { name: '≠ auf {1,2,3}', menge: '1,2,3', regel: 'ne' },
-  { name: 'leer', menge: '1,2,3,4', regel: 'leer' },
+  { name: tx('≤ auf {1,…,4}', '≤ on {1,…,4}'), menge: '1,2,3,4', regel: 'le' },
+  { name: tx('„teilt“ auf {1,…,6}', '“divides” on {1,…,6}'), menge: '1,2,3,4,5,6', regel: 'teilt' },
+  { name: tx('gleicher Rest mod 3 auf {1,…,6}', 'same remainder mod 3 on {1,…,6}'), menge: '1,2,3,4,5,6', regel: 'mod3' },
+  { name: tx('≠ auf {1,2,3}', '≠ on {1,2,3}'), menge: '1,2,3', regel: 'ne' },
+  { name: tx('leer', 'empty'), menge: '1,2,3,4', regel: 'leer' },
 ];
 ---
 <ti-relation class="ti-card">
   <div class="ti-row" style="margin-top:0">
-    <label>Vorlage:
+    <label>{tx('Vorlage', 'Template')}:
       <select data-vorlage style="margin-left:.4rem">
         {vorlagen.map((v, i) => <option value={i} data-m={v.menge} data-regel={v.regel}>{v.name}</option>)}
       </select>
     </label>
-    <label>Menge <em>M</em>:
+    <label>{tx('Menge', 'Set')} <em>M</em>:
       <input data-menge value="1,2,3,4" size="14" style="margin-left:.4rem; font-family: var(--sl-font-mono)" />
     </label>
   </div>
-  <p class="ti-muted">Klicke Felder an: Zeile <em>x</em>, Spalte <em>y</em> bedeutet (<em>x</em>,<em>y</em>) ∈ R, also <em>x</em> ∼ <em>y</em>. Bis zu 8 Elemente.</p>
+  {tx(
+    <p class="ti-muted">Klicke Felder an: Zeile <em>x</em>, Spalte <em>y</em> bedeutet (<em>x</em>,<em>y</em>) ∈ R, also <em>x</em> ∼ <em>y</em>. Bis zu 8 Elemente.</p>,
+    <p class="ti-muted">Click cells: row <em>x</em>, column <em>y</em> means (<em>x</em>,<em>y</em>) ∈ R, i.e. <em>x</em> ∼ <em>y</em>. Up to 8 elements.</p>
+  )}
   <div data-matrix style="overflow-x:auto"></div>
   <p data-paare style="font-family: var(--sl-font-mono); font-size: var(--sl-text-sm)"></p>
   <ul data-eig style="list-style:none; padding-left:0"></ul>
@@ -30,6 +35,7 @@ const vorlagen = [
 </ti-relation>
 
 <script>
+  import { tl } from '../lib/i18n';
   type Paar = [string, string];
   const regeln: Record<string, (a: number, b: number) => boolean> = {
     le: (a, b) => a <= b,
@@ -82,7 +88,7 @@ const vorlagen = [
           btn.style.cssText = 'min-width:2.2rem;padding:.15rem .4rem';
           btn.textContent = this.has(a, b) ? '●' : '·';
           if (this.has(a, b)) btn.classList.add('primary');
-          btn.setAttribute('aria-label', `(${a},${b}) ${this.has(a, b) ? 'entfernen' : 'hinzufügen'}`);
+          btn.setAttribute('aria-label', `(${a},${b}) ${this.has(a, b) ? tl('entfernen', 'remove') : tl('hinzufügen', 'add')}`);
           btn.addEventListener('click', () => {
             const key = this.k(a, b);
             this.R.has(key) ? this.R.delete(key) : this.R.add(key);
@@ -103,24 +109,26 @@ const vorlagen = [
       const M = this.M, h = (a: string, b: string) => this.has(a, b);
       const suche = (f: () => string | null) => f();
       const pruef: [string, () => string | null][] = [
-        ['reflexiv', () => { for (const x of M) if (!h(x, x)) return `(${x},${x}) fehlt`; return null; }],
+        ['reflexiv', () => { for (const x of M) if (!h(x, x)) return tl(`(${x},${x}) fehlt`, `(${x},${x}) is missing`); return null; }],
         ['irreflexiv', () => { for (const x of M) if (h(x, x)) return `(${x},${x}) ∈ R`; return null; }],
-        ['symmetrisch', () => { for (const x of M) for (const y of M) if (h(x, y) && !h(y, x)) return `(${x},${y}) ∈ R, aber (${y},${x}) ∉ R`; return null; }],
-        ['antisymmetrisch', () => { for (const x of M) for (const y of M) if (x !== y && h(x, y) && h(y, x)) return `(${x},${y}) und (${y},${x}) ∈ R mit ${x} ≠ ${y}`; return null; }],
-        ['asymmetrisch', () => { for (const x of M) for (const y of M) if (h(x, y) && h(y, x)) return x === y ? `(${x},${x}) ∈ R` : `(${x},${y}) und (${y},${x}) ∈ R`; return null; }],
-        ['transitiv', () => { for (const x of M) for (const y of M) for (const z of M) if (h(x, y) && h(y, z) && !h(x, z)) return `(${x},${y}), (${y},${z}) ∈ R, aber (${x},${z}) ∉ R`; return null; }],
-        ['alternativ', () => { for (const x of M) for (const y of M) if (!h(x, y) && !h(y, x)) return `weder (${x},${y}) noch (${y},${x}) ∈ R`; return null; }],
+        ['symmetrisch', () => { for (const x of M) for (const y of M) if (h(x, y) && !h(y, x)) return tl(`(${x},${y}) ∈ R, aber (${y},${x}) ∉ R`, `(${x},${y}) ∈ R, but (${y},${x}) ∉ R`); return null; }],
+        ['antisymmetrisch', () => { for (const x of M) for (const y of M) if (x !== y && h(x, y) && h(y, x)) return tl(`(${x},${y}) und (${y},${x}) ∈ R mit ${x} ≠ ${y}`, `(${x},${y}) and (${y},${x}) ∈ R with ${x} ≠ ${y}`); return null; }],
+        ['asymmetrisch', () => { for (const x of M) for (const y of M) if (h(x, y) && h(y, x)) return x === y ? `(${x},${x}) ∈ R` : tl(`(${x},${y}) und (${y},${x}) ∈ R`, `(${x},${y}) and (${y},${x}) ∈ R`); return null; }],
+        ['transitiv', () => { for (const x of M) for (const y of M) for (const z of M) if (h(x, y) && h(y, z) && !h(x, z)) return tl(`(${x},${y}), (${y},${z}) ∈ R, aber (${x},${z}) ∉ R`, `(${x},${y}), (${y},${z}) ∈ R, but (${x},${z}) ∉ R`); return null; }],
+        ['alternativ', () => { for (const x of M) for (const y of M) if (!h(x, y) && !h(y, x)) return tl(`weder (${x},${y}) noch (${y},${x}) ∈ R`, `neither (${x},${y}) nor (${y},${x}) ∈ R`); return null; }],
       ];
       const erg: Record<string, boolean> = {};
       const ul = this.q('[data-eig]');
       ul.innerHTML = '';
-      for (const [name, f] of pruef) {
+      const NAMEN_EN: Record<string, string> = { reflexiv: 'reflexive', irreflexiv: 'irreflexive', symmetrisch: 'symmetric', antisymmetrisch: 'antisymmetric', asymmetrisch: 'asymmetric', transitiv: 'transitive', alternativ: 'total (connex)' };
+      for (const [schluessel, f] of pruef) {
         const gegen = suche(f);
-        erg[name] = gegen === null;
+        erg[schluessel] = gegen === null;
+        const name = tl(schluessel, NAMEN_EN[schluessel]);
         const li = document.createElement('li');
         li.innerHTML = gegen === null
           ? `<span class="ti-ok">✓ ${name}</span>`
-          : `<span class="ti-bad">✗ ${name}</span> <span class="ti-muted">– Gegenbeispiel: ${gegen}</span>`;
+          : `<span class="ti-bad">✗ ${name}</span> <span class="ti-muted">– ${tl('Gegenbeispiel', 'counterexample')}: ${gegen}</span>`;
         ul.append(li);
       }
       const k = this.q('[data-klassen]');
@@ -136,10 +144,10 @@ const vorlagen = [
           kl.forEach((b) => gesehen.add(b));
           klassen.push(`[${a}] = {${kl.join(', ')}}`);
         }
-        teile.push(`<strong>Äquivalenzrelation.</strong> Äquivalenzklassen: ${klassen.join(', ')}. Index: ${klassen.length}.`);
+        teile.push(tl(`<strong>Äquivalenzrelation.</strong> Äquivalenzklassen: ${klassen.join(', ')}. Index: ${klassen.length}.`, `<strong>Equivalence relation.</strong> Equivalence classes: ${klassen.join(', ')}. Index: ${klassen.length}.`));
       }
-      if (ordnung) teile.push(`<strong>${erg.alternativ ? 'Lineare Ordnung' : 'Ordnung'}.</strong>`);
-      if (!aequiv && !ordnung) teile.push('Weder Äquivalenzrelation noch Ordnung.');
+      if (ordnung) teile.push(`<strong>${erg.alternativ ? tl('Lineare Ordnung', 'Linear order') : tl('Ordnung', 'Partial order')}.</strong>`);
+      if (!aequiv && !ordnung) teile.push(tl('Weder Äquivalenzrelation noch Ordnung.', 'Neither an equivalence relation nor an order.'));
       k.innerHTML = teile.join(' ');
     }
   }

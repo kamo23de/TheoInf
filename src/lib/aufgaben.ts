@@ -9,6 +9,7 @@ import { akzeptiert, maschine, parse as parseAutomat } from './automat';
 import automaten4 from '../data/kreuzwort/kapitel-4-automaten.json';
 import { konkat, type DeaSpec, type GrammatikSpec, type Meldung, zeigeSprache } from './abgabe';
 import { lbaFall, standardFall, type RechnungSpec, type TmFall, type TmSpec } from './abgabe-tm';
+import { tl } from './i18n';
 
 export type Aufgabe =
   | { art: 'grammatik'; aufforderung: string; spec: GrammatikSpec; ableitung?: { wort: string; aufforderung: string } }
@@ -139,15 +140,15 @@ export const AUFGABEN: Record<string, Aufgabe> = {
     bewerte: ([L, L1, L2]) => {
       const m: Meldung[] = [];
       const fremd = [...L, ...L1, ...L2].join('').replace(/[01]/g, '');
-      if (fremd) m.push({ art: 'hinweis', text: `Die Aufgabe nennt das Alphabet {0, 1}. Dein Beispiel verwendet auch «${[...new Set(fremd)].join('')}». Das ändert nichts am Prinzip, du kannst die Zeichen aber umbenennen.` });
+      if (fremd) m.push({ art: 'hinweis', text: tl(`Die Aufgabe nennt das Alphabet {0, 1}. Dein Beispiel verwendet auch «${[...new Set(fremd)].join('')}». Das ändert nichts am Prinzip, du kannst die Zeichen aber umbenennen.`, `The exercise uses the alphabet {0, 1}. Your example also uses «${[...new Set(fremd)].join('')}». That does not change the principle, but you can rename the symbols.`) });
       const schnitt = new Set([...L1].filter((w) => L2.has(w)));
       const links = konkat(L, schnitt);
       const a = konkat(L, L1), b = konkat(L, L2);
       const rechts = new Set([...a].filter((w) => b.has(w)));
       m.push({ art: 'info', text: `L∘(L₁∩L₂) = ${zeigeSprache(links)} und (L∘L₁)∩(L∘L₂) = ${zeigeSprache(a)} ∩ ${zeigeSprache(b)} = ${zeigeSprache(rechts)}.` });
       const extra = [...rechts].filter((w) => !links.has(w));
-      if (extra.length) m.push({ art: 'ok', text: `Das ist ein Gegenbeispiel: «${extra[0] || 'ε'}» liegt in (L∘L₁)∩(L∘L₂), aber nicht in L∘(L₁∩L₂).` });
-      else m.push({ art: 'fehler', text: 'Hier sind beide Seiten gleich, das ist also noch kein Gegenbeispiel. Tipp: Gesucht ist ein Wort, das sich auf zwei verschiedene Arten als uv mit u ∈ L zerlegen lässt, einmal mit v ∈ L₁ und einmal mit v ∈ L₂.' });
+      if (extra.length) m.push({ art: 'ok', text: tl(`Das ist ein Gegenbeispiel: «${extra[0] || 'ε'}» liegt in (L∘L₁)∩(L∘L₂), aber nicht in L∘(L₁∩L₂).`, `That is a counterexample: «${extra[0] || 'ε'}» is in (L∘L₁)∩(L∘L₂) but not in L∘(L₁∩L₂).`) });
+      else m.push({ art: 'fehler', text: tl('Hier sind beide Seiten gleich, das ist also noch kein Gegenbeispiel. Tipp: Gesucht ist ein Wort, das sich auf zwei verschiedene Arten als uv mit u ∈ L zerlegen lässt, einmal mit v ∈ L₁ und einmal mit v ∈ L₂.', 'Here both sides are equal, so this is not a counterexample yet. Hint: look for a word that can be split as uv with u ∈ L in two different ways, once with v ∈ L₁ and once with v ∈ L₂.') });
       return m;
     },
   },
@@ -251,7 +252,7 @@ export const AUFGABEN: Record<string, Aufgabe> = {
     spec: {
       alphabet: ['a', 'b'],
       gehoert: (w) => w.endsWith('ab'),
-      grund: (w, soll) => (soll ? `«${w}» endet auf ab` : `«${w || 'ε'}» endet nicht auf ab`),
+      grund: (w, soll) => (soll ? tl(`«${w}» endet auf ab`, `«${w}» ends in ab`) : tl(`«${w || 'ε'}» endet nicht auf ab`, `«${w || 'ε'}» does not end in ab`)),
       bisLaenge: 7,
     },
   },

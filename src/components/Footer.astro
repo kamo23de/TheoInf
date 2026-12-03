@@ -6,10 +6,12 @@
  * Die Links öffnen ein vorausgefülltes GitHub-Issue (Vorlagen in .github/ISSUE_TEMPLATE).
  */
 import Default from '@astrojs/starlight/components/Footer.astro';
+import { oberflaecheVon } from '../lib/i18n';
 const titel = Astro.locals.starlightRoute.entry.data.title;
+const en = oberflaecheVon(Astro) === 'en';
 ---
-<div class="ti-fb-seite" data-feedback={`Seite „${titel}“`} data-feedback-seite>
-  <span>Fehler gefunden, etwas unklar oder eine Idee?</span>
+<div class="ti-fb-seite" data-feedback={en ? `Page “${titel}”` : `Seite „${titel}“`} data-feedback-seite>
+  <span>{en ? 'Found a mistake, something unclear or have an idea?' : 'Fehler gefunden, etwas unklar oder eine Idee?'}</span>
 </div>
 <Default><slot /></Default>
 
@@ -41,12 +43,16 @@ const titel = Astro.locals.starlightRoute.entry.data.title;
 </style>
 
 <script>
+  import { oberflaecheImBrowser, spracheImBrowser, uebersetzer } from '../lib/i18n';
+  // Menü in der Sprache der Oberfläche, Namen der Bausteine in der Sprache des Inhalts
+  const EN = spracheImBrowser() === 'en';
+  const tx = uebersetzer(oberflaecheImBrowser());
   const REPO = 'https://github.com/kamo23de/TheoInf/issues/new';
   const TYPEN = [
-    ['1-fehler.yml', '⚠ Fehler melden'],
-    ['2-undeutlich.yml', '❓ Undeutlich'],
-    ['3-verbesserung.yml', '💡 Verbesserungsvorschlag'],
-    ['4-frage.yml', '✋ Frage stellen'],
+    ['1-fehler.yml', tx('⚠ Fehler melden', '⚠ Report a mistake')],
+    ['2-undeutlich.yml', tx('❓ Undeutlich', '❓ Unclear')],
+    ['3-verbesserung.yml', tx('💡 Verbesserungsvorschlag', '💡 Suggest an improvement')],
+    ['4-frage.yml', tx('✋ Frage stellen', '✋ Ask a question')],
   ] as const;
   const NAMEN: Record<string, string> = {
     'TI-GRAMMATIK': 'Grammatik-Spielplatz', 'TI-SPRACHEN': 'Sprachen-Rechner', 'TI-LSYSTEM': 'L-System-Zeichner',
@@ -65,14 +71,32 @@ const titel = Astro.locals.starlightRoute.entry.data.title;
     'TI-COLLATZ': 'Hält das Programm?', 'TI-TRICK': 'TRICK gegen HALT', 'TI-DOVETAIL': 'Dovetailing', 'TI-HALTDIAG': 'Diagonalbeweis Halteproblem',
     'TI-RICE': 'Rice-Quiz', 'TI-PCP': 'PCP-Dominospiel',
   };
+  // Englische Namen (fehlt einer, wird der deutsche genommen)
+  const NAMES_EN: Record<string, string> = {
+    'TI-GRAMMATIK': 'Grammar playground', 'TI-SPRACHEN': 'Language calculator', 'TI-LSYSTEM': 'L-system drawer',
+    'TI-KREUZWORT': 'Crossword', 'TI-DFA': 'DFA simulator', 'TI-LERNKARTEN': 'Flashcards', 'TI-PRUEFUNG': 'Oral exam practice',
+    'TI-SELBSTTEST': 'Self-test', 'TI-ABGABE': 'Solution check', 'TI-RELATION': 'Relation checker', 'TI-DIAGONAL': 'Diagonalisation',
+    'TI-AUTOMAT': 'Automaton simulator', 'TI-POTENZMENGE': 'Powerset construction', 'TI-MINIMIERUNG': 'Minimisation',
+    'TI-REGEX': 'Regex tester', 'TI-PUMPING': 'Pumping game', 'TI-WERKSTATT': 'Automaton workshop',
+    'TI-ERREICHBAR': 'Reachable states', 'TI-PRODUKT': 'Product automaton', 'TI-REGEXAUTOMAT': 'Expression → automaton',
+    'TI-KLEENE': 'Automaton → expression', 'TI-AUTOMATGRAMMATIK': 'Automaton ↔ grammar',
+    'TI-KELLER': 'Pushdown automaton', 'TI-CYK': 'CYK algorithm', 'TI-UMFORMER': 'Grammar transformation', 'TI-ABLEITUNGSBAUM': 'Derivation tree',
+    'TI-PUMPING2': 'Pumping game ℒ₂', 'TI-ENDLICH': 'Emptiness and finiteness',
+    'TI-NIMM': 'Nim game',
+    'TI-TURING': 'Turing simulator', 'TI-FLUSS': 'Flowchart', 'TI-NTMBAUM': 'Configuration tree', 'TI-GOEDEL': 'Gödel numbering',
+    'TI-LAUFVARIABLE': 'Loop variables', 'TI-TMGRAMMATIK': 'Grammar simulates TM', 'TI-GOEDELG': 'Gödel number of a grammar',
+    'TI-KONFANZAHL': 'Number of configurations', 'TI-DIAGGRAM': 'Diagonalisation L_D', 'TI-EINORDNUNG': 'Classification quiz',
+    'TI-COLLATZ': 'Does the program halt?', 'TI-TRICK': 'TRICK against HALT', 'TI-DOVETAIL': 'Dovetailing', 'TI-HALTDIAG': 'Diagonal proof halting problem',
+    'TI-RICE': 'Rice quiz', 'TI-PCP': 'PCP domino game',
+  };
 
   function menue(element: string, kurz: boolean) {
     const d = document.createElement('details');
     d.className = 'ti-fb not-content';
     const s = document.createElement('summary');
-    s.textContent = kurz ? '✎' : '✎ Rückmeldung';
-    s.title = `Rückmeldung zu: ${element}`;
-    s.setAttribute('aria-label', `Rückmeldung zu ${element}`);
+    s.textContent = kurz ? '✎' : tx('✎ Rückmeldung', '✎ Feedback');
+    s.title = `${tx('Rückmeldung zu', 'Feedback on')}: ${element}`;
+    s.setAttribute('aria-label', `${tx('Rückmeldung zu', 'Feedback on')} ${element}`);
     const m = document.createElement('div');
     m.className = 'ti-fb-menue';
     const seite = location.origin + location.pathname;
@@ -80,14 +104,14 @@ const titel = Astro.locals.starlightRoute.entry.data.title;
       const a = document.createElement('a');
       const titel = `${element}: `;
       a.href = `${REPO}?template=${vorlage}&seite=${encodeURIComponent(seite)}&element=${encodeURIComponent(element)}&title=${encodeURIComponent(
-        { '1-fehler.yml': '[Fehler] ', '2-undeutlich.yml': '[Undeutlich] ', '3-verbesserung.yml': '[Vorschlag] ', '4-frage.yml': '[Frage] ' }[vorlage] + titel)}`;
+        { '1-fehler.yml': '[Fehler] ', '2-undeutlich.yml': '[Undeutlich] ', '3-verbesserung.yml': '[Vorschlag] ', '4-frage.yml': '[Frage] ' }[vorlage] + (EN ? '[EN] ' : '') + titel)}`;
       a.target = '_blank';
       a.rel = 'noopener';
       a.textContent = text;
       m.append(a);
     }
     const p = document.createElement('p');
-    p.textContent = 'Öffnet GitHub (Konto nötig). Rückmeldungen sind öffentlich.';
+    p.textContent = tx('Öffnet GitHub (Konto nötig). Rückmeldungen sind öffentlich.', 'Opens GitHub (account required). Feedback is public.');
     m.append(p);
     d.append(s, m);
     // Menü schließen, wenn außerhalb geklickt wird
@@ -103,14 +127,14 @@ const titel = Astro.locals.starlightRoute.entry.data.title;
     // Interaktive Elemente
     document.querySelectorAll<HTMLElement>('.ti-card').forEach((el) => {
       if (el.querySelector(':scope > .ti-fb')) return;
-      el.append(menue(NAMEN[el.tagName] ?? 'Interaktives Element', true));
+      el.append(menue((EN ? NAMES_EN[el.tagName] : undefined) ?? NAMEN[el.tagName] ?? tx('Interaktives Element', 'Interactive element'), true));
     });
     // Aufgaben auf den Übungsseiten
     document.querySelectorAll<HTMLElement>('.sl-markdown-content h3').forEach((h) => {
       const t = h.textContent?.trim() ?? '';
-      const m = /^Aufgabe\s+(\S+)/.exec(t);
+      const m = /^(Aufgabe|Exercise)\s+(\S+)/.exec(t);
       if (!m) return;
-      const fb = menue(`Aufgabe ${m[1]}`, true);
+      const fb = menue(`${m[1]} ${m[2]}`, true);
       fb.classList.add('ti-fb-aufgabe');
       h.append(fb);
     });

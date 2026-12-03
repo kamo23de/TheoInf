@@ -1,0 +1,124 @@
+---
+title: 1 Introduction
+description: What is computer science, what is theoretical computer science, and why is it worth it in your studies?
+---
+
+import YouTube from '../../../../components/YouTube.astro';
+import Wozu from '../../../../components/Wozu.astro';
+
+## What is computer science?
+
+> *Computer science is the science of the systematic processing of information, especially automatic processing with the help of digital computers.* (Duden Informatik, 1993, translated)
+
+At its core, this definition is about the automated processing of information, which today is found in a very wide variety of applications. But which scientific discipline does computer science belong to? Is computer science a natural science?
+
+<details>
+<summary><strong>Natural science</strong></summary>
+
+Natural sciences are, for example, astronomy, physics, chemistry or biology. They are about exploring and understanding nature and the processes that take place in it. The processes of nature are observed, measured and analysed. On the one hand, one tries to recognise any regularity that may appear. Besides merely understanding the processes occurring in nature, it has also become an important task to make nature usable. In this sense the natural sciences form an important theoretical foundation for engineering, medicine or environmental topics.
+
+Computer science also contains methods and aspects of a natural science. Computer science works with information objects and their processing by algorithms, programs and computers. In this sense the physically existing processes of information processing correspond to the processes taking place in nature, and the information objects are the counterpart of the objects of nature. Some areas of computer science also try to incorporate insights from nature, for example in algorithm design with genetic algorithms.
+</details>
+
+<details>
+<summary><strong>Engineering science</strong></summary>
+
+For many computer scientists, computer science is a rather application- and problem-oriented **engineering science**. The engineering sciences are applied sciences that deal with technical developments and the construction of procedures, methods, applications and devices. They are about the practical use or implementation of scientific findings when creating technical products or processes.
+
+On the one hand, computer science is a foundational discipline for the engineering sciences and provides an important tool, for example the ability to run simulations. On the other hand, parts of computer science are themselves an application- and problem-oriented discipline and therefore have things in common with the engineering sciences, for example in software engineering.
+</details>
+
+<details>
+<summary><strong>Social science</strong></summary>
+
+There are also important connections to the social sciences, which study aspects of how people live together in society. The scientist Peter Kruse, for example, speaks of the revolution on the internet through collective movements:
+
+<YouTube id="e_94-CH6h-o" title="Peter Kruse: Revolution im Netz" />
+</details>
+
+<details open>
+<summary><strong>Formal science</strong></summary>
+
+Theoretical computer science is a part of computer science that is called a **formal science**: it is about studying and analysing formal systems. But computer science is more than that. As in philosophy and mathematics, general concepts are also objects of study in computer science:
+
+> information, complexity, computability, language, determinism, proof, knowledge, communication, algorithm, randomness, …
+
+Computer science has given some of these concepts a new or additional meaning.
+</details>
+
+## What is theoretical computer science?
+
+Alongside *practical*, *technical* and *applied computer science*, theoretical computer science is one of the central areas of computer science. It deals with the abstract concepts, formal systems, models and methods that lie behind modern computer systems. In doing so, one frees oneself from the concrete technical structure of a computer and concentrates on the underlying core and the ideas behind it. This gives the impression of being somewhat removed from practice. Theoretical computer science has its origins in mathematics. Its content comprises formal languages, automata theory, computability theory, complexity theory and logic.
+
+### Formal languages
+
+Consider the following program text:
+
+```java
+int fun (int[] x) { int s = x[0]; for (int i=0; i<x.length;i++)
+	if (x[i] > s) s = x[i]; return s; }
+```
+
+With indentation and highlighting it becomes much more readable:
+
+```java
+int fun (int[] x) {
+	int s = x[0];
+	for (int i=0; i<x.length;i++)
+		if (x[i] > s)
+			s = x[i];
+	return s;
+}
+```
+
+But how can a **computer** evaluate such a text? How does it recognise and interpret it and derive instructions from it? There is no need to start with understanding the text. First, the task is to recognise and assess the syntax: the computer must be able to analyse the text. This is called **parsing**. The same applies when a browser displays an HTML page, when user input is validated or when a message is checked against a communication protocol.
+
+A programming language is defined by a system of rules, a **grammar**. The interesting question is how powerful the rules need to be to describe a programming language. A central question is the **word problem**: does a word $w$ belong to a language $L$? For programs this means: is this program syntactically correct? And how efficiently can this be decided?
+
+The theory of formal languages thus deals with the rule-based generation of sets of words as well as the analysis and classification of words and languages. It provides methods for the systematic handling of programming languages and for compiler construction.
+
+### Automata theory
+
+Automata theory deals with abstract machine models that are used to model, analyse and synthesise state-based systems. Some automaton models are closely connected to formal languages because they process words of formal languages. Other models such as the **Turing machine** form the basis for the question of computability.
+
+:::tip[Try it right away]
+In the [DFA simulator](../../simulatoren/dea/) you can watch a first automaton work step by step.
+:::
+
+### Computability theory
+
+How much would the following program $P$ be worth?
+
+- **Input:** a C program $Q$ and a specification
+- **Output:** *Yes* if $Q$ meets the specification, otherwise *No*.
+
+$P$ could check every other program as to whether it meets its specification. Imagine how much time this would save in programming courses! A difficult problem?
+
+- You “only” have to go through all valid inputs … but there could be infinitely many.
+- On input $x$, however, $Q$ runs for a long time. Will it never stop?
+
+An important result will be that we already have to give up on a subproblem: the question whether a program halts on an input after finite time at all. For this **halting problem** we will show that it cannot be solved by a computer in principle, no matter how powerful it is. It simply cannot be done!
+
+So computability theory asks: *What is computable at all?* The basis is the Turing machine. According to the **Church–Turing thesis**, there is no model of computation that is fundamentally more powerful.
+
+### Complexity theory
+
+The last part is again about solvable problems and the question of which problems are *easy* and which are *hard* from the point of view of computer science. Complexity theory assesses solution strategies quantitatively by their time and memory requirements and divides them into complexity classes. For **NP-complete** problems it is assumed that there is no efficient algorithm. Probabilistic algorithms or heuristics offer ways out.
+
+## Theoretical computer science in your studies
+
+Introductory lectures on theoretical computer science are compulsory in every computer science degree. Enthusiasm is often limited. The high level of abstraction is off-putting, especially when the mathematical toolkit is not yet solid. In addition, the connection to applications is not obvious at first glance.
+
+On the other hand there is the gain in insight: the results of theoretical computer science are more general and far-reaching than in many other areas and indirectly affect all of computer science.
+
+<Wozu titel="A popular exam question">
+Is there an all-powerful checking program $K$ that decides for every program $P$ and its formal specification $S(P)$ whether $P$ always behaves correctly, on all inputs?
+
+$$
+K(P, S(P)) = \begin{cases} 1 & P \text{ meets the specification } S(P)\\ 0 & \text{otherwise} \end{cases}
+$$
+
+From **Rice's theorem** it follows: such a program does not exist in this generality. This insight alone is important for computer scientists. Or at least it should be 🙂
+</Wozu>
+
+**Next:** [Chapter 2: Foundations](../grundlagen/)

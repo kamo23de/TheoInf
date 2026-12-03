@@ -1,0 +1,140 @@
+---
+title: Functions and countability
+description: Mappings, composition, injective, surjective, bijective, polynomials, and countable and uncountable sets.
+sidebar:
+  order: 3
+---
+
+import Box from '../../../../../components/Box.astro';
+import Wozu from '../../../../../components/Wozu.astro';
+import CantorQ from '../../../../../components/CantorQ.astro';
+import Einfach from '../../../../../components/Einfach.astro';
+
+## Mappings
+
+<Box typ="definition" titel="Mapping">
+A **mapping** (function) $f: A \to B$ for two sets $A$ and $B$ is a relation $f \subseteq A \times B$ that additionally satisfies:
+
+1. $\forall a \in A \; \forall b_1, b_2 \in B: \big((a,b_1) \in f \wedge (a,b_2) \in f \Rightarrow b_1 = b_2\big)$<br />
+   (every value from $A$ is assigned at most one value from $B$, the *function value* of $f$ at $a$),
+2. $\forall a \in A \; \exists b \in B: (a,b) \in f$<br />
+   (every value from $A$ is assigned a function value).
+
+<Einfach>
+A mapping is a fixed assignment rule, like a drinks machine: you press a button from $A$ and get **exactly one** drink from $B$. Every button must work (condition 2), and no button may deliver this drink one time and that drink another time (condition 1). Two buttons delivering the same drink, on the other hand, is allowed.
+</Einfach>
+</Box>
+
+<Box typ="bemerkung">
+Let $M$ and $N$ be sets.
+
+- Mappings $f: M \to \R$ with $M \subseteq \R$ are also called **functions**.
+- The set of all mappings $f: M \to N$ is denoted by $Abb(M,N)$.
+- If $f: M \to N$ and $g: M' \to N'$ are mappings with $f(x) \in M'$ for all $x \in M$, then
+  $$ g \circ f: M \to N' \quad\text{with}\quad (g \circ f)(x) = g(f(x)) $$
+  is the **composition**, read “$g$ after $f$”.
+</Box>
+
+<Box typ="beispiel">
+Let $f: \R \to \R$ with $f(x) = \abs{x}$ and $g: \R_+ \to \R$ with $g(x) = \sqrt{x}$. Since $f(x) = \abs{x} \in \R_+$ for every $x \in \R$, $g \circ f: \R \to \R$ is defined, and $(g \circ f)(x) = \sqrt{\abs{x}}$.
+</Box>
+
+<Box typ="definition" titel="injective, surjective, bijective">
+A mapping $f: A \to B$ is called
+
+- **injective** if for all $a_1, a_2 \in A$: $f(a_1) = f(a_2) \Rightarrow a_1 = a_2$<br />(no two values from $A$ have the same function value),
+- **surjective** if $\forall b \in B \; \exists a \in A: f(a) = b$<br />(every value from $B$ is hit at least once),
+- **bijective** if $f$ is injective and surjective.
+
+<Einfach>
+Imagine that each element of $A$ throws a ball into a basket from $B$.
+
+- **Injective:** no basket receives two balls. So from the basket you can tell uniquely who threw.
+- **Surjective:** no basket stays empty.
+- **Bijective:** both at once. Every basket gets exactly one ball, the two sets match perfectly. For finite sets this means: they have the same size.
+</Einfach>
+</Box>
+
+*Polynomials* are of particular importance.
+
+<Box typ="definition" titel="Polynomial">
+A function $f: \R \to \R$ with
+
+$$ \exists k \in \N, \; a_0, \ldots, a_k \in \R: \; \forall x \in \R: \; f(x) = a_0 + a_1 x + \cdots + a_k x^k $$
+
+is called a **polynomial**. The set of all polynomials is denoted by $\mathcal{POLY}$.
+
+<Einfach>
+A polynomial is a function that you can build from $x$ and fixed numbers using only plus and times, for example $3x^2 + 2x - 5$. The highest exponent $k$ that occurs is the degree. In complexity theory, running times like $n^2$ or $n^3$ are therefore called “polynomial” and are considered manageable.
+</Einfach>
+</Box>
+
+<Wozu>
+You will meet polynomials again in chapter 9: a problem is considered *efficiently solvable* if there is an algorithm whose running time is bounded by a polynomial in the input length (class P).
+</Wozu>
+
+## Countability
+
+<span id="abzählbarkeit" aria-hidden="true"></span>
+
+
+In theoretical computer science you constantly deal with sets, mostly infinite ones. A central statement, namely that **there are unsolvable problems**, rests on comparing the sizes of two infinite sets. Finite sets are simply compared by their number of elements: $\{a,b,c\}$, $\{17, 24, 97\}$ and $\{\text{red}, \text{green}, \text{blue}\}$ have the same size. For infinite sets this does not work.
+
+<details>
+<summary><strong>Thought experiment: Hilbert's hotel</strong></summary>
+
+A hotel has infinitely many rooms numbered $1, 2, 3, \ldots$, and all of them are occupied. A new guest arrives. No problem: every guest moves from room $n$ to room $n+1$, and room 1 is free.
+
+Now a bus with infinitely many new guests arrives. That works too: every guest moves from room $n$ to room $2n$. This frees all odd-numbered rooms.
+
+This shows: with infinite sets, the intuition “more elements = bigger” fails. A more precise notion is needed, and that is countability. ([Hilbert's paradox of the Grand Hotel on Wikipedia](https://en.wikipedia.org/wiki/Hilbert%27s_paradox_of_the_Grand_Hotel))
+</details>
+
+We therefore work with the notions of **countability** and **cardinality**. For finite sets the cardinality is the number of elements. For infinite sets this leads to the notion of *cardinal numbers*, which we do not go into here.
+
+<Box typ="definition" titel="countable and uncountable set">
+A set $M$ is called **countable** if it is finite or if there is a surjective mapping $f: \N \to M$. An infinite set that is not countable is called **uncountable**.
+
+<Einfach>
+Countable means: you can number the elements 1st, 2nd, 3rd, … so that every element gets its turn at some point. The numbering may go on forever, but no element may be left over. With an uncountable set this is impossible: however you number, elements are always missing. So there are different sizes of infinity.
+</Einfach>
+</Box>
+
+If $M$ is countable, every element can be assigned a natural number as a preimage, and the elements can be listed as $m_1, m_2, m_3, \ldots$ $\N$ itself is trivially countable. The even numbers $0, 2, 4, \ldots$ are countable as well: the number $2n$ is assigned $n$.
+
+<Box typ="bemerkung">
+If two infinite sets $M$ and $N$ are countable, they have the same cardinality.
+</Box>
+
+Intuitively one might think there are twice as many integers as natural numbers. In fact both sets have the same cardinality:
+
+<Box typ="beispiel" titel="Countability of the integers">
+$\Z$ is countable via the arrangement $0, 1, -1, 2, -2, 3, -3, \ldots$
+</Box>
+
+The countability of the rational numbers $\frac{p}{q}$ is not immediately obvious. The order
+
+$$ \tfrac{1}{1}, \tfrac{1}{2}, \tfrac{1}{3}, \tfrac{1}{4}, \ldots, \tfrac{2}{1}, \tfrac{2}{2}, \ldots $$
+
+does not work: the fractions with numerator 1 alone go on forever, and $\frac{2}{1}$ would never get its turn. Georg Cantor (1845–1918) found a better order, **Cantor's first diagonal argument**.
+
+<Box typ="beispiel" titel="Countability of ℚ">
+Traverse the grid of all fractions in a zigzag along the diagonals:
+
+<CantorQ />
+
+This gives the order $\frac{1}{1}, \frac{1}{2}, \frac{2}{1}, \frac{3}{1}, \frac{2}{2}, \frac{1}{3}, \frac{1}{4}, \frac{2}{3}, \frac{3}{2}, \frac{4}{1}, \ldots$ Every fraction gets its turn after finitely many steps. (Duplicates such as $\frac{2}{2} = \frac{1}{1}$ do no harm, they can be skipped.)
+</Box>
+
+So are all sets countable? No! The real numbers $\R$ are uncountable, and even the interval $[0,1]$ alone is. We show this with **Cantor's second diagonal argument** in the section [Diagonalisation](../beweistechniken/#diagonalisation), where you can also try it out interactively.
+
+<Wozu titel="Why is this so important?">
+Every program is a finite text, i.e. a word over an alphabet. The set of all programs is therefore **countable**. The set of all functions $f: \N \to \{0,1\}$, on the other hand, is **uncountable**. So there are many more functions than programs, and therefore inevitably functions that **no program can compute**. That is the core of chapter 8.
+</Wozu>
+
+## Further reading
+
+- Book of Proof, [chapters 12 “Functions” and 14 “Cardinality of Sets”](https://www.people.vcu.edu/~rhammack/BookOfProof/) (freely available)
+- [Hilbert's paradox of the Grand Hotel](https://en.wikipedia.org/wiki/Hilbert%27s_paradox_of_the_Grand_Hotel) (Wikipedia)
+
+**Next:** [Algebra and number theory](../algebra-zahlentheorie/)

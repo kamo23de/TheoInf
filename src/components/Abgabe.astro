@@ -5,8 +5,12 @@
  * Verwendung: <Abgabe aufgabe="C3_1A8" />
  */
 import { AUFGABEN } from '../lib/aufgaben';
+import { AUFFORDERUNG_EN } from '../lib/aufgaben-en';
+import { spracheVon, uebersetzer, link } from '../lib/i18n';
 interface Props { aufgabe: string }
 const { aufgabe } = Astro.props;
+const sprache = spracheVon(Astro);
+const tx = uebersetzer(sprache);
 const a = AUFGABEN[aufgabe];
 if (!a) throw new Error(`Abgabe: Aufgabe ${aufgabe} ist in src/lib/aufgaben.ts nicht beschrieben.`);
 const textfeld = 'font-family: var(--sl-font-mono); width: 100%; padding: .4rem; display: block; margin-top: .3rem';
@@ -20,16 +24,19 @@ const platzhalter: Record<string, string> = {
   goedelg: '4136…',
   pcp: '1 3 2 …',
 };
+if (sprache === 'en') platzhalter.dea = 'Start: q0\nEnd: q1\nq0 a q1\nq0 b q0\n…';
+const aufforderung = (sprache === 'en' && AUFFORDERUNG_EN[aufgabe]) || a.aufforderung;
 ---
 <ti-abgabe class="ti-card" data-ti-aufgabe={aufgabe}>
-  <p class="ti-abgabe-kopf">Lösungsvorschlag prüfen</p>
-  <p class="ti-abgabe-auf">{a.aufforderung}</p>
+  <p class="ti-abgabe-kopf">{tx('Lösungsvorschlag prüfen', 'Check your solution')}</p>
+  <p class="ti-abgabe-auf">{aufforderung}</p>
 
   {(a.art === 'grammatik' || a.art === 'dea' || a.art === 'pda' || a.art === 'partition' || a.art === 'tm' || a.art === 'rechnung') && (
-    <textarea data-ti-feld="haupt" data-ti-gruppe="0" rows={a.art === 'partition' ? 4 : a.art === 'pda' || a.art === 'tm' ? 8 : a.art === 'rechnung' ? 12 : 6} spellcheck="false" placeholder={platzhalter[a.art]} aria-label="Dein Lösungsvorschlag" style={textfeld}></textarea>
+    <textarea data-ti-feld="haupt" data-ti-gruppe="0" rows={a.art === 'partition' ? 4 : a.art === 'pda' || a.art === 'tm' ? 8 : a.art === 'rechnung' ? 12 : 6} spellcheck="false" placeholder={platzhalter[a.art]} aria-label={tx('Dein Lösungsvorschlag', 'Your proposed solution')} style={textfeld}></textarea>
   )}
   {a.art === 'grammatik' && (
-    <p class="ti-muted" style="margin-top:.3rem">Großbuchstaben (auch mit Ziffer, z. B. Z1) sind Variablen, alle anderen Zeichen Terminale. Alternativen mit |, das leere Wort als ε oder eps. Startsymbol ist die linke Seite der ersten Regel.</p>
+    <p class="ti-muted" style="margin-top:.3rem">{tx('Großbuchstaben (auch mit Ziffer, z. B. Z1) sind Variablen, alle anderen Zeichen Terminale. Alternativen mit |, das leere Wort als ε oder eps. Startsymbol ist die linke Seite der ersten Regel.',
+      'Capital letters (also with a digit, e.g. Z1) are variables, all other characters are terminals. Alternatives with |, the empty word as ε or eps. The start symbol is the left-hand side of the first rule.')}</p>
   )}
   {a.art === 'grammatik' && a.ableitung && (
     <label style="display:block; margin-top:1rem">{a.ableitung.aufforderung}
@@ -37,23 +44,27 @@ const platzhalter: Record<string, string> = {
     </label>
   )}
   {a.art === 'dea' && (
-    <p class="ti-muted" style="margin-top:.3rem">Übergänge auch als „δ(q0, a) = q1“ oder „q0, a -> q1“. Mehrere akzeptierende Zustände durch Kommas trennen.</p>
+    <p class="ti-muted" style="margin-top:.3rem">{tx('Übergänge auch als „δ(q0, a) = q1“ oder „q0, a -> q1“. Mehrere akzeptierende Zustände durch Kommas trennen.',
+      'Transitions may also be written as “δ(q0, a) = q1” or “q0, a -> q1”. Separate several accepting states by commas.')}</p>
   )}
 
-  {a.art === 'pda' && (
-    <p class="ti-muted" style="margin-top:.3rem">Pro Zeile ein Übergang «Zustand Zeichen Kellersymbol -&gt; neuer Zustand neuer Kellerinhalt», z. B. <code>q0 a Z0 -&gt; q0 AZ0</code> (oberstes Symbol links, <code>eps</code> für ε). Dazu <code>start:</code>, <code>keller:</code> und <code>akzeptanz: leer</code> oder <code>final: q2</code>. Geprüft wird mit allen kurzen Wörtern. Deinen Automaten Schritt für Schritt ansehen kannst du in der <a href="/TheoInf/skript/kontextfreie-sprachen/werkstatt/">Werkstatt</a>.</p>
+  {a.art === 'pda' && tx(
+      <p class="ti-muted" style="margin-top:.3rem">Pro Zeile ein Übergang «Zustand Zeichen Kellersymbol -&gt; neuer Zustand neuer Kellerinhalt», z. B. <code>q0 a Z0 -&gt; q0 AZ0</code> (oberstes Symbol links, <code>eps</code> für ε). Dazu <code>start:</code>, <code>keller:</code> und <code>akzeptanz: leer</code> oder <code>final: q2</code>. Geprüft wird mit allen kurzen Wörtern. Deinen Automaten Schritt für Schritt ansehen kannst du in der <a href={link('skript/kontextfreie-sprachen/werkstatt/', sprache)}>Werkstatt</a>.</p>,
+      <p class="ti-muted" style="margin-top:.3rem">One transition per line «state symbol stack-symbol -&gt; new-state new-stack-content», e.g. <code>q0 a Z0 -&gt; q0 AZ0</code> (top symbol on the left, <code>eps</code> for ε). Plus <code>start:</code>, <code>keller:</code> (initial stack symbol) and <code>akzeptanz: leer</code> (accept by empty stack) or <code>final: q2</code>. It is tested with all short words. You can step through your automaton in the <a href={link('skript/kontextfreie-sprachen/werkstatt/', sprache)}>workshop</a>.</p>
   )}
-  {a.art === 'tm' && (
-    <p class="ti-muted" style="margin-top:.3rem">Übergänge auch als <code>δ(q0, #) = (q1, L)</code> oder <code>q0, # -&gt; q1, L</code>. Der Haltezustand heißt <code>h</code>. Fehlende Übergänge bedeuten: Die Maschine bleibt stecken. Deine Maschine Schritt für Schritt ansehen kannst du in der <a href="/TheoInf/skript/turing-maschinen/werkstatt/">Werkstatt</a>.</p>
+  {a.art === 'tm' && tx(
+      <p class="ti-muted" style="margin-top:.3rem">Übergänge auch als <code>δ(q0, #) = (q1, L)</code> oder <code>q0, # -&gt; q1, L</code>. Der Haltezustand heißt <code>h</code>. Fehlende Übergänge bedeuten: Die Maschine bleibt stecken. Deine Maschine Schritt für Schritt ansehen kannst du in der <a href={link('skript/turing-maschinen/werkstatt/', sprache)}>Werkstatt</a>.</p>,
+      <p class="ti-muted" style="margin-top:.3rem">Transitions may also be written as <code>δ(q0, #) = (q1, L)</code> or <code>q0, # -&gt; q1, L</code>. The halting state is <code>h</code>. Missing transitions mean: the machine gets stuck. You can step through your machine in the <a href={link('skript/turing-maschinen/werkstatt/', sprache)}>workshop</a>.</p>
   )}
-  {a.art === 'rechnung' && (
-    <p class="ti-muted" style="margin-top:.3rem">Eine Konfiguration pro Zeile als «Zustand, Bandinhalt». Das Zeichen unter dem Kopf setzt du in eckige Klammern oder schreibst einen Unterstrich davor: <code>q2, #|||#||_||</code>. Blanks am Ende darfst du weglassen.</p>
+  {a.art === 'rechnung' && tx(
+      <p class="ti-muted" style="margin-top:.3rem">Eine Konfiguration pro Zeile als «Zustand, Bandinhalt». Das Zeichen unter dem Kopf setzt du in eckige Klammern oder schreibst einen Unterstrich davor: <code>q2, #|||#||_||</code>. Blanks am Ende darfst du weglassen.</p>,
+      <p class="ti-muted" style="margin-top:.3rem">One configuration per line as «state, tape content». Put the symbol under the head in square brackets or write an underscore before it: <code>q2, #|||#||_||</code>. You may omit blanks at the end.</p>
   )}
   {a.art === 'pcp' && (
-    <input data-ti-feld="haupt" data-ti-gruppe="0" placeholder={platzhalter.pcp} aria-label="Deine Indexfolge" spellcheck="false" autocomplete="off" style="font-family: var(--sl-font-mono); width: 100%; padding: .3rem .4rem" />
+    <input data-ti-feld="haupt" data-ti-gruppe="0" placeholder={platzhalter.pcp} aria-label={tx('Deine Indexfolge', 'Your index sequence')} spellcheck="false" autocomplete="off" style="font-family: var(--sl-font-mono); width: 100%; padding: .3rem .4rem" />
   )}
   {a.art === 'goedelg' && (
-    <input data-ti-feld="haupt" data-ti-gruppe="0" placeholder={platzhalter.goedelg} aria-label="Deine Gödelnummer" spellcheck="false" autocomplete="off" style="font-family: var(--sl-font-mono); width: 100%; padding: .3rem .4rem" />
+    <input data-ti-feld="haupt" data-ti-gruppe="0" placeholder={platzhalter.goedelg} aria-label={tx('Deine Gödelnummer', 'Your Gödel number')} spellcheck="false" autocomplete="off" style="font-family: var(--sl-font-mono); width: 100%; padding: .3rem .4rem" />
   )}
   {a.art === 'sprachen' && (
     <div class="ti-row">
@@ -69,16 +80,16 @@ const platzhalter: Record<string, string> = {
         <li data-ti-gruppe={i}>
           <code>{w}</code>
           {a.art === 'zerlegung' && (
-            <input data-ti-feld={`z${i}`} aria-label={`Zerlegung von ${w}`} placeholder="Zerlegung oder „nein“" style="font-family: var(--sl-font-mono); width: 100%; padding: .2rem .4rem; margin-top: .3rem" />
+            <input data-ti-feld={`z${i}`} aria-label={tx(`Zerlegung von ${w}`, `Decomposition of ${w}`)} placeholder={tx('Zerlegung oder „nein“', 'decomposition or “no”')} style="font-family: var(--sl-font-mono); width: 100%; padding: .2rem .4rem; margin-top: .3rem" />
           )}
           {a.art === 'ableitbar' && (
             <>
-              <select data-ti-feld={`e${i}`} aria-label={`Ist ${w} ableitbar?`} style="margin-left:.6rem">
-                <option value="">– bitte wählen –</option>
-                <option value="ja">ableitbar</option>
-                <option value="nein">nicht ableitbar</option>
+              <select data-ti-feld={`e${i}`} aria-label={tx(`Ist ${w} ableitbar?`, `Is ${w} derivable?`)} style="margin-left:.6rem">
+                <option value="">{tx('– bitte wählen –', '– please choose –')}</option>
+                <option value="ja">{tx('ableitbar', 'derivable')}</option>
+                <option value="nein">{tx('nicht ableitbar', 'not derivable')}</option>
               </select>
-              <textarea data-ti-feld={`a${i}`} rows="2" spellcheck="false" aria-label={`Ableitung von ${w}`} placeholder="S ⇒ SS ⇒ …" style={textfeld}></textarea>
+              <textarea data-ti-feld={`a${i}`} rows="2" spellcheck="false" aria-label={tx(`Ableitung von ${w}`, `Derivation of ${w}`)} placeholder="S ⇒ SS ⇒ …" style={textfeld}></textarea>
             </>
           )}
           <ul class="ti-meldungen" data-ti-meldungen={i}></ul>
@@ -88,8 +99,8 @@ const platzhalter: Record<string, string> = {
   )}
 
   <div class="ti-row">
-    <button class="ti-btn primary" data-ti-pruefen>Prüfen</button>
-    <span class="ti-muted">Die Prüfung läuft nur in deinem Browser. Deine Eingabe wird nirgends hingeschickt.</span>
+    <button class="ti-btn primary" data-ti-pruefen>{tx('Prüfen', 'Check')}</button>
+    <span class="ti-muted">{tx('Die Prüfung läuft nur in deinem Browser. Deine Eingabe wird nirgends hingeschickt.', 'The check runs only in your browser. Your input is not sent anywhere.')}</span>
   </div>
   {!(a.art === 'zerlegung' || a.art === 'ableitbar') && <ul class="ti-meldungen" data-ti-meldungen="0"></ul>}
   {a.art === 'grammatik' && a.ableitung && <ul class="ti-meldungen" data-ti-meldungen="1"></ul>}
@@ -119,10 +130,11 @@ const platzhalter: Record<string, string> = {
   import { pruefeGoedel } from '../lib/sprachklassen';
   import { pruefePcp } from '../lib/berechenbarkeit';
   import { meldeErgebnis } from '../lib/fortschritt';
+  import { tl } from '../lib/i18n';
 
   const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
   const ICON = { ok: '✓', fehler: '✗', hinweis: '💡', info: 'ℹ' };
-  const LABEL = { ok: 'Richtig', fehler: 'Fehler', hinweis: 'Hinweis', info: 'Info' };
+  const LABEL = tl({ ok: 'Richtig', fehler: 'Fehler', hinweis: 'Hinweis', info: 'Info' }, { ok: 'Correct', fehler: 'Error', hinweis: 'Hint', info: 'Info' });
 
   class TiAbgabe extends HTMLElement {
     id_ = '';
@@ -166,25 +178,25 @@ const platzhalter: Record<string, string> = {
       const leer = (s: string) => s.trim() === '';
       switch (a.art) {
         case 'grammatik': {
-          if (leer(this.feld('haupt'))) { this.zeige(0, [{ art: 'hinweis', text: 'Gib zuerst deine Grammatik ein.' }]); return; }
+          if (leer(this.feld('haupt'))) { this.zeige(0, [{ art: 'hinweis', text: tl('Gib zuerst deine Grammatik ein.', 'Enter your grammar first.') }]); return; }
           const r = pruefeGrammatik(this.feld('haupt'), a.spec);
           this.zeige(0, r.meldungen);
           if (a.ableitung) {
             this.zeige(1, !r.g || leer(this.feld('ableitung')) ? [] : [
-              ...(r.meldungen.some((m) => m.art === 'fehler') ? [{ art: 'info' as const, text: 'Die Ableitung wird mit deiner Grammatik geprüft, so wie sie oben steht.' }] : []),
+              ...(r.meldungen.some((m) => m.art === 'fehler') ? [{ art: 'info' as const, text: tl('Die Ableitung wird mit deiner Grammatik geprüft, so wie sie oben steht.', 'The derivation is checked against your grammar as written above.') }] : []),
               ...pruefeAbleitung(r.g, this.feld('ableitung'), a.ableitung.wort),
             ]);
           }
           break;
         }
         case 'dea':
-          this.zeige(0, leer(this.feld('haupt')) ? [{ art: 'hinweis', text: 'Gib zuerst deinen Automaten ein.' }] : pruefeDea(this.feld('haupt'), a.spec));
+          this.zeige(0, leer(this.feld('haupt')) ? [{ art: 'hinweis', text: tl('Gib zuerst deinen Automaten ein.', 'Enter your automaton first.') }] : pruefeDea(this.feld('haupt'), a.spec));
           break;
         case 'pda':
-          this.zeige(0, leer(this.feld('haupt')) ? [{ art: 'hinweis', text: 'Gib zuerst deinen Kellerautomaten ein.' }] : pruefePda(this.feld('haupt'), a.spec));
+          this.zeige(0, leer(this.feld('haupt')) ? [{ art: 'hinweis', text: tl('Gib zuerst deinen Kellerautomaten ein.', 'Enter your pushdown automaton first.') }] : pruefePda(this.feld('haupt'), a.spec));
           break;
         case 'tm':
-          this.zeige(0, leer(this.feld('haupt')) ? [{ art: 'hinweis', text: 'Gib zuerst deine Turing-Maschine ein.' }] : pruefeTm(this.feld('haupt'), a.spec));
+          this.zeige(0, leer(this.feld('haupt')) ? [{ art: 'hinweis', text: tl('Gib zuerst deine Turing-Maschine ein.', 'Enter your Turing machine first.') }] : pruefeTm(this.feld('haupt'), a.spec));
           break;
         case 'goedelg':
           this.zeige(0, pruefeGoedel(this.feld('haupt'), a.regeln));
@@ -206,35 +218,35 @@ const platzhalter: Record<string, string> = {
             const e = this.feld(`z${i}`).trim();
             if (!e) { this.zeige(i, []); return; }
             const z = sternZerlegbar(a.L, w);
-            if (/^(nein|n|∉|-|keine)$/i.test(e)) {
+            if (/^(nein|n|no|none|∉|-|keine)$/i.test(e)) {
               this.zeige(i, [z.drin
-                ? { art: 'fehler', text: 'Doch, dieses Wort lässt sich zerlegen. Probier am Anfang ein anderes Wort aus L, wenn du später nicht weiterkommst.' }
-                : { art: 'ok', text: `Richtig, ${w} ∉ L*. Von vorn kommt man mit Wörtern aus L höchstens bis «${w.slice(0, z.weitesteStelle)}», danach passt kein Wort aus L mehr.` }]);
+                ? { art: 'fehler', text: tl('Doch, dieses Wort lässt sich zerlegen. Probier am Anfang ein anderes Wort aus L, wenn du später nicht weiterkommst.', 'It can be decomposed. If you get stuck later on, try a different word from L at the beginning.') }
+                : { art: 'ok', text: tl(`Richtig, ${w} ∉ L*. Von vorn kommt man mit Wörtern aus L höchstens bis «${w.slice(0, z.weitesteStelle)}», danach passt kein Wort aus L mehr.`, `Correct, ${w} ∉ L*. From the start, words from L get you at most to «${w.slice(0, z.weitesteStelle)}», after that no word from L fits.`) }]);
               return;
             }
             const teile = e.split(/[\s·|.,]+/).filter(Boolean);
             const fremd = teile.filter((t) => !a.L.includes(t));
-            if (fremd.length) { this.zeige(i, [{ art: 'fehler', text: `«${fremd[0]}» ist kein Wort aus L = {${a.L.join(', ')}}.` }]); return; }
+            if (fremd.length) { this.zeige(i, [{ art: 'fehler', text: tl(`«${fremd[0]}» ist kein Wort aus L = {${a.L.join(', ')}}.`, `«${fremd[0]}» is not a word from L = {${a.L.join(', ')}}.`) }]); return; }
             const zus = teile.join('');
-            if (zus !== w) { this.zeige(i, [{ art: 'fehler', text: `Deine Stücke ergeben zusammen «${zus}», gesucht ist «${w}».` }]); return; }
-            this.zeige(i, [{ art: 'ok', text: `Richtig: ${teile.length} Wörter aus L ergeben zusammen genau ${w}, also ${w} ∈ L*.` }]);
+            if (zus !== w) { this.zeige(i, [{ art: 'fehler', text: tl(`Deine Stücke ergeben zusammen «${zus}», gesucht ist «${w}».`, `Your pieces together give «${zus}», but «${w}» is wanted.`) }]); return; }
+            this.zeige(i, [{ art: 'ok', text: tl(`Richtig: ${teile.length} Wörter aus L ergeben zusammen genau ${w}, also ${w} ∈ L*.`, `Correct: ${teile.length} words from L together give exactly ${w}, so ${w} ∈ L*.`) }]);
           });
           break;
         case 'ableitbar': {
           const g = parse(a.regeln);
           a.woerter.forEach((w, i) => {
             const e = this.feld(`e${i}`), abl = this.feld(`a${i}`);
-            if (!e) { this.zeige(i, leer(abl) ? [] : [{ art: 'hinweis', text: 'Wähle zuerst aus, ob das Wort ableitbar ist.' }]); return; }
+            if (!e) { this.zeige(i, leer(abl) ? [] : [{ art: 'hinweis', text: tl('Wähle zuerst aus, ob das Wort ableitbar ist.', 'First choose whether the word is derivable.') }]); return; }
             const drin = erkennt(g, tokens(w));
             if (e === 'nein') {
               this.zeige(i, [drin
-                ? { art: 'fehler', text: 'Doch, das Wort ist ableitbar. Versuch, es in kleinere, korrekt geklammerte Teile zu zerlegen.' }
-                : { art: 'ok', text: 'Richtig, das Wort ist nicht ableitbar. Kannst du auch begründen, warum?' }]);
+                ? { art: 'fehler', text: tl('Doch, das Wort ist ableitbar. Versuch, es in kleinere, korrekt geklammerte Teile zu zerlegen.', 'It is derivable. Try to split it into smaller, correctly bracketed parts.') }
+                : { art: 'ok', text: tl('Richtig, das Wort ist nicht ableitbar. Kannst du auch begründen, warum?', 'Correct, the word is not derivable. Can you also explain why?') }]);
               return;
             }
-            if (!drin) { this.zeige(i, [{ art: 'fehler', text: `Dieses Wort ist nicht ableitbar.${a.tippNicht ? ' ' + a.tippNicht : ''}` }]); return; }
+            if (!drin) { this.zeige(i, [{ art: 'fehler', text: `${tl('Dieses Wort ist nicht ableitbar.', 'This word is not derivable.')}${a.tippNicht ? ' ' + a.tippNicht : ''}` }]); return; }
             this.zeige(i, leer(abl)
-              ? [{ art: 'ok', text: 'Richtig, das Wort ist ableitbar.' }, { art: 'hinweis', text: 'Gib jetzt noch eine Ableitung an.' }]
+              ? [{ art: 'ok', text: tl('Richtig, das Wort ist ableitbar.', 'Correct, the word is derivable.') }, { art: 'hinweis', text: tl('Gib jetzt noch eine Ableitung an.', 'Now give a derivation as well.') }]
               : pruefeAbleitung(g, abl, w));
           });
           break;
@@ -244,29 +256,29 @@ const platzhalter: Record<string, string> = {
 
     partition(a: Extract<(typeof AUFGABEN)[string], { art: 'partition' }>): Meldung[] {
       const zeilen = this.feld('haupt').split('\n').map((z) => z.replace(/[{}]/g, ' ').trim()).filter(Boolean);
-      if (!zeilen.length) return [{ art: 'hinweis', text: 'Schreib jede Klasse in eine eigene Zeile.' }];
+      if (!zeilen.length) return [{ art: 'hinweis', text: tl('Schreib jede Klasse in eine eigene Zeile.', 'Write each class on its own line.') }];
       const klassen = zeilen.map((z) => z.split(/[\s,;]+/).filter(Boolean).map(Number));
       const kaputt = klassen.flat().find((x) => !Number.isInteger(x));
-      if (kaputt !== undefined) return [{ art: 'fehler', text: 'Bitte nur ganze Zahlen eingeben, durch Kommas getrennt.' }];
+      if (kaputt !== undefined) return [{ art: 'fehler', text: tl('Bitte nur ganze Zahlen eingeben, durch Kommas getrennt.', 'Please enter integers only, separated by commas.') }];
       const alle = klassen.flat();
       const m: Meldung[] = [];
       const fremd = alle.filter((x) => !a.menge.includes(x));
-      if (fremd.length) m.push({ art: 'fehler', text: `${fremd.join(', ')} ${fremd.length > 1 ? 'gehören' : 'gehört'} nicht zur Menge.` });
+      if (fremd.length) m.push({ art: 'fehler', text: tl(`${fremd.join(', ')} ${fremd.length > 1 ? 'gehören' : 'gehört'} nicht zur Menge.`, `${fremd.join(', ')} ${fremd.length > 1 ? 'are' : 'is'} not in the set.`) });
       const doppelt = alle.filter((x, i) => alle.indexOf(x) !== i);
-      if (doppelt.length) m.push({ art: 'fehler', text: `${[...new Set(doppelt)].join(', ')} ${doppelt.length > 1 ? 'kommen' : 'kommt'} mehrfach vor. In einer Partition liegt jedes Element in genau einer Klasse.` });
+      if (doppelt.length) m.push({ art: 'fehler', text: tl(`${[...new Set(doppelt)].join(', ')} ${doppelt.length > 1 ? 'kommen' : 'kommt'} mehrfach vor. In einer Partition liegt jedes Element in genau einer Klasse.`, `${[...new Set(doppelt)].join(', ')} ${doppelt.length > 1 ? 'occur' : 'occurs'} more than once. In a partition every element lies in exactly one class.`) });
       const fehlt = a.menge.filter((x) => !alle.includes(x));
-      if (fehlt.length) m.push({ art: 'fehler', text: `Es ${fehlt.length > 1 ? 'fehlen' : 'fehlt'} noch ${fehlt.join(', ')}. Jedes Element muss in einer Klasse liegen.` });
+      if (fehlt.length) m.push({ art: 'fehler', text: tl(`Es ${fehlt.length > 1 ? 'fehlen' : 'fehlt'} noch ${fehlt.join(', ')}. Jedes Element muss in einer Klasse liegen.`, `Still missing: ${fehlt.join(', ')}. Every element must lie in some class.`) });
       for (const k of klassen) {
         const x = k.find((y) => a.klasse(y) !== a.klasse(k[0]));
-        if (x !== undefined) { m.push({ art: 'fehler', text: `${k[0]} und ${x} stehen in derselben Klasse, aber ${a.erklaere(k[0])} und ${a.erklaere(x)}.` }); break; }
+        if (x !== undefined) { m.push({ art: 'fehler', text: tl(`${k[0]} und ${x} stehen in derselben Klasse, aber ${a.erklaere(k[0])} und ${a.erklaere(x)}.`, `${k[0]} and ${x} are in the same class, but ${a.erklaere(k[0])} and ${a.erklaere(x)}.`) }); break; }
       }
       for (let i = 0; i < klassen.length; i++) for (let j = i + 1; j < klassen.length; j++) {
         if (klassen[i].length && klassen[j].length && a.klasse(klassen[i][0]) === a.klasse(klassen[j][0])) {
-          m.push({ art: 'fehler', text: `${klassen[i][0]} und ${klassen[j][0]} stehen in verschiedenen Klassen, gehören aber zusammen: ${a.erklaere(klassen[i][0])} und ${a.erklaere(klassen[j][0])}.` });
+          m.push({ art: 'fehler', text: tl(`${klassen[i][0]} und ${klassen[j][0]} stehen in verschiedenen Klassen, gehören aber zusammen: ${a.erklaere(klassen[i][0])} und ${a.erklaere(klassen[j][0])}.`, `${klassen[i][0]} and ${klassen[j][0]} are in different classes but belong together: ${a.erklaere(klassen[i][0])} and ${a.erklaere(klassen[j][0])}.`) });
           i = j = klassen.length;
         }
       }
-      if (!m.length) m.push({ art: 'ok', text: `Richtig: ${klassen.length} Klassen, jedes Element liegt in genau einer, und innerhalb jeder Klasse sind alle Elemente äquivalent.` });
+      if (!m.length) m.push({ art: 'ok', text: tl(`Richtig: ${klassen.length} Klassen, jedes Element liegt in genau einer, und innerhalb jeder Klasse sind alle Elemente äquivalent.`, `Correct: ${klassen.length} classes, every element lies in exactly one, and within each class all elements are equivalent.`) });
       return m;
     }
   }

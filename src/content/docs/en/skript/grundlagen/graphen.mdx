@@ -1,0 +1,97 @@
+---
+title: Graphs and trees
+description: Directed and undirected graphs, paths, trails, cycles, connectivity and trees.
+sidebar:
+  order: 5
+---
+
+import Box from '../../../../../components/Box.astro';
+import Wozu from '../../../../../components/Wozu.astro';
+import GraphBild from '../../../../../components/GraphBild.astro';
+import Einfach from '../../../../../components/Einfach.astro';
+
+In computer science the structure of a **graph** plays an important role. Many real-world problems can be abstracted and formulated as problems on graphs. If you plan a round trip through several cities, you need a map. Besides the relevant information (connections and distances) it also contains a lot that does not matter for the task. Abstracting to a graph makes the question algorithmically tractable. This is of practical relevance, for example, when drilling holes in circuit boards, where a robot should travel the shortest possible routes, or on every trip with a satnav.
+
+<Box typ="definition" titel="Graph">
+A **graph** $G = (V, E)$ consists of
+
+- a set $V$ of vertices and
+- a set $E \subseteq V \times V$ of edges.
+
+$G$ is called **undirected** if for all vertices $a, b \in V$: $(a,b) \in E \Rightarrow (b,a) \in E$. Otherwise $G$ is called **directed**.
+
+<Einfach>
+A graph is a network of points (vertices) and connections (edges), like an underground map or a social network. In a **directed** graph the edges are one-way streets, like “follows” on Instagram. In an **undirected** graph they go both ways, like “is friends with”.
+</Einfach>
+</Box>
+
+Graphs are typically drawn: vertices as circles, edges as connecting lines, with arrows in directed graphs.
+
+<div class="ti-figure-row">
+<GraphBild
+  beschriftung="Undirected graph"
+  knoten={{ v1: [50, 50], v2: [170, 40], v3: [100, 150], v4: [240, 130], v5: [260, 40] }}
+  kanten={[['v1', 'v2'], ['v1', 'v3'], ['v2', 'v3'], ['v2', 'v4'], ['v3', 'v4'], ['v4', 'v5']]}
+/>
+<GraphBild
+  gerichtet
+  beschriftung="Directed graph"
+  knoten={{ v1: [40, 120], v2: [130, 60], v3: [140, 190], v4: [250, 90], v5: [260, 200] }}
+  kanten={[['v1', 'v2'], ['v1', 'v3'], ['v2', 'v2'], ['v2', 'v3'], ['v2', 'v4'], ['v3', 'v5'], ['v4', 'v3'], ['v5', 'v4']]}
+/>
+</div>
+
+The directed graph on the right has the vertices $V = \{v_1, \ldots, v_5\}$ and the edges
+
+$$ E = \{(v_1, v_2), (v_1, v_3), (v_2, v_2), (v_2, v_3), (v_2, v_4), (v_3, v_5), (v_4, v_3), (v_5, v_4)\}. $$
+
+The edge $(v_1, v_2)$ is an **incoming edge** of $v_2$. The edges $(v_2, v_2), (v_2, v_3), (v_2, v_4)$ are **outgoing edges** of $v_2$. A graph may also contain edges from a vertex to itself, as at $v_2$. Such an edge is called a **loop**.
+
+A finite sequence of edges $(v_i, v_j), (v_j, v_k), \ldots, (v_m, v_n)$ is called a **path** (walk) from $v_i$ to $v_n$. Its length is the number of edges. If the edges are pairwise distinct, the path is called a **trail**. If no vertex occurs more than once, it is a **simple path**. A trail from a vertex to itself is called a **cycle**.
+
+:::tip[Think about it]
+Find a cycle in the directed graph above. Is there a path from $v_4$ to $v_1$?
+:::
+
+An undirected graph is called **connected** if there is a trail between any two vertices. A graph that is not connected falls apart into **connected components**, each of which is a connected subgraph.
+
+Many algorithms work on graphs and look for trails or paths with certain properties, for example the shortest route between two places.
+
+## Trees
+
+Trees, special directed graphs, play a particular role in computer science.
+
+<Box typ="definition" titel="Tree">
+A **tree** $B = (V, E, v_0)$ is a directed graph $(V, E)$ without cycles with a distinguished vertex $v_0$, the **root**, such that there is exactly one path from the root to every other vertex.
+
+<Einfach>
+A tree is a graph that only branches out from a root and never grows back together, like a family tree read from top to bottom or the folder structure on your computer. Exactly one route leads from the root to every vertex, so there are no shortcuts and no cycles.
+</Einfach>
+</Box>
+
+It follows that the root has no incoming edge, and there are vertices without outgoing edges. These are called **leaves**. If there is an edge from $v_i$ to $v_j$, then $v_i$ is the **parent** of $v_j$ and $v_j$ is a **child** of $v_i$. The **depth** of a vertex is the number of edges on the path from the root to it. The **height** of a tree is the maximum depth of a vertex.
+
+<GraphBild
+  gerichtet
+  beschriftung="A tree with root v0 and leaves v1, v2, v4, v6"
+  breite={320}
+  hoehe={270}
+  hervorheben={['v0']}
+  knoten={{ v0: [160, 30], v1: [80, 100], v3: [240, 100], v2: [190, 170], v5: [290, 170], v4: [250, 240], v6: [310, 240] }}
+  kanten={[['v0', 'v1'], ['v0', 'v3'], ['v3', 'v2'], ['v3', 'v5'], ['v5', 'v4'], ['v5', 'v6']]}
+/>
+
+<Box typ="beispiel">
+The tree above has height 3. The root $v_0$ has depth 0, the vertex $v_1$ depth 1 and the vertex $v_6$ depth 3.
+</Box>
+
+<Wozu>
+- A finite automaton **is** a directed, labelled graph: states are vertices, transitions are edges. Whether an automaton accepts any word at all is the question whether a final state is reachable from the start state, i.e. whether a path exists.
+- For grammars, a **derivation tree** (parse tree) describes how a word arises from the start symbol. Compilers build exactly such syntax trees.
+</Wozu>
+
+## Further reading
+
+- MIT [Mathematics for Computer Science](https://ocw.mit.edu/courses/6-1200j-mathematics-for-computer-science-spring-2024/), part “Structures” with graphs and trees
+
+**Next:** [Proof techniques](../beweistechniken/)

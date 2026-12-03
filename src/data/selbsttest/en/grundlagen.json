@@ -1,0 +1,60 @@
+{
+  "fragen": [
+    {
+      "frage": "How many elements does the power set $\\P(\\{a, b, c, d\\})$ have?",
+      "optionen": ["4", "8", "16", "24"],
+      "richtig": 2,
+      "erklaerung": "For finite sets, $\\abs{2^M} = 2^{\\abs{M}}$, so here $2^4 = 16$.",
+      "abschnitt": { "titel": "Sets and power set", "link": "/skript/grundlagen/mengen/" }
+    },
+    {
+      "frage": "Is $\\{1,2\\} \\times \\{a\\} = \\{a\\} \\times \\{1,2\\}$?",
+      "optionen": ["Yes", "No"],
+      "richtig": 1,
+      "erklaerung": "On the left there are pairs like $(1,a)$, on the right pairs like $(a,1)$. The Cartesian product is not commutative.",
+      "abschnitt": { "titel": "Sets and power set", "link": "/skript/grundlagen/mengen/" }
+    },
+    {
+      "frage": "Which properties does the relation $\\leq$ on $\\N$ have?",
+      "optionen": ["reflexive, symmetric, transitive", "reflexive, antisymmetric, transitive", "irreflexive and transitive"],
+      "richtig": 1,
+      "erklaerung": "$\\leq$ is a (linear) order. It is not symmetric: $1 \\leq 2$, but not $2 \\leq 1$.",
+      "abschnitt": { "titel": "Relations and equivalences", "link": "/skript/grundlagen/relationen/" }
+    },
+    {
+      "frage": "How many equivalence classes does “same remainder when divided by 5” have on $\\Z$?",
+      "optionen": ["2", "5", "infinitely many"],
+      "richtig": 1,
+      "erklaerung": "There are exactly the residue classes $[0]_5, \\dots, [4]_5$, so the index is 5.",
+      "abschnitt": { "titel": "Algebra and number theory", "link": "/skript/grundlagen/algebra-zahlentheorie/" }
+    },
+    {
+      "frage": "Is $f: \\Z \\to \\Z$ with $f(x) = 2x$ surjective?",
+      "optionen": ["Yes", "No"],
+      "richtig": 1,
+      "erklaerung": "Odd numbers like $3$ are never hit. But $f$ is injective.",
+      "abschnitt": { "titel": "Functions and countability", "link": "/skript/grundlagen/abbildungen/" }
+    },
+    {
+      "frage": "Which of these sets is uncountable?",
+      "optionen": ["$\\Z$", "$\\Q$", "the interval $[0,1] \\subset \\R$", "the set of all finite bit strings"],
+      "richtig": 2,
+      "erklaerung": "$\\Z$, $\\Q$ and the finite bit strings can be enumerated. $[0,1]$ cannot, as the diagonal argument shows.",
+      "abschnitt": { "titel": "Functions and countability", "link": "/skript/grundlagen/abbildungen/" }
+    },
+    {
+      "frage": "A tree has height 2 and every vertex has at most 2 children. How many leaves can it have at most?",
+      "optionen": ["2", "3", "4", "6"],
+      "richtig": 2,
+      "erklaerung": "On each level the number of vertices at most doubles: $2^2 = 4$.",
+      "abschnitt": { "titel": "Graphs and trees", "link": "/skript/grundlagen/graphen/" }
+    },
+    {
+      "frage": "What do you show in the induction step?",
+      "optionen": ["The statement for $n = 1$", "The statement for $n$ implies the statement for $n+1$", "The statement for all $n$ directly"],
+      "richtig": 1,
+      "erklaerung": "Base case and induction step together give the statement for all $n$.",
+      "abschnitt": { "titel": "Proof techniques", "link": "/skript/grundlagen/beweistechniken/" }
+    }
+  ]
+}

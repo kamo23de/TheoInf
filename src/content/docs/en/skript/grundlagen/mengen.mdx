@@ -1,0 +1,143 @@
+---
+title: Sets
+description: Sets, subsets, set operations, power set, Cartesian product and partition.
+sidebar:
+  order: 1
+---
+
+import Box from '../../../../../components/Box.astro';
+import Wozu from '../../../../../components/Wozu.astro';
+import Einfach from '../../../../../components/Einfach.astro';
+
+A **set** is a collection of objects. If an object $x$ belongs to a set $M$, we write $x \in M$ and say: *$x$ is an element of $M$* or *$x$ lies in $M$*. If $y$ does not belong to $M$, we write $y \notin M$.
+
+A set can be described by listing all its elements. The order does not matter, and elements may be listed more than once:
+
+$$ M = \{2, 3, 9\} = \{9, 2, 3\} = \{2, 3, 9, 2, 3, 9, 9\} $$
+
+Or one states characteristic properties of the elements:
+
+$$
+\begin{array}{ccl}
+\N  & = & \{1, 2, 3, 4, \ldots\} = \{ x \mid x \text{ is a natural number} \} \\
+\No & = & \{0, 1, 2, 3, \ldots\} \\
+\Z  & = & \{\ldots, -2, -1, 0, 1, 2, \ldots\} \\
+\Q  & = & \{ x \mid x \text{ is a rational number} \} \\
+\R  & = & \{ x \mid x \text{ is a real number} \}
+\end{array}
+$$
+
+The set without elements is called the **empty set**, written $\emptyset$ or $\{\}$.
+
+<Box typ="definition" titel="Subset">
+Let $M$ and $N$ be sets.
+
+1. If every element of $M$ is also an element of $N$, we write $M \subseteq N$: *$M$ is a subset of $N$*. Here $M = N$ is allowed.
+2. If $M$ is not a subset of $N$, i.e. there is at least one $x \in M$ with $x \notin N$, we write $M \not\subseteq N$.
+3. If $M \subseteq N$ and $M \neq N$, we write $M \subset N$: *$M$ is a proper subset of $N$*.
+
+<Einfach>
+A subset is a selection from a box: everything you have selected comes from the box. You may also take everything ($M = N$) or nothing at all (the empty set). With a **proper** subset, at least one item stays behind in the box.
+</Einfach>
+</Box>
+
+<Box typ="definition" titel="Operations on sets">
+Let $M$ and $N$ be sets.
+
+1. $M \cup N := \{x \mid x \in M \text{ or } x \in N\}$ is called the **union** of $M$ and $N$.
+2. $M \cap N := \{x \mid x \in M \text{ and } x \in N\}$ is called the **intersection** of $M$ and $N$.
+3. $M \bsl N := \{x \mid x \in M \text{ and } x \notin N\}$ is called the **difference** of $M$ and $N$.
+4. If $U$ is the set of all possible elements, then $\overline{M} := \{x \mid x \in U, x \notin M\}$ is the **complement** of $M$.
+
+<Einfach>
+Think of two groups of people. **Union**: everyone who is in at least one group. **Intersection**: only those who are in both groups. **Difference** $M \bsl N$: those from $M$ who are not also in $N$. **Complement**: everyone who is not in $M$.
+</Einfach>
+</Box>
+
+If two sets have no elements in common, i.e. $M_1 \cap M_2 = \emptyset$, they are called **disjoint**. A set is called **finite** if it has finitely many elements, otherwise **infinite**. The number of elements of $M$ is denoted by $\abs{M}$.
+
+<Box typ="definition" titel="Power set">
+Let $M$ be a set. The set of all subsets of $M$
+
+$$\P(M) := \{ A \mid A \subseteq M \}$$
+
+is called the **power set** of $M$. It is also denoted by $2^M$.
+
+<Einfach>
+The power set is the list of all possible selections from a set, including the empty selection and the complete one. For a pizza with three possible toppings there are $2^3 = 8$ different pizzas: for each topping you decide yes or no. Hence the name $2^M$.
+</Einfach>
+</Box>
+
+<Box typ="beispiel" titel="Power set">
+For $M = \{1,2,3\}$ we have
+
+$$\P(M) = \{ \emptyset, \{1\}, \{2\}, \{3\}, \{1,2\}, \{1,3\}, \{2,3\}, \{1,2,3\} \}$$
+</Box>
+
+Here $\abs{M} = 3$ and $\abs{\P(M)} = 8$. In general, for finite sets:
+
+$$ \abs{2^M} = 2^{\abs{M}} $$
+
+<Wozu>
+A nondeterministic automaton can be in several states “at the same time”. If you turn it into a deterministic automaton, every **set** of states becomes a new state. In this way $n$ states can turn into up to $2^n$. That is exactly the power set.
+</Wozu>
+
+<Box typ="definition" titel="Cartesian product">
+Let $M_1$ and $M_2$ be sets. The set of ordered pairs
+
+$$ M_1 \times M_2 := \{ (m_1, m_2) \mid m_1 \in M_1, m_2 \in M_2 \} $$
+
+is the **Cartesian product** of $M_1$ and $M_2$ (after R. Descartes, 1596–1650).
+
+<Einfach>
+The Cartesian product forms all possible pairs: one element from the first set, one from the second. With 3 pairs of trousers and 4 shirts there are $3 \cdot 4 = 12$ outfits. The order in the pair matters: (trousers, shirt) is something different from (shirt, trousers).
+</Einfach>
+</Box>
+
+The order is important: in a pair $(x, y)$, $x$ always comes from the first set and $y$ from the second.
+
+<Box typ="beispiel" titel="Cartesian product">
+For $M_1 = \{1,2\}$ and $M_2 = \{1,3,5,7\}$ we have
+
+$$M_1 \times M_2 = \{(1,1), (1,3), (1,5), (1,7), (2,1), (2,3), (2,5), (2,7)\}.$$
+
+$(2,1)$ is an element of $M_1 \times M_2$, but $(1,2)$ is not.
+</Box>
+
+<Box typ="beispiel" titel="× is not commutative">
+For $M = \{1,2\}$ and $N = \{a,b,c\}$ we have
+
+$$M \times N = \{(1,a), (1,b), (1,c), (2,a), (2,b), (2,c)\}$$
+$$N \times M = \{(a,1), (a,2), (b,1), (b,2), (c,1), (c,2)\}$$
+
+So in general $M \times N \neq N \times M$.
+</Box>
+
+The set operations can be extended to several sets. For $M_1, \ldots, M_n$ one writes, for example,
+
+$$ M_1 \cup M_2 \cup \cdots \cup M_n = \bigcup_{i=1}^n M_i. $$
+
+<Box typ="definition" titel="Partition">
+Let $M_1, M_2, \ldots, M_n$ be subsets of a set $M$ such that
+
+1. $M_1, \ldots, M_n$ are pairwise disjoint,
+2. $M_1 \cup M_2 \cup \cdots \cup M_n = M$,
+3. none of the $M_i$ is empty.
+
+Then $M_1, \ldots, M_n$ is called a **partition** of $M$.
+
+<Einfach>
+A partition splits a set into groups, like a class that is divided into working groups: every person is in exactly one group, nobody is left over, and there is no empty group.
+</Einfach>
+</Box>
+
+<Box typ="beispiel" titel="Partition">
+- $N_1 = \{1,3,5,\ldots\}$ and $N_2 = \{2,4,6,\ldots\}$ form a partition of $\N$.
+- For $M = \{1, \ldots, 10\}$, $M_1 = \{1,2,3\}$, $M_2 = \{4,5,6\}$, $M_3 = \{7,8,9,10\}$ is a partition. $N_1 = \{1,2\}$, $N_2 = \{4,5,6\}$, $N_3 = \{5,9,10\}$, however, is not: the sets are not disjoint (5 lies in $N_2$ and $N_3$), and their union is not $M$ (3, 7 and 8 are missing).
+</Box>
+
+## Further reading
+
+- Book of Proof, [chapter 1 “Sets”](https://www.people.vcu.edu/~rhammack/BookOfProof/) (freely available)
+
+**Next:** [Relations and equivalences](../relationen/)

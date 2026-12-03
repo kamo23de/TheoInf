@@ -1,0 +1,125 @@
+---
+title: Algebra and number theory
+description: Operations, associativity and commutativity, triangle inequality, modular arithmetic and residue classes.
+sidebar:
+  order: 4
+---
+
+import Box from '../../../../../components/Box.astro';
+import Wozu from '../../../../../components/Wozu.astro';
+import Einfach from '../../../../../components/Einfach.astro';
+
+## Basic notions from algebra
+
+<Box typ="definition" titel="Operation">
+Let $M$ be a non-empty set. A (binary) **operation** $\circ$ on $M$ is a mapping
+
+$$ \circ: M \times M \to M. $$
+
+It assigns to every pair $(a,b) \in M \times M$ a uniquely determined element $a \circ b \in M$.
+
+<Einfach>
+An operation is a calculation rule that turns two elements of a set into an element of the **same** set again. Plus on the integers is one: two integers give an integer again. Division is not one on the integers, since $1/2$ is not an integer.
+</Einfach>
+</Box>
+
+<Box typ="beispiel">
+1. $+$ and $\cdot$ with $(a,b) \mapsto a+b$ and $(a,b) \mapsto a \cdot b$, respectively, are operations on $\R$.
+2. For a set $M$, $\cup$ and $\cap$ are operations on $\P(M)$, e.g. $(A,B) \mapsto A \cup B$.
+3. Composition $(f,g) \mapsto f \circ g$ is an operation on $Abb(M,M)$.
+</Box>
+
+<Box typ="definition" titel="associative, commutative">
+Let $\circ$ be an operation on $M$.
+
+1. $\circ$ is called **associative** if for all $a,b,c \in M$: $(a \circ b) \circ c = a \circ (b \circ c)$.
+2. $\circ$ is called **commutative** if for all $a,b \in M$: $a \circ b = b \circ a$.
+
+<Einfach>
+**Associative** means: brackets don't matter, $(2+3)+4 = 2+(3+4)$. So you may group in any order. **Commutative** means: the order of the two partners doesn't matter, $2 \cdot 3 = 3 \cdot 2$. The concatenation of words is associative but not commutative: $ab$ is not the same as $ba$.
+</Einfach>
+</Box>
+
+<Wozu>
+The most important operation in theoretical computer science is the **concatenation** of words: $\texttt{ab} \circ \texttt{ba} = \texttt{abba}$. It is associative but not commutative, since $\texttt{ab} \circ \texttt{ba} \neq \texttt{ba} \circ \texttt{ab}$.
+</Wozu>
+
+<Box typ="bemerkung">
+On $\R$ there is a linear order $\leq$ with:
+
+1. $a \leq b$ implies $a + c \leq b + c$ for every $c \in \R$.
+2. $a \leq b$ and $c \geq 0$ imply $a \cdot c \leq b \cdot c$.
+3. $a \leq b$ and $c \leq 0$ imply $a \cdot c \geq b \cdot c$.
+</Box>
+
+<Box typ="satz" titel="Triangle inequality">
+For $a, b \in \R$:
+
+1. $\abs{a} = \abs{-a}$, $\abs{a} \geq 0$ and $a \leq \abs{a}$
+2. $\abs{ab} = \abs{a} \cdot \abs{b}$
+3. $\abs{a+b} \leq \abs{a} + \abs{b}$ (**triangle inequality**)
+4. $\abs{a-b} \leq \abs{a} + \abs{b}$
+5. $\abs{a+b} \geq \big|\abs{a} - \abs{b}\big|$
+
+<Einfach>
+The absolute value $\abs{a}$ is the distance of $a$ from zero on the number line, without sign. The triangle inequality says: a detour is never shorter than the direct route. If you first walk $a$ steps and then $b$ steps, you are at most $\abs{a} + \abs{b}$ steps from the start, and even less if you turn around in between.
+</Einfach>
+</Box>
+
+## Elementary number theory
+
+<Box typ="definition" titel="Modulo">
+Let $m \in \N$. For $a, b \in \Z$ one writes
+
+$$ a \equiv b \bmod m $$
+
+(read: *$a$ is congruent to $b$ modulo $m$*) if and only if $m$ divides $a - b$.
+
+<Einfach>
+Calculating modulo $m$ is like calculating on a clock with $m$ hours. Two numbers are congruent if they end up at the same place on the clock, i.e. leave the same remainder when divided by $m$. On a 12-hour clock, 14 o'clock and 2 o'clock are the same: $14 \equiv 2 \bmod 12$.
+</Einfach>
+</Box>
+
+The modulo operator describes the remainder of integer division by $m$. Only the remainders $0, 1, \ldots, m-1$ can occur.
+
+<Box typ="lemma">
+For $m \in \N$, the relation $\tau_m := \{ (x,y) \in \Z \times \Z \mid (x \bmod m) = (y \bmod m) \}$ is an equivalence relation on $\Z$.
+
+<Einfach>
+This relation puts all numbers with the same remainder into a common drawer. It is an equivalence relation because “has the same remainder as” behaves just like “is equal to”: every number has the same remainder as itself, the statement can be turned around, and it can be passed on.
+</Einfach>
+</Box>
+
+$\tau_m$ splits the integers into equivalence classes, here called **residue classes**:
+
+$$ [x]_m := \{ y \in \Z \mid (x \bmod m) = (y \bmod m) \} $$
+
+Each class consists of exactly those numbers that leave the same remainder as $x$ when divided by $m$. Since there are $m$ possible remainders, there are exactly $m$ classes: the **index** of $\tau_m$ is $m$. A class is usually named after its remainder, e.g. $[5]_7$.
+
+<Box typ="lemma" titel="Residue class">
+Let $m \in \N$.
+
+1. For $a \in \Z$,
+   $$ [a]_m := \{ x \in \Z \mid x \equiv a \bmod m \} = \{ x \in \Z \mid m \text{ divides } a - x \} = \{ a + ym \mid y \in \Z \} $$
+   is called the **residue class** of $a$ modulo $m$.
+2. For $a, b \in \Z$:
+   $$ [a]_m = [b]_m \gdw a \equiv b \bmod m \gdw m \mid b - a $$
+   $$ [a]_m \cap [b]_m = \emptyset \gdw a \not\equiv b \bmod m \gdw m \nmid b - a $$
+3. For every $a \in \Z$ there are $x \in \Z$ and $a_0 \in \{0, \ldots, m-1\}$ with $a = mx + a_0$, so $[a]_m = [a_0]_m$. It follows that
+   $$ \{ [a]_m \mid a \in \Z \} = \{ [0]_m, [1]_m, \ldots, [m-1]_m \}, $$
+   and these $m$ residue classes are pairwise distinct.
+
+<Einfach>
+A residue class is one of these drawers: all numbers that leave the same remainder when divided by $m$. Modulo 3 there are exactly three drawers, for the remainders 0, 1 and 2. Every integer lies in exactly one of them. Instead of infinitely many numbers you then calculate with only $m$ drawers.
+</Einfach>
+</Box>
+
+:::tip[Try it out]
+In the [relation checker](../relationen/#try-it-out-the-relation-checker) you can choose the template “same remainder mod 3” and see the residue classes directly.
+:::
+
+<Wozu>
+A finite automaton that checks whether a binary number is divisible by 3 needs exactly three states, one for each residue class $[0]_3, [1]_3, [2]_3$. Residue classes are thus a very natural way of “remembering something with a finite amount of memory”.
+</Wozu>
+
+**Next:** [Graphs and trees](../graphen/)

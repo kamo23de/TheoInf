@@ -1,0 +1,52 @@
+---
+title: 2 Foundations – your toolbox
+description: Elementary foundations from mathematics and computer science, briefly reviewed with a view to what you will need them for later.
+sidebar:
+  label: Overview
+  order: 0
+---
+
+import Selbsttest from '../../../../../components/Selbsttest.astro';
+import { LinkCard, CardGrid } from '@astrojs/starlight/components';
+
+Time and again it turns out that the mathematical toolkit is the sticking point in theoretical computer science. The good news: you don't need all that much of it, and you already know most of it from other courses. This chapter is your **toolbox**. You don't have to work through it from beginning to end, you can look things up as needed.
+
+## Test first, then read
+
+Five minutes, eight questions. Afterwards you will know which sections you should look at before you start.
+
+<Selbsttest name="grundlagen" />
+
+## What you need which tool for
+
+| Tool | Where you will meet it again |
+| --- | --- |
+| **Sets, power set** | Languages *are* sets of words. When converting an NFA into a DFA, sets of states become new states (powerset construction). |
+| **Relations, equivalence classes** | When minimising automata, equivalent states are merged. The Myhill–Nerode theorem characterises regular languages via the *index* of an equivalence relation. |
+| **Functions** | The transition function $\delta$ of an automaton is a function. Computability is about functions. |
+| **Countability** | There are only countably many programs, but uncountably many functions. So there are functions that no program computes. |
+| **Graphs and trees** | Automata are drawn as graphs, derivations in grammars as trees (syntax trees in the compiler). |
+| **Mathematical and structural induction** | Proofs about words, derivations and regular expressions, e.g. in Kleene's theorem. |
+| **Contradiction and diagonalisation** | The proof that the halting problem is undecidable is a diagonalisation. |
+| **Reduction** | The undecidability of the halting problem implies the undecidability of many other problems. In complexity theory this is how NP-completeness is shown. |
+
+## The sections
+
+<CardGrid>
+  <LinkCard title="Sets" description="Subsets, set operations, power set, Cartesian product, partition" href="mengen/" />
+  <LinkCard title="Relations and equivalences" description="Properties, equivalence classes, index, refinement – with an interactive relation checker" href="relationen/" />
+  <LinkCard title="Functions and countability" description="injective, surjective, bijective, countable and uncountable, Hilbert's hotel" href="abbildungen/" />
+  <LinkCard title="Algebra and number theory" description="Operations, triangle inequality, modulo and residue classes" href="algebra-zahlentheorie/" />
+  <LinkCard title="Graphs and trees" description="directed and undirected graphs, paths, cycles, trees" href="graphen/" />
+  <LinkCard title="Proof techniques" description="direct, indirect, induction, diagonalisation, reduction – with interactive diagonalisation" href="beweistechniken/" />
+</CardGrid>
+
+For practice: [exercises for chapter 2](../../uebungen/kapitel-2/) and [flashcards on the foundations](../../lernkarten/grundlagen/).
+
+## Good sources for further reading
+
+- **[Book of Proof](https://www.people.vcu.edu/~rhammack/BookOfProof/)** by Richard Hammack: freely available textbook on sets, logic, proof techniques, relations and countability. Very clear and with many exercises.
+- **[Mathematics for Computer Science](https://ocw.mit.edu/courses/6-1200j-mathematics-for-computer-science-spring-2024/)** at MIT (OpenCourseWare): complete course with notes, videos and exercises on exactly these foundations.
+- **[Collection of exercises on mathematical induction](https://de.wikibooks.org/wiki/Aufgabensammlung_Mathematik:_Vollst%C3%A4ndige_Induktion)** on Wikibooks (German): many induction exercises with worked solutions for self-study.
+- **D. Grieser: Exploring Mathematics. Problem-Solving and Proof** (Springer, 2018; German original *Mathematisches Problemlösen und Beweisen*, 2013): highly recommended as an introduction to proving. Usually available as an e-book through the university library.
+- **J. Hromkovič: Theoretical Computer Science** (Springer): textbook, also the source of the examples on reduction.

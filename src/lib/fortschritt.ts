@@ -114,10 +114,13 @@ export function auswertung(s: Stand) {
   };
 }
 
-export function stufe(p: number) {
-  if (p === 0) return 'noch nichts';
-  if (p < 25) return 'Einstieg';
-  if (p < 50) return 'gut dabei';
-  if (p < 75) return 'sehr aktiv';
-  return 'hervorragend';
+export function stufe(p: number, sprache: 'de' | 'en' = 'de') {
+  const t = sprache === 'en'
+    ? ['nothing yet', 'getting started', 'well under way', 'very active', 'excellent']
+    : ['noch nichts', 'Einstieg', 'gut dabei', 'sehr aktiv', 'hervorragend'];
+  if (p === 0) return t[0];
+  if (p < 25) return t[1];
+  if (p < 50) return t[2];
+  if (p < 75) return t[3];
+  return t[4];
 }
