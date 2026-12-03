@@ -1,0 +1,139 @@
+---
+title: ℒ₀ and Turing machines
+description: Turing machines accept exactly the type-0 languages. A nondeterministic TM guesses a derivation; a grammar simulates a TM on two tracks and cleans up afterwards. With an animation of the construction.
+sidebar:
+  label: ℒ₀ and Turing machines
+  order: 1
+---
+
+import Box from '../../../../../components/Box.astro';
+import Wozu from '../../../../../components/Wozu.astro';
+import Einfach from '../../../../../components/Einfach.astro';
+import Beweis from '../../../../../components/Beweis.astro';
+import TmGrammatik from '../../../../../components/TmGrammatik.astro';
+
+Which machine model belongs to the most general language class $\L_0$? Two theorems give the answer. The first shows that a Turing machine can simulate any grammar. The second shows the converse: a grammar can reproduce the computation of any Turing machine.
+
+<Wozu>
+Grammars **generate** words, machines **check** words. That both points of view give exactly the same languages at the same level of the hierarchy is not obvious. For you this means: if you want to show that a language lies in $\L_0$, you may choose whether to give a grammar or a Turing machine. Usually the machine (or simply a clearly described procedure) is much more convenient.
+</Wozu>
+
+## From the grammar to the Turing machine
+
+<span id="von-der-grammatik-zur-turing-maschine" aria-hidden="true"></span>
+
+<Box typ="satz" titel="TMs accept ℒ₀" video="KjC5GBLviyI">
+Let $L \in \L_0$. Then there is a Turing machine that accepts $L$.
+
+<Einfach>
+The machine tries out the rules of the grammar, like someone trying out derivations on scrap paper. If at some point exactly the input word comes out, it halts. If it never comes out, it computes forever. That is enough for “accept”, because the machine only has to halt on the words of the language.
+</Einfach>
+</Box>
+
+<Beweis>
+Let $L \in \L_0$ be a language over $T$. Then there is a grammar $G_0 = (V, T, R, S)$ that generates $L$. We construct a [nondeterministic](../../turing-maschinen/ntm/) 2-tape Turing machine $M_0$ that accepts $L$. $M_0$ gets the input word $w$ on tape 1 and first writes the start symbol $S$ on tape 2:
+
+$$
+s, \#w\underline{\#}, \underline{\#} \;\vdash^*_{M_0}\; q_1, \#w\underline{\#}, \#\underline{S}
+$$
+
+Then the machine **guesses** a derivation in $G_0$ on tape 2:
+
+$$
+q_1, \#w\underline{\#}, \#\underline{S} \;\vdash^*_{M_0}\; q_2, \#w\underline{\#}, \#u\underline{\#}
+$$
+
+This corresponds to a derivation $S \Rightarrow^*_{G_0} u$. $M_0$ can proceed like this, for example: it nondeterministically chooses a rule $P \to Q \in R$, nondeterministically searches for an occurrence of $P$ on tape 2 and replaces it by $Q$. If $Q$ is shorter or longer than $P$, it shifts the rest of the tape contents with the machines $S_L$ or $S_R$ from chapter 6.
+
+At some point, when only terminals are left on tape 2, $M_0$ ends the derivation and compares the contents of tape 1 and tape 2. If $u = w$, $M_0$ halts, otherwise it runs forever. Hence
+
+$$
+w \in L(M_0) \gdw M_0 \text{ halts on input } w \gdw \text{there is a derivation } S \Rightarrow^*_{G_0} w \gdw w \in L(G_0).
+$$
+
+By the theorem [TM simulates NTM](../../turing-maschinen/ntm/#ntm--tm) there is then also a deterministic Turing machine that accepts $L$.
+</Beweis>
+
+## From the Turing machine to the grammar
+
+<span id="von-der-turing-maschine-zur-grammatik" aria-hidden="true"></span>
+
+The converse is trickier. A grammar cannot “compute”, it can only replace strings. The idea: the grammar **first guesses the word** $w$ and writes it twice, one copy below the other, on two **tracks**. On the lower track it then replays the computation of the machine. If the machine halts, the lower track is deleted and $w$ remains.
+
+<Box typ="satz" titel="TM-accepted languages are in ℒ₀" video="JVnDEmq-4jk">
+Let $L = L(M)$ be a language accepted by a Turing machine $M$. Then $L \in \L_0$.
+
+<Einfach>
+The grammar writes an arbitrary word twice, one copy below the other. The upper one is the “original”, the lower one is the machine's scrap paper. With its rules the grammar then performs exactly the steps of the machine on the scrap paper. Only when the machine halts are there rules for cleaning up. At the end only the original is left. So the grammar cannot finish deriving words on which the machine never halts.
+</Einfach>
+</Box>
+
+The proof uses **variables** that consist of two or three parts. We write them as small towers. For example, $\begin{smallmatrix} a \\ b \\ q \end{smallmatrix}$ is **one** variable: at the top a symbol of the guessed word, in the middle the symbol on the tape of $M$, at the bottom the state of $M$. The state appears exactly in the cell under the head. In the text we also write $(a,b,q)$ for this, and $(a,b)$ for cells without the head.
+
+<TmGrammatik tm={`start: q0
+q0 b -> q0 L
+q0 a -> h X`} wort="ab" titel="Animation: the grammar simulates a small TM" />
+
+The example machine runs from right to left over the $b$s and halts as soon as it finds an $a$ (it still writes an $X$ there). So it accepts the words that contain an $a$. Also try $bb$: the machine gets stuck, and the grammar does not reach a word consisting only of terminals.
+
+<Beweis>
+Let $M = (K, \Sigma, \Delta, s_0)$ be a (possibly nondeterministic) Turing machine that accepts $L$, where $L$ is a language over $T \subseteq \Sigma$ with $\Dollar{}, \Cent{}, \# \in \Sigma - T$.
+
+**Preparation.** Without loss of generality $M$ uses the symbols $\Dollar{}$ and $\Cent{}$ as end markers to the left and right of the input and starts in the configuration $s_0, \Dollar{}w\underline{a}\Cent{}$, i.e. with the head on the **last** input symbol (for $w = \varepsilon$: $s_0, \Dollar{}\underline{\#}\Cent{}$). Every Turing machine can be rebuilt like this: it first runs to the boundary, sets the markers and then enters its old start state. $M$ pushes the right marker $\Cent{}$ to the right when needed. $M$ never crosses the left marker $\Dollar{}$; on it, it always moves right.
+
+We construct a grammar $G = (V, T, R, S)$ with $L(G) = L$. Its variables are
+
+$$
+V = \{S, A_1, \Dollar{}, \Cent{}, \#\} \cup (\Sigma \times \Sigma) \cup (\Sigma \times \Sigma \times (K \cup \{h\})) \cup (\{\Dollar{}\} \times (K \cup \{h\})) \cup (\Sigma \times \{h_L\})
+$$
+
+**1. Generate the word on two tracks.** For all $a \in T$:
+
+- $S \to \Dollar{}A_1 \;\mid\; \Dollar{}(\#,\#,s_0)\Cent{}$ (the second rule is for the input $\varepsilon$)
+- $A_1 \to (a,a)A_1 \;\mid\; (a,a,s_0)\Cent{}$
+
+Thus for every word $w = ua \in T^+$: $S \Rightarrow^*_G \Dollar{}(u,u)(a,a,s_0)\Cent{}$, where $(u,u)$ stands for the sequence of two-track variables $(u_1,u_1)\ldots(u_k,u_k)$. From now on the upper track remains unchanged; the lower track holds the start configuration of $M$.
+
+**2. Simulate the computation of $M$.** For all $b, c, d \in \Sigma - \{\Dollar{}, \Cent{}\}$:
+
+- if $(q,a)\,\Delta\,(q',a')$: $\;(b,a,q) \to (b,a',q')$
+- if $(q,a)\,\Delta\,(q',R)$: $\;(b,a,q)(d,c) \to (b,a)(d,c,q')$ and $(b,a,q)\Cent{} \to (b,a)(\#,\#,q')\Cent{}$ (a new cell is created at the right boundary)
+- if $(q,a)\,\Delta\,(q',L)$: $\;(d,c)(b,a,q) \to (d,c,q')(b,a)$ and $\Dollar{}(b,a,q) \to (\Dollar{},q')(b,a)$
+- if $(q,\Dollar{})\,\Delta\,(q',R)$: $\;(\Dollar{},q)(d,c) \to \Dollar{}(d,c,q')$
+
+$M$ accepts $w$ if and only if $s_0, \Dollar{}w\underline{a}\Cent{} \vdash^*_M h, \Dollar{}x_1\underline{b}x_2\Cent{}$ for some $x_1, x_2$, $b$. This is the case if and only if there is a derivation
+
+$$
+S \Rightarrow^*_G \Dollar{}(u,u)(a,a,s_0)\Cent{} \Rightarrow^*_G \Dollar{}(u_1,x_1)(c,b,h)(u_2\#\ldots\#,\; x_2)\Cent{}
+$$
+
+with $w = ua = u_1cu_2$. The upper track holds $w$ (possibly followed by blanks), the lower track holds the tape contents at the end of the accepting computation.
+
+**3. Clean up.** The sentential form still consists entirely of variables. We run with $h$ to the right up to the $\Cent{}$, then with $h_L$ to the left up to the $\Dollar{}$, deleting the lower track on the way. For all $a, c \in T \cup \{\#\}$ and $b, d \in \Sigma$:
+
+- $(a,b,h)(c,d) \to (a,b)(c,d,h)$ — run to the right
+- $(a,b,h)\Cent{} \to (a,h_L)\Cent{}$ — delete the lower track
+- $(a,b)(c,h_L) \to (a,h_L)\,c$ — run to the left and delete the lower track
+- $\Dollar{}(a,h_L) \to \Dollar{}a$ — left end reached
+- $(\Dollar{},h)(c,d) \to \Dollar{}(c,d,h)$ — in case $M$ halted on the left marker
+
+Finally the rules $\Dollar{} \to \varepsilon$, $\Cent{} \to \varepsilon$ and $\# \to \varepsilon$ remove the end markers and the blanks.
+
+A word consisting only of terminals can only arise via the cleanup rules, and they require an $h$. So $G$ generates a word $w$ if and only if $M$ halts on input $w$.
+</Beweis>
+
+:::note[Corrections compared with the lecture notes]
+In the lecture notes the rule “run to the left” reads $(a,b,h)(c,h_L) \to (a,h_L)c$. On the way back, however, the left cell no longer carries an $h$; the rule must be $(a,b)(c,h_L) \to (a,h_L)c$. In addition, $h_L$ and $\#$ belong to the set of variables, and in the cleanup rules the lower track may contain arbitrary tape symbols (not only terminals). We have added the rule for “$M$ halts on the left marker”.
+:::
+
+## Result
+
+<span id="ergebnis" aria-hidden="true"></span>
+
+Both theorems together give
+
+$$
+L \in \L_0 \gdw L \text{ is accepted by a Turing machine.}
+$$
+
+The type-0 languages are therefore also called **recursively enumerable** or **semi-decidable**. What “recursively enumerable” means exactly, we will see in chapter 8.

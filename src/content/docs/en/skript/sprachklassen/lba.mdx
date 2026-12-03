@@ -1,0 +1,156 @@
+---
+title: Linear bounded automata
+description: The linear bounded automaton (LBA) is a Turing machine that only works in the space of the input between the end markers $ and ¢. LBAs accept exactly the context-sensitive languages. With an LBA for aⁿbⁿcⁿ in the simulator.
+sidebar:
+  label: Linear bounded automata
+  order: 3
+---
+
+import Box from '../../../../../components/Box.astro';
+import Wozu from '../../../../../components/Wozu.astro';
+import Einfach from '../../../../../components/Einfach.astro';
+import Beweis from '../../../../../components/Beweis.astro';
+import Turingmaschine from '../../../../../components/Turingmaschine.astro';
+
+Finite automata and pushdown automata read their input exactly once from left to right. Turing machines may move the head back and forth arbitrarily and use arbitrarily much space. In exchange they may never halt. For the context-sensitive languages the matching machine lies in between.
+
+<Wozu>
+The LBA shows that **space** is just as important a resource as computation time: with only as much space as the input is long, you can still recognise $a^nb^nc^n$ or $ww$, but no longer everything a Turing machine can. In complexity theory (chapter 9) this becomes the class of problems solvable in linear space. And with the LBA problem you get to know one of the oldest open questions in computer science.
+</Wozu>
+
+## Why is the space of the input enough?
+
+<span id="warum-reicht-der-platz-der-eingabe" aria-hidden="true"></span>
+
+A language like $a^nb^nc^n$ cannot be recognised by reading once from left to right. While reading the $c$s the automaton has to run back and compare the number with the $a$s and $b$s. So the head must also be able to move left. But the full power of a Turing machine is not needed. You can see this as follows:
+
+Let $G$ be a grammar and $w$ a word. A Turing machine $M$ can check whether $w \in L(G)$ by simulating derivations: it starts with $S$, replaces according to the rules and checks whether $w$ comes out at some point.
+
+- If $G$ is **not monotone**, the sentential form can become longer and then shorter again along the way. You cannot estimate how close you already are to $w$. If $w \notin L(G)$, there is no general criterion for when $M$ may stop searching and say “no”.
+- If $G$ is **context-sensitive** (or monotone), every rule satisfies $|P| \le |Q|$. Sentential forms **never become shorter** during a derivation. So every sentential form on the way to $w$ is at most $|w|$ long. $M$ only has to consider the **finitely many** sentential forms of length $\le |w|$. And for that a piece of tape of length $|w|$ is enough.
+
+## Definition
+
+<Box typ="definition" titel="Linear bounded automaton" video="_ed3kTCCZWk">
+A **linear bounded automaton** (LBA) $M = (K, \Sigma, \Delta, s_0)$ is a nondeterministic Turing machine that additionally satisfies:
+
+- $\Dollar{}, \Cent{} \in \Sigma$ (left and right end marker).
+- On $\Dollar{}$, $M$ always moves right, on $\Cent{}$ always left: for all $q \in K$, $\Delta(q, \Dollar{}) \subseteq \{(q', R) \mid q' \in K \cup \{h\}\}$ and $\Delta(q, \Cent{}) \subseteq \{(q', L) \mid q' \in K \cup \{h\}\}$.
+- $M$ never writes $\Dollar{}$ or $\Cent{}$: for all $q, q'$ and $a \in \Sigma$, $(q', \Dollar{}) \notin \Delta(q, a)$ and $(q', \Cent{}) \notin \Delta(q, a)$.
+- Start configurations have the form $s_0, \Dollar{}w\underline{a}\Cent{}$ with $w \in (\Sigma - \{\#, \Dollar{}, \Cent{}\})^*$ and $a \in \Sigma - \{\#, \Dollar{}, \Cent{}\}$, or $w = \varepsilon$ and $a = \#$. For $a \neq \#$, $wa$ is called the **input** of $M$; for $a = \#$ the input is $\varepsilon$.
+
+<Einfach>
+An LBA is a Turing machine with fences: to the left of the input stands $\Dollar{}$, to the right $\Cent{}$. The head cannot get past these fences, and it cannot move them either. But on the piece in between it may run back and forth as it likes and overwrite everything. So it never has more space than the input. It is called “linear bounded” because a larger tape alphabet lets you simulate $c \cdot |w|$ space as well, for every constant $c$.
+</Einfach>
+</Box>
+
+Careful, a small difference from chapter 6: with the standard TM the head starts **to the right of** the input on a blank. With the LBA it starts on the **last symbol** of the input, because to the right of it is already the fence $\Cent{}$.
+
+:::note[Correction to the lecture notes]
+In the lecture notes the second condition reads “for all $q \in K$ there are $q_1, q_2$ with $\Delta(q,\Dollar{}) = \{(q_1, R)\}$ and $\Delta(q,\Cent{}) = \{(q_2, L)\}$”. That would require **every** state to have exactly one transition on each end marker. What is meant is only: **if** there is a transition on an end marker, it leads away from the boundary.
+:::
+
+## An LBA for aⁿbⁿcⁿ
+
+<span id="ein-lba-für-aⁿbⁿcⁿ" aria-hidden="true"></span>
+
+The following LBA is even deterministic. It first runs to the left boundary. Then in each round it ticks off one $a$ (as $X$), one $b$ (as $Y$) and one $c$ (as $Z$) and runs back. If at the start of a round it finds no more $a$ but a $Y$, it checks that only $Y$ and $Z$ remain to the right and halts at the right fence. In all other cases it gets stuck.
+
+<Turingmaschine kopf="lba" wort="aabbcc" titel="LBA for aⁿbⁿcⁿ" tm={`start: q0
+layout: q0@60,70 q1@200,70 q2@330,70 q3@460,70 q4@590,70 q5@590,180 q6@460,180 q7@60,180 h@340,370 q8@200,370
+q0 a -> q0 L
+q0 b -> q0 L
+q0 c -> q0 L
+q0 $ -> q1 R
+q1 X -> q1 R
+q1 a -> q2 X
+q2 X -> q3 R
+q3 a -> q3 R
+q3 Y -> q3 R
+q3 b -> q4 Y
+q4 Y -> q5 R
+q5 b -> q5 R
+q5 Z -> q5 R
+q5 c -> q6 Z
+q6 Z -> q7 L
+q7 a -> q7 L
+q7 b -> q7 L
+q7 X -> q7 L
+q7 Y -> q7 L
+q7 Z -> q7 L
+q7 $ -> q1 R
+q1 Y -> q8 R
+q8 Y -> q8 R
+q8 Z -> q8 R
+q8 ¢ -> h L`} />
+
+Also try $aabbc$, $abcabc$ and the empty word. The head never leaves the piece between $\Dollar{}$ and $\Cent{}$, and the machine uses not a single additional cell.
+
+## LBAs and context-sensitive languages
+
+<span id="lba-und-kontextsensitive-sprachen" aria-hidden="true"></span>
+
+The linear bounded automaton is the automaton model for the language class $\L_1$. The following two theorems show this.
+
+<Box typ="satz" titel="LBAs accept ℒ₁">
+Let $L \in \L_1$. Then there is a linear bounded automaton that accepts $L$.
+
+<Einfach>
+The LBA does the same as the Turing machine for $\L_0$: it guesses a derivation and compares the result with the input. Because context-sensitive derivations never become shorter, every useful sentential form fits into the space of the input. If a sentential form becomes too long, it can no longer lead to $w$, and the LBA gives up this attempt.
+</Einfach>
+</Box>
+
+<Beweis>
+Let $L \in \L_1$ be a language over $T$ and $G_1 = (V, T, R, S)$ a context-sensitive grammar with $L = L(G_1)$. We construct an LBA $M_1$ with $L(M_1) = L$.
+
+If $\varepsilon \in L$, then $G_1$ contains the rule $S \to \varepsilon$, and we set $\Delta(s_0, \#) = \{(h, \#)\}$. Otherwise $\Delta(s_0, \#) = \emptyset$.
+
+As an LBA, $M_1$ has only one tape. To work with two tapes like the machine $M_0$ on the [page on $\L_0$](../typ-0/#von-der-grammatik-zur-turing-maschine), $M_1$ creates a second **track**. For all $a \in T$ let
+
+$$
+\begin{array}{lcl}
+\Delta(s_0, a) & = & \{(s_0, \binom{a}{\#})\} \\[2pt]
+\Delta(s_0, \binom{a}{\#}) & = & \{(s_0, L)\} \\[2pt]
+\Delta(s_0, \Dollar{}) & = & \{(q_1, R)\} \\[2pt]
+\Delta(q_1, \binom{a}{\#}) & = & \{(q, \binom{a}{S})\}
+\end{array}
+$$
+
+So $M_1$ runs from right to left, puts an empty second track under every symbol and then writes the start symbol $S$ into the lower track at the far left. For $w = avb$ this gives
+
+$$
+s_0, \Dollar{}av\underline{b}\Cent{} \;\vdash^*_{M_1}\; q, \Dollar{}\binom{a}{\underline{S}}\binom{v}{\#}\binom{b}{\#}\Cent{}.
+$$
+
+From now on $M_1$ works like $M_0$:
+
+- Nondeterministically simulate a derivation $S \Rightarrow^*_{G_1} u$ on track 2. A rule application after which the sentential form would become longer than $|w|$ is not possible (no space); this computation path gets stuck.
+- After a nondeterministically chosen time, compare $u$ with the upper track $w$.
+- If $u = w$, halt, otherwise never.
+
+Because every rule in $G_1$ is monotone, all sentential forms on the way to $w$ are at most $|w|$ long. So no derivation of $w$ is lost.
+</Beweis>
+
+<Box typ="satz" titel="LBA-accepted languages are in ℒ₁">
+If $L$ is accepted by a linear bounded automaton, then $L \in \L_1$.
+
+<Einfach>
+You build the grammar exactly as for Turing machines and $\L_0$, only more economically: because the LBA never needs new space, the grammar does not have to add or delete cells. All rules are then monotone, so the grammar is monotone.
+</Einfach>
+</Box>
+
+<Beweis titel="Proof idea">
+The lecture notes state the theorem without proof. The idea is the construction from the theorem [TM-accepted languages are in ℒ₀](../typ-0/#von-der-turing-maschine-zur-grammatik), with one important change: the end markers $\Dollar{}$ and $\Cent{}$ and the state are not written as separate symbols but **encoded into** the first or last cell (for example as the variable $(a, b, q, \Dollar{})$). Then every sentential form has exactly $|w|$ symbols, and all simulation rules replace one or two symbols by the same number, so they are monotone. Instead of deleting the lower track cell by cell and applying $\Dollar{} \to \varepsilon$ at the end (which would not be monotone), after halting you replace every cell directly by its upper symbol: $(a, b, \ldots) \to a$. For $\varepsilon \in L$ the rule $S \to \varepsilon$ is added. The grammar built this way is monotone, so by the [theorem monotone = context-sensitive](../beschraenkt/) $L$ is context-sensitive.
+</Beweis>
+
+Together:
+
+$$
+L \in \L_1 \gdw L \text{ is accepted by an LBA.}
+$$
+
+## The LBA problem
+
+<span id="das-lba-problem" aria-hidden="true"></span>
+
+For finite automata and for Turing machines nondeterminism is not more powerful than determinism. For pushdown automata it is: deterministic pushdown automata do not recognise $\{ww^R\}$, for example. And for linear bounded automata? Whether every nondeterministic LBA can be replaced by a **deterministic** LBA has been an **open question** since 1964 (S.-Y. Kuroda), the **LBA problem**. What is known is that the context-sensitive languages are closed under complement (Immerman and Szelepcsényi, 1987/88). That was the second half of the original problem.

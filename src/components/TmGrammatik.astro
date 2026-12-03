@@ -4,30 +4,34 @@
  * simuliert auf der unteren Spur die Rechnung von M und räumt danach auf.
  *   <TmGrammatik tm={`start: q0\nq0 b -> q0 L\nq0 a -> h X`} wort="ab" />
  */
+import { spracheVon as __sv, uebersetzer as __ue } from '../lib/i18n';
+const tx = __ue(__sv(Astro));
 import { lies, uebText } from '../lib/turing';
 interface Props { tm: string; wort?: string; titel?: string }
 const { wort = 'ab' } = Astro.props;
 const text = Astro.props.tm.replace(/^\n+|\s+$/g, '');
 const M = lies(text);
-const titel = Astro.props.titel ?? 'Eine Grammatik simuliert eine Turing-Maschine';
+const titel = Astro.props.titel ?? tx('Eine Grammatik simuliert eine Turing-Maschine', 'A grammar simulates a Turing machine');
 ---
 <ti-tmgrammatik class="ti-card ti-algo ti-tmg" data-tm={text}>
   <p style="margin-top:0"><strong>{titel}</strong></p>
-  <p class="ti-muted" style="margin-top:0">Maschine M (Start in s<sub>0</sub> = {M.start}, Kopf auf dem letzten Eingabezeichen): <code>{M.delta.map(uebText).join(' · ')}</code></p>
+  <p class="ti-muted" style="margin-top:0">{tx('Maschine M (Start in', 'Machine M (start in')} s<sub>0</sub> = {M.start}, {tx('Kopf auf dem letzten Eingabezeichen', 'head on the last input symbol')}): <code>{M.delta.map(uebText).join(' · ')}</code></p>
   <div class="ti-row" style="margin-top:0">
-    <label>Wort w <input type="text" data-wort value={wort} spellcheck="false" autocomplete="off" size="8" /></label>
-    <button class="ti-btn" data-start>Neu ableiten</button>
+    <label>{tx('Wort', 'Word')} w <input type="text" data-wort value={wort} spellcheck="false" autocomplete="off" size="8" /></label>
+    <button class="ti-btn" data-start>{tx('Neu ableiten', 'Derive again')}</button>
   </div>
   <div class="tg-rahmen"><div class="tg-form" data-form></div></div>
   <p data-info aria-live="polite"></p>
   <div class="ti-row">
-    <button class="ti-btn" data-zurueck>Von vorn</button>
-    <button class="ti-btn" data-vor aria-label="Einen Schritt zurück">◀</button>
-    <button class="ti-btn primary" data-weiter>Nächster Schritt</button>
-    <button class="ti-btn" data-alles>Ans Ende</button>
+    <button class="ti-btn" data-zurueck>{tx('Von vorn', 'Restart')}</button>
+    <button class="ti-btn" data-vor aria-label={tx('Einen Schritt zurück', 'One step back')}>◀</button>
+    <button class="ti-btn primary" data-weiter>{tx('Nächster Schritt', 'Next step')}</button>
+    <button class="ti-btn" data-alles>{tx('Ans Ende', 'To the end')}</button>
     <span class="ti-schritt" data-zaehler></span>
   </div>
-  <p class="ti-muted">Eine Zelle mit zwei oder drei Einträgen ist <em>eine</em> Variable der Grammatik: oben das geratene Wort, in der Mitte der Bandinhalt von M, unten (falls vorhanden) der Zustand. Dort steht der Kopf.</p>
+  {tx(false, true)
+    ? <p class="ti-muted">A cell with two or three entries is <em>one</em> variable of the grammar: on top the guessed word, in the middle the tape content of M, at the bottom (if present) the state. That is where the head is.</p>
+    : <p class="ti-muted">Eine Zelle mit zwei oder drei Einträgen ist <em>eine</em> Variable der Grammatik: oben das geratene Wort, in der Mitte der Bandinhalt von M, unten (falls vorhanden) der Zustand. Dort steht der Kopf.</p>}
 </ti-tmgrammatik>
 
 <style is:global>
@@ -44,6 +48,7 @@ const titel = Astro.props.titel ?? 'Eine Grammatik simuliert eine Turing-Maschin
 </style>
 
 <script>
+  import { tl } from '../lib/i18n';
   import { tmZuGrammatik, type GSchritt, type Zelle } from '../lib/sprachklassen';
 
   const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
@@ -58,7 +63,7 @@ const titel = Astro.props.titel ?? 'Eine Grammatik simuliert eine Turing-Maschin
       case 'term': return `<span class="tg-z tg-term${k}">${esc(c.z)}</span>`;
     }
   }
-  const PHASE: Record<GSchritt['phase'], string> = { erzeugen: '1. Wort auf zwei Spuren erzeugen', simulieren: '2. Rechnung von M auf der unteren Spur', aufraeumen: '3. Aufräumen', fertig: 'Fertig' };
+  const PHASE: Record<GSchritt['phase'], string> = { erzeugen: tl('1. Wort auf zwei Spuren erzeugen', '1. Generate the word on two tracks'), simulieren: tl('2. Rechnung von M auf der unteren Spur', '2. Computation of M on the lower track'), aufraeumen: tl('3. Aufräumen', '3. Clean up'), fertig: tl('Fertig', 'Done') };
 
   class TiTmGrammatik extends HTMLElement {
     S: GSchritt[] = [];
@@ -84,13 +89,13 @@ const titel = Astro.props.titel ?? 'Eine Grammatik simuliert eine Turing-Maschin
       this.i = i;
       const st = this.S[i];
       this.q('[data-form]').innerHTML = st.form.length ? st.form.map((c, k) => zelle(c, st.markiert.includes(k))).join('') : 'ε';
-      this.q('[data-zaehler]').textContent = `Schritt ${i} von ${this.S.length - 1}`;
+      this.q('[data-zaehler]').textContent = tl(`Schritt ${i} von ${this.S.length - 1}`, `Step ${i} of ${this.S.length - 1}`);
       let info = `<span class="tg-phase">${PHASE[st.phase]}.</span> `;
-      if (i > 0) info += `Regel <code>${esc(st.regel)}</code>`;
-      else info += 'Wir beginnen mit dem Startsymbol S.';
+      if (i > 0) info += `${tl('Regel', 'Rule')} <code>${esc(st.regel)}</code>`;
+      else info += tl('Wir beginnen mit dem Startsymbol S.', 'We start with the start symbol S.');
       if (i === this.S.length - 1) {
-        if (this.grund) info += ` <br><strong class="ti-bad">Keine Ableitung zu einem Wort:</strong> ${esc(this.grund)}`;
-        else info += ` <br><strong>Die Grammatik hat genau das Wort erzeugt, das M akzeptiert.</strong>`;
+        if (this.grund) info += ` <br><strong class="ti-bad">${tl('Keine Ableitung zu einem Wort:', 'No derivation of a word:')}</strong> ${esc(this.grund)}`;
+        else info += ` <br><strong>${tl('Die Grammatik hat genau das Wort erzeugt, das M akzeptiert.', 'The grammar has generated exactly the word that M accepts.')}</strong>`;
       }
       this.q('[data-info]').innerHTML = info;
       (this.q('[data-weiter]') as HTMLButtonElement).disabled = i === this.S.length - 1;

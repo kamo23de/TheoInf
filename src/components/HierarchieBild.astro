@@ -3,18 +3,20 @@
  * Die Chomsky-Hierarchie als geschachtelte Mengen, mit je einer Beispielsprache pro Ring.
  *   <HierarchieBild />
  */
+import { spracheVon as __sv, uebersetzer as __ue } from '../lib/i18n';
+const tx = __ue(__sv(Astro));
 const RINGE = [
-  { name: 'ℒ: alle Sprachen', bsp: 'Komplement von H', farbe: '#868e96' },
-  { name: 'ℒ₀: Typ 0, TM-akzeptierbar', bsp: 'Halteproblem H', farbe: '#e8590c' },
-  { name: 'REC: entscheidbar', bsp: 'L_D', farbe: '#9c36b5' },
-  { name: 'ℒ₁: kontextsensitiv, LBA', bsp: 'aⁿbⁿcⁿ, ww', farbe: '#2f9e44' },
-  { name: 'ℒ₂: kontextfrei, PDA', bsp: 'aⁿbⁿ, wwᴿ', farbe: '#1971c2' },
-  { name: 'ℒ₃: regulär, DEA', bsp: 'a*b*, (ab)*', farbe: '#c2255c' },
+  { name: tx('ℒ: alle Sprachen', 'ℒ: all languages'), bsp: tx('Komplement von H', 'complement of H'), farbe: '#868e96' },
+  { name: tx('ℒ₀: Typ 0, TM-akzeptierbar', 'ℒ₀: type 0, TM-acceptable'), bsp: tx('Halteproblem H', 'halting problem H'), farbe: '#e8590c' },
+  { name: tx('REC: entscheidbar', 'REC: decidable'), bsp: 'L_D', farbe: '#9c36b5' },
+  { name: tx('ℒ₁: kontextsensitiv, LBA', 'ℒ₁: context-sensitive, LBA'), bsp: 'aⁿbⁿcⁿ, ww', farbe: '#2f9e44' },
+  { name: tx('ℒ₂: kontextfrei, PDA', 'ℒ₂: context-free, PDA'), bsp: 'aⁿbⁿ, wwᴿ', farbe: '#1971c2' },
+  { name: tx('ℒ₃: regulär, DEA', 'ℒ₃: regular, DFA'), bsp: 'a*b*, (ab)*', farbe: '#c2255c' },
 ];
 const W = 640, H = 400, D = 30, DY = 34;
 ---
 <figure class="ti-figure ti-hierarchie">
-  <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Chomsky-Hierarchie: L3 in L2 in L1 in REC in L0 in L, mit Beispielsprachen">
+  <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={tx('Chomsky-Hierarchie: L3 in L2 in L1 in REC in L0 in L, mit Beispielsprachen', 'Chomsky hierarchy: L3 in L2 in L1 in REC in L0 in L, with example languages')}>
     {RINGE.map((r, i) => {
       const x = 6 + i * D, y = 6 + i * DY, w = W - 12 - 2 * i * D, h = H - 12 - 2 * i * DY;
       return (
@@ -26,7 +28,7 @@ const W = 640, H = 400, D = 30, DY = 34;
       );
     })}
   </svg>
-  <figcaption>Jeder Ring enthält alle inneren Ringe. Rechts oben steht jeweils eine Sprache, die in diesem Ring liegt, aber in keinem inneren.</figcaption>
+  <figcaption>{tx('Jeder Ring enthält alle inneren Ringe. Rechts oben steht jeweils eine Sprache, die in diesem Ring liegt, aber in keinem inneren.', 'Every ring contains all inner rings. At the top right of each ring is a language that lies in this ring, but in none of the inner ones.')}</figcaption>
 </figure>
 
 <style>

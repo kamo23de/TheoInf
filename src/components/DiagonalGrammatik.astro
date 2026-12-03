@@ -4,11 +4,13 @@
  * Eintrag: |^j ∈ L(G_i)? Die Einträge werden beim Bauen der Seite mit der Grammatik-Engine bestimmt.
  *   <DiagonalGrammatik />
  */
+import { spracheVon as __sv, uebersetzer as __ue } from '../lib/i18n';
+const tx = __ue(__sv(Astro));
 import { parse, suche, zeige } from '../lib/grammatik';
 const N = 6;
 // Intern steht x für den Strich |, weil | in der Regel-Schreibweise Alternativen trennt.
 const BEISPIELE: { regeln: string; text: string }[] = [
-  { regeln: '', text: 'keine Regeln' },
+  { regeln: '', text: tx('keine Regeln', 'no rules') },
   { regeln: 'S -> x', text: 'S → |' },
   { regeln: 'S -> xx | xxS', text: 'S → ||,  S → ||S' },
   { regeln: 'S -> x | xS', text: 'S → |,  S → |S' },
@@ -24,8 +26,10 @@ const tab = BEISPIELE.map((b) => {
 });
 ---
 <ti-diaggram class="ti-card ti-diaggram" data-tab={JSON.stringify(tab)}>
-  <p style="margin-top:0"><strong>Die Diagonale der Tabelle „|<sup>j</sup> ∈ L(G<sub>i</sub>)?“</strong></p>
-  <p class="ti-muted" style="margin-top:0">Ein Ausschnitt mit sechs kleinen beschränkten Grammatiken über dem Alphabet &#123;|&#125;. In Wahrheit ist G<sub>i</sub> die Grammatik mit der Gödelnummer i; die Idee ist dieselbe.</p>
+  <p style="margin-top:0"><strong>{tx('Die Diagonale der Tabelle', 'The diagonal of the table')} {tx('„', '“')}|<sup>j</sup> ∈ L(G<sub>i</sub>)?{tx('“', '”')}</strong></p>
+  {tx(false, true)
+    ? <p class="ti-muted" style="margin-top:0">An excerpt with six small monotone grammars over the alphabet &#123;|&#125;. In reality G<sub>i</sub> is the grammar with Gödel number i; the idea is the same.</p>
+    : <p class="ti-muted" style="margin-top:0">Ein Ausschnitt mit sechs kleinen beschränkten Grammatiken über dem Alphabet &#123;|&#125;. In Wahrheit ist G<sub>i</sub> die Grammatik mit der Gödelnummer i; die Idee ist dieselbe.</p>}
   <div style="overflow-x:auto">
     <table class="td-tab">
       <thead><tr><th></th>{Array.from({ length: N }, (_, j) => <th>|<sup>{j}</sup></th>)}</tr></thead>
@@ -33,7 +37,7 @@ const tab = BEISPIELE.map((b) => {
         {BEISPIELE.map((b, i) => (
           <tr>
             <th title={b.text}>G<sub>{i}</sub><span class="td-regel">{b.text}</span></th>
-            {tab[i].map((x, j) => <td data-i={i} data-j={j} class={i === j ? 'diag' : ''}>{x ? 'ja' : 'nein'}</td>)}
+            {tab[i].map((x, j) => <td data-i={i} data-j={j} class={i === j ? 'diag' : ''}>{x ? tx('ja', 'yes') : tx('nein', 'no')}</td>)}
           </tr>
         ))}
         <tr class="td-ld" hidden><th>L<sub>D</sub></th>{Array.from({ length: N }, (_, j) => <td data-ld={j}></td>)}</tr>
@@ -41,8 +45,8 @@ const tab = BEISPIELE.map((b) => {
     </table>
   </div>
   <div class="ti-row">
-    <button class="ti-btn" data-diag>Diagonale markieren</button>
-    <button class="ti-btn primary" data-ld>L<sub>D</sub> bilden</button>
+    <button class="ti-btn" data-diag>{tx('Diagonale markieren', 'Mark the diagonal')}</button>
+    <button class="ti-btn primary" data-ld>{tx('L', 'Form L')}<sub>D</sub>{tx(' bilden', '')}</button>
   </div>
   <p data-erg aria-live="polite"></p>
 </ti-diaggram>
@@ -57,13 +61,14 @@ const tab = BEISPIELE.map((b) => {
 </style>
 
 <script>
+  import { tl } from '../lib/i18n';
   class TiDiagGram extends HTMLElement {
     connectedCallback() {
       const tab: boolean[][] = JSON.parse(this.dataset.tab!);
       const erg = this.querySelector('[data-erg]') as HTMLElement;
       this.querySelector('[data-diag]')!.addEventListener('click', () => {
         this.classList.add('zeige-diag');
-        erg.innerHTML = 'Die Diagonale fragt jede Grammatik G<sub>i</sub> nach „ihrem eigenen“ Wort |<sup>i</sup>. Die Diagonaleinträge mit „ja“ bilden L<sub>M</sub>.';
+        erg.innerHTML = tl('Die Diagonale fragt jede Grammatik G<sub>i</sub> nach „ihrem eigenen“ Wort |<sup>i</sup>. Die Diagonaleinträge mit „ja“ bilden L<sub>M</sub>.', 'The diagonal asks every grammar G<sub>i</sub> about “its own” word |<sup>i</sup>. The diagonal entries with “yes” form L<sub>M</sub>.');
       });
       this.querySelector('[data-ld]')!.addEventListener('click', () => {
         this.classList.add('zeige-diag');
@@ -72,10 +77,10 @@ const tab = BEISPIELE.map((b) => {
         tab.forEach((z, i) => {
           const drin = !z[i];
           if (drin) ld.push(i);
-          (this.querySelector(`[data-ld="${i}"]`) as HTMLElement).textContent = drin ? 'ja' : 'nein';
+          (this.querySelector(`[data-ld="${i}"]`) as HTMLElement).textContent = drin ? tl('ja', 'yes') : tl('nein', 'no');
         });
-        erg.innerHTML = `L<sub>D</sub> dreht die Diagonale um: Im Ausschnitt ist L<sub>D</sub> ∩ &#123;|<sup>0</sup>, …, |<sup>5</sup>&#125; = &#123;${ld.map((i) => `|<sup>${i}</sup>`).join(', ')}&#125;. ` +
-          'Die neue Zeile unterscheidet sich von <em>jeder</em> Zeile G<sub>i</sub> an der Stelle i. Also ist L<sub>D</sub> keine der Sprachen L(G<sub>i</sub>) und damit nicht kontextsensitiv.';
+        const menge = `&#123;${ld.map((i) => `|<sup>${i}</sup>`).join(', ')}&#125;`;
+        erg.innerHTML = tl(`L<sub>D</sub> dreht die Diagonale um: Im Ausschnitt ist L<sub>D</sub> ∩ &#123;|<sup>0</sup>, …, |<sup>5</sup>&#125; = ${menge}. Die neue Zeile unterscheidet sich von <em>jeder</em> Zeile G<sub>i</sub> an der Stelle i. Also ist L<sub>D</sub> keine der Sprachen L(G<sub>i</sub>) und damit nicht kontextsensitiv.`, `L<sub>D</sub> flips the diagonal: in the excerpt L<sub>D</sub> ∩ &#123;|<sup>0</sup>, …, |<sup>5</sup>&#125; = ${menge}. The new row differs from <em>every</em> row G<sub>i</sub> at position i. So L<sub>D</sub> is none of the languages L(G<sub>i</sub>) and hence not context-sensitive.`);
       });
     }
   }

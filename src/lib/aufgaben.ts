@@ -299,16 +299,18 @@ export const AUFGABEN: Record<string, Aufgabe> = {
   Z7_1: {
     art: 'goedelg',
     aufforderung: 'Gib die Gödelnummer als Ziffernfolge ein (V = 1, T = 2, | = 3, ( = 4, ) = 5, Komma = 6, ; = 7, → = 8). Du kannst auch das Gödelwort eingeben.',
+    aufforderungEn: 'Enter the Gödel number as a sequence of digits (V = 1, T = 2, | = 3, ( = 4, ) = 5, comma = 6, ; = 7, → = 8). You can also enter the Gödel word.',
     regeln: 'S -> aA\nA -> bS | b',
   },
   Z7_4: {
     art: 'tm',
     aufforderung: 'Gib deinen deterministischen LBA als Übergangstabelle ein, mit den Randmarkern $ und ¢. Er startet in s₀, $w[a]¢ (Kopf auf dem letzten Zeichen, bei ε auf dem # zwischen den Markern). Getestet wird mit allen w ∈ {a, b}* bis zur Länge 6: Bei ww soll er halten, sonst nicht. Außerdem wird geprüft, dass er nie über $ oder ¢ hinausläuft und sie nicht überschreibt.',
+    aufforderungEn: 'Enter your deterministic LBA as a transition table, with the end markers $ and ¢. It starts in s₀, $w[a]¢ (head on the last symbol, for ε on the # between the markers). It is tested with all w ∈ {a, b}* up to length 6: for ww it should halt, otherwise not. It is also checked that it never runs beyond $ or ¢ and does not overwrite them.',
     spec: {
       lba: true,
       faelle: () => woerterBis(['a', 'b'], 6).map((w) => {
         const drin = w.length % 2 === 0 && w.slice(0, w.length / 2) === w.slice(w.length / 2);
-        return lbaFall([...w], drin, `w = ${w || 'ε'}, ${drin ? 'gehört zu L' : 'gehört nicht zu L'}`);
+        return lbaFall([...w], drin, `w = ${w || 'ε'}, ${drin ? tl('gehört zu L', 'belongs to L') : tl('gehört nicht zu L', 'does not belong to L')}`);
       }),
     },
   },

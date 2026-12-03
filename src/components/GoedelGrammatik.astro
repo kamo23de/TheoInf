@@ -3,24 +3,26 @@
  * Gödelwort τ(G) und Gödelnummer einer Grammatik; Rückweg: Nummer → Grammatik.
  *   <GoedelGrammatik regeln="S -> ε | aSb" />
  */
+import { spracheVon as __sv, uebersetzer as __ue } from '../lib/i18n';
+const tx = __ue(__sv(Astro));
 interface Props { regeln?: string }
 const { regeln = 'S -> ε | aSb' } = Astro.props;
 ---
 <ti-goedelg class="ti-card ti-algo ti-goedelg">
-  <p style="margin-top:0"><strong>Gödelnummer einer Grammatik</strong></p>
-  <label style="display:block">Regeln (Großbuchstaben, auch mit Ziffer, sind Variablen; die linke Seite der ersten Regel ist das Startsymbol):
+  <p style="margin-top:0"><strong>{tx('Gödelnummer einer Grammatik', 'Gödel number of a grammar')}</strong></p>
+  <label style="display:block">{tx('Regeln (Großbuchstaben, auch mit Ziffer, sind Variablen; die linke Seite der ersten Regel ist das Startsymbol):', 'Rules (capital letters, also with a digit, are variables; the left-hand side of the first rule is the start symbol):')}
     <textarea data-regeln rows="3" spellcheck="false">{regeln}</textarea>
   </label>
-  <div class="ti-row"><button class="ti-btn primary" data-kodieren>Gödelisieren</button></div>
+  <div class="ti-row"><button class="ti-btn primary" data-kodieren>{tx('Gödelisieren', 'Encode')}</button></div>
   <div data-aus aria-live="polite"></div>
   <table class="tg-tab">
-    <tr><th>Zeichen</th><td>V</td><td>T</td><td>|</td><td>(</td><td>)</td><td>,</td><td>;</td><td>→</td></tr>
-    <tr><th>Ziffer</th><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td><td>6</td><td>7</td><td>8</td></tr>
+    <tr><th>{tx('Zeichen', 'Symbol')}</th><td>V</td><td>T</td><td>|</td><td>(</td><td>)</td><td>,</td><td>;</td><td>→</td></tr>
+    <tr><th>{tx('Ziffer', 'Digit')}</th><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td><td>6</td><td>7</td><td>8</td></tr>
   </table>
-  <h4>Rückweg: Welche Grammatik steckt in einer Zahl?</h4>
+  <h4>{tx('Rückweg: Welche Grammatik steckt in einer Zahl?', 'The way back: which grammar is hidden in a number?')}</h4>
   <div class="ti-row">
-    <input type="text" data-nummer value="41362362337138613823132335" spellcheck="false" autocomplete="off" aria-label="Gödelnummer oder Gödelwort" style="width:22rem" />
-    <button class="ti-btn" data-dekodieren>Dekodieren</button>
+    <input type="text" data-nummer value="41362362337138613823132335" spellcheck="false" autocomplete="off" aria-label={tx('Gödelnummer oder Gödelwort', 'Gödel number or Gödel word')} style="width:22rem" />
+    <button class="ti-btn" data-dekodieren>{tx('Dekodieren', 'Decode')}</button>
   </div>
   <div data-rueck aria-live="polite"></div>
 </ti-goedelg>
@@ -38,6 +40,7 @@ const { regeln = 'S -> ε | aSb' } = Astro.props;
 </style>
 
 <script>
+  import { tl } from '../lib/i18n';
   import { goedelAusText, dekodiereGrammatik } from '../lib/sprachklassen';
   const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
   const sub = (s: string) => esc(s).replace(/([A-Z])(\d+)/g, '$1<sub>$2</sub>');
@@ -55,18 +58,18 @@ const { regeln = 'S -> ε | aSb' } = Astro.props;
       try {
         const g = goedelAusText((this.q('[data-regeln]') as HTMLTextAreaElement).value);
         const tab = [...g.vars, ...g.terms].map((s) => `${sub(s)} ↦ ${esc(g.code[s])}`).join(', ');
-        aus.innerHTML = `<p>Umbenennung: ${tab}</p>
-          <p>Gödelwort τ(G) = <span class="tg-wort">${g.teile.map((t) => `<span class="${t.was}">${esc(t.text)}</span>`).join('')}</span></p>
-          <p>Gödelnummer (${g.nummer.length} Ziffern): <span class="tg-nr">${g.nummer}</span></p>`;
+        aus.innerHTML = `<p>${tl('Umbenennung', 'Renaming')}: ${tab}</p>
+          <p>${tl('Gödelwort', 'Gödel word')} τ(G) = <span class="tg-wort">${g.teile.map((t) => `<span class="${t.was}">${esc(t.text)}</span>`).join('')}</span></p>
+          <p>${tl(`Gödelnummer (${g.nummer.length} Ziffern)`, `Gödel number (${g.nummer.length} digits)`)}: <span class="tg-nr">${g.nummer}</span></p>`;
       } catch (e) { aus.innerHTML = `<p class="ti-bad">${esc((e as Error).message)}</p>`; }
     }
     dekodiere() {
       const r = this.q('[data-rueck]');
       try {
         const d = dekodiereGrammatik((this.q('[data-nummer]') as HTMLInputElement).value);
-        r.innerHTML = `<p>Gödelwort: <span class="tg-wort">${esc(d.wort)}</span></p>
-          <p>${d.vars} Variable${d.vars === 1 ? '' : 'n'} (Startsymbol S), ${d.terms} Terminal${d.terms === 1 ? '' : 'e'}. Regeln: <code>${d.regeln.map(esc).join(' · ') || '(keine)'}</code></p>`;
-      } catch (e) { r.innerHTML = `<p><span class="ti-bad">Keine Gödelnummer einer Grammatik.</span> ${esc((e as Error).message)}</p>`; }
+        r.innerHTML = `<p>${tl('Gödelwort', 'Gödel word')}: <span class="tg-wort">${esc(d.wort)}</span></p>
+          <p>${tl(`${d.vars} Variable${d.vars === 1 ? '' : 'n'} (Startsymbol S), ${d.terms} Terminal${d.terms === 1 ? '' : 'e'}. Regeln:`, `${d.vars} variable${d.vars === 1 ? '' : 's'} (start symbol S), ${d.terms} terminal${d.terms === 1 ? '' : 's'}. Rules:`)} <code>${d.regeln.map(esc).join(' · ') || tl('(keine)', '(none)')}</code></p>`;
+      } catch (e) { r.innerHTML = `<p><span class="ti-bad">${tl('Keine Gödelnummer einer Grammatik.', 'Not the Gödel number of a grammar.')}</span> ${esc((e as Error).message)}</p>`; }
     }
   }
   customElements.define('ti-goedelg', TiGoedelG);

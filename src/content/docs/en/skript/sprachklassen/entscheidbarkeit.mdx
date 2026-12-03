@@ -1,0 +1,106 @@
+---
+title: Decidability of the language classes
+description: The word problem is decidable for context-sensitive, context-free and regular languages. An LBA has only finitely many configurations, and you can count how many. With a calculator for the number of configurations.
+sidebar:
+  label: Decidability
+  order: 4
+---
+
+import Box from '../../../../../components/Box.astro';
+import Wozu from '../../../../../components/Wozu.astro';
+import Einfach from '../../../../../components/Einfach.astro';
+import Beweis from '../../../../../components/Beweis.astro';
+import KonfAnzahl from '../../../../../components/KonfAnzahl.astro';
+
+We now know which machines **accept** the languages of the individual classes. But accepting only means: on words of the language the machine halts. On other words it may compute forever. Now we ask whether one can also **decide** whether a word belongs to the language, i.e. with a machine that always halts and says “yes” or “no”.
+
+<Wozu>
+The word problem “Does $w$ belong to $L$?” is the basic question of every parser, compiler and validator. For regular and context-free languages you know fast methods (DFA, CYK). Here you see that there is always a method for context-sensitive languages too, though one that can take a very long time. And you get to know an argument that turns up again and again in computer science: if there are only **finitely many states**, a long computation must repeat itself.
+</Wozu>
+
+## Two questions you should keep apart
+
+<span id="zwei-fragen-die-man-auseinanderhalten-sollte" aria-hidden="true"></span>
+
+“The word problem for $\L_1$ is decidable” can mean two different things:
+
+1. **For every single language** $L \in \L_1$ there is a Turing machine that decides on input $w$ whether $w \in L$. The machine may depend on $L$.
+2. **Uniform word problem:** there is **one** Turing machine that, on input of a context-sensitive grammar $G$ (for example as a [Gödel word](../goedel-grammatik/)) and a word $w$, decides whether $w \in L(G)$.
+
+The second statement is stronger. The following proofs even show it, because they describe a method that works the same way for every grammar. On the [next page](../goedel-grammatik/) we need exactly this uniform variant.
+
+## Context-sensitive languages
+
+<span id="kontextsensitive-sprachen" aria-hidden="true"></span>
+
+<Box typ="satz" titel="ℒ₁ decidable">
+For every language $L \in \L_1$ the word problem “$w \in L$?” is decidable.
+
+<Einfach>
+An LBA has only little space. Therefore it can only experience finitely many different situations (configurations). If it computes for longer, a situation must repeat, and then it is going round in circles. So you can try out all its possibilities completely without getting into an infinite loop. If you find no way to halt, the answer is definitely “no”.
+</Einfach>
+</Box>
+
+<Beweis>
+The proof follows the idea of the theorem [TM simulates NTM](../../turing-maschinen/ntm/#ntm--tm).
+
+Let $L$ be context-sensitive, $M = (K, \Sigma, \Delta, s_0)$ an LBA with $L = L(M)$ and $w$ an input word. $M$ only computes on the piece of tape between the end markers $\Dollar{}$ and $\Cent{}$. How many different configurations can $M$ reach? At most
+
+$$
+X := (|K| + 1) \cdot |\Sigma|^{|w|} \cdot (|w| + 2)
+$$
+
+Because:
+
+- On the piece of tape of length $|w|$, $M$ can write at most $|\Sigma|^{|w|}$ different words.
+- For each tape content $M$ can be in one of the states of $K$ or in $h$, that is $|K| + 1$ possibilities.
+- The head is on one of the $|w|$ cells or on one of the two end markers, that is $|w| + 2$ possibilities.
+
+So if $M$ makes more than $X$ steps, a configuration must repeat: $M$ has entered a loop.
+
+A deterministic Turing machine $M'$ now systematically traverses the configuration tree of $M$ on input $w$. If a configuration repeats on a branch, that branch is not followed further. Because there are only finitely many configurations, the tree pruned in this way is finite. $M'$ can search it completely. If $M'$ finds a halting configuration, it answers $Y$, otherwise $N$.
+</Beweis>
+
+You can try out here how large this bound is. For a small LBA with 3 states, 4 tape symbols and an input of length 5 there are already 28,672 configurations.
+
+<KonfAnzahl />
+
+It also works without an automaton, directly with the grammar: because context-sensitive derivations never become shorter, on the way to $w$ you only pass sentential forms of length $\le |w|$. There are at most $\sum_{k=0}^{|w|} |V \cup T|^k$ of them. You enumerate them all (for example by breadth-first search from $S$) and check whether $w$ is among them. This is exactly how the [grammar playground](../../formale-sprachen/spielplatz/) solves the word problem for monotone grammars.
+
+## Context-free and regular languages
+
+<span id="kontextfreie-und-reguläre-sprachen" aria-hidden="true"></span>
+
+<Box typ="satz" titel="ℒ₂ decidable">
+For every language $L \in \L_2$ the word problem “$w \in L$?” is decidable.
+
+<Einfach>
+Every context-free language is also context-sensitive (up to a detail with the empty word), so the theorem above applies. But there is a much faster method: the CYK algorithm, which fills in a table.
+</Einfach>
+</Box>
+
+<Beweis>
+On the one hand $\L_2 \subseteq \L_1$ (see the [stumbling block ε](../hierarchie/#stolperstein-das-leere-wort)), so the word problem is decidable by the previous theorem.
+
+Much more efficient is the [CYK algorithm](../../kontextfreie-sprachen/entscheidbarkeit/#wortproblem): for a grammar in Chomsky normal form it decides in $O(|w|^3 \cdot |R|)$ steps whether $w \in L$.
+</Beweis>
+
+Why not simply use a pushdown automaton? Pushdown automata are nondeterministic, and **deterministic** pushdown automata do not recognise all context-free languages. So a pushdown automaton does not give a direct decision procedure.
+
+<Box typ="satz" titel="ℒ₃ decidable">
+For every language $L \in \L_3$ the word problem “$w \in L$?” is decidable.
+
+<Einfach>
+A deterministic finite automaton reads the word once from left to right and is then done. It cannot compute forever at all.
+</Einfach>
+</Box>
+
+<Beweis>
+On the one hand the statement follows from $\L_3 \subseteq \L_2$ and the previous theorem. On the other hand the regular languages are accepted by [deterministic finite automata](../../endliche-automaten/dea/), and these always halt on input $w$, namely after exactly $|w|$ steps. Whether they are then in a final state is the answer.
+</Beweis>
+
+## And ℒ₀?
+
+<span id="und-ℒ₀" aria-hidden="true"></span>
+
+For $\L_0$ this no longer holds. A Turing machine can use arbitrarily much space, and the argument with finitely many configurations breaks down. There are type-0 languages whose word problem is **undecidable**; the best-known example is the halting problem (chapter 8). So between $\L_1$ and $\L_0$ there is another class: the decidable languages. On the [next page](../goedel-grammatik/) we show that it really is larger than $\L_1$.

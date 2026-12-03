@@ -1,0 +1,128 @@
+---
+title: The Chomsky hierarchy
+description: Summary of the first part. Closure properties of all language classes, ℒ₀ ⊂ ℒ, the Chomsky hierarchy with grammars, automata and word problem, the stumbling block with the empty word and a classification quiz.
+sidebar:
+  label: The Chomsky hierarchy
+  order: 6
+---
+
+import Box from '../../../../../components/Box.astro';
+import Wozu from '../../../../../components/Wozu.astro';
+import Einfach from '../../../../../components/Einfach.astro';
+import Beweis from '../../../../../components/Beweis.astro';
+import HierarchieBild from '../../../../../components/HierarchieBild.astro';
+import Einordnung from '../../../../../components/Einordnung.astro';
+
+To conclude the part on formal languages we collect the results: which operations do not lead out of a class, where the limits of formal languages lie and how the classes are nested.
+
+<Wozu>
+“Explain the Chomsky hierarchy” is one of the most frequent questions in the oral exam. A good answer names, for every level, the grammar, the automaton, an example language that just **no longer** fits into the level below, and how to show that. This page is your cheat sheet for it.
+</Wozu>
+
+## Closure properties
+
+<span id="abschlusseigenschaften" aria-hidden="true"></span>
+
+The table summarises under which operations the language classes are closed. We have added the column REC (decidable languages) compared with the lecture notes.
+
+<div class="ti-abschluss">
+
+| Operation | $\L_3$ | $\L_2$ | $\L_1$ | REC | $\L_0$ |
+| --- | :-: | :-: | :-: | :-: | :-: |
+| Union $\cup$ | yes | yes | yes | yes | yes |
+| Intersection $\cap$ | yes | no | yes | yes | yes |
+| Complement | yes | no | yes¹ | yes | no² |
+| Concatenation $\circ$ | yes | yes | yes | yes | yes |
+| Kleene star ${}^*$ | yes | yes | yes | yes | yes |
+| Kleene plus ${}^+$ | yes | yes | yes | yes | yes |
+| Reversal ${}^R$ | yes | yes | yes | yes | yes |
+| Homomorphism | yes | yes | no³ | no³ | yes |
+
+</div>
+
+1. That $\L_1$ is closed under complement is a difficult theorem (N. Immerman and R. Szelepcsényi, 1987/88, independently of each other). It solved the second half of the LBA problem. A detailed proof can be found in Erk/Priese.
+2. If $\overline{L}$ were always in $\L_0$ together with $L$, every type-0 language would be decidable (you let the machines for $L$ and $\overline{L}$ compute one step each in turn). The halting problem in chapter 8 shows that this is not so.
+3. “No” holds for arbitrary homomorphisms, which may also map symbols to $\varepsilon$. For **ε-free** homomorphisms (every symbol is mapped to a non-empty word) $\L_1$ and REC are closed.
+
+The proofs for $\L_3$ and $\L_2$ are in the chapters [Finite automata](../../endliche-automaten/abschlusseigenschaften/) and [Context-free languages](../../kontextfreie-sprachen/abschlusseigenschaften/). For $\L_1$ and $\L_0$ some of the statements are [exercises](../../../uebungen/kapitel-7/).
+
+## Not every language is of type 0
+
+<span id="nicht-jede-sprache-ist-vom-typ-0" aria-hidden="true"></span>
+
+Let $\Sigma$ be a fixed, finite, non-empty alphabet. The class
+
+$$
+\L = 2^{\Sigma^*}
+$$
+
+is the set of **all** languages over $\Sigma$, including those for which there is no grammar. Of course $\L_0 \subseteq \L$. Is the inclusion proper? Yes, and very clearly so.
+
+<Box typ="satz" titel="ℒ₀ ⊂ ℒ">
+We have $\L_0 \subset \L$, and the difference $\L - \L_0$ is infinite (even uncountable).
+
+<Einfach>
+There are countably many grammars, but uncountably many languages. So for almost all languages there is no grammar and no machine. Such languages cannot even be written down completely.
+</Einfach>
+</Box>
+
+<Beweis>
+By the two theorems on the page [ℒ₀ and Turing machines](../typ-0/), $\L_0$ is exactly the class of languages accepted by Turing machines. The set of Turing machines is [countable](../../turing-maschinen/universelle-tm/#es-gibt-sprachen-die-keine-turing-maschine-akzeptiert), and therefore so is $\L_0$. In the same section we showed that there are uncountably many languages that no Turing machine accepts.
+</Beweis>
+
+## The hierarchy
+
+<span id="die-hierarchie" aria-hidden="true"></span>
+
+<HierarchieBild />
+
+<Box typ="satz" titel="Chomsky hierarchy">
+For the language classes
+
+$$
+\L_3 \subset \L_2 \subset \L_1 \subset \L_0 \subset 2^{\Sigma^*}
+$$
+
+All inclusions are **proper**: each class on the left is properly contained in the one on the right. In addition, the decidable languages lie between $\L_1$ and $\L_0$: $\L_1 \subset \mathrm{REC} \subset \L_0$.
+
+<Einfach>
+Every level can do more than the one below. And for every level there is an example language that just **no longer** fits into the level below: $a^nb^n$ is context-free but not regular; $a^nb^nc^n$ is context-sensitive but not context-free; $L_D$ is decidable but not context-sensitive; the halting problem is type 0 but not decidable; and its complement is not even type 0.
+</Einfach>
+</Box>
+
+<Beweis>
+- **$\L_3 \subset \L_2$:** every right-linear grammar is context-free by definition. $L_{ab} = \{a^nb^n \mid n \ge 1\}$ is [context-free](../../formale-sprachen/grammatiken/), but by the [pumping lemma for ℒ₃](../../endliche-automaten/pumping-lemma/) not regular. Automaton model: the [finite automaton](../../endliche-automaten/rationale-sprachen/). A DFA solves the word problem in $|w|$ steps.
+- **$\L_2 \subset \L_1$:** every context-free grammar can be transformed into an equivalent [ε-free](../../kontextfreie-sprachen/umformungen/#ε-regeln-und-nullbare-variablen) one (except for $S \to \varepsilon$), and that one is context-sensitive. $L_{abc} = \{a^nb^nc^n \mid n \ge 1\}$ is context-sensitive (monotone and [context-sensitive grammar](../beschraenkt/#beispiel-aⁿbⁿcⁿ)), but by the [pumping lemma for ℒ₂](../../kontextfreie-sprachen/pumping-lemma/) not context-free. Automaton model: the [pushdown automaton](../../kontextfreie-sprachen/pda-und-grammatik/). Because it is nondeterministic and deterministic pushdown automata are properly weaker, the word problem is solved with the [CYK algorithm](../../kontextfreie-sprachen/entscheidbarkeit/).
+- **$\L_1 \subset \L_0$:** $\L_1 \subseteq \L_0$ follows directly from the definition. The language $L_D$ is [decidable but not context-sensitive](../goedel-grammatik/#eine-entscheidbare-sprache-die-nicht-kontextsensitiv-ist). As a decidable language it is accepted by a Turing machine, so it lies in $\L_0$. Automaton model: the [linear bounded automaton](../lba/) (both directions on that page). The word problem is [decidable](../entscheidbarkeit/#kontextsensitive-sprachen).
+- **$\L_0 \subset 2^{\Sigma^*}$:** see the theorem [ℒ₀ ⊂ ℒ](#nicht-jede-sprache-ist-vom-typ-0). Automaton model: the [Turing machine](../typ-0/).
+</Beweis>
+
+### Stumbling block: the empty word
+
+<span id="stolperstein-das-leere-wort" aria-hidden="true"></span>
+
+“Every context-free grammar is context-sensitive by definition” is stated in the lecture notes, but it is **wrong**. A context-free grammar may have rules $A \to \varepsilon$ for arbitrary variables $A$, a context-sensitive one only $S \to \varepsilon$, and then $S$ must not occur on any right-hand side. For example, $S \to aSb \mid \varepsilon$ is context-free but not context-sensitive. What is true: for every context-free grammar there is an equivalent **ε-free** grammar (chapter 5), and **that one** is context-sensitive. So the inclusion does not hold for the grammars, but it does hold for the language classes. This is a popular exam question.
+
+### Everything at a glance
+
+<span id="alles-auf-einen-blick" aria-hidden="true"></span>
+
+<div class="ti-tabelle-breit">
+
+| Type | Language class | Rules | Automaton | deterministic = nondeterministic? | Word problem | Example that just fits in |
+| --- | --- | --- | --- | --- | --- | --- |
+| 3 | regular | $A \to aB$, $A \to a$ | finite automaton | yes (subset construction) | linear, with a DFA | $a^*b^*$ |
+| 2 | context-free | $A \to Q$ | pushdown automaton | **no**, DPDAs are weaker | $O(n^3)$, CYK | $a^nb^n$, $ww^R$ |
+| 1 | context-sensitive | $uAv \to uQv$, $\lvert Q\rvert \ge 1$ | linear bounded automaton | **open** (LBA problem) | decidable, but very costly in general | $a^nb^nc^n$, $ww$ |
+| – | decidable (REC) | – | TM that always halts | yes | decidable | $L_D$ |
+| 0 | recursively enumerable | $P \to Q$ arbitrary | Turing machine | yes | **not** decidable (only semi-decidable) | halting problem $H$ |
+
+</div>
+
+## Test yourself: classify
+
+<span id="teste-dich-einordnen" aria-hidden="true"></span>
+
+<Einordnung />
+
+You will get to know the halting problem and its complement in [chapter 8](../../berechenbarkeit/). The arguments there use exactly the ideas from this chapter: Gödel numbering, diagonalisation and “if $L$ and $\overline{L}$ are acceptable, then $L$ is decidable”.

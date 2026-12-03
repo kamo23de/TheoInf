@@ -1,0 +1,60 @@
+{
+  "fragen": [
+    {
+      "frage": "Which automaton model accepts exactly the type-0 languages $\\L_0$?",
+      "optionen": ["The linear bounded automaton", "The Turing machine", "The pushdown automaton with two stacks, but only deterministic", "No automaton model, $\\L_0$ is only defined via grammars"],
+      "richtig": 1,
+      "erklaerung": "A TM can guess derivations, and a grammar can replay the computation of a TM on two tracks. So $L \\in \\L_0$ if and only if a TM accepts $L$.",
+      "abschnitt": { "titel": "ℒ₀ and Turing machines", "link": "/skript/sprachklassen/typ-0/" }
+    },
+    {
+      "frage": "The rule $X_1b \\to bX_1$ is …",
+      "optionen": ["context-sensitive", "monotone but not context-sensitive", "not monotone", "context-free"],
+      "richtig": 1,
+      "erklaerung": "The right-hand side is not shorter (monotone), but two symbols are swapped instead of one variable being replaced in a fixed context. With an auxiliary variable it can be split into three context-sensitive rules.",
+      "abschnitt": { "titel": "Monotone = context-sensitive", "link": "/skript/sprachklassen/beschraenkt/" }
+    },
+    {
+      "frage": "What distinguishes a linear bounded automaton from a Turing machine?",
+      "optionen": ["It may only move the head to the right", "It only works on the piece of tape of the input between $\\Dollar{}$ and $\\Cent{}$", "It has only finitely many tape symbols", "It must be deterministic"],
+      "richtig": 1,
+      "erklaerung": "An LBA is a (nondeterministic) TM with end markers that it neither crosses nor overwrites. It may run back and forth.",
+      "abschnitt": { "titel": "Linear bounded automata", "link": "/skript/sprachklassen/lba/" }
+    },
+    {
+      "frage": "Why is the word problem decidable for context-sensitive languages?",
+      "optionen": ["Because CYK can be applied", "Because an LBA has only finitely many configurations for a fixed input", "Because context-sensitive languages are finite", "Because every LBA can be made deterministic"],
+      "richtig": 1,
+      "erklaerung": "There are at most $(|K|+1)\\cdot|\\Sigma|^{|w|}\\cdot(|w|+2)$ configurations. A search that cuts off repetitions always halts. Whether every LBA can be made deterministic, on the other hand, is open (LBA problem).",
+      "abschnitt": { "titel": "Decidability", "link": "/skript/sprachklassen/entscheidbarkeit/" }
+    },
+    {
+      "frage": "Which statement about the Gödel number of a grammar is true?",
+      "optionen": ["Every natural number is the Gödel number of a grammar", "Two different Gödel words can have the same number", "The grammar can be recovered from the number (up to renaming)", "The number depends on the length of the generated words"],
+      "richtig": 2,
+      "erklaerung": "The encoding is injective and invertible. Conversely, by no means every number is a Gödel number, for example none containing a 0 or 9.",
+      "abschnitt": { "titel": "Gödel numbering of grammars", "link": "/skript/sprachklassen/goedel-grammatik/" }
+    },
+    {
+      "frage": "The diagonal language $L_D = \\{|^i \\mid |^i \\notin L(G_i)\\}$ is …",
+      "optionen": ["context-sensitive", "decidable but not context-sensitive", "acceptable but not decidable", "not acceptable"],
+      "richtig": 1,
+      "erklaerung": "Decidable because you can compute $G_i$ and decide the word problem for $L(G_i)$. Not context-sensitive because it differs from every language $L(G_i)$ in the word $|^i$.",
+      "abschnitt": { "titel": "Gödel numbering of grammars", "link": "/skript/sprachklassen/goedel-grammatik/" }
+    },
+    {
+      "frage": "Under which operation is $\\L_0$ <strong>not</strong> closed?",
+      "optionen": ["Union", "Intersection", "Complement", "Kleene star"],
+      "richtig": 2,
+      "erklaerung": "If $L$ and $\\overline{L}$ were always in $\\L_0$, you could run both machines alternately and decide every type-0 language. The halting problem in chapter 8 shows that this is impossible.",
+      "abschnitt": { "titel": "The Chomsky hierarchy", "link": "/skript/sprachklassen/hierarchie/" }
+    },
+    {
+      "frage": "Which chain is correct (each inclusion proper)?",
+      "optionen": ["$\\L_3 \\subset \\L_2 \\subset \\L_1 \\subset \\mathrm{REC} \\subset \\L_0 \\subset 2^{\\Sigma^*}$", "$\\L_3 \\subset \\L_2 \\subset \\mathrm{REC} \\subset \\L_1 \\subset \\L_0$", "$\\L_0 \\subset \\L_1 \\subset \\L_2 \\subset \\L_3$", "$\\L_3 \\subset \\L_2 \\subset \\L_1 = \\mathrm{REC} \\subset \\L_0$"],
+      "richtig": 0,
+      "erklaerung": "Separating examples: $a^nb^n$, $a^nb^nc^n$, $L_D$, the halting problem and its complement.",
+      "abschnitt": { "titel": "The Chomsky hierarchy", "link": "/skript/sprachklassen/hierarchie/" }
+    }
+  ]
+}
