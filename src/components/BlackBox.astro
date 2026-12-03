@@ -1,0 +1,36 @@
+---
+/**
+ * Einfaches Bild eines Prüfprogramms: Eingaben oben, Kasten in der Mitte, Antworten unten.
+ *   <BlackBox eingaben={['Programm P', 'Eingabe w']} titel="Praktikums-\nChecker" ausgaben={['arbeitet korrekt', 'arbeitet fehlerhaft']} beschriftung="…" />
+ * Zeilenumbruch im Titel mit \n. Die erste Ausgabe wird grün, die zweite rot markiert.
+ */
+interface Props { eingaben: string[]; titel: string; ausgaben: string[]; beschriftung?: string }
+const { eingaben, titel, ausgaben, beschriftung } = Astro.props;
+const W = 480, H = 270;
+const id = 'bb' + Math.random().toString(36).slice(2, 7);
+const ex = (k: number, n: number) => (W / (n + 1)) * (k + 1);
+const zeilen = titel.split('\n');
+const farbe = ['var(--ti-ok)', 'var(--ti-neu)'];
+const zeichen = ['✓', '✗'];
+---
+<figure class="ti-figure">
+  <svg viewBox={`0 0 ${W} ${H}`} width={W} style="max-width:100%;height:auto" role="img" aria-label={`${eingaben.join(' und ')} gehen in ${titel.replace(/\n/g, '')}, Antworten: ${ausgaben.join(' oder ')}`}>
+    <defs><marker id={id} viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="currentColor" /></marker></defs>
+    {eingaben.map((e, k) => (
+      <g>
+        <rect x={ex(k, eingaben.length) - 70} y="10" width="140" height="40" rx="6" fill="var(--sl-color-bg)" stroke="currentColor" stroke-width="1.4" />
+        <text x={ex(k, eingaben.length)} y="35" text-anchor="middle" font-size="14" fill="currentColor">{e}</text>
+        <line x1={ex(k, eingaben.length)} y1="50" x2={W / 2 + (ex(k, eingaben.length) - W / 2) * 0.35} y2="98" stroke="currentColor" stroke-width="1.6" marker-end={`url(#${id})`} />
+      </g>
+    ))}
+    <rect x={W / 2 - 95} y="100" width="190" height="70" rx="12" fill="var(--sl-color-accent-low)" stroke="var(--sl-color-accent)" stroke-width="2" />
+    {zeilen.map((z, r) => <text x={W / 2} y={140 + (r - (zeilen.length - 1) / 2) * 19} text-anchor="middle" font-size="16" font-weight="700" fill="currentColor">{z}</text>)}
+    {ausgaben.map((a, k) => (
+      <g>
+        <line x1={W / 2 + (ex(k, ausgaben.length) - W / 2) * 0.35} y1="170" x2={ex(k, ausgaben.length)} y2="216" stroke="currentColor" stroke-width="1.6" marker-end={`url(#${id})`} />
+        <text x={ex(k, ausgaben.length)} y="242" text-anchor="middle" font-size="15" fill="currentColor"><tspan fill={farbe[k] ?? 'currentColor'} font-weight="700">{zeichen[k] ?? ''} </tspan>{a}</text>
+      </g>
+    ))}
+  </svg>
+  {beschriftung && <figcaption>{beschriftung}</figcaption>}
+</figure>

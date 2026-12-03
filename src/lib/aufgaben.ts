@@ -20,7 +20,8 @@ export type Aufgabe =
   | { art: 'sprachen'; aufforderung: string; felder: string[]; bewerte: (s: Set<string>[]) => Meldung[] }
   | { art: 'tm'; aufforderung: string; spec: TmSpec }
   | { art: 'rechnung'; aufforderung: string; spec: RechnungSpec }
-  | { art: 'goedelg'; aufforderung: string; regeln: string };
+  | { art: 'goedelg'; aufforderung: string; regeln: string }
+  | { art: 'pcp'; aufforderung: string; steine: string };
 
 export type KreuzwortSprachen = Record<string, { regeln?: string; gehoert?: (w: string) => boolean }>;
 
@@ -303,6 +304,12 @@ export const AUFGABEN: Record<string, Aufgabe> = {
         return lbaFall([...w], drin, `w = ${w || 'ε'}, ${drin ? 'gehört zu L' : 'gehört nicht zu L'}`);
       }),
     },
+  },
+  // ------------------------------------------------------------------ Kapitel 8
+  Z8_1: {
+    art: 'pcp',
+    aufforderung: 'Gib eine Lösung als Folge von Steinnummern ein, getrennt durch Leerzeichen, zum Beispiel «1 3 2».',
+    steine: 'a/aa, aaa/abb, abb/b',
   },
   // ------------------------------------------------------------------ Kapitel 5
   C5_1A2: gram(ab, (w) => w.length > 0 && anzahl(w, 'b') === 2 * anzahl(w, 'a'),

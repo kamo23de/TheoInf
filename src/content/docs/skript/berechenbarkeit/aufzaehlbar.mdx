@@ -1,0 +1,194 @@
+---
+title: Entscheidbar, akzeptierbar, rekursiv aufzählbar
+description: Jede entscheidbare Sprache ist akzeptierbar; L ist genau dann entscheidbar, wenn L und das Komplement akzeptierbar sind; akzeptierbar ist dasselbe wie rekursiv aufzählbar (mit Dovetailing-Animation); es gibt akzeptierbare Sprachen, deren Komplement nicht akzeptierbar ist.
+sidebar:
+  label: Entscheidbar, akzeptierbar, aufzählbar
+  order: 2
+---
+
+import Box from '../../../../components/Box.astro';
+import Wozu from '../../../../components/Wozu.astro';
+import Einfach from '../../../../components/Einfach.astro';
+import Beweis from '../../../../components/Beweis.astro';
+import Flussdiagramm from '../../../../components/Flussdiagramm.astro';
+import Dovetailing from '../../../../components/Dovetailing.astro';
+
+In Kapitel 6 haben wir die Begriffe [entscheidbar und akzeptierbar](../../turing-maschinen/berechenbar/#entscheiden-und-akzeptieren) eingeführt. Zur Erinnerung: Eine Turing-Maschine **entscheidet** $L$, wenn sie bei jeder Eingabe hält und mit $Y$ oder $N$ antwortet. Sie **akzeptiert** $L$, wenn sie genau bei den Wörtern aus $L$ hält. Gibt es keine Turing-Maschine, die $L$ entscheidet, heißt $L$ **unentscheidbar**.
+
+Hier sehen wir, wie die beiden Begriffe zusammenhängen, und lernen einen dritten kennen: **rekursiv aufzählbar**.
+
+<Wozu>
+Diese drei Begriffe sind das Handwerkszeug für den Rest des Kapitels. „Akzeptierbar, aber nicht entscheidbar“ ist genau die Lage beim Halteproblem: Man kann ein Programm laufen lassen und sehen, **dass** es hält, wenn es hält. Man kann aber nicht in jedem Fall vorhersagen, **ob** es hält. Und der Trick, viele Rechnungen geschickt zu verzahnen (Dovetailing), begegnet dir überall, wo man unendlich viele Möglichkeiten fair durchprobieren muss, auch in Suchverfahren und Betriebssystemen.
+</Wozu>
+
+## Entscheidbar und akzeptierbar
+
+<Box typ="satz" titel="Akzeptanz von entscheidbaren Sprachen" video="cxbF3oO8oas">
+- Jede entscheidbare Sprache ist akzeptierbar.
+- Das Komplement einer entscheidbaren Sprache ist entscheidbar.
+
+<Einfach>
+Eine Maschine, die immer „ja“ oder „nein“ sagt, kann man leicht umbauen: Statt „nein“ zu sagen, dreht sie sich einfach für immer im Kreis. Dann hält sie genau bei den Wörtern der Sprache, sie akzeptiert also. Und wer immer „ja“ oder „nein“ sagt, kann auch immer das Gegenteil sagen. So entscheidet man das Komplement.
+</Einfach>
+</Box>
+
+<Beweis>
+Sei $L$ entscheidbar und $M$ eine Turing-Maschine, die $L$ entscheidet. $M$ endet also immer in $h, \#Y\underline{\#}$ oder $h, \#N\underline{\#}$.
+
+- **Akzeptieren:** Die Maschine $M'$ arbeitet zuerst wie $M$, geht dann mit $L$ auf die Antwort und verzweigt: Bei $Y$ hält sie, bei $N$ läuft sie mit $R$ endlos nach rechts (linkes Bild). Also gilt $w \in L \Leftrightarrow M$ hält bei $w$ mit $Y \Leftrightarrow M'$ hält bei $w$.
+- **Komplement:** Die Maschine $M'$ arbeitet wie $M$ und vertauscht am Ende die Antworten $Y$ und $N$ (rechtes Bild). Sie entscheidet $\overline{L}$.
+
+<div style="display:flex;flex-wrap:wrap;gap:1rem;justify-content:center;align-items:center">
+<Flussdiagramm statisch beschriftung="Akzeptanz einer entscheidbaren Sprache: bei N endlos nach rechts" fluss={`A: M L @20,40
+B: R @150,40
+C: R @150,110
+A -N-> B
+B -> B
+A -Y-> C`} />
+<Flussdiagramm statisch beschriftung="Entscheidung des Komplements: Antworten vertauschen" fluss={`A: M L @20,40
+B: N R @150,40
+C: Y R @150,110
+A -Y-> B
+A -N-> C`} />
+</div>
+</Beweis>
+
+<Box typ="satz" titel="Entscheidbar = L und Komplement akzeptierbar" video="BIVRw3M8w2c">
+Eine Sprache $L$ ist genau dann entscheidbar, wenn $L$ und ihr Komplement $\overline{L}$ akzeptierbar sind.
+
+<Einfach>
+Hat man einen „Ja-Sucher“ für $L$ und einen „Nein-Sucher“ für $\overline{L}$, lässt man beide abwechselnd je einen Schritt rechnen. Jedes Wort gehört zu genau einer der beiden Sprachen, also meldet sich garantiert einer der beiden. Dann weiß man die Antwort. Wichtig ist das Abwechseln: Würde man erst den einen zu Ende laufen lassen, könnte man ewig warten.
+</Einfach>
+</Box>
+
+<Beweis>
+**„⇒“:** Ist $L$ entscheidbar, so nach dem vorigen Satz auch $\overline{L}$. Beide sind damit akzeptierbar.
+
+**„⇐“:** Seien $M_1$ und $M_2$ Turing-Maschinen, die $L$ bzw. $\overline{L}$ akzeptieren. Wir bauen eine 2-Band-Maschine $M$, die $L$ entscheidet. Sie startet in $s, \#w\underline{\#}, \underline{\#}$.
+
+1. $M$ kopiert $w$ auf Band 2: $s, \#w\underline{\#}, \underline{\#} \vdash_M^* q, \#w\underline{\#}, \#w\underline{\#}$.
+2. $M$ simuliert abwechselnd einen Schritt von $M_1$ auf Band 1 und einen Schritt von $M_2$ auf Band 2, bis eine der beiden hält. Da jedes Wort entweder in $L$ oder in $\overline{L}$ liegt, hält genau eine der beiden irgendwann. Hält $M_1$, so hält $M$ mit $\#Y\underline{\#}$ auf Band 1, sonst mit $\#N\underline{\#}$. Band 2 wird in beiden Fällen gelöscht.
+
+Nach den [Varianten der Turing-Maschine](../../turing-maschinen/varianten/) gibt es auch eine Standard-TM mit einem Band, die dasselbe leistet.
+</Beweis>
+
+## Rekursiv aufzählbar
+
+Bisher bekam die Maschine ein Wort und sollte es prüfen. Man kann eine Sprache aber auch **erzeugen** lassen: Die Maschine startet mit leerem Band und schreibt nach und nach alle Wörter der Sprache auf.
+
+<Box typ="definition" titel="rekursiv aufzählbar" video="PJmDKT4W-oo">
+Es sei $L$ eine Sprache über $\Sigma_0$ mit $\Sigma_0 \cap \{\#, N, Y\} = \emptyset$ und $M = (K, \Sigma, \delta, s)$ eine Turing-Maschine.
+
+- $M$ **zählt $L$ auf**, falls es einen Zustand $q_0 \in K$ gibt, so dass
+
+$$
+L = \{ w \in \Sigma_0^* \mid \exists u \in \Sigma^* : s, \underline{\#} \vdash_M^* q_0, \#w\underline{\#}u \}
+$$
+
+- $L$ heißt **rekursiv aufzählbar**, falls es eine Turing-Maschine gibt, die $L$ aufzählt.
+
+<Einfach>
+Die Maschine ist wie ein Drucker, der eine Liste ausgibt: Immer wenn sie in den besonderen Zustand $q_0$ kommt, steht links auf dem Band ein Wort der Sprache, das gilt als „gedruckt“. Dann rechnet sie weiter zum nächsten Wort. Jedes Wort der Sprache wird irgendwann gedruckt, kein anderes je. Die Reihenfolge ist egal, und Wiederholungen sind erlaubt.
+</Einfach>
+</Box>
+
+Rechts vom aufgezählten Wort darf noch weiteres stehen ($u$), etwa Notizen, wo die Maschine gerade ist. Den Zustand $q_0$ nennt man auch den **r. e.-Zustand** (von *recursively enumerable*).
+
+Dass eine rekursiv aufzählbare Sprache akzeptierbar ist, leuchtet ein: Man wartet einfach, bis das gesuchte Wort gedruckt wird. Die Umkehrung ist schwieriger, denn eine akzeptierende Maschine kann an einem Wort endlos hängen bleiben.
+
+<Box typ="satz" titel="akzeptierbar = rekursiv aufzählbar">
+Eine Sprache $L$ ist genau dann rekursiv aufzählbar, wenn $L$ akzeptierbar ist.
+
+<Einfach>
+„Aufzählen“ und „akzeptieren“ sind zwei Seiten derselben Medaille. Vom Drucker zum Prüfer: Man wartet, bis das Wort gedruckt wird. Vom Prüfer zum Drucker: Man testet alle Wörter, aber nicht nacheinander (dann könnte man an einem Wort ewig hängen), sondern **verzahnt**: jedem Wort ein paar Schritte, dann noch ein paar mehr, und so weiter. Jedes Wort, bei dem der Prüfer irgendwann hält, kommt so auch irgendwann dran.
+</Einfach>
+</Box>
+
+<Beweis>
+Ohne Einschränkung sei $L \subseteq \Sigma^*$ und $\# \notin \Sigma$.
+
+**„⇒“:** Sei $L$ rekursiv aufzählbar und $M_L$ eine Maschine, die $L$ aufzählt. Eine 2-Band-Maschine $M$ startet mit $s, \#w\underline{\#}, \underline{\#}$ und simuliert auf Band 2 die Maschine $M_L$. Immer wenn $M_L$ den r. e.-Zustand $q_0$ erreicht, steht auf Band 2 ein Wort $\#w'\underline{\#}u$ mit $w' \in L$. $M$ vergleicht $w$ und $w'$. Sind sie gleich, ist $w \in L$ und $M$ hält. Sonst simuliert $M$ weiter. Hält $M_L$ irgendwann (dann ist $L$ endlich und vollständig aufgezählt), ohne $w$ gedruckt zu haben, geht $M$ in eine Endlosschleife. Also akzeptiert $M$ genau $L$.
+
+**„⇐“:** Sei $M_L$ eine Maschine, die $L$ akzeptiert, und $\Sigma^* = \{w_1, w_2, w_3, \ldots\}$ in längenlexikographischer Reihenfolge, für $\Sigma = \{a, b\}$ also $\varepsilon, a, b, aa, ab, ba, bb, aaa, \ldots$
+
+Ein erster Gedanke wäre, $M_L$ der Reihe nach auf $w_1, w_2, \ldots$ anzuwenden und $w_i$ aufzuzählen, wenn $M_L$ hält. Aber $M_L$ hält nicht unbedingt: Rechnet sie auf $w_1$ endlos, kommt $w_2$ nie dran, auch wenn $w_2 \in L$ ist. Alle unendlich vielen Wörter gleichzeitig einen Schritt rechnen zu lassen, geht aber auch nicht. Deshalb rechnet $M$ in **Durchläufen**:
+
+- Im 1. Durchlauf: 1 Schritt von $M_L$ auf $w_1$.
+- Im 2. Durchlauf: 2 Schritte auf $w_1$, 1 Schritt auf $w_2$.
+- Im 3. Durchlauf: 3 Schritte auf $w_1$, 2 auf $w_2$, 1 auf $w_3$.
+- Im $p$-ten Durchlauf: $p$ Schritte auf $w_1$, $p - 1$ auf $w_2$, …, 1 Schritt auf $w_p$.
+
+Jede Rechnung beginnt dabei wieder bei der Startkonfiguration, denn $M$ kann sich die Zwischenstände nicht alle merken (es werden immer mehr). Trifft $M$ bei der Simulation auf $w_i$ auf eine Haltekonfiguration, so ist $w_i \in L$. $M$ schreibt dann $w_i$ auf das Band und geht in den Zustand $q_0$, mit der Konfiguration $q_0, \#w_i\underline{\#}u_i$. In $u_i$ merkt sich $M$, in welchem Durchlauf sie gerade ist und wo es weitergeht.
+
+Es gilt:
+
+- $M$ beginnt für jedes $w_i$ nach endlicher Zeit (im $i$-ten Durchlauf) mit der Simulation.
+- Hält $M_L$ auf $w_i$ nach $j$ Schritten, so bekommt $w_i$ im Durchlauf $p$ genau $p - i + 1$ Schritte, also erstmals im Durchlauf $i + j - 1$ genug. Dann wird $w_i$ aufgezählt.
+
+$M$ zählt also genau die Wörter auf, bei denen $M_L$ hält, und das sind die Wörter aus $L$.
+</Beweis>
+
+Im Baustein kannst du die Durchläufe verfolgen. Achte darauf, dass das Wort $a$, bei dem $M_L$ nie hält, die Rechnung nicht aufhält.
+
+<Dovetailing />
+
+:::note[Korrektur gegenüber dem Skript]
+Im Skript wird ein Wort „im $(i+j)$-ten Durchlauf“ gefunden. Nach dem beschriebenen Schema reicht schon der $(i+j-1)$-te: In der Animation wird zum Beispiel $w_1 = \varepsilon$ (hält nach 1 Schritt) schon im 1. Durchlauf gefunden. Das Bild im Skript zeigt außerdem eine andere Reihenfolge (diagonal ohne Neustart) als der Text. Beides funktioniert, hier folgt die Animation dem Text.
+:::
+
+## Akzeptierbar, aber nicht entscheidbar
+
+Jede entscheidbare Sprache ist akzeptierbar. Gilt auch die Umkehrung? Nein. Den Schlüssel liefert eine Diagonalisierung, wie bei [$L_D$ in Kapitel 7](../../sprachklassen/goedel-grammatik/).
+
+<Box typ="satz" titel="akzeptierbar, aber Komplement nicht akzeptierbar" video="jQGfQfQp2-Q">
+Es gibt eine akzeptierbare Sprache, deren Komplement nicht akzeptierbar ist.
+
+<Einfach>
+Man nummeriert alle Turing-Maschinen durch und schaut, ob die $i$-te Maschine „ihre eigene Nummer“ akzeptiert. Die Sprache $L$ dieser Nummern ist akzeptierbar: einfach nachsehen, ob Maschine $i$ bei Eingabe $i$ hält. Das Komplement sammelt die Nummern der Maschinen, die bei ihrer eigenen Nummer **nicht** halten. Wäre es selbst die Sprache einer Maschine $M_k$, müsste man fragen: Hält $M_k$ bei ihrer eigenen Nummer $k$? Beide Antworten führen zum Widerspruch.
+</Einfach>
+</Box>
+
+<Beweis>
+Sei $\Sigma = \{a\}$. Die Menge aller Turing-Maschinen ist nach [Kapitel 6](../../turing-maschinen/universelle-tm/#es-gibt-sprachen-die-keine-turing-maschine-akzeptiert) abzählbar, wir schreiben sie als $M_1, M_2, M_3, \ldots$ Zu jeder akzeptierbaren Sprache über $\Sigma$ gibt es eine Maschine $M_i$ mit $L = L(M_i)$. Wir setzen
+
+$$
+L := \{ a^i \mid i \ge 1,\ a^i \in L(M_i) \}, \qquad \overline{L} = \{ a^i \mid i \ge 1,\ a^i \notin L(M_i) \}.
+$$
+
+Dabei steht $a^i$ für die Zahl $i$. Liest man $i$ als Nummer der Maschine $M_i$, so ist $L$ die Sprache der Maschinen, die ihre eigene Nummer akzeptieren.
+
+**$\overline{L}$ ist nicht akzeptierbar.** Angenommen doch. Dann gibt es ein $k$ mit $\overline{L} = L(M_k)$. Gehört $a^k$ zu $\overline{L}$?
+
+1. Ist $a^k \in \overline{L} = L(M_k)$, so ist nach Definition von $L$ aber $a^k \in L$, also $a^k \notin \overline{L}$.
+2. Ist $a^k \notin \overline{L}$, also $a^k \notin L(M_k)$, so ist nach Definition $a^k \notin L$, also $a^k \in \overline{L}$.
+
+Beide Fälle sind widersprüchlich. Also ist $\overline{L}$ nicht akzeptierbar.
+
+**$L$ ist akzeptierbar.** Eine Turing-Maschine zählt bei Eingabe $a^i$ die $a$ und berechnet daraus (durch Dekodieren) die Maschine $M_i$. Dann wendet sie mit der [universellen Turing-Maschine](../../turing-maschinen/universelle-tm/#die-universelle-turing-maschine) $M_i$ auf $a^i$ an. Ist $a^i \in L$, hält die Simulation, und damit die ganze Maschine.
+</Beweis>
+
+<Box typ="satz" titel="akzeptierbar, aber nicht entscheidbar">
+Es gibt eine akzeptierbare Sprache, die nicht entscheidbar ist.
+
+<Einfach>
+Die Sprache $L$ von eben ist akzeptierbar. Wäre sie auch entscheidbar, dann wäre ihr Komplement akzeptierbar. Das ist es aber nicht.
+</Einfach>
+</Box>
+
+<Beweis>
+Die Sprache $L$ aus dem vorigen Beweis ist akzeptierbar, $\overline{L}$ nicht. Nach dem Satz „[entscheidbar = $L$ und Komplement akzeptierbar](#entscheidbar-und-akzeptierbar)“ kann $L$ nicht entscheidbar sein.
+</Beweis>
+
+Damit gibt es für eine Sprache $L$ und ihr Komplement genau drei Möglichkeiten:
+
+| $L$ | $\overline{L}$ | Beispiel |
+| --- | --- | --- |
+| entscheidbar | entscheidbar | jede kontextfreie Sprache und ihr Komplement |
+| akzeptierbar, nicht entscheidbar | nicht akzeptierbar | das Halteproblem und sein Komplement |
+| nicht akzeptierbar | nicht akzeptierbar | gibt es auch, etwa $\{g(M) \mid L(M) = \Sigma^*\}$ |
+
+„$L$ und $\overline{L}$ beide akzeptierbar, aber nicht entscheidbar“ ist unmöglich, das sagt der zweite Satz dieser Seite.
+
+:::note[Korrektur gegenüber dem Skript]
+Im Skript steht „$M$ enthält bei Eingabe $w$ mit mit Antwort $Y$“ (gemeint: „$M$ hält bei Eingabe $w$ mit Antwort $Y$“). In den Bildern zum ersten Satz fehlt vor der Verzweigung das $L$, mit dem die Maschine auf die Antwort geht, und die Unterschrift „Akzeptanz der Komplementsprache“ müsste „Entscheidung der Komplementsprache“ heißen. Beim Satz über das Komplement ist $L$ eine Sprache über $\{a\}$, nicht „über natürlichen Zahlen“, und $i$ ist die Nummer in der Aufzählung, keine Gödelzahl.
+:::

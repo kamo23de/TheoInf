@@ -1,0 +1,75 @@
+---
+/**
+ * TRICK gegen HALT: Man legt fest, was HALT(TRICK, TRICK) antwortet, und verfolgt, was TRICK dann tut.
+ *   <TrickSpiel />
+ */
+---
+<ti-trick class="ti-card ti-trick">
+  <p style="margin-top:0"><strong>Spiel: Was antwortet HALT über TRICK?</strong></p>
+  <p class="ti-muted" style="margin-top:0">Angenommen, es gibt die Routine HALT. Du bist HALT und musst für den Aufruf HALT(TRICK, TRICK) eine Antwort geben. Dann sehen wir nach, ob sie gestimmt hat.</p>
+  <pre class="tr-code" data-code><span data-z="1">program TRICK(P)</span>
+<span data-z="2">begin</span>
+<span data-z="3">   while HALT(P, P) do</span>
+<span data-z="4">      writeln("Ich mache noch weiter")</span>
+<span data-z="5">   writeln("Ich höre jetzt auf")</span>
+<span data-z="6">end.</span></pre>
+  <p>TRICK wird mit seinem eigenen Programmtext gestartet, also P = TRICK. HALT(TRICK, TRICK) liefert:</p>
+  <div class="ti-row">
+    <button class="ti-btn" data-antwort="ja">ja, TRICK hält</button>
+    <button class="ti-btn" data-antwort="nein">nein, TRICK hält nicht</button>
+  </div>
+  <ol class="tr-ablauf" data-ablauf aria-live="polite"></ol>
+  <p data-fazit></p>
+</ti-trick>
+
+<style is:global>
+  .ti-trick .tr-code { font-size: .9rem; padding: .5rem .75rem; }
+  .ti-trick .tr-code span { display: inline-block; padding: 0 .25rem; border-radius: 3px; }
+  .ti-trick .tr-code span.an { background: var(--ti-neu-bg); outline: 1px solid var(--ti-neu); }
+  .ti-trick .tr-ablauf li { margin: .2rem 0; }
+  .ti-trick .tr-widerspruch { color: var(--ti-neu); font-weight: 700; }
+</style>
+
+<script>
+  class TiTrick extends HTMLElement {
+    timer = 0;
+    gesehen = new Set<string>();
+    connectedCallback() {
+      const ablauf = this.querySelector('[data-ablauf]') as HTMLElement;
+      const fazit = this.querySelector('[data-fazit]') as HTMLElement;
+      const zeilen = [...this.querySelectorAll<HTMLElement>('[data-z]')];
+      const markiere = (z: number) => zeilen.forEach((e) => e.classList.toggle('an', Number(e.dataset.z) === z));
+      this.querySelectorAll<HTMLButtonElement>('[data-antwort]').forEach((b) => b.addEventListener('click', () => {
+        const ja = b.dataset.antwort === 'ja';
+        this.gesehen.add(b.dataset.antwort!);
+        clearInterval(this.timer);
+        ablauf.innerHTML = ''; fazit.innerHTML = '';
+        const schritte: [number, string][] = ja
+          ? [[3, 'HALT(TRICK, TRICK) liefert <strong>ja</strong>, die Schleifenbedingung ist wahr.'],
+             [4, '„Ich mache noch weiter“'], [3, 'Die Bedingung ist wieder wahr (HALT antwortet immer gleich).'], [4, '„Ich mache noch weiter“'],
+             [3, '… und so weiter, ohne Ende.'],
+             [0, '<span class="tr-widerspruch">TRICK hält also nicht. HALT hat aber „ja, TRICK hält“ gesagt. Widerspruch!</span>']]
+          : [[3, 'HALT(TRICK, TRICK) liefert <strong>nein</strong>, die Schleifenbedingung ist falsch.'],
+             [5, '„Ich höre jetzt auf“'], [6, 'TRICK ist am Ende angekommen.'],
+             [0, '<span class="tr-widerspruch">TRICK hält also. HALT hat aber „nein, TRICK hält nicht“ gesagt. Widerspruch!</span>']];
+        let k = 0;
+        const weiter = () => {
+          if (k >= schritte.length) {
+            clearInterval(this.timer); markiere(0);
+            fazit.innerHTML = this.gesehen.size === 2
+              ? 'Beide Antworten sind falsch. HALT kann für TRICK keine richtige Antwort geben, egal wie es programmiert ist. Also gibt es die Routine HALT nicht: <strong>Das Halteproblem ist unentscheidbar.</strong>'
+              : 'Probiere jetzt die andere Antwort.';
+            return;
+          }
+          const [z, t] = schritte[k++];
+          markiere(z);
+          const li = document.createElement('li'); li.innerHTML = t; ablauf.append(li);
+        };
+        weiter();
+        this.timer = window.setInterval(weiter, 900);
+      }));
+    }
+    disconnectedCallback() { clearInterval(this.timer); }
+  }
+  customElements.define('ti-trick', TiTrick);
+</script>

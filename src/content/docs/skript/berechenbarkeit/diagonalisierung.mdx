@@ -1,0 +1,72 @@
+---
+title: Halteproblem per Diagonalisierung
+description: Ein zweiter Beweis für die Unentscheidbarkeit des allgemeinen Halteproblems. Die Tabelle aller Turing-Maschinen und Eingaben, eine Maschine B, die die Diagonale umdreht, und der Widerspruch, zum Durchklicken.
+sidebar:
+  label: Diagonalisierung
+  order: 5
+---
+
+import Box from '../../../../components/Box.astro';
+import Wozu from '../../../../components/Wozu.astro';
+import Einfach from '../../../../components/Einfach.astro';
+import Beweis from '../../../../components/Beweis.astro';
+import HaltDiagonale from '../../../../components/HaltDiagonale.astro';
+
+Hier ist ein alternativer, direkter Beweis für die Unentscheidbarkeit des [allgemeinen Halteproblems](../reduktion/#das-allgemeine-halteproblem). Er benutzt dieselbe **Diagonalisierung**, mit der man in [Kapitel 1](../../grundlagen/beweistechniken/#diagonalisierung) zeigt, dass die Potenzmenge der natürlichen Zahlen überabzählbar ist, und mit der wir in [Kapitel 7](../../sprachklassen/goedel-grammatik/) eine entscheidbare, nicht kontextsensitive Sprache gebaut haben.
+
+<Wozu>
+Die Diagonalisierung ist eines der stärksten Beweiswerkzeuge der Informatik und Mathematik: Georg Cantor hat damit gezeigt, dass es „mehr“ reelle Zahlen als natürliche gibt, Kurt Gödel seinen Unvollständigkeitssatz und Alan Turing die Unentscheidbarkeit des Halteproblems. Wenn du das Muster einmal verstanden hast (Tabelle aufschreiben, Diagonale umdrehen, neue Zeile passt nirgends hinein), erkennst du es überall wieder.
+</Wozu>
+
+## Die Tabelle aller Maschinen und Eingaben
+
+- Jede Turing-Maschine $M$ hat eine Gödelnummer $g(M)$. Umgekehrt ist nicht jede Zahl die Gödelnummer einer Maschine. Ordnet man aber die Gödelnummern aller Maschinen der Größe nach, $g_1 < g_2 < g_3 < \ldots$, so erhält man eine Aufzählung $M_1, M_2, M_3, \ldots$ **aller** Turing-Maschinen.
+- Ebenso kann man alle Wörter über $\{0, 1\}$ aufzählen: $w_1, w_2, w_3, \ldots$
+- In eine Tabelle $T$ schreiben wir die Maschinen als Zeilen und die Wörter als Spalten. Der Eintrag $T(i, j)$ ist „ja“, wenn $M_i$ bei Eingabe $w_j$ hält, sonst „nein“.
+
+Ein Ausschnitt könnte so aussehen. $T(4, 3) = \text{nein}$ heißt zum Beispiel: $M_4$ hält bei Eingabe $w_3$ nicht.
+
+| $T$ | $w_1$ | $w_2$ | $w_3$ | $w_4$ | $w_5$ | $\cdots$ |
+| --- | --- | --- | --- | --- | --- | --- |
+| $M_1$ | ja | nein | nein | ja | nein | $\cdots$ |
+| $M_2$ | ja | ja | ja | ja | ja | $\cdots$ |
+| $M_3$ | nein | nein | nein | nein | nein | $\cdots$ |
+| $M_4$ | ja | nein | nein | nein | ja | $\cdots$ |
+| $M_5$ | nein | ja | nein | ja | nein | $\cdots$ |
+| $\vdots$ | $\vdots$ | $\vdots$ | $\vdots$ | $\vdots$ | $\vdots$ | |
+
+## Der Beweis
+
+<Box typ="satz" titel="Allgemeines Halteproblem (Diagonalbeweis)" video="qfQzZERPCEY">
+Es gibt keine Turing-Maschine $H$, die bei Eingabe $(M_i, w_j)$ entscheidet, ob $M_i$ bei Eingabe $w_j$ hält.
+
+<Einfach>
+Gäbe es $H$, könnte man jeden Eintrag der Tabelle ausrechnen. Dann baut man eine Maschine $B$, die bei $w_j$ genau das Gegenteil von $M_j$ tut: Hält $M_j$ bei $w_j$, läuft $B$ endlos, und umgekehrt. $B$ ist eine Turing-Maschine, steht also irgendwo in der Tabelle, sagen wir als $M_k$. Aber bei $w_k$ verhält sich $B$ anders als $M_k$. Also steht $B$ doch nicht in der Tabelle. Widerspruch.
+</Einfach>
+</Box>
+
+<Beweis offen>
+Angenommen, eine Turing-Maschine $H$ entscheidet das allgemeine Halteproblem. Dann ist $H$ eine Implementierung der Tabelle $T$: Bei Eingabe $(M_i, w_j)$ liefert sie den Eintrag $T(i, j)$. Wir bauen daraus eine Maschine $B$:
+
+- Bei Eingabe $w_j$ bestimmt $B$ zuerst $M_j$ und berechnet mit $H$ den Diagonaleintrag $T(j, j)$.
+- Ist der Eintrag „nein“, hält $B$ (mit Ausgabe „ja“).
+- Ist der Eintrag „ja“, läuft $B$ in eine Endlosschleife.
+
+Für die Tabelle oben verhält sich $B$ so:
+
+| $B$ | $w_1$ | $w_2$ | $w_3$ | $w_4$ | $w_5$ | $\cdots$ |
+| --- | --- | --- | --- | --- | --- | --- |
+| hält? | nein | nein | ja | ja | ja | $\cdots$ |
+
+Das Halteverhalten von $B$ ist genau das Gegenteil der Diagonale. Da $T$ alle Turing-Maschinen enthält, ist $B = M_k$ für ein $k$. Nach Konstruktion verhält sich $B$ bei Eingabe $w_k$ aber anders als $M_k$ (dort steht $T(k, k)$ auf der Diagonale). Das ist ein Widerspruch. Also gibt es $H$ nicht, und das Halteproblem ist unentscheidbar.
+</Beweis>
+
+Probier es aus: Baue $B$ und suche $B$ in der Tabelle.
+
+<HaltDiagonale />
+
+Der Name **Diagonalisierung** kommt daher, dass man für die Konstruktion von $B$ genau die Diagonale der Tabelle benutzt. Der Beweis ist im Kern derselbe wie der mit [TRICK](../halteproblem/#das-programm-trick): TRICK ist die Maschine $B$, und die Frage „Was tut TRICK mit seinem eigenen Text?“ ist die Frage nach dem Eintrag $T(k, k)$.
+
+:::tip[Warum nicht einfach eine Zeile anhängen?]
+Man könnte einwenden: Dann schreiben wir $B$ eben als neue Zeile dazu. Das hilft nicht. Die Tabelle enthielt nach Voraussetzung schon **alle** Maschinen, und für die erweiterte Tabelle könnte man sofort wieder ein neues $B'$ bauen. Der Widerspruch zeigt nicht, dass eine Zeile fehlt, sondern dass die Maschine $H$, aus der $B$ gebaut wurde, nicht existieren kann.
+:::

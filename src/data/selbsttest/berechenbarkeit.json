@@ -1,0 +1,60 @@
+{
+  "fragen": [
+    {
+      "frage": "Ein Entscheidungsproblem hat nur endlich viele mögliche Eingaben. Was gilt?",
+      "optionen": ["Es ist immer entscheidbar", "Es ist entscheidbar, wenn man die Antworten kennt", "Es kann unentscheidbar sein", "Es ist akzeptierbar, aber nicht unbedingt entscheidbar"],
+      "richtig": 0,
+      "erklaerung": "Einer der endlich vielen möglichen Tabellen-Algorithmen gibt die richtigen Antworten. Dass es ihn gibt, genügt; man muss ihn nicht kennen.",
+      "abschnitt": { "titel": "Endliche Probleme", "link": "/skript/berechenbarkeit/probleme/" }
+    },
+    {
+      "frage": "$L$ und $\\overline{L}$ sind beide akzeptierbar. Was folgt?",
+      "optionen": ["Nichts weiter", "$L$ ist entscheidbar", "$L$ ist regulär", "$L$ ist endlich"],
+      "richtig": 1,
+      "erklaerung": "Man lässt beide akzeptierenden Maschinen abwechselnd je einen Schritt rechnen. Eine von beiden hält sicher, und dann kennt man die Antwort.",
+      "abschnitt": { "titel": "Entscheidbar, akzeptierbar, aufzählbar", "link": "/skript/berechenbarkeit/aufzaehlbar/" }
+    },
+    {
+      "frage": "Warum werden beim Aufzählen einer akzeptierbaren Sprache die Rechnungen verzahnt (Dovetailing)?",
+      "optionen": ["Damit die Aufzählung schneller ist", "Weil die akzeptierende Maschine bei manchen Wörtern nie hält", "Weil sonst Wörter doppelt aufgezählt würden", "Weil Turing-Maschinen nur ein Band haben"],
+      "richtig": 1,
+      "erklaerung": "Würde man die Wörter nacheinander ganz durchrechnen, bliebe man am ersten Wort hängen, bei dem die Maschine nicht hält. Wiederholungen sind beim Aufzählen dagegen erlaubt.",
+      "abschnitt": { "titel": "Entscheidbar, akzeptierbar, aufzählbar", "link": "/skript/berechenbarkeit/aufzaehlbar/" }
+    },
+    {
+      "frage": "Das spezielle Halteproblem $H_h$ ist …",
+      "optionen": ["entscheidbar", "akzeptierbar, aber nicht entscheidbar", "nicht akzeptierbar, aber sein Komplement ist entscheidbar", "weder akzeptierbar noch ist sein Komplement akzeptierbar"],
+      "richtig": 1,
+      "erklaerung": "Eine universelle TM simuliert $M_n$ bei Eingabe $n$ und hält, wenn diese hält. Entscheiden kann $H_h$ keine TM (TRICK-Argument). Deshalb ist das Komplement nicht akzeptierbar.",
+      "abschnitt": { "titel": "Das Halteproblem", "link": "/skript/berechenbarkeit/halteproblem/" }
+    },
+    {
+      "frage": "Um zu zeigen, dass ein neues Problem $X$ unentscheidbar ist, zeigt man …",
+      "optionen": ["$X \\le H_0$", "$H_0 \\le X$", "$X \\le H_0$ und $H_0 \\le X$", "dass $X$ akzeptierbar ist"],
+      "richtig": 1,
+      "erklaerung": "Man reduziert das bekannte unentscheidbare Problem auf das neue: Wäre $X$ entscheidbar, dann auch $H_0$. Die Richtung $X \\le H_0$ beweist nichts, auch entscheidbare Probleme lassen sich auf $H_0$ reduzieren.",
+      "abschnitt": { "titel": "Unentscheidbarkeit durch Reduktion", "link": "/skript/berechenbarkeit/reduktion/" }
+    },
+    {
+      "frage": "Im Beweis $H_h \\le H_0$ wird aus $n$ die Maschine $A_n M_{H_h}$ gebaut. Was macht die Reduktionsfunktion $f$ mit dieser Maschine?",
+      "optionen": ["Sie lässt sie laufen und wartet, ob sie hält", "Sie berechnet nur ihre Gödelnummer", "Sie simuliert sie höchstens $n$ Schritte", "Sie entscheidet, ob sie hält"],
+      "richtig": 1,
+      "erklaerung": "$f$ muss immer halten. Die Maschine wird nur hingeschrieben (als Gödelnummer), nicht ausgeführt. Ob sie hält, soll ja der angenommene Entscheider für $H_0$ beantworten.",
+      "abschnitt": { "titel": "Unentscheidbarkeit durch Reduktion", "link": "/skript/berechenbarkeit/reduktion/" }
+    },
+    {
+      "frage": "Für welche Eigenschaft ist der Satz von Rice <strong>nicht</strong> anwendbar?",
+      "optionen": ["$L(M)$ ist regulär", "$M$ berechnet eine totale Funktion", "$M$ hat mehr als 5 Zustände", "$L(M)$ enthält das Wort $aba$"],
+      "richtig": 2,
+      "erklaerung": "Die Anzahl der Zustände ist keine semantische Eigenschaft: Dieselbe Funktion lässt sich mit verschieden vielen Zuständen berechnen. Man liest sie am Programm ab, sie ist entscheidbar.",
+      "abschnitt": { "titel": "Der Satz von Rice", "link": "/skript/berechenbarkeit/rice/" }
+    },
+    {
+      "frage": "Welche Aussage über das Post'sche Korrespondenzproblem stimmt?",
+      "optionen": ["Es ist für jedes Alphabet entscheidbar", "Es ist akzeptierbar, aber für $|\\Sigma| \\ge 2$ nicht entscheidbar", "Es ist nicht einmal akzeptierbar", "Es ist entscheidbar, weil man alle Indexfolgen durchprobieren kann"],
+      "richtig": 1,
+      "erklaerung": "Durchprobieren findet jede vorhandene Lösung (akzeptierbar), kann aber nicht wissen, wann es aufhören darf. Für ein einbuchstabiges Alphabet ist das PCP dagegen entscheidbar.",
+      "abschnitt": { "titel": "Das Post'sche Korrespondenzproblem", "link": "/skript/berechenbarkeit/pcp/" }
+    }
+  ]
+}

@@ -1,0 +1,170 @@
+{
+ "titel": "Kapitel 8: Berechenbarkeit",
+ "karten": [
+  {
+   "frage": "Wodurch ist ein algorithmisches Problem beschrieben?",
+   "antwort": "Durch eine genaue Beschreibung der zulässigen Eingaben und eine genaue Beschreibung der gewünschten Ausgabe in Abhängigkeit von der Eingabe. Ein Problem mit einer konkreten Eingabe heißt Instanz.",
+   "abschnitt": "probleme"
+  },
+  {
+   "frage": "Wann löst ein Algorithmus ein Problem?",
+   "antwort": "Wenn er für jede zulässige Eingabe die gewünschte Ausgabe liefert. Funktioniert er nur für endlich viele (oder nur für manche) Eingaben, ist er keine Lösung.",
+   "abschnitt": "probleme"
+  },
+  {
+   "frage": "Warum ist jedes Problem mit nur endlich vielen Eingaben lösbar?",
+   "antwort": "Man kann alle Antworten in eine Tabelle schreiben; ein Algorithmus schlägt nur nach. Eine der endlich vielen möglichen Tabellen ist richtig. Ob man weiß, welche, spielt keine Rolle.",
+   "abschnitt": "probleme"
+  },
+  {
+   "frage": "Was sagt die Church-Turing-These?",
+   "antwort": "Alles, was im intuitiven Sinn berechenbar ist, ist auch von einer Turing-Maschine berechenbar. Sie ist nicht beweisbar, weil „intuitiv berechenbar“ kein mathematischer Begriff ist.",
+   "abschnitt": "probleme"
+  },
+  {
+   "frage": "Was folgt aus der Church-Turing-These für Computer?",
+   "antwort": "Was keine Turing-Maschine berechnen kann, kann auch kein Computer berechnen, egal wie schnell und mit welcher Programmiersprache. Sie sagt nichts über die Geschwindigkeit.",
+   "abschnitt": "probleme"
+  },
+  {
+   "frage": "Wie macht man aus einer Maschine, die $L$ entscheidet, eine, die $L$ akzeptiert?",
+   "antwort": "Man hängt an die Antwort $N$ eine Endlosschleife an. Dann hält die Maschine genau bei den Wörtern aus $L$.",
+   "abschnitt": "aufzaehlbar"
+  },
+  {
+   "frage": "Warum ist das Komplement einer entscheidbaren Sprache entscheidbar?",
+   "antwort": "Man vertauscht am Ende die Antworten $Y$ und $N$.",
+   "abschnitt": "aufzaehlbar"
+  },
+  {
+   "frage": "Wie hängen „entscheidbar“ und „akzeptierbar“ über das Komplement zusammen?",
+   "antwort": "$L$ ist genau dann entscheidbar, wenn $L$ und $\\overline{L}$ akzeptierbar sind. Beweis: beide akzeptierenden Maschinen abwechselnd je einen Schritt rechnen lassen, eine hält sicher.",
+   "abschnitt": "aufzaehlbar"
+  },
+  {
+   "frage": "Was heißt „$M$ zählt $L$ auf“?",
+   "antwort": "$M$ startet mit leerem Band und kommt immer wieder in einen besonderen Zustand $q_0$. Jedes Mal steht dann links ein Wort aus $L$ auf dem Band. Jedes Wort aus $L$ erscheint irgendwann, kein anderes je.",
+   "abschnitt": "aufzaehlbar"
+  },
+  {
+   "frage": "Wie hängen „rekursiv aufzählbar“ und „akzeptierbar“ zusammen?",
+   "antwort": "Sie sind gleichwertig: Eine Sprache ist genau dann rekursiv aufzählbar, wenn sie akzeptierbar ist.",
+   "abschnitt": "aufzaehlbar"
+  },
+  {
+   "frage": "Was ist Dovetailing (verzahnte Rechnung)?",
+   "antwort": "Im Durchlauf $p$ bekommt $w_1$ genau $p$ Schritte, $w_2$ genau $p-1$, …, $w_p$ einen Schritt, jeweils von vorn. So kommt jedes Wort dran, auch wenn die Maschine bei manchen nie hält. Hält sie auf $w_i$ nach $j$ Schritten, wird $w_i$ im Durchlauf $i+j-1$ gefunden.",
+   "abschnitt": "aufzaehlbar"
+  },
+  {
+   "frage": "Welche drei Möglichkeiten gibt es für eine Sprache $L$ und ihr Komplement?",
+   "antwort": "Beide entscheidbar; oder eine akzeptierbar, aber nicht entscheidbar, und die andere nicht akzeptierbar; oder beide nicht akzeptierbar. „Beide akzeptierbar, aber nicht entscheidbar“ ist unmöglich.",
+   "abschnitt": "aufzaehlbar"
+  },
+  {
+   "frage": "Wie konstruiert man eine akzeptierbare Sprache, deren Komplement nicht akzeptierbar ist?",
+   "antwort": "Diagonal: $L = \\{a^i \\mid a^i \\in L(M_i)\\}$. $L$ ist akzeptierbar (universelle TM). Wäre $\\overline{L} = L(M_k)$, so führt die Frage „$a^k \\in \\overline{L}$?“ in beiden Fällen zum Widerspruch.",
+   "abschnitt": "aufzaehlbar"
+  },
+  {
+   "frage": "Was macht das Programm TRICK?",
+   "antwort": "Es liest einen Programmtext $P$ und läuft endlos, solange HALT(P, P) „ja“ sagt; sonst hört es auf. Für $P$ = TRICK ist jede Antwort von HALT falsch. Also gibt es HALT nicht.",
+   "abschnitt": "halteproblem"
+  },
+  {
+   "frage": "Was ist die Collatz-Vermutung, und was hat sie mit dem Halteproblem zu tun?",
+   "antwort": "Die Folge „gerade: halbieren, ungerade: $3X+1$“ erreicht von jeder Startzahl aus die 1. Seit 1937 unbewiesen. Ein winziges Programm, bei dem niemand weiß, ob es immer hält.",
+   "abschnitt": "halteproblem"
+  },
+  {
+   "frage": "Wie lauten $H_i$, $H_h$ und $H_0$?",
+   "antwort": "$H_i$: Hält $M$ bei Eingabe $i$? $H_h$: Hält $M$ bei ihrer eigenen Gödelnummer? $H_0$: Hält $M$ bei Eingabe 0, also auf dem leeren Band? Alle drei sind unentscheidbar.",
+   "abschnitt": "halteproblem"
+  },
+  {
+   "frage": "Wie beweist man, dass $H_h$ unentscheidbar ist?",
+   "antwort": "Aus einem angenommenen Entscheider $M_{H_h}$ und einer Maschine $M_0$ (bei $Y$ endlos, bei $N$ halten) baut man $M_t = M_{H_h} M_0$. Bei ihrer eigenen Nummer $t$ führt $t \\in H_h$ wie $t \\notin H_h$ zum Widerspruch.",
+   "abschnitt": "halteproblem"
+  },
+  {
+   "frage": "Warum ist $H_h$ akzeptierbar?",
+   "antwort": "Eine universelle Turing-Maschine simuliert $M_n$ bei Eingabe $n$. Hält $M_n$, so hält die Simulation. Hält $M_n$ nicht, rechnet sie ewig, was beim Akzeptieren erlaubt ist.",
+   "abschnitt": "halteproblem"
+  },
+  {
+   "frage": "Was bedeutet $L_1 \\le L_2$?",
+   "antwort": "Es gibt eine berechenbare Funktion $f$ mit $n \\in L_1 \\Leftrightarrow f(n) \\in L_2$ für alle $n$. $L_1$ ist höchstens so schwer wie $L_2$.",
+   "abschnitt": "reduktion"
+  },
+  {
+   "frage": "Was sagt das Reduktionslemma?",
+   "antwort": "Ist $L_1 \\le L_2$ und $L_1$ unentscheidbar, so ist auch $L_2$ unentscheidbar. Denn sonst wäre $M_f M_2$ ein Entscheider für $L_1$.",
+   "abschnitt": "reduktion"
+  },
+  {
+   "frage": "Welche Richtung braucht man für einen Unentscheidbarkeitsbeweis?",
+   "antwort": "Bekannt unentscheidbar $\\le$ neu, also zum Beispiel $H_0 \\le X$. Die umgekehrte Richtung beweist nichts.",
+   "abschnitt": "reduktion"
+  },
+  {
+   "frage": "Wie zeigt man $H_h \\le H_0$?",
+   "antwort": "$f(n) = g(A_n M_{H_h})$: $A_n$ schreibt $n$ aufs leere Band, $M_{H_h}$ akzeptiert $H_h$. Die Maschine hält auf leerem Band genau dann, wenn $n \\in H_h$.",
+   "abschnitt": "reduktion"
+  },
+  {
+   "frage": "Wie zeigt man $H_0 \\le H_{\\Sigma^*}$?",
+   "antwort": "Man setzt vor $M_n$ eine Maschine $M_{del}$, die die Eingabe löscht. $M_{del} M_n$ hält bei jeder Eingabe genau dann, wenn $M_n$ auf dem leeren Band hält.",
+   "abschnitt": "reduktion"
+  },
+  {
+   "frage": "Wie zeigt man, dass $REG_{TM}$ unentscheidbar ist?",
+   "antwort": "Zu $(n, i)$ baut man $M_2$: akzeptiert $0^k1^k$ immer, alle anderen Wörter nur, wenn $M_n$ bei $i$ hält. Dann ist $L(M_2)$ regulär ($\\{0,1\\}^*$) genau dann, wenn $(n, i) \\in H_i$.",
+   "abschnitt": "reduktion"
+  },
+  {
+   "frage": "Wie zeigt man, dass $EQ_{TM}$ unentscheidbar ist?",
+   "antwort": "$H_0 \\le EQ_{TM}$: Vergleiche $M' = M_{del} M_n$ mit einer immer haltenden Maschine $M_{all}$. $L(M') = \\Sigma^* = L(M_{all})$ genau dann, wenn $M_n$ auf dem leeren Band hält.",
+   "abschnitt": "reduktion"
+  },
+  {
+   "frage": "Wie funktioniert der Diagonalbeweis für das Halteproblem?",
+   "antwort": "Tabelle $T(i, j)$ = „hält $M_i$ bei $w_j$?“. Aus einem Entscheider $H$ baut man $B$, das bei $w_j$ das Gegenteil von $T(j, j)$ tut. $B = M_k$ widerspricht sich bei $w_k$.",
+   "abschnitt": "diagonalisierung"
+  },
+  {
+   "frage": "Was ist eine semantische, nicht triviale Eigenschaft?",
+   "antwort": "Semantisch: hängt nur von der berechneten Funktion bzw. akzeptierten Sprache ab. Nicht trivial: Manche Maschinen haben sie, manche nicht.",
+   "abschnitt": "rice"
+  },
+  {
+   "frage": "Was sagt der Satz von Rice?",
+   "antwort": "Jede semantische, nicht triviale Eigenschaft von Turing-Maschinen ist unentscheidbar. Beispiele: konstante Funktion, totale Funktion, $L(M)$ regulär, $L(M) = \\emptyset$.",
+   "abschnitt": "rice"
+  },
+  {
+   "frage": "Warum widerspricht „$M$ hat mehr als 5 Zustände“ nicht dem Satz von Rice?",
+   "antwort": "Die Eigenschaft ist nicht trivial, aber nicht semantisch: Zwei Maschinen mit derselben Sprache können verschieden viele Zustände haben. Sie ist entscheidbar.",
+   "abschnitt": "rice"
+  },
+  {
+   "frage": "Was bedeutet der Satz von Rice für die Software-Verifikation?",
+   "antwort": "Kein Programm kann für jedes Programm automatisch eine nicht triviale Eigenschaft des Verhaltens prüfen, etwa die Korrektheit. Werkzeuge müssen sich auf Spezialfälle oder Näherungen beschränken.",
+   "abschnitt": "rice"
+  },
+  {
+   "frage": "Was ist das Post'sche Korrespondenzproblem?",
+   "antwort": "Gegeben Wortpaare $(w_1, v_1), \\ldots, (w_n, v_n)$. Gibt es eine Indexfolge $i_1, \\ldots, i_k$ mit $k \\ge 1$ und $w_{i_1} \\cdots w_{i_k} = v_{i_1} \\cdots v_{i_k}$? Anschaulich: Dominosteine, oben und unten muss dasselbe Wort stehen.",
+   "abschnitt": "pcp"
+  },
+  {
+   "frage": "Ist das PCP entscheidbar?",
+   "antwort": "Für $|\\Sigma| \\ge 2$ nicht. Es ist aber akzeptierbar: alle Indexfolgen nach Länge durchprobieren. Für ein einbuchstabiges Alphabet ist es entscheidbar.",
+   "abschnitt": "pcp"
+  },
+  {
+   "frage": "Welche Fragen über kontextfreie Grammatiken sind mit Hilfe des PCP unentscheidbar?",
+   "antwort": "Schnitt leer? Gleichheit $L(G_1) = L(G_2)$? Inklusion $L(G_1) \\subseteq L(G_2)$? Mehrdeutigkeit? $L(G) = \\Sigma^*$? Entscheidbar bleiben dagegen Wortproblem, Leerheit und Endlichkeit.",
+   "abschnitt": "pcp"
+  }
+ ]
+}

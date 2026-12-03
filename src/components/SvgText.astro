@@ -1,0 +1,20 @@
+---
+/**
+ * Text für SVG mit Tiefstellung: „H_Σ*“, „M_Hh“, „EQ_TM“ → Teil nach „_“ (bis Leerzeichen/Klammer) wird tiefgestellt (per dy in px, das verstehen alle Browser).
+ *   <SvgText t="M_Hh" />   (innerhalb eines <text>-Elements)
+ */
+interface Props { t: string }
+const { t } = Astro.props;
+const teile: { s: string; sub: boolean }[] = [];
+const re = /_([^\s().,;:]+)/g;
+let i = 0, m: RegExpExecArray | null;
+while ((m = re.exec(t))) {
+  if (m.index > i) teile.push({ s: t.slice(i, m.index), sub: false });
+  teile.push({ s: m[1], sub: true });
+  i = m.index + m[0].length;
+}
+if (i < t.length) teile.push({ s: t.slice(i), sub: false });
+---
+{teile.map((p, k) => p.sub
+  ? <tspan dy="4" font-size="0.72em">{p.s}</tspan>
+  : (k > 0 && teile[k - 1].sub ? <tspan dy="-4">{p.s}</tspan> : p.s))}

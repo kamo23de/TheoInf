@@ -60,6 +60,11 @@ export default defineConfig({
               collapsed: false,
               items: [{ autogenerate: { directory: 'skript/sprachklassen' } }],
             },
+            {
+              label: '8 Berechenbarkeit',
+              collapsed: false,
+              items: [{ autogenerate: { directory: 'skript/berechenbarkeit' } }],
+            },
           ],
         },
         { label: 'Lernkarten', items: [{ autogenerate: { directory: 'lernkarten' } }] },

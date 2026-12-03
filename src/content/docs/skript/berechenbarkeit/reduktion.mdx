@@ -1,0 +1,262 @@
+---
+title: Unentscheidbarkeit durch Reduktion
+description: Reduktion L₁ ≤ L₂ als Werkzeug, um Unentscheidbarkeit weiterzugeben. Null-Halteproblem, allgemeines Halteproblem, Halten bei jeder Eingabe, REG_TM und EQ_TM, jeweils mit Schaubild.
+sidebar:
+  label: Reduktion
+  order: 4
+---
+
+import Box from '../../../../components/Box.astro';
+import Wozu from '../../../../components/Wozu.astro';
+import Einfach from '../../../../components/Einfach.astro';
+import Beweis from '../../../../components/Beweis.astro';
+import ReduktionSchema from '../../../../components/ReduktionSchema.astro';
+import ReduktionsKarte from '../../../../components/ReduktionsKarte.astro';
+
+Mit dem [speziellen Halteproblem](../halteproblem/#das-spezielle-halteproblem) haben wir ein erstes unentscheidbares Problem. Für weitere Probleme müssen wir nicht jedes Mal einen neuen Diagonalbeweis führen. Stattdessen benutzen wir die **Reduktion**, die du aus [Kapitel 1](../../grundlagen/beweistechniken/#reduktion) kennst: eine Relation „leichter oder gleich schwer“ zwischen Problemen.
+
+Gilt $U_1 \le_{Alg} U_2$, so kann man aus einem Lösungsverfahren für $U_2$ eines für $U_1$ bauen. Ausgeschlossen ist also die Situation „$U_2$ ist lösbar, $U_1$ nicht“. Hat man eine Kette
+
+$$
+U_1 \le_{Alg} U_2 \le_{Alg} U_3 \le_{Alg} \ldots \le_{Alg} U_k
+$$
+
+und weiß, dass $U_1$ unlösbar ist, dann sind auch $U_2, \ldots, U_k$ unlösbar: $U_1$ ist das leichteste Problem der Kette.
+
+<Wozu>
+Die Reduktion ist **die** Standardtechnik, um zu zeigen, dass etwas nicht geht. In der Prüfung und in den Übungen kommt fast immer eine Aufgabe der Art „Zeigen Sie, dass … unentscheidbar ist“, und die Lösung ist fast immer eine Reduktion vom Halteproblem. Dieselbe Technik brauchst du in Kapitel 9 wieder, um zu zeigen, dass ein Problem NP-vollständig ist.
+</Wozu>
+
+## Reduktion
+
+<Box typ="definition" titel="Reduktion">
+Seien $L_1, L_2$ Sprachen über $\N$. $L_1$ wird auf $L_2$ **reduziert**, geschrieben $L_1 \le L_2$, genau dann, wenn es eine berechenbare Funktion $f: \N \to \N$ gibt mit
+
+$$
+\forall n \in \N : \quad n \in L_1 \Leftrightarrow f(n) \in L_2.
+$$
+
+<Einfach>
+$f$ ist ein Übersetzer: Er macht aus jeder Frage an $L_1$ eine Frage an $L_2$, und zwar so, dass die Antwort dieselbe bleibt. Wer $L_2$ beantworten kann, kann dann auch $L_1$ beantworten: erst übersetzen, dann fragen. $L_1$ ist also höchstens so schwer wie $L_2$.
+</Einfach>
+</Box>
+
+Für $L_1 \le L_2$ sind drei Situationen möglich:
+
+- $L_1$ und $L_2$ sind beide entscheidbar,
+- $L_1$ ist entscheidbar, $L_2$ nicht,
+- $L_1$ und $L_2$ sind beide unentscheidbar.
+
+Ausgeschlossen ist: **$L_2$ entscheidbar, $L_1$ nicht.** Das sagt das folgende Lemma.
+
+<Box typ="lemma" titel="Reduktion" video="6vYnoQMNlxs">
+Ist $L_1 \le L_2$ und ist $L_1$ unentscheidbar, so ist auch $L_2$ unentscheidbar.
+
+<Einfach>
+Wäre $L_2$ entscheidbar, könnte man $L_1$ so entscheiden: mit $f$ übersetzen, dann den Entscheider für $L_2$ fragen. Das geht aber nicht, weil $L_1$ unentscheidbar ist. Also kann auch $L_2$ nicht entscheidbar sein.
+</Einfach>
+</Box>
+
+<Beweis>
+Angenommen, $L_2$ ist entscheidbar, etwa durch die Turing-Maschine $M_2$. Wegen $L_1 \le L_2$ gibt es eine berechenbare Funktion $f$ mit $n \in L_1 \Leftrightarrow f(n) \in L_2$. Sei $M_f$ eine Turing-Maschine, die $f$ berechnet, und $M_1 := M_f M_2$. Dann gilt:
+
+- $M_1$ hält bei Eingabe $n$ mit $h, \#Y\underline{\#}$, falls $f(n) \in L_2$, also genau dann, wenn $n \in L_1$.
+- $M_1$ hält bei Eingabe $n$ mit $h, \#N\underline{\#}$, falls $f(n) \notin L_2$, also genau dann, wenn $n \notin L_1$.
+
+$M_1$ entscheidet also $L_1$, im Widerspruch zur Voraussetzung. Also ist $L_2$ unentscheidbar.
+</Beweis>
+
+<ReduktionSchema titel="Entscheider für P₁" eingabe="Eingabe für P₁" f={['Eingabe\nP₁ → P₂']} fname="Transformation f" pfeile={['Eingabe für P₂']} ziel={'Entscheider\nfür P₂'} beschriftung="Prinzip der Reduktion P₁ ≤ P₂: Die Eingabe für P₁ wird berechenbar in eine Eingabe für P₂ umgeformt; die Antwort für P₂ ist die Antwort für P₁." />
+
+:::caution[Die Richtung ist entscheidend]
+Um zu zeigen, dass ein **neues** Problem $X$ unentscheidbar ist, reduziert man ein **bekanntes** unentscheidbares Problem auf $X$: $H \le X$. Man übersetzt also Fragen an das Halteproblem in Fragen an $X$. Die umgekehrte Richtung $X \le H$ beweist gar nichts über $X$, denn auch jedes entscheidbare Problem lässt sich auf $H$ reduzieren.
+:::
+
+## Das Null-Halteproblem
+
+<Box typ="satz" titel="Unentscheidbarkeit von H₀" video="r1JXs4_nxs8">
+Das Null-Halteproblem
+
+$$
+H_0 := \{ g(M) \mid \text{Turing-Maschine } M \text{ hält bei Eingabe } 0 \}
+$$
+
+ist unentscheidbar.
+
+<Einfach>
+Wir zeigen: Wer $H_0$ beantworten kann, kann auch $H_h$ beantworten. Die Frage „Hält Maschine $n$ bei Eingabe $n$?“ übersetzt man so: Man baut eine neue Maschine, die auf dem leeren Band zuerst die Zahl $n$ hinschreibt und dann Maschine $n$ darauf laufen lässt. Diese neue Maschine hält auf dem leeren Band genau dann, wenn Maschine $n$ bei Eingabe $n$ hält.
+</Einfach>
+</Box>
+
+<Beweis>
+Wir zeigen $H_h \le H_0$. Gesucht ist eine berechenbare Funktion $f$ mit $n \in H_h \Leftrightarrow f(n) \in H_0$. Zu gegebenem $n$ soll $f(n) = j$ die Gödelnummer einer Maschine sein, die bei leerer Eingabe genau dann hält, wenn Maschine $n$ bei Eingabe $n$ hält.
+
+Zu jedem $n \in \N$ gibt es eine Turing-Maschine $A_n$, die auf dem leeren Band die Zahl $n$ schreibt:
+
+$$
+s, \#\underline{\#} \vdash_{A_n}^* h, \#|^n\underline{\#}
+$$
+
+Sei $M_{H_h}$ die Maschine aus dem Beweis „[$H_h$ akzeptierbar](../halteproblem/#das-spezielle-halteproblem)“, die $H_h$ **akzeptiert**. Die zusammengesetzte Maschine $M_j := A_n M_{H_h}$ verhält sich so:
+
+- Auf leerem Band erzeugt $A_n$ die Eingabe $n$ für $M_{H_h}$.
+- $M_{H_h}$ hält bei Eingabe $n$ genau dann, wenn $n \in H_h$.
+
+Sei $f(n) := g(A_n M_{H_h})$. $f$ ist berechenbar, denn nur der Teil $A_n$ hängt von $n$ ab, und dessen Gödelwort ist leicht hinzuschreiben. Es gilt
+
+$$
+\begin{aligned}
+f(n) \in H_0 &\Leftrightarrow A_n M_{H_h} \text{ hält bei Eingabe } 0 \text{ (Band } \#\underline{\#}) \\
+&\Leftrightarrow M_{H_h} \text{ hält bei Eingabe } n \text{ (Band } \#|^n\underline{\#}) \\
+&\Leftrightarrow n \in H_h.
+\end{aligned}
+$$
+
+Also ist $H_h \le H_0$, und nach dem Lemma ist $H_0$ unentscheidbar.
+</Beweis>
+
+<ReduktionSchema titel="Entscheider für Hₕ" eingabe="n" f={['Aₙ', 'M_Hh']} fname="Maschine Mⱼ" pfeile={['f(n) = g(Mⱼ)']} ziel={'Entscheider\nfür H₀'} beschriftung="Reduktion Hₕ ≤ H₀: Aus n wird die Gödelnummer der Maschine Aₙ M_Hh. Diese wird nicht ausgeführt, sondern nur an den (angenommenen) Entscheider für H₀ übergeben." />
+
+## Das allgemeine Halteproblem
+
+<Box typ="satz" titel="Allgemeines Halteproblem" video="PSb0VEOxRkQ">
+Das allgemeine Halteproblem
+
+$$
+H_i := \{ (g(M), i) \mid \text{Turing-Maschine } M \text{ hält bei Eingabe } i \}
+$$
+
+ist unentscheidbar.
+
+<Einfach>
+$H_0$ ist ein Spezialfall von $H_i$: Man fragt einfach mit der Eingabe $0$. Wenn schon der Spezialfall unentscheidbar ist, dann erst recht der allgemeine Fall.
+</Einfach>
+</Box>
+
+<Beweis>
+Wir zeigen $H_0 \le H_i$ mit der berechenbaren Funktion $f(n) = (n, 0)$:
+
+$$
+f(n) = (n, 0) \in H_i \Leftrightarrow \text{die Maschine mit Gödelnummer } n \text{ hält bei Eingabe } 0 \Leftrightarrow n \in H_0.
+$$
+
+Nach dem Lemma ist $H_i$ unentscheidbar.
+</Beweis>
+
+<ReduktionSchema titel="Entscheider für H₀" eingabe="n" f={['n ↦ (n, 0)']} fname="f" pfeile={['n', '0']} ziel={'Entscheider\nfür Hᵢ'} beschriftung="Reduktion H₀ ≤ Hᵢ: Die Gödelnummer wird unverändert weitergegeben, als Eingabe kommt die 0 dazu." />
+
+## Hält M bei jeder Eingabe?
+
+<Box typ="satz" titel="Halteproblem für jede Eingabe">
+$$
+H_{\Sigma^*} := \{ g(M) \mid \text{Turing-Maschine } M \text{ hält bei jeder Eingabe} \}
+$$
+
+ist unentscheidbar.
+
+<Einfach>
+Man baut aus $M$ eine Maschine, die ihre Eingabe zuerst wegwirft und dann wie $M$ auf dem leeren Band rechnet. Diese Maschine verhält sich bei jeder Eingabe gleich. Sie hält also bei jeder Eingabe genau dann, wenn $M$ auf dem leeren Band hält.
+</Einfach>
+</Box>
+
+<Beweis>
+Wir zeigen $H_0 \le H_{\Sigma^*}$. Sei $M_{del}$ eine Maschine, die ihre Eingabe löscht: $s, \#w\underline{\#} \vdash_{M_{del}}^* h, \#\underline{\#}$. Zu einer Maschine $M_n$ mit Gödelnummer $n$ sei $M_j := M_{del} M_n$ mit Gödelnummer $j$, und $f(n) := j$. $f$ ist berechenbar. Es gilt
+
+$$
+\begin{aligned}
+f(n) = j \in H_{\Sigma^*} &\Leftrightarrow M_{del} M_n \text{ hält bei jeder Eingabe aus } \Sigma^* \\
+&\Leftrightarrow M_n \text{ hält bei Eingabe } 0 \\
+&\Leftrightarrow n \in H_0.
+\end{aligned}
+$$
+
+Nach dem Lemma ist $H_{\Sigma^*}$ unentscheidbar.
+</Beweis>
+
+<ReduktionSchema titel="Entscheider für H₀" eingabe="n" f={['M_del', 'Mₙ']} fname="Maschine Mⱼ" pfeile={['f(n) = g(Mⱼ)']} ziel={'Entscheider\nfür H_Σ*'} beschriftung="Reduktion H₀ ≤ H_Σ*: Vor die Maschine Mₙ wird eine Maschine gesetzt, die die Eingabe löscht." />
+
+## Weitere unentscheidbare Fragen
+
+Die Unentscheidbarkeit reicht weit. Auch Fragen nach der **Sprache**, die eine Maschine akzeptiert, sind meist unentscheidbar, zum Beispiel ob sie regulär ist.
+
+<Box typ="satz" titel="Regularität ist unentscheidbar">
+Die Menge
+
+$$
+REG_{TM} := \{ g(M) \mid \text{für die Turing-Maschine } M \text{ ist } L(M) \in \L_3 \}
+$$
+
+ist unentscheidbar.
+
+<Einfach>
+Zu einer Maschine $M$ und einer Eingabe $i$ baut man eine neue Maschine $M_2$: Sie akzeptiert auf jeden Fall die Wörter $0^k1^k$, und alle anderen Wörter nur dann, wenn $M$ bei $i$ hält. Hält $M$ bei $i$, akzeptiert $M_2$ alles (regulär). Hält $M$ nicht, akzeptiert $M_2$ nur $\{0^k1^k\}$ (nicht regulär). Die Frage „regulär?“ beantwortet also die Frage „hält $M$ bei $i$?“.
+</Einfach>
+</Box>
+
+<Beweis>
+Wir zeigen $H_i \le REG_{TM}$. Angenommen, eine Turing-Maschine $R$ entscheidet $REG_{TM}$. Wir bauen daraus eine Maschine $M_{H_i}$, die $H_i$ entscheidet. Bei Eingabe $(n, i)$:
+
+1. Konstruiere aus $(n, i)$ die Maschine $M_2$. Bei Eingabe $w \in \{0, 1\}^*$ arbeitet sie so:
+   - Ist $w = 0^k1^k$ für ein $k \ge 0$, so hält $M_2$.
+   - Sonst simuliert $M_2$ die Maschine $M_n$ bei Eingabe $i$ und hält, falls diese hält.
+
+   Diese Konstruktion ist offensichtlich berechenbar, und der Test auf die Form $0^k1^k$ ist leicht.
+2. Wende $R$ auf $g(M_2)$ an und gib dessen Antwort $Y$ oder $N$ aus.
+
+Es ist
+
+$$
+L(M_2) = \begin{cases} \{0, 1\}^* & \text{falls } M_n \text{ bei Eingabe } i \text{ hält} \\ \{0^k1^k \mid k \ge 0\} & \text{sonst} \end{cases}
+$$
+
+Die erste Sprache ist regulär, die zweite nicht. Also gilt
+
+$$
+s, \#(n, i)\underline{\#} \vdash_{M_{H_i}}^* \begin{cases} h, \#Y\underline{\#} & \text{falls } (n, i) \in H_i \\ h, \#N\underline{\#} & \text{falls } (n, i) \notin H_i \end{cases}
+$$
+
+$M_{H_i}$ entscheidet also $H_i$, falls $R$ die Sprache $REG_{TM}$ entscheidet. Da $H_i$ unentscheidbar ist, kann es $R$ nicht geben.
+</Beweis>
+
+Dasselbe lässt sich für die anderen Sprachklassen zeigen, etwa für die kontextfreien Sprachen. Auch der Vergleich zweier Turing-Maschinen ist unentscheidbar:
+
+<Box typ="satz" titel="Gleichheit von Turing-Maschinen ist unentscheidbar">
+Die Menge
+
+$$
+EQ_{TM} := \{ (g(M_1), g(M_2)) \mid \text{für die Turing-Maschinen } M_1, M_2 \text{ gilt } L(M_1) = L(M_2) \}
+$$
+
+ist unentscheidbar.
+
+<Einfach>
+Man vergleicht eine Maschine, die erst ihre Eingabe löscht und dann wie $M$ rechnet, mit einer Maschine, die immer hält. Beide akzeptieren dieselbe Sprache (nämlich alles) genau dann, wenn $M$ auf dem leeren Band hält. Ein Vergleichsprogramm würde also $H_0$ lösen.
+</Einfach>
+</Box>
+
+<Beweis>
+Wir zeigen $H_0 \le EQ_{TM}$. Angenommen, die Turing-Maschine $M_E$ entscheidet $EQ_{TM}$. Sei $M_{all}$ eine Maschine, die bei jeder Eingabe sofort hält, also $L(M_{all}) = \Sigma^*$. Bei Eingabe einer Gödelnummer $n$ arbeitet $M_{H_0}$ so:
+
+1. Konstruiere $M' := M_{del} M_n$: Sie löscht ihre Eingabe und rechnet dann wie $M_n$ auf dem leeren Band. Es ist $L(M') = \Sigma^*$, falls $M_n$ bei Eingabe $0$ hält, und $L(M') = \emptyset$ sonst.
+2. Wende $M_E$ auf $(g(M'), g(M_{all}))$ an und gib deren Antwort weiter. $M_E$ hält auf jeden Fall.
+
+Damit gilt
+
+$$
+s, \#n\underline{\#} \vdash_{M_{H_0}}^* \begin{cases} h, \#Y\underline{\#} & \text{falls } n \in H_0 \text{, denn dann ist } L(M') = \Sigma^* = L(M_{all}) \\ h, \#N\underline{\#} & \text{falls } n \notin H_0 \text{, denn dann ist } L(M') = \emptyset \ne L(M_{all}) \end{cases}
+$$
+
+$M_{H_0}$ würde also $H_0$ entscheiden. Da $H_0$ unentscheidbar ist, kann es $M_E$ nicht geben.
+</Beweis>
+
+:::note[Korrektur gegenüber dem Skript]
+Der Beweis zu $EQ_{TM}$ im Skript vergleicht $M$ mit einer Maschine $M_1$, die „bei Eingabe 0 hält und sonst nicht“. Damit prüft man aber $L(M) = \{0\}$, nicht „$M$ hält bei 0“: Eine Maschine, die bei 0 **und** bei 1 hält, liegt in $H_0$, hat aber eine andere Sprache als $M_1$. Der Beweis oben vergleicht deshalb $M_{del} M$ mit einer immer haltenden Maschine. Beim Beweis zu $REG_{TM}$ lautet die Fallunterscheidung im Skript „falls $g(M_2) \in REG_{TM}$“ statt „falls $(n, i) \in H_i$“, und im Schlusssatz ist $M_2$ mit $R$ verwechselt. Beim Beweis zu $H_0$ steht im Skript zusätzlich die Annahme „$H_0$ ist entscheidbar“, die nie benutzt wird.
+:::
+
+## Überblick
+
+Alle Reduktionen dieses Kapitels auf einen Blick:
+
+<ReduktionsKarte />
+
+Diese Liste ließe sich lange fortsetzen. Eine sehr allgemeine Aussage liefert der [Satz von Rice](../rice/): **Jede** nicht triviale Eigenschaft der von einer Maschine akzeptierten Sprache ist unentscheidbar. Vorher sehen wir noch einen [zweiten Beweis](../diagonalisierung/) für das allgemeine Halteproblem.

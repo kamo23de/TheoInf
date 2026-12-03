@@ -1,0 +1,55 @@
+---
+/**
+ * Schema einer Reduktion L₁ ≤ L₂: Eingabe → Umformung f → Entscheider für L₂ → Y/N, alles zusammen entscheidet L₁.
+ *   <ReduktionSchema titel="Entscheider für Hₕ" eingabe="n" f={['Aₙ', 'M_Hh']} fname="f(n) = g(Aₙ M_Hh)" pfeile={['f(n)']} ziel="Entscheider für H₀" beschriftung="…" />
+ * Zeilenumbrüche im Ziel mit \n.
+ */
+interface Props { titel: string; eingabe: string; f: string[]; fname?: string; pfeile: string[]; ziel: string; beschriftung?: string }
+import SvgText from './SvgText.astro';
+const { titel, eingabe, f, fname = 'f', pfeile, ziel, beschriftung } = Astro.props;
+const W = 660, H = 220;
+const fx = 110, fw = 190, fy = 60, fh = 110;
+const zx = 440, zw = 160, zy = 60, zh = 110;
+const box = (fw - 20 - (f.length - 1) * 10) / f.length;
+const id = 'rs' + Math.random().toString(36).slice(2, 7);
+const zielZeilen = ziel.split('\n');
+---
+<figure class="ti-figure">
+  <svg viewBox={`0 0 ${W} ${H}`} width={W} style="max-width:100%;height:auto" role="img" aria-label={`${titel}: ${eingabe} wird mit ${fname} umgeformt und an ${ziel.replace(/\n/g, ' ')} übergeben`}>
+    <defs>
+      <marker id={id} viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="currentColor" /></marker>
+    </defs>
+    <rect x="80" y="26" width="540" height="180" rx="12" fill="none" stroke="var(--sl-color-accent)" stroke-width="2" stroke-dasharray="7 4" />
+    <text x="92" y="18" font-size="14" font-weight="700" fill="var(--sl-color-accent-high)"><SvgText t={titel} /></text>
+    <line x1="8" y1={fy + fh / 2} x2={fx - 2} y2={fy + fh / 2} stroke="currentColor" stroke-width="1.6" marker-end={`url(#${id})`} />
+    <text x="14" y={fy + fh / 2 - 8} font-size="14" fill="currentColor"><SvgText t={eingabe} /></text>
+    <rect x={fx} y={fy} width={fw} height={fh} rx="10" fill="var(--ti-neu-bg)" stroke="var(--ti-neu)" stroke-width="1.6" />
+    {f.map((t, k) => (
+      <g>
+        <rect x={fx + 10 + k * (box + 10)} y={fy + 22} width={box} height={fh - 50} rx="6" fill="var(--sl-color-bg)" stroke="currentColor" stroke-width="1.3" />
+        {t.split('\n').map((z, r, alle) => (
+          <text x={fx + 10 + k * (box + 10) + box / 2} y={fy + 22 + (fh - 50) / 2 + 5 + (r - (alle.length - 1) / 2) * 17} text-anchor="middle" font-size="14" fill="currentColor"><SvgText t={z} /></text>
+        ))}
+      </g>
+    ))}
+    <text x={fx + fw / 2} y={fy + fh - 8} text-anchor="middle" font-size="13" font-style="italic" fill="currentColor"><SvgText t={fname} /></text>
+    {pfeile.map((t, k) => {
+      const y = fy + fh / 2 + (k - (pfeile.length - 1) / 2) * 30;
+      return (
+        <g>
+          <line x1={fx + fw} y1={y} x2={zx - 2} y2={y} stroke="currentColor" stroke-width="1.6" marker-end={`url(#${id})`} />
+          <text x={(fx + fw + zx) / 2} y={y - 6} text-anchor="middle" font-size="13" fill="currentColor"><SvgText t={t} /></text>
+        </g>
+      );
+    })}
+    <rect x={zx} y={zy} width={zw} height={zh} rx="8" fill="var(--sl-color-gray-6)" stroke="currentColor" stroke-width="1.6" />
+    {zielZeilen.map((z, r) => (
+      <text x={zx + zw / 2} y={zy + zh / 2 + 5 + (r - (zielZeilen.length - 1) / 2) * 18} text-anchor="middle" font-size="14" font-weight={r === 0 ? 700 : 400} fill="currentColor"><SvgText t={z} /></text>
+    ))}
+    <line x1={zx + zw} y1={zy + 35} x2={W - 8} y2={zy + 35} stroke="currentColor" stroke-width="1.6" marker-end={`url(#${id})`} />
+    <text x={zx + zw + 30} y={zy + 29} font-size="14" font-weight="700" fill="currentColor">Y</text>
+    <line x1={zx + zw} y1={zy + zh - 35} x2={W - 8} y2={zy + zh - 35} stroke="currentColor" stroke-width="1.6" marker-end={`url(#${id})`} />
+    <text x={zx + zw + 30} y={zy + zh - 41} font-size="14" font-weight="700" fill="currentColor">N</text>
+  </svg>
+  {beschriftung && <figcaption set:html={beschriftung.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/_([^\s().,;:]+)/g, '<sub>$1</sub>')} />}
+</figure>

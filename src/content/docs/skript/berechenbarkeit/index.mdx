@@ -1,0 +1,59 @@
+---
+title: 8 Berechenbarkeit
+description: Wo liegen die Grenzen dessen, was Computer überhaupt können? Entscheidbar, akzeptierbar, rekursiv aufzählbar; das Halteproblem, Reduktionen, der Satz von Rice und das Post'sche Korrespondenzproblem.
+sidebar:
+  label: Überblick
+  order: 0
+---
+
+import { LinkCard, CardGrid } from '@astrojs/starlight/components';
+import Wozu from '../../../../components/Wozu.astro';
+import Selbsttest from '../../../../components/Selbsttest.astro';
+import ReduktionsKarte from '../../../../components/ReduktionsKarte.astro';
+
+In den bisherigen Kapiteln wurden die Sprachklassen immer größer und die Automaten immer mächtiger: vom [endlichen Automaten](../endliche-automaten/) über den [Kellerautomaten](../kontextfreie-sprachen/kellerautomaten/) bis zur [Turing-Maschine](../turing-maschinen/). Alle haben einen Zustandsspeicher mit endlich vielen Zuständen. Sie unterscheiden sich darin, wie viel sie **zusätzlich** speichern können: der endliche Automat gar nichts, die Turing-Maschine beliebig viel auf ihrem unendlichen Band.
+
+Jetzt fragen wir umgekehrt: Wie mächtig ist die Turing-Maschine **prinzipiell**? Gibt es Fragen, die keine Maschine und kein Computer beantworten kann, egal wie schnell, mit welcher Programmiersprache und mit wie viel Speicher? Die Antwort ist ja, und das bekannteste Beispiel ist erstaunlich alltäglich: **Hält dieses Programm bei dieser Eingabe an?**
+
+<Wozu titel="Worum es in diesem Kapitel geht">
+- Was ist ein **algorithmisches Problem**, und warum sind nur Probleme mit **unendlich vielen** Eingaben interessant?
+- Was sagt die **Church-Turing-These**?
+- Wie hängen **entscheidbar**, **akzeptierbar** und **rekursiv aufzählbar** zusammen?
+- Warum ist das **Halteproblem** unentscheidbar, und wie folgt daraus die Unentscheidbarkeit vieler weiterer Probleme (**Reduktion**)?
+- Was sagt der **Satz von Rice** über automatische Programmprüfung?
+- Warum ist ein harmlos aussehendes Dominospiel, das **Post'sche Korrespondenzproblem**, unentscheidbar?
+</Wozu>
+
+Die Ergebnisse dieses Kapitels haben handfeste Folgen für die Softwaretechnik: Es kann kein Werkzeug geben, das für **jedes** Programm zuverlässig erkennt, ob es abstürzt, ob es in eine Endlosschleife gerät, ob ein bestimmter Code je ausgeführt wird oder ob es seine Spezifikation erfüllt. Werkzeuge für statische Analyse und Verifikation gibt es trotzdem. Sie funktionieren, weil sie sich auf Spezialfälle beschränken, mit Näherungen arbeiten oder manchmal „weiß nicht“ antworten.
+
+## Die Abschnitte
+
+<CardGrid>
+  <LinkCard title="Was können Algorithmen?" href="probleme/" description="Algorithmische Probleme, endliche Probleme und die Church-Turing-These." />
+  <LinkCard title="Entscheidbar, akzeptierbar, aufzählbar" href="aufzaehlbar/" description="Wie die drei Begriffe zusammenhängen; Rechnungen verzahnen (Dovetailing) als Animation." />
+  <LinkCard title="Das Halteproblem" href="halteproblem/" description="Das Programm TRICK, Collatz zum Ausprobieren und der Beweis für das spezielle Halteproblem." />
+  <LinkCard title="Unentscheidbarkeit durch Reduktion" href="reduktion/" description="Ein unentscheidbares Problem auf andere übertragen: H₀, Hᵢ, H_Σ*, REG_TM und EQ_TM." />
+  <LinkCard title="Halteproblem per Diagonalisierung" href="diagonalisierung/" description="Ein zweiter Beweis mit der Tabelle aller Maschinen und Eingaben, zum Durchklicken." />
+  <LinkCard title="Der Satz von Rice" href="rice/" description="Jede nicht triviale Eigenschaft des Programmverhaltens ist unentscheidbar. Mit Quiz." />
+  <LinkCard title="Das Post'sche Korrespondenzproblem" href="pcp/" description="Ein Dominospiel, das unentscheidbar ist, mit Spielfeld und Löser." />
+</CardGrid>
+
+## Das Kapitel auf einen Blick
+
+Fast alle Unentscheidbarkeitsbeweise dieses Kapitels hängen an einem einzigen Ergebnis: dem speziellen Halteproblem $H_h$. Von dort aus wird die Unentscheidbarkeit Schritt für Schritt weitergegeben.
+
+<ReduktionsKarte />
+
+## Erst testen, dann lesen
+
+<Selbsttest name="berechenbarkeit" />
+
+Zum Üben: [Aufgaben zu Kapitel 8](../../uebungen/kapitel-8/), [Lernkarten Kapitel 8](../../lernkarten/berechenbarkeit/) und Prüfungsfragen in der [Prüfungssimulation](../../pruefung/).
+
+## Gute Quellen zum Nachlesen
+
+- **K. Erk, L. Priese: Theoretische Informatik** (Springer): Die Schreibweise im Skript (Gödelnummern, $H_0$, $H_h$, Reduktion über Zahlen) folgt diesem Buch.
+- **J. Hromkovič: Theoretische Informatik** (Springer Vieweg): sehr anschauliche Darstellung von Reduktion und Diagonalisierung.
+- **D. Harel: Algorithmik. Die Kunst des Rechnens** (Springer): die Beispiele zu algorithmischen Problemen und das Programm TRICK in ähnlicher Form, ganz ohne Formeln.
+- **M. Sipser: Introduction to the Theory of Computation** (Cengage): Kapitel 4 und 5, besonders klar zur Reduktion und zum PCP (mit vollständigem Beweis).
+- **J. C. Lagarias: The 3x+1 Problem and its Generalizations** (American Mathematical Monthly, 1985): ein Überblick über das Collatz-Problem.

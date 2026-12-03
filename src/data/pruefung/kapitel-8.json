@@ -1,0 +1,139 @@
+{
+  "fragen": [
+    {
+      "thema": "Entscheidbar und akzeptierbar",
+      "frage": "Was bedeuten die Begriffe „entscheidbar“ und „akzeptierbar“? Worin unterscheiden sie sich, und wie hängen sie zusammen?",
+      "nachfragen": [
+        "Ist jede entscheidbare Sprache akzeptierbar? Wie baut man die Maschine um?",
+        "Was gilt, wenn L und ihr Komplement akzeptierbar sind?",
+        "Nennen Sie eine akzeptierbare, aber nicht entscheidbare Sprache."
+      ],
+      "stichpunkte": [
+        "Entscheiden: TM hält immer mit $Y$ oder $N$; akzeptieren: TM hält genau bei $w \\in L$",
+        "entscheidbar ⇒ akzeptierbar (Endlosschleife an $N$ hängen)",
+        "$L$ entscheidbar ⇔ $L$ und $\\overline{L}$ akzeptierbar (abwechselnd simulieren)",
+        "Beispiel: Halteproblem; sein Komplement ist nicht akzeptierbar"
+      ]
+    },
+    {
+      "thema": "Berechenbarkeit",
+      "frage": "Was besagt der Begriff Berechenbarkeit? Was heißt es, dass eine Funktion $f(n)$ berechenbar ist, etwa $f(n) = n^2 + 4n - 2$?",
+      "nachfragen": [
+        "Wie sieht die Start- und Endkonfiguration der Turing-Maschine aus?",
+        "Wie stellt man die Zahlen auf dem Band dar?",
+        "Was passiert bei Eingaben, für die f nicht definiert ist?"
+      ],
+      "stichpunkte": [
+        "Es gibt eine TM $M$ mit $s, \\#|^n\\underline{\\#} \\vdash_M^* h, \\#|^{f(n)}\\underline{\\#}$",
+        "Unärdarstellung, Multiplikation und Addition als Teilmaschinen hintereinander",
+        "partielle Funktionen: $M$ hält dort nicht",
+        "Church-Turing-These: intuitiv berechenbar = Turing-berechenbar"
+      ]
+    },
+    {
+      "thema": "Church-Turing-These",
+      "frage": "Was bedeutet die Church'sche These?",
+      "nachfragen": [
+        "Warum kann man sie nicht beweisen?",
+        "Welche anderen Rechenmodelle kennen Sie, und wie verhalten sie sich zur TM?",
+        "Was sagt die These über Quantencomputer?"
+      ],
+      "stichpunkte": [
+        "Jede intuitiv berechenbare Funktion ist Turing-berechenbar",
+        "„intuitiv berechenbar“ ist kein mathematischer Begriff, daher kein Beweis möglich",
+        "Registermaschinen, λ-Kalkül, μ-rekursive Funktionen, Programmiersprachen: alle gleich mächtig",
+        "Betrifft, was berechenbar ist, nicht wie schnell"
+      ]
+    },
+    {
+      "thema": "Halteproblem",
+      "frage": "Was ist das Halteproblem? Welche Konsequenz hat es für die Informatik?",
+      "nachfragen": [
+        "Skizzieren Sie den Beweis der Unentscheidbarkeit.",
+        "Ist das Halteproblem akzeptierbar?",
+        "Was heißt das für Compiler, Testwerkzeuge oder Virenscanner?"
+      ],
+      "stichpunkte": [
+        "Frage: Hält Maschine $M$ bei Eingabe $w$? Varianten $H_i$, $H_h$, $H_0$",
+        "TRICK bzw. $M_t = M_{H_h} M_0$ bei der eigenen Gödelnummer: beide Antworten widersprüchlich",
+        "akzeptierbar über die universelle TM, Komplement nicht akzeptierbar",
+        "kein Werkzeug kann für alle Programme Endlosschleifen erkennen"
+      ]
+    },
+    {
+      "thema": "Null-Halteproblem",
+      "frage": "Ist das Null-Halteproblem entscheidbar? Begründen Sie.",
+      "nachfragen": [
+        "Welche Reduktion verwendet man?",
+        "Wie sieht die Funktion f aus, und warum ist sie berechenbar?",
+        "Warum wird die konstruierte Maschine nicht ausgeführt?"
+      ],
+      "stichpunkte": [
+        "Nein, unentscheidbar",
+        "$H_h \\le H_0$ mit $f(n) = g(A_n M_{H_h})$, $A_n$ schreibt $n$ aufs leere Band",
+        "$A_n M_{H_h}$ hält auf leerem Band ⇔ $n \\in H_h$",
+        "$f$ schreibt die Maschine nur hin (Gödelnummer), das geht immer"
+      ]
+    },
+    {
+      "thema": "Reduktion",
+      "frage": "Was bedeutet die Reduktion einer Sprache auf eine andere, und wozu wird sie angewendet?",
+      "nachfragen": [
+        "Formulieren Sie das Reduktionslemma.",
+        "In welche Richtung muss man reduzieren, um Unentscheidbarkeit zu zeigen?",
+        "Nennen Sie eine Kette von Reduktionen aus der Vorlesung."
+      ],
+      "stichpunkte": [
+        "$L_1 \\le L_2$: berechenbares $f$ mit $n \\in L_1 \\Leftrightarrow f(n) \\in L_2$",
+        "$L_1$ unentscheidbar und $L_1 \\le L_2$ ⇒ $L_2$ unentscheidbar",
+        "Bekanntes auf Neues: $H \\le X$",
+        "$H_h \\le H_0 \\le H_i$, $H_0 \\le H_{\\Sigma^*}$, $H_0 \\le EQ_{TM}$, $H_i \\le REG_{TM}$"
+      ]
+    },
+    {
+      "thema": "Grenzen der Berechenbarkeit",
+      "frage": "Wo liegen die Grenzen der Berechenbarkeit?",
+      "nachfragen": [
+        "Warum muss es überhaupt nicht berechenbare Funktionen geben?",
+        "Was sagt der Satz von Rice?",
+        "Nennen Sie ein unentscheidbares Problem, das nicht nach Turing-Maschinen aussieht."
+      ],
+      "stichpunkte": [
+        "Abzählbar viele TM, überabzählbar viele Sprachen",
+        "Halteproblem, alle nicht trivialen semantischen Eigenschaften (Rice)",
+        "Post'sches Korrespondenzproblem, Äquivalenz und Mehrdeutigkeit kontextfreier Grammatiken",
+        "Folge: keine allgemeine automatische Programmverifikation"
+      ]
+    },
+    {
+      "thema": "Satz von Rice",
+      "frage": "Formulieren Sie den Satz von Rice und erklären Sie seine Voraussetzungen.",
+      "nachfragen": [
+        "Warum ist „M hat mehr als 5 Zustände“ kein Gegenbeispiel?",
+        "Skizzieren Sie die Beweisidee.",
+        "Welche Bedeutung hat der Satz für die Software-Verifikation?"
+      ],
+      "stichpunkte": [
+        "Jede semantische, nicht triviale Eigenschaft von TM ist unentscheidbar",
+        "semantisch: hängt nur von der berechneten Funktion / akzeptierten Sprache ab; nicht trivial: manche haben sie, manche nicht",
+        "Beweis: $H_0 \\le E$, Maschine $H$ startet $T$ auf leerem Band und dann $T_{\\overline{E}}$ auf $w$",
+        "Korrektheit von Programmen ist im Allgemeinen nicht automatisch prüfbar"
+      ]
+    },
+    {
+      "thema": "Post'sches Korrespondenzproblem",
+      "frage": "Erklären Sie das Post'sche Korrespondenzproblem an einem Beispiel. Ist es entscheidbar?",
+      "nachfragen": [
+        "Warum ist es akzeptierbar?",
+        "Wie zeigt man, dass es keine Lösung gibt, in einem einfachen Fall?",
+        "Was folgt daraus für kontextfreie Grammatiken?"
+      ],
+      "stichpunkte": [
+        "Dominosteine $w_i / v_i$, gesucht Indexfolge mit gleichem Wort oben und unten",
+        "akzeptierbar: Indexfolgen nach Länge durchprobieren; für $|\\Sigma| \\ge 2$ unentscheidbar",
+        "Längen- oder Anfangsargument, z. B. oben immer länger als unten",
+        "Schnitt, Äquivalenz, Inklusion, Mehrdeutigkeit kontextfreier Grammatiken unentscheidbar"
+      ]
+    }
+  ]
+}
