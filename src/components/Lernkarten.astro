@@ -22,9 +22,10 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const abschnitte: Record<string, { titel: string; url: string }> = {};
 for (const k of data.karten) {
   if (!k.abschnitt || abschnitte[k.abschnitt]) continue;
-  const eintrag = await getEntry('docs', `skript/${deck}/${k.abschnitt}`);
+  const pfad = k.abschnitt === 'index' ? `skript/${deck}` : `skript/${deck}/${k.abschnitt}`;
+  const eintrag = await getEntry('docs', pfad);
   if (!eintrag) throw new Error(`Lernkarten "${deck}": Skriptabschnitt "${k.abschnitt}" nicht gefunden.`);
-  abschnitte[k.abschnitt] = { titel: eintrag.data.title, url: `${base}/skript/${deck}/${k.abschnitt}/` };
+  abschnitte[k.abschnitt] = { titel: eintrag.data.title, url: `${base}/${pfad}/` };
 }
 ---
 <ti-lernkarten class="ti-card ti-lk" data-deck={deck} data-karten={JSON.stringify(data.karten)} data-abschnitte={JSON.stringify(abschnitte)}>

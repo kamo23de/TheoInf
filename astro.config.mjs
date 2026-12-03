@@ -11,7 +11,7 @@ export default defineConfig({
   base: '/TheoInf',
   markdown: {
     remarkPlugins: [remarkMath],
-    rehypePlugins: [[rehypeKatex, { macros: katexMacros }]],
+    rehypePlugins: [[rehypeKatex, { macros: katexMacros, strict: (code) => (code === 'unknownSymbol' ? 'ignore' : 'warn') }]],
   },
   integrations: [
     starlight({
@@ -54,6 +54,16 @@ export default defineConfig({
               label: '6 Turing-Maschinen',
               collapsed: false,
               items: [{ autogenerate: { directory: 'skript/turing-maschinen' } }],
+            },
+            {
+              label: '7 Kontextsensitive und Typ-0-Sprachen',
+              collapsed: false,
+              items: [{ autogenerate: { directory: 'skript/sprachklassen' } }],
+            },
+            {
+              label: '8 Berechenbarkeit',
+              collapsed: false,
+              items: [{ autogenerate: { directory: 'skript/berechenbarkeit' } }],
             },
           ],
         },

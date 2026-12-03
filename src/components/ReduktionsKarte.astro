@@ -1,0 +1,50 @@
+---
+/**
+ * Landkarte der Reduktionen in Kapitel 8. Ein Pfeil A → B bedeutet A ≤ B: Wäre B entscheidbar, dann auch A.
+ *   <ReduktionsKarte />
+ */
+import SvgText from './SvgText.astro';
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+type K = { id: string; x: number; y: number; t: string; u?: string; href?: string; w?: number };
+const K: K[] = [
+  { id: 'diag', x: 10, y: 130, t: 'Diagonali-', u: 'sierung', w: 100 },
+  { id: 'hh', x: 140, y: 130, t: 'Hₕ', u: 'spezielles HP', href: 'halteproblem/#das-spezielle-halteproblem' },
+  { id: 'h0', x: 310, y: 130, t: 'H₀', u: 'Null-HP', href: 'reduktion/#das-null-halteproblem' },
+  { id: 'hi', x: 490, y: 20, t: 'Hᵢ', u: 'allgemeines HP', href: 'reduktion/#das-allgemeine-halteproblem' },
+  { id: 'reg', x: 660, y: 20, t: 'REG_TM', u: 'L(M) regulär?', href: 'reduktion/#weitere-unentscheidbare-fragen' },
+  { id: 'hs', x: 490, y: 95, t: 'H_Σ*', u: 'hält immer', href: 'reduktion/#hält-m-bei-jeder-eingabe' },
+  { id: 'eq', x: 490, y: 170, t: 'EQ_TM', u: 'L(M₁) = L(M₂)?', href: 'reduktion/#weitere-unentscheidbare-fragen' },
+  { id: 'rice', x: 490, y: 245, t: 'Rice', u: 'jede semantische Eig.', href: 'rice/' },
+  { id: 'pcp', x: 140, y: 245, t: 'PCP', u: 'Dominos', href: 'pcp/' },
+  { id: 'cfg', x: 310, y: 245, t: 'kontextfreie', u: 'Grammatiken', href: 'pcp/#folgen-für-kontextfreie-grammatiken' },
+];
+const W = 130, H = 46;
+const pos = Object.fromEntries(K.map((k) => [k.id, k]));
+const E: [string, string, boolean?][] = [['diag', 'hh'], ['hh', 'h0'], ['h0', 'hi'], ['hi', 'reg'], ['h0', 'hs'], ['h0', 'eq'], ['h0', 'rice'], ['pcp', 'cfg', true]];
+const breite = (k: K) => k.w ?? W;
+---
+<figure class="ti-figure ti-redkarte">
+  <svg viewBox="0 0 800 300" width="800" style="max-width:100%;height:auto" role="img" aria-label="Reduktionen: Hh auf H0, H0 auf Hi, H-Sigma-Stern, EQ_TM und Rice, Hi auf REG_TM, PCP auf Fragen zu kontextfreien Grammatiken">
+    <defs><marker id="rk-p" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="currentColor" /></marker></defs>
+    {E.map(([a, b, gestrichelt]) => {
+      const p = pos[a], q = pos[b];
+      const x1 = p.x + breite(p), y1 = p.y + H / 2, x2 = q.x - 2, y2 = q.y + H / 2;
+      return <path d={`M ${x1} ${y1} C ${(x1 + x2) / 2} ${y1}, ${(x1 + x2) / 2} ${y2}, ${x2} ${y2}`} fill="none" stroke="currentColor" stroke-width="1.5" stroke-dasharray={gestrichelt ? '5 4' : undefined} marker-end="url(#rk-p)" />;
+    })}
+    {K.map((k) => {
+      const inhalt = (
+        <g>
+          <rect x={k.x} y={k.y} width={breite(k)} height={H} rx="8" fill={k.id === 'diag' ? 'none' : k.id === 'hh' ? 'var(--ti-neu-bg)' : 'var(--sl-color-gray-6)'} stroke={k.id === 'hh' ? 'var(--ti-neu)' : 'currentColor'} stroke-width="1.4" stroke-dasharray={k.id === 'diag' ? '4 3' : undefined} />
+          <text x={k.x + breite(k) / 2} y={k.y + 20} text-anchor="middle" font-size="15" font-weight="700" fill="currentColor"><SvgText t={k.t} /></text>
+          {k.u && <text x={k.x + breite(k) / 2} y={k.y + 37} text-anchor="middle" font-size="12" fill="currentColor">{k.u}</text>}
+        </g>
+      );
+      return k.href ? <a href={`${base}/skript/berechenbarkeit/${k.href}`}>{inhalt}</a> : inhalt;
+    })}
+  </svg>
+  <figcaption>Ein Pfeil A → B heißt A ≤ B: Wäre B entscheidbar, dann auch A. Ausgangspunkt ist Hₕ, dessen Unentscheidbarkeit direkt mit einem Diagonalargument gezeigt wird. Gestrichelt: im Skript ohne Beweis. Die Kästen sind Links.</figcaption>
+</figure>
+
+<style is:global>
+  .ti-redkarte a:hover rect { stroke: var(--sl-color-accent); stroke-width: 2.2; }
+</style>

@@ -1,0 +1,77 @@
+---
+/**
+ * Einordnungs-Quiz: In welche kleinste Klasse der Chomsky-Hierarchie gehört die Sprache?
+ *   <Einordnung />
+ */
+const KLASSEN = ['ℒ₃ (regulär)', 'ℒ₂ (kontextfrei)', 'ℒ₁ (kontextsensitiv)', 'entscheidbar, nicht in ℒ₁', 'ℒ₀ (TM-akzeptierbar), nicht entscheidbar', 'nicht in ℒ₀'];
+const FRAGEN: { sprache: string; klasse: number; warum: string }[] = [
+  { sprache: '(ab)*', klasse: 0, warum: 'Ein regulärer Ausdruck, also regulär. Ein DEA mit zwei Zuständen genügt.' },
+  { sprache: '{ aⁿbᵐ | n, m ≥ 0 }', klasse: 0, warum: 'Das ist a*b*. Die Anzahlen müssen nicht übereinstimmen, also muss sich der Automat nichts merken.' },
+  { sprache: '{ aⁿbⁿ | n ≥ 1 }', klasse: 1, warum: 'S → aSb | ab ist kontextfrei. Nicht regulär nach dem Pumping-Lemma für ℒ₃.' },
+  { sprache: '{ wwᴿ | w ∈ {a,b}* }', klasse: 1, warum: 'S → aSa | bSb | ε, ein Kellerautomat legt w auf den Stapel und baut ihn rückwärts ab. Nicht regulär.' },
+  { sprache: '{ aⁿbⁿcⁿ | n ≥ 1 }', klasse: 2, warum: 'Nicht kontextfrei (Pumping-Lemma für ℒ₂), aber es gibt eine beschränkte Grammatik und einen LBA (siehe oben).' },
+  { sprache: '{ ww | w ∈ {a,b}* }', klasse: 2, warum: 'Nicht kontextfrei. Ein LBA kann die Mitte markieren und die Hälften Zeichen für Zeichen vergleichen, ohne zusätzlichen Platz.' },
+  { sprache: '{ a^(2ⁿ) | n ≥ 0 }', klasse: 2, warum: 'Nicht kontextfrei (die Längen wachsen zu schnell für das Pumping-Lemma). Ein LBA halbiert die Anzahl der a immer wieder.' },
+  { sprache: 'L_D aus dem Diagonalbeweis', klasse: 3, warum: 'Entscheidbar, weil das Komplement L_M entscheidbar ist. Nicht kontextsensitiv, sonst gäbe es den Widerspruch bei |^(i₀).' },
+  { sprache: 'das Halteproblem H (Kapitel 8)', klasse: 4, warum: 'Eine universelle TM akzeptiert H: Sie simuliert und hält, wenn die simulierte Maschine hält. Entscheiden kann H aber keine TM.' },
+  { sprache: 'das Komplement von H', klasse: 5, warum: 'Wäre auch das Komplement akzeptierbar, dann wäre H entscheidbar (beide Maschinen parallel laufen lassen). Also ist es nicht einmal in ℒ₀.' },
+];
+---
+<ti-einordnung class="ti-card ti-einordnung" data-loesung={JSON.stringify(FRAGEN.map((f) => f.klasse))} data-warum={JSON.stringify(FRAGEN.map((f) => f.warum))}>
+  <p style="margin-top:0"><strong>Einordnen: In welche kleinste Klasse gehört die Sprache?</strong></p>
+  <ol class="te-liste">
+    {FRAGEN.map((f, i) => (
+      <li>
+        <span class="te-sprache">{f.sprache}</span>
+        <select data-i={i} aria-label={`Klasse für ${f.sprache}`}>
+          <option value="">bitte wählen</option>
+          {KLASSEN.map((k, j) => <option value={j}>{k}</option>)}
+        </select>
+        <div class="te-rm" data-rm={i} aria-live="polite"></div>
+      </li>
+    ))}
+  </ol>
+  <div class="ti-row">
+    <button class="ti-btn primary" data-pruefen>Prüfen</button>
+    <button class="ti-btn" data-reset>Zurücksetzen</button>
+    <span data-erg aria-live="polite"></span>
+  </div>
+</ti-einordnung>
+
+<style is:global>
+  .ti-einordnung .te-liste li { margin-bottom: .5rem; }
+  .ti-einordnung .te-sprache { font-family: var(--sl-font-mono); display: inline-block; min-width: 14rem; margin-right: .4rem; }
+  .ti-einordnung select { max-width: 100%; }
+  .ti-einordnung .te-rm { font-size: var(--sl-text-sm); margin-top: .15rem; }
+</style>
+
+<script>
+  import { meldeErgebnis } from '../lib/fortschritt';
+
+  class TiEinordnung extends HTMLElement {
+    connectedCallback() {
+      const loesung: number[] = JSON.parse(this.dataset.loesung!);
+      const warum: string[] = JSON.parse(this.dataset.warum!);
+      const sel = [...this.querySelectorAll<HTMLSelectElement>('select[data-i]')];
+      const rm = (i: number) => this.querySelector(`[data-rm="${i}"]`) as HTMLElement;
+      this.querySelector('[data-pruefen]')!.addEventListener('click', () => {
+        let richtig = 0, beantwortet = 0;
+        sel.forEach((s, i) => {
+          if (s.value === '') { rm(i).innerHTML = ''; return; }
+          beantwortet++;
+          const v = +s.value;
+          if (v === loesung[i]) { richtig++; rm(i).innerHTML = `<span class="ti-ok">Richtig.</span> ${warum[i]}`; }
+          else rm(i).innerHTML = `<span class="ti-bad">Nicht ganz.</span> ${v < loesung[i] ? 'Diese Klasse ist zu klein.' : 'Die Sprache liegt sogar in einer kleineren Klasse.'}`;
+        });
+        const erg = this.querySelector('[data-erg]') as HTMLElement;
+        erg.textContent = beantwortet ? `${richtig} von ${sel.length} richtig.` : 'Bitte zuerst Klassen auswählen.';
+        if (beantwortet === sel.length) meldeErgebnis('einordnung', location.pathname, richtig / sel.length);
+      });
+      this.querySelector('[data-reset]')!.addEventListener('click', () => {
+        sel.forEach((s, i) => { s.value = ''; rm(i).innerHTML = ''; });
+        (this.querySelector('[data-erg]') as HTMLElement).textContent = '';
+      });
+    }
+  }
+  customElements.define('ti-einordnung', TiEinordnung);
+</script>

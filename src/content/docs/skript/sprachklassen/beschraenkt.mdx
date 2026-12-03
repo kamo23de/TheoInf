@@ -1,0 +1,127 @@
+---
+title: Beschränkt = kontextsensitiv
+description: Beschränkte und kontextsensitive Grammatiken erzeugen dieselben Sprachen. Wie man Vertauschungsregeln wie X₁B → BX₁ in kontextsensitive Regeln umbaut, am Beispiel aⁿbⁿcⁿ. Laufvariablen Schritt für Schritt.
+sidebar:
+  label: Beschränkt = kontextsensitiv
+  order: 2
+---
+
+import Box from '../../../../components/Box.astro';
+import Wozu from '../../../../components/Wozu.astro';
+import Einfach from '../../../../components/Einfach.astro';
+import Beweis from '../../../../components/Beweis.astro';
+import Laufvariable from '../../../../components/Laufvariable.astro';
+
+In Kapitel 3 haben wir zwei Arten von Typ-1-Grammatiken kennengelernt: [kontextsensitive und beschränkte](../../formale-sprachen/chomsky-hierarchie/). Bei **kontextsensitiven** Regeln $uAv \to uQv$ wird genau eine Variable $A$ ersetzt, ihr Kontext $u, v$ bleibt stehen. Bei **beschränkten** (auch: monotonen) Regeln $P \to Q$ darf sich alles ändern, die rechte Seite darf nur nicht kürzer sein: $|P| \le |Q|$. Jede kontextsensitive Regel ist beschränkt. Dass auch die Umkehrung im Wesentlichen gilt, holen wir jetzt nach.
+
+<Wozu>
+Beschränkte Grammatiken sind viel bequemer zu schreiben: Eine Regel wie $X_1b \to bX_1$, die zwei Symbole vertauscht, ist beschränkt, aber nicht kontextsensitiv. Der Satz erlaubt dir, solche Regeln zu benutzen, wenn du zeigen sollst, dass eine Sprache kontextsensitiv ist. Und er sagt: Für die Sprachklasse $\L_1$ kommt es nur auf eines an, nämlich dass Ableitungen **nie kürzer werden**. Genau das nutzt später der linear beschränkte Automat.
+</Wozu>
+
+## Der Satz
+
+<Box typ="satz" titel="beschränkt = kontextsensitiv">
+Eine Sprache $L$ wird genau dann von einer beschränkten Grammatik erzeugt, wenn sie von einer kontextsensitiven Grammatik erzeugt wird.
+
+<Einfach>
+Jeder „große“ Umbau in einer beschränkten Regel lässt sich in lauter kleine Schritte zerlegen, bei denen jeweils nur **ein** Symbol ausgetauscht wird. Damit man unterwegs nicht durcheinanderkommt, merkt man sich mit neuen Hilfsvariablen, wie weit der Umbau schon ist. Zum Vertauschen von zwei Symbolen braucht man so drei kleine Schritte, wie beim Tauschen zweier Gläser mit einem dritten, leeren Glas.
+</Einfach>
+</Box>
+
+<Beweis>
+**„$\Leftarrow$“:** Jede kontextsensitive Grammatik ist nach Definition auch beschränkt.
+
+**„$\Rightarrow$“:** Sei $G = (V, T, R, S)$ beschränkt. Nach dem Satz [Umformung](../../kontextfreie-sprachen/umformungen/#terminale-nur-noch-allein) dürfen wir annehmen, dass jede Regel $P \to Q$ eine der beiden Formen hat:
+
+1. $P \in V$ und $Q \in T$, oder
+2. $P = P_1 \ldots P_s$ und $Q = Q_1 \ldots Q_t$ mit $P_i, Q_i \in V$ und $s \le t$.
+
+Eine eventuelle Regel $S \to \varepsilon$ (mit $S$ auf keiner rechten Seite) bleibt unverändert, sie ist in beiden Grammatikarten erlaubt.
+
+Regeln der ersten Form sind kontextsensitiv. Regeln der zweiten Form mit $s = 1$ auch. Die Regeln mit $s > 1$ formen wir in zwei Schritten um.
+
+**Fall $s > 2$:** Wir ersetzen $P_1 \ldots P_s \to Q_1 \ldots Q_t$ durch eine Kette beschränkter Regeln mit linker Seite der Länge 2. Dabei verwenden wir neue Variablen $X_1, \ldots, X_{s-2}$ (für jede alte Regel eigene):
+
+$$
+\begin{array}{l}
+P_1P_2 \to Q_1X_1 \\
+X_1P_3 \to Q_2X_2 \\
+\quad\vdots \\
+X_{s-2}P_s \to Q_{s-1}Q_s \ldots Q_t
+\end{array}
+$$
+
+Weil die $X_i$ neu sind und nur in dieser Kette vorkommen, kann man die Kette nur vollständig durchlaufen, und das Ergebnis ist dasselbe wie bei der alten Regel.
+
+**Fall $s = 2$:** Wir ersetzen $P_1P_2 \to Q_1 \ldots Q_t$ mit $t \ge 2$ durch kontextsensitive Regeln, in denen jeweils nur eine Variable ersetzt wird. Dazu nehmen wir eine neue Variable $\overline{P}$ (für jede alte Regel eine eigene):
+
+$$
+\begin{array}{ll}
+P_1P_2 \to P_1\overline{P} & \text{ersetze } P_2 \text{ im Kontext } P_1 \\
+P_1\overline{P} \to Q_1\overline{P} & \text{ersetze } P_1 \text{ im Kontext } \overline{P} \\
+Q_1\overline{P} \to Q_1Q_2 \ldots Q_t & \text{ersetze } \overline{P} \text{ im Kontext } Q_1
+\end{array}
+$$
+
+Alle neuen Regeln sind kontextsensitiv, und die neue Grammatik erzeugt dieselbe Sprache.
+</Beweis>
+
+:::caution[Grammatik oder Sprache?]
+Beschränkt oder kontextsensitiv sind **Grammatiken**. Eine **Sprache** heißt kontextsensitiv, wenn es irgendeine kontextsensitive (oder, nach dem Satz gleichwertig, beschränkte) Grammatik für sie gibt. Im Skript steht „eine Sprache $L$ ist beschränkt“, gemeint ist „wird von einer beschränkten Grammatik erzeugt“.
+:::
+
+## Beispiel: aⁿbⁿcⁿ
+
+<Box typ="beispiel" titel="Kontextsensitive Grammatik für L_abc">
+In Kapitel 3 hatten wir eine [beschränkte Grammatik](../../formale-sprachen/chomsky-hierarchie/#beispiele) $G_{abc} = (\{S, X_1, X_2\}, \{a, b, c\}, \{R_1, \ldots, R_7\}, S)$ für $L_{abc} = \{a^nb^nc^n \mid n \in \N\}$ angegeben:
+
+$$
+\begin{array}{rcl}
+R_1 &:& S \to abc \\
+R_2 &:& S \to aX_1bc \\
+R_3 &:& X_1b \to bX_1 \\
+R_4 &:& X_1c \to X_2bcc \\
+R_5 &:& bX_2 \to X_2b \\
+R_6 &:& aX_2 \to aa \\
+R_7 &:& aX_2 \to aaX_1
+\end{array}
+$$
+
+Die Regeln $R_3$ und $R_5$ sind beschränkt, aber nicht kontextsensitiv: Sie vertauschen zwei Symbole. Um den Satz anzuwenden, bringen wir die Grammatik zuerst in die Normalform. Das haben wir schon im [Beispiel zur Umformung](../../kontextfreie-sprachen/umformungen/#terminale-nur-noch-allein) getan:
+
+$$
+\begin{array}{rclcrcl}
+R_1' &:& S \to ABC & \quad & R_6' &:& AX_2 \to AA \\
+R_2' &:& S \to AX_1BC & & R_7' &:& AX_2 \to AAX_1 \\
+R_3' &:& X_1B \to BX_1 & & R_8' &:& A \to a \\
+R_4' &:& X_1C \to X_2BCC & & R_9' &:& B \to b \\
+R_5' &:& BX_2 \to X_2B & & R_{10}' &:& C \to c
+\end{array}
+$$
+
+Die Regeln $R_1', R_2', R_4', R_6', R_7', R_8', R_9', R_{10}'$ sind schon kontextsensitiv. Bei $R_4'$ wird zum Beispiel $X_1$ im rechten Kontext $C$ durch $X_2BC$ ersetzt, bei $R_6'$ wird $X_2$ im linken Kontext $A$ durch $A$ ersetzt.
+
+Aus $R_3'$: $X_1B \to BX_1$ werden mit einer neuen Variablen $Z_1$ die drei Regeln
+
+$$
+X_1B \to X_1Z_1, \qquad X_1Z_1 \to BZ_1, \qquad BZ_1 \to BX_1
+$$
+
+und aus $R_5'$: $BX_2 \to X_2B$ mit einer neuen Variablen $Z_2$ die Regeln
+
+$$
+BX_2 \to BZ_2, \qquad BZ_2 \to X_2Z_2, \qquad X_2Z_2 \to X_2B
+$$
+
+Alle übrigen Regeln bleiben unverändert.
+</Box>
+
+## Laufvariablen zum Anschauen
+
+Wähle im Baustein die Grammatik und $n$ und klicke dich durch die Ableitung. Die Laufvariable $X_1$ (blau) wandert nach rechts und bringt am Ende ein neues $b$ und $c$ unter, $X_2$ (orange) wandert zurück und holt ein neues $a$. In der kontextsensitiven Fassung siehst du, wie jede Vertauschung in drei Schritte mit der Hilfsvariablen $Z$ zerfällt. Die Satzform wird dabei **nie kürzer**.
+
+<Laufvariable />
+
+:::tip[Zum Weiterspielen]
+Im [Grammatik-Spielplatz](../../formale-sprachen/spielplatz/) kannst du beide Grammatiken selbst ableiten und das Wortproblem lösen lassen (Vorlage „aⁿbⁿcⁿ (beschränkt)“). Probiere dort aus, was passiert, wenn du $R_6$ zu früh anwendest.
+:::

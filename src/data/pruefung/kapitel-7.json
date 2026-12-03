@@ -1,0 +1,117 @@
+{
+  "fragen": [
+    {
+      "thema": "Chomsky-Hierarchie",
+      "frage": "Erläutern Sie die Chomsky-Hierarchie.",
+      "nachfragen": [
+        "Welche Grammatik und welcher Automat gehören zu jeder Stufe?",
+        "Sind die Inklusionen echt? Nennen Sie trennende Beispiele.",
+        "Wie zeigt man, dass aⁿbⁿcⁿ nicht kontextfrei ist?"
+      ],
+      "stichpunkte": [
+        "$\\L_3 \\subset \\L_2 \\subset \\L_1 \\subset \\L_0 \\subset 2^{\\Sigma^*}$, dazwischen $\\L_1 \\subset \\mathrm{REC} \\subset \\L_0$",
+        "rechtslinear/DEA, kontextfrei/PDA, kontextsensitiv/LBA, unbeschränkt/TM",
+        "Trennende Sprachen: $a^nb^n$, $a^nb^nc^n$, $L_D$, Halteproblem, Komplement des Halteproblems",
+        "Nachweise mit Pumping-Lemma ($\\L_3$, $\\L_2$), Diagonalisierung ($L_D$), Abzählbarkeit ($\\L_0 \\subset \\L$)"
+      ]
+    },
+    {
+      "thema": "Grenzen des Kellerautomaten",
+      "frage": "Geben Sie eine Sprache an, die ein Kellerautomat nicht erkennen kann, und begründen Sie das.",
+      "nachfragen": [
+        "Welche Maschine erkennt diese Sprache?",
+        "Woran scheitert der Kellerautomat anschaulich?"
+      ],
+      "stichpunkte": [
+        "$\\{a^nb^nc^n \\mid n \\ge 1\\}$ oder $\\{ww\\}$",
+        "Pumping-Lemma für kontextfreie Sprachen: $uvwxy$ mit $|vwx| \\le n$ kann nicht alle drei Blöcke gleichmäßig pumpen",
+        "Der Keller wird beim Vergleich der $b$ mit den $a$ geleert, für die $c$ ist die Information weg",
+        "Ein LBA erkennt die Sprache (abhaken und zurücklaufen)"
+      ]
+    },
+    {
+      "thema": "Typ-0-Sprachen und Turing-Maschinen",
+      "frage": "Wie hängen die Typ-0-Sprachen mit Turing-Maschinen zusammen? Skizzieren Sie beide Beweisrichtungen.",
+      "nachfragen": [
+        "Warum ist die Maschine nichtdeterministisch, und ist das schlimm?",
+        "Wozu braucht die Grammatik zwei Spuren?"
+      ],
+      "stichpunkte": [
+        "$L \\in \\L_0 \\Leftrightarrow$ eine TM akzeptiert $L$",
+        "Grammatik → TM: 2-Band-NTM rät eine Ableitung auf Band 2 und vergleicht mit der Eingabe",
+        "TM → Grammatik: $w$ auf zwei Spuren raten, untere Spur simuliert $M$, nach dem Halten aufräumen",
+        "NTM = TM, also ist der Nichtdeterminismus kein Problem"
+      ]
+    },
+    {
+      "thema": "Linear beschränkte Automaten",
+      "frage": "Was ist ein linear beschränkter Automat, und welche Sprachen erkennt er?",
+      "nachfragen": [
+        "Warum reicht der Platz der Eingabe für kontextsensitive Sprachen?",
+        "Was ist das LBA-Problem?"
+      ],
+      "stichpunkte": [
+        "NTM mit Randmarkern $\\Dollar{}$ und $\\Cent{}$, die er nicht überschreitet und nicht überschreibt",
+        "Erkennt genau $\\L_1$",
+        "Kontextsensitive Ableitungen werden nie kürzer, Satzformen auf dem Weg zu $w$ haben höchstens $|w|$ Zeichen",
+        "Offen seit 1964: deterministischer LBA = nichtdeterministischer LBA? (Komplement-Teil gelöst: Immerman–Szelepcsényi)"
+      ]
+    },
+    {
+      "thema": "Beschränkt und kontextsensitiv",
+      "frage": "Was ist der Unterschied zwischen beschränkten und kontextsensitiven Grammatiken? Erzeugen sie dieselben Sprachen?",
+      "nachfragen": [
+        "Wie formt man eine Vertauschungsregel wie $X_1B \\to BX_1$ um?",
+        "Was ist eine Laufvariable?"
+      ],
+      "stichpunkte": [
+        "Beschränkt: $|P| \\le |Q|$; kontextsensitiv: $uAv \\to uQv$",
+        "Ja, gleiche Sprachklasse $\\L_1$",
+        "Umformung: Normalform, linke Seiten auf Länge 2, dann drei Schritte mit neuer Variablen",
+        "$X_1B \\to X_1Z_1$, $X_1Z_1 \\to BZ_1$, $BZ_1 \\to BX_1$"
+      ]
+    },
+    {
+      "thema": "Entscheidbarkeit der Sprachklassen",
+      "frage": "Für welche Sprachklassen ist das Wortproblem entscheidbar, und wie entscheidet man es?",
+      "nachfragen": [
+        "Wie viele Konfigurationen hat ein LBA?",
+        "Warum nimmt man für kontextfreie Sprachen nicht einfach den Kellerautomaten?"
+      ],
+      "stichpunkte": [
+        "$\\L_3$: DEA in $|w|$ Schritten; $\\L_2$: CYK in $O(|w|^3)$; $\\L_1$: endlich viele Konfigurationen durchsuchen",
+        "$X = (|K|+1)\\cdot|\\Sigma|^{|w|}\\cdot(|w|+2)$",
+        "Kellerautomaten sind nichtdeterministisch, DPDA sind echt schwächer",
+        "$\\L_0$: im Allgemeinen nicht entscheidbar (Halteproblem)"
+      ]
+    },
+    {
+      "thema": "Entscheidbar, aber nicht kontextsensitiv",
+      "frage": "Gibt es entscheidbare Sprachen, die nicht kontextsensitiv sind? Skizzieren Sie den Beweis.",
+      "nachfragen": [
+        "Wozu braucht man die Gödelisierung von Grammatiken?",
+        "Wo kennen Sie dieselbe Beweisidee noch?"
+      ],
+      "stichpunkte": [
+        "Gödelnummern: alle beschränkten Grammatiken über $\\{|\\}$ als $G_0, G_1, \\ldots$",
+        "$L_D = \\{|^i \\mid |^i \\notin L(G_i)\\}$",
+        "Entscheidbar: $G_i$ berechnen, uniformes Wortproblem lösen, Antwort umdrehen",
+        "Nicht kontextsensitiv: Diagonalisierung wie bei Cantor und beim Halteproblem"
+      ]
+    },
+    {
+      "thema": "Abschlusseigenschaften",
+      "frage": "Vergleichen Sie die Abschlusseigenschaften der Sprachklassen $\\L_3$ bis $\\L_0$.",
+      "nachfragen": [
+        "Warum ist $\\L_0$ nicht unter Komplement abgeschlossen?",
+        "Wie zeigt man, dass $\\L_0$ unter Vereinigung abgeschlossen ist?"
+      ],
+      "stichpunkte": [
+        "Vereinigung, Konkatenation, Stern: alle Klassen",
+        "Durchschnitt und Komplement: nicht $\\L_2$; Komplement nicht $\\L_0$",
+        "$\\L_1$ unter Komplement abgeschlossen (Immerman–Szelepcsényi)",
+        "Vereinigung und Durchschnitt lassen sich über Grammatiken oder über (nichtdeterministische) Maschinen begründen"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,76 @@
+---
+/**
+ * Quiz: Hilft der Satz von Rice? Für Fragen der Form „Hat die Turing-Maschine M die Eigenschaft …?“
+ *   <RiceQuiz />
+ */
+const ANTWORTEN = ['Rice greift: unentscheidbar', 'Rice greift nicht: Eigenschaft ist trivial', 'Rice greift nicht: hängt vom Programm ab, nicht nur von L(M)'];
+const FRAGEN: { frage: string; a: number; warum: string }[] = [
+  { frage: 'M hält bei Eingabe aaa.', a: 0, warum: 'Das hängt nur von L(M) ab (aaa ∈ L(M)?), und manche Maschinen halten bei aaa, andere nicht.' },
+  { frage: 'L(M) ist endlich.', a: 0, warum: 'Eine Eigenschaft der Sprache, die ∅ hat und Σ* nicht.' },
+  { frage: 'M hat genau 7 Zustände.', a: 2, warum: 'Zwei Maschinen mit derselben Sprache können verschieden viele Zustände haben. Man liest die Antwort einfach am Programm ab: entscheidbar.' },
+  { frage: 'L(M) ist kontextfrei.', a: 0, warum: 'Eine Eigenschaft der Sprache; {aⁿbⁿ} hat sie, {aⁿbⁿcⁿ} nicht.' },
+  { frage: 'L(M) ist eine Teilmenge von Σ*.', a: 1, warum: 'Das gilt für jede Turing-Maschine über Σ. Die Antwort ist immer „ja“, also entscheidbar.' },
+  { frage: 'M berechnet die Funktion n ↦ n + 1.', a: 0, warum: 'Eine Eigenschaft der berechneten Funktion, die manche Maschinen haben und manche nicht.' },
+  { frage: 'Das Gödelwort von M hat weniger als 100 Zeichen.', a: 2, warum: 'Eine Eigenschaft des Programmtextes, nicht des Verhaltens. Man zählt einfach nach.' },
+  { frage: 'M macht bei Eingabe ε als ersten Schritt eine Bewegung nach links.', a: 2, warum: 'Hängt davon ab, wie M rechnet, nicht nur davon, was herauskommt. Man simuliert einen Schritt und weiß es: entscheidbar.' },
+  { frage: 'L(M) ist entscheidbar.', a: 0, warum: 'Hängt nur von L(M) ab. Manche akzeptierbaren Sprachen sind entscheidbar, das Halteproblem nicht. Also nicht trivial.' },
+  { frage: 'L(M) enthält mindestens drei Wörter.', a: 0, warum: 'Eine Eigenschaft der Sprache, nicht trivial. Unentscheidbar, aber immerhin akzeptierbar: Man kann verzahnt nach drei Wörtern suchen.' },
+];
+---
+<ti-rice class="ti-card ti-rice" data-loesung={JSON.stringify(FRAGEN.map((f) => f.a))} data-warum={JSON.stringify(FRAGEN.map((f) => f.warum))}>
+  <p style="margin-top:0"><strong>Hilft der Satz von Rice?</strong> Gefragt ist jeweils: Ist entscheidbar, ob eine gegebene Turing-Maschine M die Eigenschaft hat?</p>
+  <ol class="rq-liste">
+    {FRAGEN.map((f, i) => (
+      <li>
+        <span class="rq-frage">{f.frage}</span>
+        <select data-i={i} aria-label={`Antwort zu: ${f.frage}`}>
+          <option value="">bitte wählen</option>
+          {ANTWORTEN.map((k, j) => <option value={j}>{k}</option>)}
+        </select>
+        <div class="rq-rm" data-rm={i} aria-live="polite"></div>
+      </li>
+    ))}
+  </ol>
+  <div class="ti-row">
+    <button class="ti-btn primary" data-pruefen>Prüfen</button>
+    <button class="ti-btn" data-reset>Zurücksetzen</button>
+    <span data-erg aria-live="polite"></span>
+  </div>
+</ti-rice>
+
+<style is:global>
+  .ti-rice .rq-liste li { margin-bottom: .55rem; }
+  .ti-rice .rq-frage { display: block; margin-bottom: .15rem; }
+  .ti-rice select { max-width: 100%; }
+  .ti-rice .rq-rm { font-size: var(--sl-text-sm); margin-top: .15rem; }
+</style>
+
+<script>
+  import { meldeErgebnis } from '../lib/fortschritt';
+
+  class TiRice extends HTMLElement {
+    connectedCallback() {
+      const loesung: number[] = JSON.parse(this.dataset.loesung!);
+      const warum: string[] = JSON.parse(this.dataset.warum!);
+      const sel = [...this.querySelectorAll<HTMLSelectElement>('select[data-i]')];
+      const rm = (i: number) => this.querySelector(`[data-rm="${i}"]`) as HTMLElement;
+      this.querySelector('[data-pruefen]')!.addEventListener('click', () => {
+        let richtig = 0, beantwortet = 0;
+        sel.forEach((s, i) => {
+          if (s.value === '') { rm(i).innerHTML = ''; return; }
+          beantwortet++;
+          if (+s.value === loesung[i]) { richtig++; rm(i).innerHTML = `<span class="ti-ok">Richtig.</span> ${warum[i]}`; }
+          else rm(i).innerHTML = '<span class="ti-bad">Nicht ganz.</span> Frag dich: Haben zwei Maschinen mit derselben Sprache immer dieselbe Antwort? Und gibt es Maschinen mit und ohne die Eigenschaft?';
+        });
+        const erg = this.querySelector('[data-erg]') as HTMLElement;
+        erg.textContent = beantwortet ? `${richtig} von ${sel.length} richtig.` : 'Bitte zuerst Antworten auswählen.';
+        if (beantwortet === sel.length) meldeErgebnis('rice', location.pathname, richtig / sel.length);
+      });
+      this.querySelector('[data-reset]')!.addEventListener('click', () => {
+        sel.forEach((s, i) => { s.value = ''; rm(i).innerHTML = ''; });
+        (this.querySelector('[data-erg]') as HTMLElement).textContent = '';
+      });
+    }
+  }
+  customElements.define('ti-rice', TiRice);
+</script>

@@ -1,0 +1,188 @@
+---
+title: Das Post'sche Korrespondenzproblem
+description: Ein Dominospiel, das unentscheidbar ist. Definition und Beispiele des PCP, Spielfeld mit Löser, warum das PCP akzeptierbar, aber nicht entscheidbar ist, und was daraus für kontextfreie Grammatiken folgt.
+sidebar:
+  label: Post'sches Korrespondenzproblem
+  order: 7
+---
+
+import Box from '../../../../components/Box.astro';
+import Wozu from '../../../../components/Wozu.astro';
+import Einfach from '../../../../components/Einfach.astro';
+import Beweis from '../../../../components/Beweis.astro';
+import PcpSpiel from '../../../../components/PcpSpiel.astro';
+
+Das Post'sche Korrespondenzproblem (kurz **PCP**, von *Post correspondence problem*) stammt von dem amerikanischen Mathematiker Emil Leon Post (1946). Es sieht aus wie ein Kinderspiel und ist doch unentscheidbar. Anders als das Halteproblem kommt es ganz ohne Turing-Maschinen aus.
+
+<Wozu>
+Das PCP ist das Bindeglied zwischen Turing-Maschinen und „harmlosen“ Fragen, die gar nicht nach Programmen aussehen. Über das PCP zeigt man zum Beispiel, dass man nicht entscheiden kann, ob zwei kontextfreie Grammatiken dieselbe Sprache erzeugen oder ob eine Grammatik mehrdeutig ist. Für den Compilerbau heißt das: Ein Werkzeug, das jede Grammatik auf Mehrdeutigkeit prüft, kann es nicht geben.
+</Wozu>
+
+## Ein Dominospiel
+
+Gegeben ist eine Sammlung von Spielsteinen. Jeder Stein trägt oben und unten ein Wort, etwa $\pcpstein{a}{ab}$. Eine Sammlung ist zum Beispiel
+
+$$
+\left\{ \pcpstein{b}{ca},\ \pcpstein{a}{ab},\ \pcpstein{ca}{a},\ \pcpstein{abc}{c} \right\}
+$$
+
+Die Aufgabe: Lege Steine nebeneinander (jeder darf beliebig oft benutzt werden), so dass **oben und unten dasselbe Wort** entsteht. Hier klappt es mit
+
+$$
+\pcpstein{a}{ab}\pcpstein{b}{ca}\pcpstein{ca}{a}\pcpstein{a}{ab}\pcpstein{abc}{c}
+$$
+
+Oben steht $a\,b\,ca\,a\,abc$, unten $ab\,ca\,a\,ab\,c$. Ohne die Lücken ist beides $abcaaabc$. Diese Folge von Steinen ist eine **Lösung**.
+
+Nicht jede Sammlung hat eine Lösung. Bei
+
+$$
+\left\{ \pcpstein{abc}{ab},\ \pcpstein{ca}{a},\ \pcpstein{acc}{ba} \right\}
+$$
+
+ist oben jeder Stein länger als unten. Jede Reihe von Steinen ergibt oben ein längeres Wort als unten, eine Lösung ist unmöglich.
+
+Probier es selbst. Klicke die Steine an, um sie anzulegen. Der Löser probiert systematisch alle Folgen bis zu einer Länge aus:
+
+<PcpSpiel />
+
+## Definition
+
+<Box typ="definition" titel="Post'sches Korrespondenzproblem">
+Gegeben seien ein endliches Alphabet $\Sigma$ und zwei Wortfolgen gleicher Länge $n$:
+
+$$
+A = w_1, w_2, \ldots, w_n \quad \text{und} \quad B = v_1, v_2, \ldots, v_n \quad \text{mit } w_i, v_i \in \Sigma^+.
+$$
+
+Kurz schreiben wir $(A, B)_n$. Das **PCP** ist die Frage, ob es eine Indexfolge $i_1, i_2, \ldots, i_k \in \{1, \ldots, n\}$ mit $k \ge 1$ gibt, so dass
+
+$$
+w_{i_1} w_{i_2} \cdots w_{i_k} = v_{i_1} v_{i_2} \cdots v_{i_k}.
+$$
+
+Eine solche Indexfolge heißt **Lösung** des PCP. Für ein nichtleeres Alphabet $\Sigma$ ist
+
+$$
+PCP_\Sigma := \{ (A, B)_n \mid (A, B)_n \text{ besitzt eine Lösung} \}.
+$$
+
+<Einfach>
+Stein $i$ hat oben $w_i$ und unten $v_i$. Gesucht ist eine Reihenfolge von Steinen (mit Wiederholungen), bei der man oben und unten dasselbe liest. Wichtig: Oben und unten müssen **dieselben** Steine in **derselben** Reihenfolge liegen.
+</Einfach>
+</Box>
+
+<Box typ="beispiel" titel="PCP mit Lösung 1323">
+Sei $A = (w_1, w_2, w_3) = (1, 10, 011)$ und $B = (v_1, v_2, v_3) = (101, 00, 11)$. Dann ist
+
+$$
+w_1 w_3 w_2 w_3 = 1\;011\;10\;011 = 101110011 = 101\;11\;00\;11 = v_1 v_3 v_2 v_3,
+$$
+
+die Indexfolge $1323$ ist also eine Lösung. Dagegen ist $w_1 w_2 w_3 = 110011 = v_3 v_2 v_3$ **keine** Lösung, weil die Indexfolgen oben ($123$) und unten ($323$) verschieden sind.
+</Box>
+
+<Box typ="beispiel" titel="PCP mit Lösung 3221">
+Über $\Sigma = \{0, 1\}$ sei $A = (01, 0, 01000)$ und $B = (1, 000, 01)$. Für die Indexfolge $3221$ gilt
+
+$$
+w_3 w_2 w_2 w_1 = 01000\;0\;0\;01 = 010000001 = 01\;000\;000\;1 = v_3 v_2 v_2 v_1.
+$$
+</Box>
+
+<Box typ="beispiel" titel="PCP ohne Lösung">
+Über $\Sigma = \{0, 1\}$ sei $A = (011, 11, 010)$ und $B = (100, 110, 011)$. Eine Lösung müsste mit Stein 2 beginnen: Bei Stein 1 unterscheiden sich schon die ersten Zeichen ($0$ und $1$), bei Stein 3 das dritte ($010$ und $011$). Nach Stein 2 steht unten ($110$) ein Zeichen mehr als oben ($11$). Dieser Rückstand lässt sich nie aufholen, denn bei jedem Stein ist das untere Wort mindestens so lang wie das obere. Es gibt also keine Lösung.
+</Box>
+
+<Box typ="beispiel" titel="Eine lange Lösung">
+Über $\Sigma = \{0, 1\}$ sei $A = (00, 0, 01)$ und $B = (1, 100, 0)$. Die kürzeste Lösung hat 24 Steine:
+
+$$
+313331313232322233132322
+$$
+
+Eine solche Lösung findet man von Hand kaum. Die Sammlung $\left\{ \pcpstein{001}{0}, \pcpstein{01}{011}, \pcpstein{01}{101}, \pcpstein{10}{001} \right\}$ ist noch hartnäckiger: Ihre kürzeste Lösung hat 66 Steine. Beide Beispiele kannst du im Spielfeld oben auswählen.
+</Box>
+
+## Akzeptierbar, aber nicht entscheidbar
+
+Wenn es eine Lösung gibt, kann man sie durch Ausprobieren finden. Gibt es keine, kann das Ausprobieren ewig dauern.
+
+<Box typ="satz" titel="PCP akzeptierbar">
+$PCP_\Sigma$ ist akzeptierbar.
+
+<Einfach>
+Man probiert alle Steinfolgen der Reihe nach aus: erst alle mit einem Stein, dann alle mit zwei, und so weiter. Gibt es eine Lösung, findet man sie irgendwann und hält an. Gibt es keine, sucht man ewig, aber das ist beim Akzeptieren erlaubt.
+</Einfach>
+</Box>
+
+<Beweis>
+Der folgende Algorithmus hält genau dann, wenn eine Lösung existiert. Er erzeugt die Indexfolgen nach Länge geordnet und innerhalb einer Länge lexikographisch (wie bei der Aufzählung von $\Sigma^*$):
+
+```
+solve_pcp(A, B, n)
+  for k = 1, 2, 3, …                       // Länge der Indexfolge
+    for jede Indexfolge i₁ … i_k über {1, …, n}
+      if w_{i₁} … w_{i_k} = v_{i₁} … v_{i_k} then
+        print("Lösung gefunden"); stop
+```
+
+Jede Indexfolge kommt nach endlich vielen Schritten an die Reihe, denn es gibt nur $n^k$ Folgen der Länge $k$. Nach der Church-Turing-These lässt sich der Algorithmus als Turing-Maschine programmieren.
+</Beweis>
+
+Der Löser im Spielfeld ist etwas schlauer: Er merkt sich nur, welches Stück oben oder unten **übersteht**, und verfolgt jeden Überstand nur einmal. Manchmal gibt es dann nur endlich viele Überstände, und er kann beweisen, dass es keine Lösung gibt. Im Allgemeinen kann aber auch er nur bis zu einer Schranke suchen.
+
+<Box typ="satz" titel="Unentscheidbarkeit des PCP">
+Für Alphabete $\Sigma$ mit $|\Sigma| \ge 2$ ist $PCP_\Sigma$ nicht entscheidbar.
+
+<Einfach>
+Man kann die Rechnung einer Turing-Maschine in Dominosteine übersetzen: Die obere Reihe hinkt immer eine Konfiguration hinter der unteren her, und die Steine erlauben nur, die nächste Konfiguration richtig abzuschreiben. Die Reihen können nur dann gleich lang werden, wenn die Maschine hält. Ein Verfahren für das PCP würde also das Halteproblem lösen.
+</Einfach>
+</Box>
+
+<Beweis>
+Der vollständige Beweis ist etwas länger, er steht etwa bei Sipser (Abschnitt 5.2) oder Linz. Die Idee in zwei Schritten:
+
+1. Man reduziert das Halteproblem auf eine Variante, das **modifizierte PCP**, bei dem die Lösung mit Stein 1 beginnen muss. Zu einer Turing-Maschine $M$ und einer Eingabe $w$ baut man Steine, deren Lösungen genau den haltenden Rechnungen von $M$ bei $w$ entsprechen. Stein 1 hat oben $\#$ und unten $\#$ und die Startkonfiguration. Für jeden Übergang von $M$ gibt es einen Stein, der oben das alte und unten das neue Stück der Konfiguration trägt. Kopiersteine $\pcpstein{a}{a}$ übertragen den Rest. Weil die untere Reihe immer eine Konfiguration voraus ist, muss die obere sie Stück für Stück nachbauen, also genau die Rechnung von $M$ ausführen. Erst wenn $M$ den Haltezustand erreicht, gibt es Steine, mit denen die obere Reihe aufholen kann.
+2. Man reduziert das modifizierte PCP auf das PCP, indem man mit Trennzeichen dafür sorgt, dass jede Lösung mit dem ersten Stein anfangen muss.
+
+Ein größeres Alphabet kann man mit zwei Zeichen binär kodieren, deshalb genügt $|\Sigma| \ge 2$. Für $|\Sigma| = 1$ ist das PCP dagegen entscheidbar: Dann kommt es nur auf die Längen an.
+</Beweis>
+
+## Folgen für kontextfreie Grammatiken
+
+Mit dem PCP zeigt man die Unentscheidbarkeit vieler Fragen über kontextfreie Grammatiken, die mit Turing-Maschinen gar nichts zu tun haben.
+
+<Box typ="satz" titel="Unentscheidbare Fragen zu kontextfreien Grammatiken">
+Für kontextfreie Grammatiken $G$, $G_1$ und $G_2$ ist nicht entscheidbar,
+
+1. ob $L(G_1) \cap L(G_2) = \emptyset$ ist (**Schnittproblem**); ebenso, ob $L(G_1) \cap L(G_2)$ kontextfrei ist,
+2. ob $L(G_1) = L(G_2)$ ist (**Äquivalenzproblem**),
+3. ob $L(G_1) \subseteq L(G_2)$ ist (**Inklusionsproblem**),
+4. ob $G$ mehrdeutig ist (**Mehrdeutigkeitsproblem**),
+5. ob $L(G) = \Sigma^*$ ist (**Vollständigkeitsproblem**).
+
+<Einfach>
+Für kontextfreie Sprachen kann man vieles entscheiden: ob ein Wort dazugehört (CYK), ob die Sprache leer oder endlich ist. Sobald man aber **zwei** Grammatiken vergleicht oder nach Mehrdeutigkeit fragt, ist Schluss. Der Grund: Mit zwei Grammatiken kann man die obere und die untere Reihe eines Dominospiels nachbauen.
+</Einfach>
+</Box>
+
+<Beweis>
+Hier nur die Idee für das Schnitt- und das Mehrdeutigkeitsproblem, die übrigen findest du etwa bei Vossen/Witt oder Erk/Priese. Zu einer PCP-Instanz $(A, B)_n$ nimmt man neue Terminalzeichen $1, \ldots, n$ für die Steinnummern und die Grammatiken
+
+$$
+G_A: \ S_A \to w_i\, S_A\, i \mid w_i\, i, \qquad G_B: \ S_B \to v_i\, S_B\, i \mid v_i\, i \qquad (1 \le i \le n).
+$$
+
+$G_A$ erzeugt die Wörter $w_{i_1} \cdots w_{i_k}\, i_k \cdots i_1$: oben die Wörter der Steine, hinten die Steinnummern rückwärts. $G_B$ macht dasselbe mit der unteren Reihe. Ein gemeinsames Wort beider Sprachen hat dieselbe Nummernfolge und davor dasselbe Wort, ist also genau eine Lösung des PCP. Damit gilt
+
+$$
+(A, B)_n \text{ hat eine Lösung} \Leftrightarrow L(G_A) \cap L(G_B) \neq \emptyset.
+$$
+
+Für die Mehrdeutigkeit nimmt man beide zusammen, $S \to S_A \mid S_B$. Diese Grammatik ist genau dann mehrdeutig, wenn ein Wort sowohl über $S_A$ als auch über $S_B$ entsteht, also wieder genau dann, wenn das PCP eine Lösung hat. (Jede der beiden Teilgrammatiken für sich ist eindeutig, denn die Nummern hinten legen die Ableitung fest.)
+</Beweis>
+
+:::note[Korrektur gegenüber dem Skript]
+Im Skript heißt der Satz zur Akzeptierbarkeit „PCP akzeptierba“, und der Pseudocode `solve_pcp` benutzt $k$ zugleich als Länge und als Abbruchmerker; die Version oben ist gleichwertig, aber übersichtlicher. Beim Satz zu kontextfreien Grammatiken heißt Punkt 3 (Inklusion) im Skript fälschlich „Äquivalenzproblem“, und unter „Schnittproblem“ versteht man meist die Frage $L(G_1) \cap L(G_2) = \emptyset$. Die beiden `\todo`-Notizen zu fehlenden Beweisen sind hier durch Beweisideen ersetzt.
+:::

@@ -1,0 +1,98 @@
+---
+title: Entscheidbarkeit der Sprachklassen
+description: Das Wortproblem ist für kontextsensitive, kontextfreie und reguläre Sprachen entscheidbar. Ein LBA hat nur endlich viele Konfigurationen, und man kann zählen, wie viele. Mit Rechner zur Konfigurationsanzahl.
+sidebar:
+  label: Entscheidbarkeit
+  order: 4
+---
+
+import Box from '../../../../components/Box.astro';
+import Wozu from '../../../../components/Wozu.astro';
+import Einfach from '../../../../components/Einfach.astro';
+import Beweis from '../../../../components/Beweis.astro';
+import KonfAnzahl from '../../../../components/KonfAnzahl.astro';
+
+Wir wissen jetzt, welche Maschinen die Sprachen der einzelnen Klassen **akzeptieren**. Akzeptieren heißt aber nur: Bei Wörtern der Sprache hält die Maschine. Bei anderen Wörtern darf sie endlos rechnen. Jetzt fragen wir, ob man auch **entscheiden** kann, ob ein Wort zur Sprache gehört, also mit einer Maschine, die immer anhält und „Ja“ oder „Nein“ sagt.
+
+<Wozu>
+Das Wortproblem „Gehört $w$ zu $L$?“ ist die Grundfrage jedes Parsers, Compilers und Validators. Für reguläre und kontextfreie Sprachen kennst du schnelle Verfahren (DEA, CYK). Hier siehst du, dass es auch für kontextsensitive Sprachen immer ein Verfahren gibt, allerdings eines, das sehr lange brauchen kann. Und du lernst ein Argument kennen, das in der Informatik immer wieder auftaucht: Wenn es nur **endlich viele Zustände** gibt, muss sich eine lange Rechnung wiederholen.
+</Wozu>
+
+## Zwei Fragen, die man auseinanderhalten sollte
+
+Mit „das Wortproblem für $\L_1$ ist entscheidbar“ kann man zwei verschiedene Dinge meinen:
+
+1. **Für jede einzelne Sprache** $L \in \L_1$ gibt es eine Turing-Maschine, die bei Eingabe $w$ entscheidet, ob $w \in L$ ist. Die Maschine darf von $L$ abhängen.
+2. **Uniformes Wortproblem:** Es gibt **eine** Turing-Maschine, die bei Eingabe einer kontextsensitiven Grammatik $G$ (zum Beispiel als [Gödelwort](../goedel-grammatik/)) und eines Wortes $w$ entscheidet, ob $w \in L(G)$ ist.
+
+Die zweite Aussage ist stärker. Die folgenden Beweise zeigen sogar sie, denn sie beschreiben ein Verfahren, das für jede Grammatik gleich funktioniert. Auf der [nächsten Seite](../goedel-grammatik/) brauchen wir genau diese uniforme Variante.
+
+## Kontextsensitive Sprachen
+
+<Box typ="satz" titel="ℒ₁ entscheidbar">
+Für jede Sprache $L \in \L_1$ ist das Wortproblem „$w \in L$?“ entscheidbar.
+
+<Einfach>
+Ein LBA hat nur wenig Platz. Deshalb kann er nur endlich viele verschiedene Situationen (Konfigurationen) erleben. Rechnet er länger, muss sich eine Situation wiederholen, und dann dreht er sich im Kreis. Man kann also alle seine Möglichkeiten vollständig durchprobieren, ohne in eine Endlosschleife zu geraten. Findet man dabei keinen Weg zum Halten, ist die Antwort sicher „Nein“.
+</Einfach>
+</Box>
+
+<Beweis>
+Der Beweis folgt der Idee aus dem Satz [TM simuliert NTM](../../turing-maschinen/ntm/#ntm--tm).
+
+Sei $L$ kontextsensitiv, $M = (K, \Sigma, \Delta, s_0)$ ein LBA mit $L = L(M)$ und $w$ ein Eingabewort. $M$ rechnet nur auf dem Bandstück zwischen den Randmarkern $\Dollar{}$ und $\Cent{}$. Wie viele verschiedene Konfigurationen kann $M$ dabei annehmen? Höchstens
+
+$$
+X := (|K| + 1) \cdot |\Sigma|^{|w|} \cdot (|w| + 2)
+$$
+
+Denn:
+
+- Auf das Bandstück der Länge $|w|$ kann $M$ höchstens $|\Sigma|^{|w|}$ verschiedene Wörter schreiben.
+- Zu jedem Bandinhalt kann $M$ in einem der Zustände aus $K$ oder in $h$ sein, das sind $|K| + 1$ Möglichkeiten.
+- Der Kopf steht auf einer der $|w|$ Zellen oder auf einem der beiden Randmarker, das sind $|w| + 2$ Möglichkeiten.
+
+Macht $M$ mehr als $X$ Schritte, muss sich also eine Konfiguration wiederholen: $M$ ist in eine Schleife geraten.
+
+Eine deterministische Turing-Maschine $M'$ durchläuft nun systematisch den Konfigurationsbaum von $M$ bei Eingabe $w$. Wiederholt sich auf einem Ast eine Konfiguration, wird dieser Ast nicht weiter verfolgt. Weil es nur endlich viele Konfigurationen gibt, ist der so beschnittene Baum endlich. $M'$ kann ihn vollständig absuchen. Findet $M'$ eine Haltekonfiguration, antwortet sie $Y$, sonst $N$.
+</Beweis>
+
+Wie groß diese Schranke ist, kannst du hier ausprobieren. Für einen kleinen LBA mit 3 Zuständen, 4 Bandzeichen und eine Eingabe der Länge 5 sind es schon 28 672 Konfigurationen.
+
+<KonfAnzahl />
+
+Es geht auch ohne Automat, direkt mit der Grammatik: Weil kontextsensitive Ableitungen nie kürzer werden, kommt man auf dem Weg zu $w$ nur an Satzformen der Länge $\le |w|$ vorbei. Davon gibt es höchstens $\sum_{k=0}^{|w|} |V \cup T|^k$ viele. Man zählt sie alle auf (zum Beispiel per Breitensuche ab $S$) und schaut nach, ob $w$ dabei ist. Genau so löst der [Grammatik-Spielplatz](../../formale-sprachen/spielplatz/) das Wortproblem für beschränkte Grammatiken.
+
+## Kontextfreie und reguläre Sprachen
+
+<Box typ="satz" titel="ℒ₂ entscheidbar">
+Für jede Sprache $L \in \L_2$ ist das Wortproblem „$w \in L$?“ entscheidbar.
+
+<Einfach>
+Jede kontextfreie Sprache ist auch kontextsensitiv (bis auf ein Detail mit dem leeren Wort), also gilt der Satz von oben. Es gibt aber ein viel schnelleres Verfahren: den CYK-Algorithmus, der eine Tabelle ausfüllt.
+</Einfach>
+</Box>
+
+<Beweis>
+Einerseits ist $\L_2 \subseteq \L_1$ (siehe den [Stolperstein ε](../hierarchie/#stolperstein-das-leere-wort)), das Wortproblem ist also nach dem vorigen Satz entscheidbar.
+
+Viel effizienter ist der [CYK-Algorithmus](../../kontextfreie-sprachen/entscheidbarkeit/#wortproblem): Für eine Grammatik in Chomsky-Normalform entscheidet er in $O(|w|^3 \cdot |R|)$ Schritten, ob $w \in L$ ist.
+</Beweis>
+
+Warum nicht einfach einen Kellerautomaten nehmen? Kellerautomaten sind nichtdeterministisch, und **deterministische** Kellerautomaten erkennen nicht alle kontextfreien Sprachen. Ein Kellerautomat gibt deshalb kein direktes Entscheidungsverfahren.
+
+<Box typ="satz" titel="ℒ₃ entscheidbar">
+Für jede Sprache $L \in \L_3$ ist das Wortproblem „$w \in L$?“ entscheidbar.
+
+<Einfach>
+Ein deterministischer endlicher Automat liest das Wort einmal von links nach rechts und ist dann fertig. Er kann gar nicht endlos rechnen.
+</Einfach>
+</Box>
+
+<Beweis>
+Einerseits folgt die Aussage aus $\L_3 \subseteq \L_2$ und dem vorigen Satz. Andererseits werden die regulären Sprachen von [deterministischen endlichen Automaten](../../endliche-automaten/dea/) akzeptiert, und diese halten bei Eingabe $w$ immer, nämlich nach genau $|w|$ Schritten. Ob sie dann in einem Endzustand sind, ist die Antwort.
+</Beweis>
+
+## Und ℒ₀?
+
+Für $\L_0$ gilt das nicht mehr. Eine Turing-Maschine kann beliebig viel Platz verbrauchen, das Argument mit den endlich vielen Konfigurationen bricht zusammen. Es gibt Typ-0-Sprachen, deren Wortproblem **unentscheidbar** ist, das bekannteste Beispiel ist das Halteproblem (Kapitel 8). Zwischen $\L_1$ und $\L_0$ liegt also noch eine weitere Klasse: die entscheidbaren Sprachen. Auf der [nächsten Seite](../goedel-grammatik/) zeigen wir, dass sie wirklich größer ist als $\L_1$.

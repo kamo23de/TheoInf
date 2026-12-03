@@ -8,7 +8,7 @@
  * Nichtdeterministische Maschinen: Das Programm sucht per Breitensuche eine haltende Rechnung und spielt sie ab.
  */
 import { lies, tmSvg } from '../lib/turing';
-interface Props { tm: string; wort?: string; titel?: string; kopf?: 'rechts' | 'erstes'; zweiseitig?: boolean; spuren?: boolean; editierbar?: boolean; beschriftung?: string; diagramm?: boolean; tempo?: number }
+interface Props { tm: string; wort?: string; titel?: string; kopf?: 'rechts' | 'erstes' | 'lba'; zweiseitig?: boolean; spuren?: boolean; editierbar?: boolean; beschriftung?: string; diagramm?: boolean; tempo?: number }
 const { wort = '', kopf = 'rechts', zweiseitig = false, spuren = false, editierbar = false, beschriftung, diagramm = true, tempo = 650 } = Astro.props;
 const text = Astro.props.tm.replace(/^\n+|\s+$/g, '');
 const M = lies(text);
@@ -103,7 +103,7 @@ const bild = diagramm ? tmSvg(M, { beschriftung }) : '';
     rechne() {
       this.stop();
       const w = eingabeZeichen((this.q('[data-wort]') as HTMLInputElement).value, this.M.alphabet);
-      const kopf = this.dataset.kopf as 'rechts' | 'erstes';
+      const kopf = this.dataset.kopf as 'rechts' | 'erstes' | 'lba';
       if (this.M.det) {
         const r = lauf(this.M, w, { kopf, zweiseitig: this.zw });
         this.konf = r.konf; this.via = r.via; this.ende = r.ende;
@@ -175,7 +175,9 @@ const bild = diagramm ? tmSvg(M, { beschriftung }) : '';
       const fertig = this.n === this.konf.length - 1;
       this.q('[data-zaehler]').textContent = `Schritt ${this.n} von ${this.konf.length - 1}`;
       let info = '';
-      if (!d) info = this.dataset.kopf === 'erstes'
+      if (!d) info = this.dataset.kopf === 'lba'
+        ? 'Start eines linear beschränkten Automaten s<sub>0</sub>, $w<u>a</u>¢: Die Eingabe steht zwischen den Randmarkern $ und ¢, der Kopf auf ihrem letzten Zeichen.'
+        : this.dataset.kopf === 'erstes'
         ? 'Start: Der Kopf steht auf dem ersten Zeichen der Eingabe (abweichend von der Standard-Startkonfiguration).'
         : 'Start in der Standard-Startkonfiguration s, #w<u>#</u>: Der Kopf steht auf dem Blank rechts neben der Eingabe.';
       else {

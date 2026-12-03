@@ -1,0 +1,116 @@
+---
+title: Die Chomsky-Hierarchie
+description: Zusammenfassung des ersten Teils. Abschlusseigenschaften aller Sprachklassen, ℒ₀ ⊂ ℒ, die Chomsky-Hierarchie mit Grammatiken, Automaten und Wortproblem, der Stolperstein mit dem leeren Wort und ein Einordnungs-Quiz.
+sidebar:
+  label: Die Chomsky-Hierarchie
+  order: 6
+---
+
+import Box from '../../../../components/Box.astro';
+import Wozu from '../../../../components/Wozu.astro';
+import Einfach from '../../../../components/Einfach.astro';
+import Beweis from '../../../../components/Beweis.astro';
+import HierarchieBild from '../../../../components/HierarchieBild.astro';
+import Einordnung from '../../../../components/Einordnung.astro';
+
+Zum Abschluss des Teils über formale Sprachen tragen wir die Ergebnisse zusammen: welche Operationen aus einer Klasse nicht herausführen, wo die Grenzen der formalen Sprachen liegen und wie die Klassen ineinander liegen.
+
+<Wozu>
+„Erläutern Sie die Chomsky-Hierarchie“ ist eine der häufigsten Fragen in der mündlichen Prüfung. Eine gute Antwort nennt für jede Stufe die Grammatik, den Automaten, eine Beispielsprache, die gerade **nicht** mehr in die Stufe darunter passt, und wie man das zeigt. Diese Seite ist dafür dein Spickzettel.
+</Wozu>
+
+## Abschlusseigenschaften
+
+Die Tabelle fasst zusammen, unter welchen Operationen die Sprachklassen abgeschlossen sind. Die Spalte REC (entscheidbare Sprachen) haben wir gegenüber dem Skript ergänzt.
+
+<div class="ti-abschluss">
+
+| Operation | $\L_3$ | $\L_2$ | $\L_1$ | REC | $\L_0$ |
+| --- | :-: | :-: | :-: | :-: | :-: |
+| Vereinigung $\cup$ | ja | ja | ja | ja | ja |
+| Durchschnitt $\cap$ | ja | nein | ja | ja | ja |
+| Komplement | ja | nein | ja¹ | ja | nein² |
+| Konkatenation $\circ$ | ja | ja | ja | ja | ja |
+| Kleene-Stern ${}^*$ | ja | ja | ja | ja | ja |
+| Kleene-Plus ${}^+$ | ja | ja | ja | ja | ja |
+| Spiegelung ${}^R$ | ja | ja | ja | ja | ja |
+| Homomorphismus | ja | ja | nein³ | nein³ | ja |
+
+</div>
+
+1. Dass $\L_1$ unter Komplement abgeschlossen ist, ist ein schwieriger Satz (N. Immerman und R. Szelepcsényi, 1987/88, unabhängig voneinander). Er löste die zweite Hälfte des LBA-Problems. Ein ausführlicher Beweis steht bei Erk/Priese.
+2. Wäre mit $L$ auch $\overline{L}$ immer in $\L_0$, wäre jede Typ-0-Sprache entscheidbar (man lässt die Maschinen für $L$ und $\overline{L}$ abwechselnd je einen Schritt rechnen). Das Halteproblem in Kapitel 8 zeigt, dass das nicht so ist.
+3. „Nein“ gilt für beliebige Homomorphismen, die Zeichen auch auf $\varepsilon$ abbilden dürfen. Für **ε-freie** Homomorphismen (jedes Zeichen wird auf ein nichtleeres Wort abgebildet) sind $\L_1$ und REC abgeschlossen.
+
+Die Nachweise für $\L_3$ und $\L_2$ stehen in den Kapiteln [Endliche Automaten](../../endliche-automaten/abschlusseigenschaften/) und [Kontextfreie Sprachen](../../kontextfreie-sprachen/abschlusseigenschaften/). Für $\L_1$ und $\L_0$ sind einige Aussagen [Übungsaufgaben](../../../uebungen/kapitel-7/).
+
+## Nicht jede Sprache ist vom Typ 0
+
+Sei $\Sigma$ ein fest gewähltes, endliches, nichtleeres Alphabet. Die Klasse
+
+$$
+\L = 2^{\Sigma^*}
+$$
+
+ist die Menge **aller** Sprachen über $\Sigma$, auch derjenigen, zu denen es keine Grammatik gibt. Natürlich ist $\L_0 \subseteq \L$. Ist die Inklusion echt? Ja, und zwar sehr deutlich.
+
+<Box typ="satz" titel="ℒ₀ ⊂ ℒ">
+Es gilt $\L_0 \subset \L$, und die Differenz $\L - \L_0$ ist unendlich (sogar überabzählbar).
+
+<Einfach>
+Es gibt abzählbar viele Grammatiken, aber überabzählbar viele Sprachen. Für fast alle Sprachen gibt es also keine Grammatik und keine Maschine. Solche Sprachen kann man nicht einmal vollständig aufschreiben.
+</Einfach>
+</Box>
+
+<Beweis>
+Nach den beiden Sätzen auf der Seite [ℒ₀ und Turing-Maschinen](../typ-0/) ist $\L_0$ genau die Klasse der Sprachen, die von Turing-Maschinen akzeptiert werden. Die Menge der Turing-Maschinen ist [abzählbar](../../turing-maschinen/universelle-tm/#es-gibt-sprachen-die-keine-turing-maschine-akzeptiert), also auch $\L_0$. Im selben Abschnitt haben wir gezeigt, dass es überabzählbar viele Sprachen gibt, die keine Turing-Maschine akzeptiert.
+</Beweis>
+
+## Die Hierarchie
+
+<HierarchieBild />
+
+<Box typ="satz" titel="Chomsky-Hierarchie">
+Für die Sprachklassen gilt
+
+$$
+\L_3 \subset \L_2 \subset \L_1 \subset \L_0 \subset 2^{\Sigma^*}
+$$
+
+Alle Inklusionen sind **echt**: Die links stehende Klasse ist jeweils echt in der rechts stehenden enthalten. Zwischen $\L_1$ und $\L_0$ liegen außerdem die entscheidbaren Sprachen: $\L_1 \subset \mathrm{REC} \subset \L_0$.
+
+<Einfach>
+Jede Stufe kann mehr als die darunter. Und für jede Stufe gibt es eine Beispielsprache, die gerade **nicht** mehr in die Stufe darunter passt: $a^nb^n$ ist kontextfrei, aber nicht regulär; $a^nb^nc^n$ ist kontextsensitiv, aber nicht kontextfrei; $L_D$ ist entscheidbar, aber nicht kontextsensitiv; das Halteproblem ist Typ 0, aber nicht entscheidbar; und sein Komplement ist nicht einmal Typ 0.
+</Einfach>
+</Box>
+
+<Beweis>
+- **$\L_3 \subset \L_2$:** Jede rechtslineare Grammatik ist nach Definition kontextfrei. $L_{ab} = \{a^nb^n \mid n \ge 1\}$ ist [kontextfrei](../../formale-sprachen/grammatiken/), aber nach dem [Pumping-Lemma für ℒ₃](../../endliche-automaten/pumping-lemma/) nicht regulär. Automatenmodell: der [endliche Automat](../../endliche-automaten/rationale-sprachen/). Das Wortproblem löst ein DEA in $|w|$ Schritten.
+- **$\L_2 \subset \L_1$:** Jede kontextfreie Grammatik lässt sich in eine äquivalente [ε-freie](../../kontextfreie-sprachen/umformungen/#ε-regeln-und-nullbare-variablen) umformen (bis auf $S \to \varepsilon$), und die ist kontextsensitiv. $L_{abc} = \{a^nb^nc^n \mid n \ge 1\}$ ist kontextsensitiv (beschränkte und [kontextsensitive Grammatik](../beschraenkt/#beispiel-aⁿbⁿcⁿ)), aber nach dem [Pumping-Lemma für ℒ₂](../../kontextfreie-sprachen/pumping-lemma/) nicht kontextfrei. Automatenmodell: der [Kellerautomat](../../kontextfreie-sprachen/pda-und-grammatik/). Weil er nichtdeterministisch ist und deterministische Kellerautomaten echt schwächer sind, löst man das Wortproblem mit dem [CYK-Algorithmus](../../kontextfreie-sprachen/entscheidbarkeit/).
+- **$\L_1 \subset \L_0$:** $\L_1 \subseteq \L_0$ folgt direkt aus der Definition. Die Sprache $L_D$ ist [entscheidbar, aber nicht kontextsensitiv](../goedel-grammatik/#eine-entscheidbare-sprache-die-nicht-kontextsensitiv-ist). Als entscheidbare Sprache wird sie von einer Turing-Maschine akzeptiert, liegt also in $\L_0$. Automatenmodell: der [linear beschränkte Automat](../lba/) (beide Richtungen auf dieser Seite). Das Wortproblem ist [entscheidbar](../entscheidbarkeit/#kontextsensitive-sprachen).
+- **$\L_0 \subset 2^{\Sigma^*}$:** siehe den Satz [ℒ₀ ⊂ ℒ](#nicht-jede-sprache-ist-vom-typ-0). Automatenmodell: die [Turing-Maschine](../typ-0/).
+</Beweis>
+
+### Stolperstein: das leere Wort
+
+„Jede kontextfreie Grammatik ist per Definition kontextsensitiv“ steht im Skript, ist aber **falsch**. Eine kontextfreie Grammatik darf Regeln $A \to \varepsilon$ für beliebige Variablen $A$ haben, eine kontextsensitive nur $S \to \varepsilon$, und dann darf $S$ auf keiner rechten Seite vorkommen. Zum Beispiel ist $S \to aSb \mid \varepsilon$ kontextfrei, aber nicht kontextsensitiv. Richtig ist: Zu jeder kontextfreien Grammatik gibt es eine äquivalente **ε-freie** Grammatik (Kapitel 5), und **die** ist kontextsensitiv. Für die Grammatiken gilt die Inklusion also nicht, für die Sprachklassen schon. Das wird in Prüfungen gern gefragt.
+
+### Alles auf einen Blick
+
+<div class="ti-tabelle-breit">
+
+| Typ | Sprachklasse | Regeln | Automat | deterministisch = nichtdeterministisch? | Wortproblem | Beispiel, das gerade noch hineinpasst |
+| --- | --- | --- | --- | --- | --- | --- |
+| 3 | regulär | $A \to aB$, $A \to a$ | endlicher Automat | ja (Potenzmengenkonstruktion) | linear, mit DEA | $a^*b^*$ |
+| 2 | kontextfrei | $A \to Q$ | Kellerautomat | **nein**, DPDA sind schwächer | $O(n^3)$, CYK | $a^nb^n$, $ww^R$ |
+| 1 | kontextsensitiv | $uAv \to uQv$, $\lvert Q\rvert \ge 1$ | linear beschränkter Automat | **offen** (LBA-Problem) | entscheidbar, aber im Allgemeinen sehr aufwendig | $a^nb^nc^n$, $ww$ |
+| – | entscheidbar (REC) | – | TM, die immer hält | ja | entscheidbar | $L_D$ |
+| 0 | rekursiv aufzählbar | $P \to Q$ beliebig | Turing-Maschine | ja | **nicht** entscheidbar (nur semi-entscheidbar) | Halteproblem $H$ |
+
+</div>
+
+## Teste dich: Einordnen
+
+<Einordnung />
+
+Das Halteproblem und sein Komplement lernst du in [Kapitel 8](../../berechenbarkeit/) kennen. Die Begründungen dort benutzen genau die Ideen aus diesem Kapitel: Gödelisierung, Diagonalisierung und „wenn $L$ und $\overline{L}$ akzeptierbar sind, dann ist $L$ entscheidbar“.

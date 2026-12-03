@@ -1,0 +1,98 @@
+---
+/**
+ * Verzahnte Rechnung (Dovetailing) aus dem Beweis „akzeptierbar ⇒ rekursiv aufzählbar“.
+ * Beispielmaschine M_L: hält auf w nach |w|+1 Schritten, wenn w gerade viele a enthält, sonst nie.
+ *   <Dovetailing />
+ */
+const WOERTER = ['ε', 'a', 'b', 'aa', 'ab', 'ba', 'bb'];
+const zeit = WOERTER.map((w) => {
+  const v = w === 'ε' ? '' : w;
+  return [...v].filter((c) => c === 'a').length % 2 === 0 ? v.length + 1 : null;
+});
+const P = 9;
+---
+<ti-dovetail class="ti-card ti-algo ti-dovetail" data-zeit={JSON.stringify(zeit)} data-woerter={JSON.stringify(WOERTER)} data-p={P}>
+  <p style="margin-top:0"><strong>Alle Wörter gleichzeitig, aber in Portionen</strong></p>
+  <p class="ti-muted" style="margin-top:0">Beispiel: M<sub>L</sub> akzeptiert die Wörter über &#123;a, b&#125; mit gerade vielen a. Sie braucht dafür |w| + 1 Schritte, bei allen anderen Wörtern rechnet sie endlos. Im Durchlauf p bekommt w<sub>i</sub> genau p − i + 1 Schritte, jedes Mal von vorn.</p>
+  <div style="overflow-x:auto">
+    <table class="dt-tab">
+      <thead><tr><th>Durchlauf</th>{WOERTER.map((w, i) => <th>w<sub>{i + 1}</sub> = {w}<br /><span class="ti-muted dt-zeit">{zeit[i] === null ? 'hält nie' : `hält nach ${zeit[i]}`}</span></th>)}</tr></thead>
+      <tbody>
+        {Array.from({ length: P }, (_, p) => (
+          <tr><th>{p + 1}</th>{WOERTER.map((_, i) => <td data-p={p + 1} data-i={i + 1}></td>)}</tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+  <p data-info aria-live="polite"></p>
+  <p><strong>Aufgezählt:</strong> <span data-aus>noch nichts</span></p>
+  <div class="ti-row">
+    <button class="ti-btn" data-zurueck>Von vorn</button>
+    <button class="ti-btn primary" data-weiter>Nächster Schritt</button>
+    <button class="ti-btn" data-durchlauf>Ganzer Durchlauf</button>
+    <button class="ti-btn" data-alles>Alles auf einmal</button>
+    <span class="ti-schritt" data-zaehler></span>
+  </div>
+</ti-dovetail>
+
+<style is:global>
+  .ti-dovetail table.dt-tab { width: auto; margin-inline: auto; }
+  .ti-dovetail .dt-tab td { text-align: center; min-width: 3rem; font-family: var(--sl-font-mono); font-size: .85rem; }
+  .ti-dovetail .dt-tab th { text-align: center; font-size: .85rem; }
+  .ti-dovetail .dt-zeit { font-weight: 400; font-size: .72rem; }
+  .ti-dovetail td.dt-lauf { background: var(--sl-color-gray-6); }
+  .ti-dovetail td.dt-halt { background: var(--ti-ok-bg, #d3f9d8); color: var(--ti-ok, #2b8a3e); }
+  .ti-dovetail td.dt-neu { font-weight: 700; outline: 2px solid var(--ti-ok, #2b8a3e); }
+  .ti-dovetail td.dt-akt { outline: 2px solid var(--ti-neu); }
+</style>
+
+<script>
+  import { dovetailing, type DTSchritt } from '../lib/berechenbarkeit';
+
+  class TiDovetail extends HTMLElement {
+    S: DTSchritt[] = [];
+    k = 0;
+    connectedCallback() {
+      const zeit = JSON.parse(this.dataset.zeit!);
+      const woerter: string[] = JSON.parse(this.dataset.woerter!);
+      this.S = dovetailing(zeit, Number(this.dataset.p));
+      const info = this.querySelector('[data-info]') as HTMLElement;
+      const aus = this.querySelector('[data-aus]') as HTMLElement;
+      const zaehler = this.querySelector('[data-zaehler]') as HTMLElement;
+      const zeige = () => {
+        this.querySelectorAll<HTMLElement>('td[data-p]').forEach((td) => { td.textContent = ''; td.className = ''; });
+        const gefunden: string[] = [];
+        this.S.slice(0, this.k).forEach((s, n) => {
+          const td = this.querySelector(`td[data-p="${s.durchlauf}"][data-i="${s.wort}"]`) as HTMLElement;
+          td.textContent = s.haelt ? `${s.schritte} ✓` : String(s.schritte);
+          td.classList.add(s.haelt ? 'dt-halt' : 'dt-lauf');
+          if (s.neu) { td.classList.add('dt-neu'); gefunden.push(woerter[s.wort - 1]); }
+          if (n === this.k - 1) td.classList.add('dt-akt');
+        });
+        aus.textContent = gefunden.length ? gefunden.join(', ') : 'noch nichts';
+        zaehler.textContent = `Schritt ${this.k} von ${this.S.length}`;
+        const s = this.S[this.k - 1];
+        if (!s) info.innerHTML = 'Starte mit „Nächster Schritt“. Eine Zahl in der Tabelle sagt, wie viele Schritte M<sub>L</sub> auf dem Wort simuliert wurden.';
+        else {
+          const w = woerter[s.wort - 1];
+          info.innerHTML = `Durchlauf ${s.durchlauf}: ${s.schritte} Schritt${s.schritte > 1 ? 'e' : ''} von M<sub>L</sub> auf w<sub>${s.wort}</sub> = ${w}. ` +
+            (s.neu ? `<strong>M<sub>L</sub> hält. ${w} gehört zu L und wird aufgezählt</strong> (Durchlauf ${s.durchlauf} = i + j − 1 = ${s.wort} + ${zeit[s.wort - 1]} − 1).`
+              : s.haelt ? `M<sub>L</sub> hält wieder; ${w} wird noch einmal aufgezählt. Wiederholungen sind beim Aufzählen erlaubt.`
+              : zeit[s.wort - 1] === null ? 'M<sub>L</sub> hält (noch) nicht. Dass sie es nie tun wird, weiß die Maschine nicht, aber es schadet nicht: Nach dieser Portion geht es mit dem nächsten Wort weiter.'
+              : 'M<sub>L</sub> hält noch nicht, die Portion ist zu klein. In einem späteren Durchlauf reicht sie.');
+        }
+        (this.querySelector('[data-weiter]') as HTMLButtonElement).disabled = this.k >= this.S.length;
+      };
+      this.querySelector('[data-zurueck]')!.addEventListener('click', () => { this.k = 0; zeige(); });
+      this.querySelector('[data-weiter]')!.addEventListener('click', () => { if (this.k < this.S.length) this.k++; zeige(); });
+      this.querySelector('[data-durchlauf]')!.addEventListener('click', () => {
+        const p = this.k < this.S.length ? this.S[this.k].durchlauf : 0;
+        while (this.k < this.S.length && this.S[this.k].durchlauf === p) this.k++;
+        zeige();
+      });
+      this.querySelector('[data-alles]')!.addEventListener('click', () => { this.k = this.S.length; zeige(); });
+      zeige();
+    }
+  }
+  customElements.define('ti-dovetail', TiDovetail);
+</script>

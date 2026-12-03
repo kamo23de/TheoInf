@@ -1,0 +1,83 @@
+---
+/**
+ * Diagonalisierung für L_D: Zeilen G₀, G₁, … (beschränkte Grammatiken über {|}), Spalten |⁰, |¹, …
+ * Eintrag: |^j ∈ L(G_i)? Die Einträge werden beim Bauen der Seite mit der Grammatik-Engine bestimmt.
+ *   <DiagonalGrammatik />
+ */
+import { parse, suche, zeige } from '../lib/grammatik';
+const N = 6;
+// Intern steht x für den Strich |, weil | in der Regel-Schreibweise Alternativen trennt.
+const BEISPIELE: { regeln: string; text: string }[] = [
+  { regeln: '', text: 'keine Regeln' },
+  { regeln: 'S -> x', text: 'S → |' },
+  { regeln: 'S -> xx | xxS', text: 'S → ||,  S → ||S' },
+  { regeln: 'S -> x | xS', text: 'S → |,  S → |S' },
+  { regeln: 'S -> xxx', text: 'S → |||' },
+  { regeln: 'S -> xxxx | xxxxS', text: 'S → ||||,  S → ||||S' },
+];
+const tab = BEISPIELE.map((b) => {
+  if (!b.regeln) return Array(N).fill(false);
+  const g = parse(b.regeln);
+  const r = suche(g, N);
+  const lang = new Set(r.woerter.map((w) => (zeige(w) === 'ε' ? 0 : w.length)));
+  return Array.from({ length: N }, (_, j) => lang.has(j));
+});
+---
+<ti-diaggram class="ti-card ti-diaggram" data-tab={JSON.stringify(tab)}>
+  <p style="margin-top:0"><strong>Die Diagonale der Tabelle „|<sup>j</sup> ∈ L(G<sub>i</sub>)?“</strong></p>
+  <p class="ti-muted" style="margin-top:0">Ein Ausschnitt mit sechs kleinen beschränkten Grammatiken über dem Alphabet &#123;|&#125;. In Wahrheit ist G<sub>i</sub> die Grammatik mit der Gödelnummer i; die Idee ist dieselbe.</p>
+  <div style="overflow-x:auto">
+    <table class="td-tab">
+      <thead><tr><th></th>{Array.from({ length: N }, (_, j) => <th>|<sup>{j}</sup></th>)}</tr></thead>
+      <tbody>
+        {BEISPIELE.map((b, i) => (
+          <tr>
+            <th title={b.text}>G<sub>{i}</sub><span class="td-regel">{b.text}</span></th>
+            {tab[i].map((x, j) => <td data-i={i} data-j={j} class={i === j ? 'diag' : ''}>{x ? 'ja' : 'nein'}</td>)}
+          </tr>
+        ))}
+        <tr class="td-ld" hidden><th>L<sub>D</sub></th>{Array.from({ length: N }, (_, j) => <td data-ld={j}></td>)}</tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="ti-row">
+    <button class="ti-btn" data-diag>Diagonale markieren</button>
+    <button class="ti-btn primary" data-ld>L<sub>D</sub> bilden</button>
+  </div>
+  <p data-erg aria-live="polite"></p>
+</ti-diaggram>
+
+<style is:global>
+  .ti-diaggram table.td-tab { margin-inline: auto; width: auto; }
+  .ti-diaggram .td-tab td { text-align: center; font-family: var(--sl-font-mono); font-size: .85rem; min-width: 2.8rem; }
+  .ti-diaggram .td-tab th { white-space: nowrap; }
+  .ti-diaggram .td-regel { display: block; font-weight: 400; font-family: var(--sl-font-mono); font-size: .72rem; color: var(--sl-color-gray-3); }
+  .ti-diaggram.zeige-diag td.diag { background: var(--ti-neu-bg); outline: 1px solid var(--ti-neu); font-weight: 700; }
+  .ti-diaggram .td-ld td { font-weight: 700; color: var(--ti-neu); }
+</style>
+
+<script>
+  class TiDiagGram extends HTMLElement {
+    connectedCallback() {
+      const tab: boolean[][] = JSON.parse(this.dataset.tab!);
+      const erg = this.querySelector('[data-erg]') as HTMLElement;
+      this.querySelector('[data-diag]')!.addEventListener('click', () => {
+        this.classList.add('zeige-diag');
+        erg.innerHTML = 'Die Diagonale fragt jede Grammatik G<sub>i</sub> nach „ihrem eigenen“ Wort |<sup>i</sup>. Die Diagonaleinträge mit „ja“ bilden L<sub>M</sub>.';
+      });
+      this.querySelector('[data-ld]')!.addEventListener('click', () => {
+        this.classList.add('zeige-diag');
+        (this.querySelector('.td-ld') as HTMLElement).hidden = false;
+        const ld: number[] = [];
+        tab.forEach((z, i) => {
+          const drin = !z[i];
+          if (drin) ld.push(i);
+          (this.querySelector(`[data-ld="${i}"]`) as HTMLElement).textContent = drin ? 'ja' : 'nein';
+        });
+        erg.innerHTML = `L<sub>D</sub> dreht die Diagonale um: Im Ausschnitt ist L<sub>D</sub> ∩ &#123;|<sup>0</sup>, …, |<sup>5</sup>&#125; = &#123;${ld.map((i) => `|<sup>${i}</sup>`).join(', ')}&#125;. ` +
+          'Die neue Zeile unterscheidet sich von <em>jeder</em> Zeile G<sub>i</sub> an der Stelle i. Also ist L<sub>D</sub> keine der Sprachen L(G<sub>i</sub>) und damit nicht kontextsensitiv.';
+      });
+    }
+  }
+  customElements.define('ti-diaggram', TiDiagGram);
+</script>

@@ -1,0 +1,60 @@
+{
+  "fragen": [
+    {
+      "frage": "Welches Automatenmodell akzeptiert genau die Typ-0-Sprachen $\\L_0$?",
+      "optionen": ["Der linear beschränkte Automat", "Die Turing-Maschine", "Der Kellerautomat mit zwei Kellern, aber nur deterministisch", "Kein Automatenmodell, $\\L_0$ ist nur über Grammatiken definiert"],
+      "richtig": 1,
+      "erklaerung": "Eine TM kann Ableitungen raten, und eine Grammatik kann die Rechnung einer TM auf zwei Spuren nachspielen. Also gilt $L \\in \\L_0$ genau dann, wenn eine TM $L$ akzeptiert.",
+      "abschnitt": { "titel": "ℒ₀ und Turing-Maschinen", "link": "/skript/sprachklassen/typ-0/" }
+    },
+    {
+      "frage": "Die Regel $X_1b \\to bX_1$ ist …",
+      "optionen": ["kontextsensitiv", "beschränkt, aber nicht kontextsensitiv", "nicht beschränkt", "kontextfrei"],
+      "richtig": 1,
+      "erklaerung": "Die rechte Seite ist nicht kürzer (beschränkt), aber es werden zwei Symbole vertauscht statt eine Variable in einem festen Kontext ersetzt. Mit einer Hilfsvariablen lässt sie sich in drei kontextsensitive Regeln zerlegen.",
+      "abschnitt": { "titel": "Beschränkt = kontextsensitiv", "link": "/skript/sprachklassen/beschraenkt/" }
+    },
+    {
+      "frage": "Was unterscheidet einen linear beschränkten Automaten von einer Turing-Maschine?",
+      "optionen": ["Er darf den Kopf nur nach rechts bewegen", "Er arbeitet nur auf dem Bandstück der Eingabe zwischen $\\Dollar{}$ und $\\Cent{}$", "Er hat nur endlich viele Bandzeichen", "Er muss deterministisch sein"],
+      "richtig": 1,
+      "erklaerung": "Ein LBA ist eine (nichtdeterministische) TM mit Randmarkern, die er weder überschreitet noch überschreibt. Hin und her laufen darf er.",
+      "abschnitt": { "titel": "Linear beschränkte Automaten", "link": "/skript/sprachklassen/lba/" }
+    },
+    {
+      "frage": "Warum ist das Wortproblem für kontextsensitive Sprachen entscheidbar?",
+      "optionen": ["Weil man CYK anwenden kann", "Weil ein LBA bei fester Eingabe nur endlich viele Konfigurationen hat", "Weil kontextsensitive Sprachen endlich sind", "Weil jeder LBA deterministisch gemacht werden kann"],
+      "richtig": 1,
+      "erklaerung": "Es gibt höchstens $(|K|+1)\\cdot|\\Sigma|^{|w|}\\cdot(|w|+2)$ Konfigurationen. Eine Suche, die Wiederholungen abschneidet, hält immer. Ob jeder LBA deterministisch gemacht werden kann, ist dagegen offen (LBA-Problem).",
+      "abschnitt": { "titel": "Entscheidbarkeit", "link": "/skript/sprachklassen/entscheidbarkeit/" }
+    },
+    {
+      "frage": "Welche Aussage über die Gödelnummer einer Grammatik stimmt?",
+      "optionen": ["Jede natürliche Zahl ist die Gödelnummer einer Grammatik", "Zwei verschiedene Gödelwörter können dieselbe Nummer haben", "Aus der Nummer lässt sich die Grammatik (bis auf Umbenennung) zurückgewinnen", "Die Nummer hängt von der Länge der erzeugten Wörter ab"],
+      "richtig": 2,
+      "erklaerung": "Die Kodierung ist injektiv und umkehrbar. Umgekehrt ist längst nicht jede Zahl eine Gödelnummer, zum Beispiel keine mit einer 0 oder 9.",
+      "abschnitt": { "titel": "Gödelisierung von Grammatiken", "link": "/skript/sprachklassen/goedel-grammatik/" }
+    },
+    {
+      "frage": "Die Diagonalsprache $L_D = \\{|^i \\mid |^i \\notin L(G_i)\\}$ ist …",
+      "optionen": ["kontextsensitiv", "entscheidbar, aber nicht kontextsensitiv", "akzeptierbar, aber nicht entscheidbar", "nicht akzeptierbar"],
+      "richtig": 1,
+      "erklaerung": "Entscheidbar, weil man $G_i$ berechnen und das Wortproblem für $L(G_i)$ entscheiden kann. Nicht kontextsensitiv, weil sie sich von jeder Sprache $L(G_i)$ beim Wort $|^i$ unterscheidet.",
+      "abschnitt": { "titel": "Gödelisierung von Grammatiken", "link": "/skript/sprachklassen/goedel-grammatik/" }
+    },
+    {
+      "frage": "Unter welcher Operation ist $\\L_0$ <strong>nicht</strong> abgeschlossen?",
+      "optionen": ["Vereinigung", "Durchschnitt", "Komplement", "Kleene-Stern"],
+      "richtig": 2,
+      "erklaerung": "Wären $L$ und $\\overline{L}$ immer in $\\L_0$, könnte man beide Maschinen abwechselnd laufen lassen und jede Typ-0-Sprache entscheiden. Das Halteproblem zeigt in Kapitel 8, dass das nicht geht.",
+      "abschnitt": { "titel": "Die Chomsky-Hierarchie", "link": "/skript/sprachklassen/hierarchie/" }
+    },
+    {
+      "frage": "Welche Kette ist richtig (jeweils echte Inklusion)?",
+      "optionen": ["$\\L_3 \\subset \\L_2 \\subset \\L_1 \\subset \\mathrm{REC} \\subset \\L_0 \\subset 2^{\\Sigma^*}$", "$\\L_3 \\subset \\L_2 \\subset \\mathrm{REC} \\subset \\L_1 \\subset \\L_0$", "$\\L_0 \\subset \\L_1 \\subset \\L_2 \\subset \\L_3$", "$\\L_3 \\subset \\L_2 \\subset \\L_1 = \\mathrm{REC} \\subset \\L_0$"],
+      "richtig": 0,
+      "erklaerung": "Trennende Beispiele: $a^nb^n$, $a^nb^nc^n$, $L_D$, das Halteproblem und sein Komplement.",
+      "abschnitt": { "titel": "Die Chomsky-Hierarchie", "link": "/skript/sprachklassen/hierarchie/" }
+    }
+  ]
+}

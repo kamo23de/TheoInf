@@ -26,4 +26,9 @@ export const katexMacros = {
   '\\K': '\\mathcal{K}',
   '\\RAT': '\\mathcal{RAT}',
   '\\dcup': '\\mathbin{\\dot{\\cup}}',
+  // Randmarker des LBA (Kapitel 7); \\$ lässt sich in MDX-Formeln nicht schreiben
+  '\\Dollar': '\\$',
+  '\\Cent': '\\text{¢}',
+  // Dominostein des Post'schen Korrespondenzproblems (Kapitel 8)
+  '\\pcpstein': '\\left[\\begin{array}{c} #1 \\\\ \\hline #2 \\end{array}\\right]',
 };

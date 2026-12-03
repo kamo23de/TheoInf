@@ -1,0 +1,148 @@
+---
+title: Linear beschränkte Automaten
+description: Der linear beschränkte Automat (LBA) ist eine Turing-Maschine, die nur auf dem Platz der Eingabe zwischen den Randmarkern $ und ¢ arbeitet. LBA akzeptieren genau die kontextsensitiven Sprachen. Mit einem LBA für aⁿbⁿcⁿ im Simulator.
+sidebar:
+  label: Linear beschränkte Automaten
+  order: 3
+---
+
+import Box from '../../../../components/Box.astro';
+import Wozu from '../../../../components/Wozu.astro';
+import Einfach from '../../../../components/Einfach.astro';
+import Beweis from '../../../../components/Beweis.astro';
+import Turingmaschine from '../../../../components/Turingmaschine.astro';
+
+Endliche Automaten und Kellerautomaten lesen ihre Eingabe genau einmal von links nach rechts. Turing-Maschinen dürfen den Kopf beliebig hin und her bewegen und beliebig viel Platz verbrauchen. Dafür halten sie unter Umständen nie an. Für die kontextsensitiven Sprachen liegt die passende Maschine dazwischen.
+
+<Wozu>
+Der LBA zeigt, dass **Speicherplatz** eine genauso wichtige Ressource ist wie Rechenzeit: Wer nur so viel Platz hat wie die Eingabe lang ist, kann trotzdem $a^nb^nc^n$ oder $ww$ erkennen, aber eben nicht mehr alles, was eine Turing-Maschine kann. In der Komplexitätstheorie (Kapitel 9) wird daraus die Klasse der Probleme, die mit linearem Platz lösbar sind. Und mit dem LBA-Problem lernst du eine der ältesten offenen Fragen der Informatik kennen.
+</Wozu>
+
+## Warum reicht der Platz der Eingabe?
+
+Eine Sprache wie $a^nb^nc^n$ kann man nicht mit einmaligem Lesen von links nach rechts erkennen. Beim Lesen der $c$ muss der Automat zurücklaufen und die Anzahl mit den $a$ und $b$ vergleichen. Der Kopf muss sich also auch nach links bewegen können. Die volle Kraft einer Turing-Maschine braucht man aber nicht. Das sieht man so:
+
+Sei $G$ eine Grammatik und $w$ ein Wort. Eine Turing-Maschine $M$ kann prüfen, ob $w \in L(G)$ ist, indem sie Ableitungen simuliert: Sie beginnt mit $S$, ersetzt nach den Regeln und prüft, ob irgendwann $w$ herauskommt.
+
+- Ist $G$ **nicht beschränkt**, kann die Satzform zwischendurch länger und wieder kürzer werden. Man kann nicht abschätzen, wie nah man $w$ schon ist. Ist $w \notin L(G)$, gibt es kein allgemeines Kriterium, wann $M$ mit der Suche aufhören und „Nein“ sagen darf.
+- Ist $G$ **kontextsensitiv** (oder beschränkt), gilt in jeder Regel $|P| \le |Q|$. Satzformen werden beim Ableiten **nie kürzer**. Jede Satzform auf dem Weg zu $w$ ist also höchstens $|w|$ lang. $M$ muss nur die **endlich vielen** Satzformen der Länge $\le |w|$ betrachten. Und dafür reicht ein Bandstück der Länge $|w|$.
+
+## Definition
+
+<Box typ="definition" titel="Linear beschränkter Automat" video="_ed3kTCCZWk">
+Ein **linear beschränkter Automat** (LBA) $M = (K, \Sigma, \Delta, s_0)$ ist eine nichtdeterministische Turing-Maschine, für die zusätzlich gilt:
+
+- $\Dollar{}, \Cent{} \in \Sigma$ (Anfangs- und Endmarkierung).
+- Auf $\Dollar{}$ geht $M$ immer nach rechts, auf $\Cent{}$ immer nach links: Für alle $q \in K$ ist $\Delta(q, \Dollar{}) \subseteq \{(q', R) \mid q' \in K \cup \{h\}\}$ und $\Delta(q, \Cent{}) \subseteq \{(q', L) \mid q' \in K \cup \{h\}\}$.
+- $M$ schreibt nie $\Dollar{}$ oder $\Cent{}$: Für alle $q, q'$ und $a \in \Sigma$ ist $(q', \Dollar{}) \notin \Delta(q, a)$ und $(q', \Cent{}) \notin \Delta(q, a)$.
+- Startkonfigurationen haben die Form $s_0, \Dollar{}w\underline{a}\Cent{}$ mit $w \in (\Sigma - \{\#, \Dollar{}, \Cent{}\})^*$ und $a \in \Sigma - \{\#, \Dollar{}, \Cent{}\}$, oder $w = \varepsilon$ und $a = \#$. Für $a \neq \#$ heißt $wa$ die **Eingabe** von $M$, für $a = \#$ ist die Eingabe $\varepsilon$.
+
+<Einfach>
+Ein LBA ist eine Turing-Maschine mit Zäunen: Links von der Eingabe steht $\Dollar{}$, rechts $\Cent{}$. Über diese Zäune kommt der Kopf nicht hinaus, und die Zäune kann er auch nicht versetzen. Er darf auf dem Stück dazwischen aber beliebig hin und her laufen und alles überschreiben. Mehr Platz als die Eingabe hat er also nie. „Linear beschränkt“ heißt das, weil man durch ein größeres Bandalphabet auch $c \cdot |w|$ Platz simulieren kann, für jede Konstante $c$.
+</Einfach>
+</Box>
+
+Achtung, kleiner Unterschied zu Kapitel 6: Bei der Standard-TM steht der Kopf am Anfang **rechts neben** der Eingabe auf einem Blank. Beim LBA steht er auf dem **letzten Zeichen** der Eingabe, denn rechts davon ist schon der Zaun $\Cent{}$.
+
+:::note[Korrektur gegenüber dem Skript]
+Im Skript lautet die zweite Bedingung „für alle $q \in K$ gibt es $q_1, q_2$ mit $\Delta(q,\Dollar{}) = \{(q_1, R)\}$ und $\Delta(q,\Cent{}) = \{(q_2, L)\}$“. Das würde verlangen, dass es in **jedem** Zustand genau einen Übergang auf jedem Randmarker gibt. Gemeint ist nur: **Wenn** es einen Übergang auf einem Randmarker gibt, dann führt er vom Rand weg.
+:::
+
+## Ein LBA für aⁿbⁿcⁿ
+
+Der folgende LBA ist sogar deterministisch. Er läuft zuerst zum linken Rand. Dann hakt er in jeder Runde ein $a$ (als $X$), ein $b$ (als $Y$) und ein $c$ (als $Z$) ab und läuft zurück. Findet er am Anfang einer Runde kein $a$ mehr, sondern ein $Y$, prüft er, dass rechts davon nur noch $Y$ und $Z$ stehen, und hält am rechten Zaun. In allen anderen Fällen bleibt er stecken.
+
+<Turingmaschine kopf="lba" wort="aabbcc" titel="LBA für aⁿbⁿcⁿ" tm={`start: q0
+layout: q0@60,70 q1@200,70 q2@330,70 q3@460,70 q4@590,70 q5@590,180 q6@460,180 q7@60,180 h@340,370 q8@200,370
+q0 a -> q0 L
+q0 b -> q0 L
+q0 c -> q0 L
+q0 $ -> q1 R
+q1 X -> q1 R
+q1 a -> q2 X
+q2 X -> q3 R
+q3 a -> q3 R
+q3 Y -> q3 R
+q3 b -> q4 Y
+q4 Y -> q5 R
+q5 b -> q5 R
+q5 Z -> q5 R
+q5 c -> q6 Z
+q6 Z -> q7 L
+q7 a -> q7 L
+q7 b -> q7 L
+q7 X -> q7 L
+q7 Y -> q7 L
+q7 Z -> q7 L
+q7 $ -> q1 R
+q1 Y -> q8 R
+q8 Y -> q8 R
+q8 Z -> q8 R
+q8 ¢ -> h L`} />
+
+Probiere auch $aabbc$, $abcabc$ und das leere Wort. Der Kopf verlässt nie das Stück zwischen $\Dollar{}$ und $\Cent{}$, und die Maschine benutzt keine einzige zusätzliche Zelle.
+
+## LBA und kontextsensitive Sprachen
+
+Der linear beschränkte Automat ist das Automatenmodell zur Sprachklasse $\L_1$. Das zeigen die beiden folgenden Sätze.
+
+<Box typ="satz" titel="LBA akzeptieren ℒ₁">
+Sei $L \in \L_1$. Dann gibt es einen linear beschränkten Automaten, der $L$ akzeptiert.
+
+<Einfach>
+Der LBA macht dasselbe wie die Turing-Maschine für $\L_0$: Er rät eine Ableitung und vergleicht das Ergebnis mit der Eingabe. Weil kontextsensitive Ableitungen nie kürzer werden, passt jede nützliche Satzform in den Platz der Eingabe. Wird eine Satzform zu lang, kann sie nicht mehr zu $w$ führen, und der LBA gibt diesen Versuch auf.
+</Einfach>
+</Box>
+
+<Beweis>
+Sei $L \in \L_1$ eine Sprache über $T$ und $G_1 = (V, T, R, S)$ eine kontextsensitive Grammatik mit $L = L(G_1)$. Wir konstruieren einen LBA $M_1$ mit $L(M_1) = L$.
+
+Ist $\varepsilon \in L$, dann enthält $G_1$ die Regel $S \to \varepsilon$, und wir setzen $\Delta(s_0, \#) = \{(h, \#)\}$. Sonst ist $\Delta(s_0, \#) = \emptyset$.
+
+$M_1$ hat als LBA nur ein Band. Um wie die Maschine $M_0$ auf der [Seite zu $\L_0$](../typ-0/#von-der-grammatik-zur-turing-maschine) mit zwei Bändern zu arbeiten, legt $M_1$ eine zweite **Spur** an. Für alle $a \in T$ sei
+
+$$
+\begin{array}{lcl}
+\Delta(s_0, a) & = & \{(s_0, \binom{a}{\#})\} \\[2pt]
+\Delta(s_0, \binom{a}{\#}) & = & \{(s_0, L)\} \\[2pt]
+\Delta(s_0, \Dollar{}) & = & \{(q_1, R)\} \\[2pt]
+\Delta(q_1, \binom{a}{\#}) & = & \{(q, \binom{a}{S})\}
+\end{array}
+$$
+
+$M_1$ läuft also von rechts nach links, legt unter jedes Zeichen eine leere zweite Spur und schreibt dann ganz links das Startsymbol $S$ in die untere Spur. Für $w = avb$ gilt damit
+
+$$
+s_0, \Dollar{}av\underline{b}\Cent{} \;\vdash^*_{M_1}\; q, \Dollar{}\binom{a}{\underline{S}}\binom{v}{\#}\binom{b}{\#}\Cent{}.
+$$
+
+Ab jetzt arbeitet $M_1$ wie $M_0$:
+
+- Simuliere nichtdeterministisch auf Spur 2 eine Ableitung $S \Rightarrow^*_{G_1} u$. Eine Regelanwendung, nach der die Satzform länger als $|w|$ würde, ist nicht möglich (kein Platz); dieser Rechenweg bleibt stecken.
+- Nach nichtdeterministisch gewählter Zeit vergleiche $u$ mit der oberen Spur $w$.
+- Ist $u = w$, halte an, sonst nie.
+
+Weil in $G_1$ jede Regel monoton ist, sind alle Satzformen auf dem Weg zu $w$ höchstens $|w|$ lang. Es geht also keine Ableitung von $w$ verloren.
+</Beweis>
+
+<Box typ="satz" titel="LBA-akzeptierte Sprachen sind in ℒ₁">
+Wird $L$ von einem linear beschränkten Automaten akzeptiert, dann ist $L \in \L_1$.
+
+<Einfach>
+Man baut die Grammatik genauso wie bei Turing-Maschinen und $\L_0$, nur sparsamer: Weil der LBA nie neuen Platz braucht, muss die Grammatik keine Zellen hinzufügen und keine löschen. Alle Regeln sind dann monoton, die Grammatik ist also beschränkt.
+</Einfach>
+</Box>
+
+<Beweis titel="Beweisidee">
+Im Skript steht der Satz ohne Beweis. Die Idee ist die Konstruktion aus dem Satz [TM-akzeptierte Sprachen sind in ℒ₀](../typ-0/#von-der-turing-maschine-zur-grammatik), mit einer wichtigen Änderung: Die Randmarker $\Dollar{}$ und $\Cent{}$ und der Zustand werden nicht als eigene Symbole geschrieben, sondern in die erste bzw. letzte Zelle **mit hineinkodiert** (zum Beispiel als Variable $(a, b, q, \Dollar{})$). Dann hat jede Satzform genau $|w|$ Symbole, und alle Simulationsregeln ersetzen ein oder zwei Symbole durch gleich viele, sind also monoton. Statt die untere Spur Zelle für Zelle zu löschen und zum Schluss $\Dollar{} \to \varepsilon$ anzuwenden (das wäre nicht monoton), ersetzt man nach dem Halten jede Zelle direkt durch ihr oberes Zeichen: $(a, b, \ldots) \to a$. Für $\varepsilon \in L$ kommt die Regel $S \to \varepsilon$ dazu. Die so gebaute Grammatik ist beschränkt, nach dem [Satz beschränkt = kontextsensitiv](../beschraenkt/) ist $L$ also kontextsensitiv.
+</Beweis>
+
+Zusammen gilt also:
+
+$$
+L \in \L_1 \gdw L \text{ wird von einem LBA akzeptiert.}
+$$
+
+## Das LBA-Problem
+
+Bei endlichen Automaten und bei Turing-Maschinen ist Nichtdeterminismus nicht stärker als Determinismus. Bei Kellerautomaten ist er stärker: Deterministische Kellerautomaten erkennen zum Beispiel $\{ww^R\}$ nicht. Und bei linear beschränkten Automaten? Ob jeder nichtdeterministische LBA durch einen **deterministischen** LBA ersetzt werden kann, ist seit 1964 (S.-Y. Kuroda) eine **offene Frage**, das **LBA-Problem**. Bekannt ist immerhin, dass die kontextsensitiven Sprachen unter Komplement abgeschlossen sind (Immerman und Szelepcsényi, 1987/88). Das war die zweite Hälfte des ursprünglichen Problems.

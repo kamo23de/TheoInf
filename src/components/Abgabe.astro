@@ -17,6 +17,8 @@ const platzhalter: Record<string, string> = {
   pda: 'start: q0\nkeller: Z0\nakzeptanz: leer\nq0 a Z0 -> q0 AZ0\n…',
   tm: 'start: q0\nq0 # -> q1 L\n…',
   rechnung: 'q0, #|||#||||[#]\nq1, …',
+  goedelg: '4136…',
+  pcp: '1 3 2 …',
 };
 ---
 <ti-abgabe class="ti-card" data-ti-aufgabe={aufgabe}>
@@ -46,6 +48,12 @@ const platzhalter: Record<string, string> = {
   )}
   {a.art === 'rechnung' && (
     <p class="ti-muted" style="margin-top:.3rem">Eine Konfiguration pro Zeile als «Zustand, Bandinhalt». Das Zeichen unter dem Kopf setzt du in eckige Klammern oder schreibst einen Unterstrich davor: <code>q2, #|||#||_||</code>. Blanks am Ende darfst du weglassen.</p>
+  )}
+  {a.art === 'pcp' && (
+    <input data-ti-feld="haupt" data-ti-gruppe="0" placeholder={platzhalter.pcp} aria-label="Deine Indexfolge" spellcheck="false" autocomplete="off" style="font-family: var(--sl-font-mono); width: 100%; padding: .3rem .4rem" />
+  )}
+  {a.art === 'goedelg' && (
+    <input data-ti-feld="haupt" data-ti-gruppe="0" placeholder={platzhalter.goedelg} aria-label="Deine Gödelnummer" spellcheck="false" autocomplete="off" style="font-family: var(--sl-font-mono); width: 100%; padding: .3rem .4rem" />
   )}
   {a.art === 'sprachen' && (
     <div class="ti-row">
@@ -108,6 +116,8 @@ const platzhalter: Record<string, string> = {
   import { erkennt, pruefeAbleitung, pruefeDea, pruefePda, pruefeGrammatik, leseSprache, sternZerlegbar, type Meldung } from '../lib/abgabe';
   import { parse, tokens } from '../lib/grammatik';
   import { pruefeRechnung, pruefeTm } from '../lib/abgabe-tm';
+  import { pruefeGoedel } from '../lib/sprachklassen';
+  import { pruefePcp } from '../lib/berechenbarkeit';
   import { meldeErgebnis } from '../lib/fortschritt';
 
   const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
@@ -175,6 +185,12 @@ const platzhalter: Record<string, string> = {
           break;
         case 'tm':
           this.zeige(0, leer(this.feld('haupt')) ? [{ art: 'hinweis', text: 'Gib zuerst deine Turing-Maschine ein.' }] : pruefeTm(this.feld('haupt'), a.spec));
+          break;
+        case 'goedelg':
+          this.zeige(0, pruefeGoedel(this.feld('haupt'), a.regeln));
+          break;
+        case 'pcp':
+          this.zeige(0, pruefePcp(this.feld('haupt'), a.steine));
           break;
         case 'rechnung':
           this.zeige(0, pruefeRechnung(this.feld('haupt'), a.spec));

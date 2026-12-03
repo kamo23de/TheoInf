@@ -1,0 +1,221 @@
+---
+title: Das Halteproblem
+description: Vom Praktikums-Checker zum Halteproblem. Collatz zum Ausprobieren, das Programm TRICK als Spiel, drei Varianten des Halteproblems und der Beweis, dass das spezielle Halteproblem unentscheidbar, aber akzeptierbar ist.
+sidebar:
+  label: Das Halteproblem
+  order: 3
+---
+
+import Box from '../../../../components/Box.astro';
+import Wozu from '../../../../components/Wozu.astro';
+import Einfach from '../../../../components/Einfach.astro';
+import Beweis from '../../../../components/Beweis.astro';
+import YouTube from '../../../../components/YouTube.astro';
+import BlackBox from '../../../../components/BlackBox.astro';
+import Collatz from '../../../../components/Collatz.astro';
+import TrickSpiel from '../../../../components/TrickSpiel.astro';
+import Flussdiagramm from '../../../../components/Flussdiagramm.astro';
+
+Dass es Sprachen gibt, die keine Turing-Maschine akzeptiert, wissen wir seit [Kapitel 6](../../turing-maschinen/universelle-tm/#es-gibt-sprachen-die-keine-turing-maschine-akzeptiert) aus einem Abzählargument. Auf der [vorigen Seite](../aufzaehlbar/#akzeptierbar-aber-nicht-entscheidbar) haben wir eine akzeptierbare, aber unentscheidbare Sprache konstruiert. Beide Ergebnisse sind aber recht abstrakt. Jetzt kommt das klassische, ganz konkrete Beispiel: das **Halteproblem**. Die Frage lautet: Hält eine gegebene Turing-Maschine (ein gegebenes Programm) bei einer gegebenen Eingabe an?
+
+<Wozu>
+Das Halteproblem ist **das** Standardbeispiel für eine Grenze der Informatik und kommt in jeder Prüfung zu diesem Thema vor. Es erklärt, warum dein Compiler nicht warnen kann „diese Schleife endet nie“, jedenfalls nicht in jedem Fall, und warum es keinen perfekten Virenscanner und kein perfektes Testwerkzeug geben kann. Der Beweis ist kurz, und die Idee (ein Programm über sich selbst befragen) taucht in vielen anderen Beweisen wieder auf.
+</Wozu>
+
+## Der Praktikums-Checker
+
+<YouTube id="5JSQqX_gDCw" title="Einleitung Halteproblem" />
+
+Stell dir eine Programmierübung vor. Die Aufgabe lautet etwa: „Implementieren Sie Quicksort für Felder ganzer Zahlen, die aus einer Textdatei gelesen werden. Schreiben Sie das sortierte Feld in eine Textdatei.“ Bei 40 Studierenden kommen 40 Programme zurück. Wer jedes mit 10 Datensätzen testet und pro Test 30 Sekunden braucht, sitzt schon über 3 Stunden daran. Und selbst dann ist man nicht sicher: Vielleicht gibt es einen ganz speziellen Datensatz, an dem eines der Programme scheitert.
+
+Schöner wäre ein Programm, das die Arbeit übernimmt: der **Praktikums-Checker**. Dazu braucht er eine eindeutige **Spezifikation**, also eine genaue Beschreibung von Eingabe und Ausgabe:
+
+| | |
+| --- | --- |
+| **Eingabe** | eine beliebige Folge ganzer Zahlen $a_1, \ldots, a_n$ |
+| **Ausgabe** | dieselben Zahlen aufsteigend sortiert, $a_{p(1)} \le \ldots \le a_{p(n)}$ für eine Permutation $p$ |
+
+<BlackBox eingaben={['Programm P', 'Eingabe w']} titel={'Praktikums-\nChecker'} ausgaben={['arbeitet korrekt', 'arbeitet fehlerhaft']} beschriftung="Der Praktikums-Checker prüft, ob das Programm P die Eingabe w richtig verarbeitet." />
+
+Für eine **einzelne** Eingabe $w$ ist das beim Sortieren leicht: $P$ laufen lassen und das Ergebnis prüfen. (Bei schwierigen Optimierungsproblemen kennt man das richtige Ergebnis oft gar nicht.) Aber was sagt eine korrekt verarbeitete Eingabe über die nächste? Nichts, „Beweis durch Beispiel“ funktioniert nicht. Und alle unendlich vielen Eingaben kann man nicht durchprobieren. Gibt es einen Weg dazwischen?
+
+## Zwei kleine Programme
+
+Vereinfachen wir die Frage: Hält ein Programm überhaupt an? Zwei Beispiele, beide mit einer positiven ganzen Zahl $X$ als Eingabe:
+
+```
+Algorithmus A                    Algorithmus B
+while X ≠ 1 do                   while X ≠ 1 do
+   X := X − 2                       if even(X) then X := X / 2
+stop                                else X := 3 * X + 1
+                                 stop
+```
+
+**Algorithmus A** hält genau bei ungeraden Zahlen. Bei einer geraden Zahl wird die 1 übersprungen, und das Programm läuft endlos. Das sieht man sofort, und es zeigt nebenbei, wie leicht man eine Endlosschleife programmiert.
+
+**Algorithmus B** halbiert $X$, solange $X$ gerade ist, und macht aus einer ungeraden Zahl $3X + 1$. Bei $X = 3$ entsteht 3, 10, 5, 16, 8, 4, 2, 1, bei $X = 7$ schon 7, 22, 11, 34, 17, 52, 26, 13, 40, 20, 10, 5, 16, 8, 4, 2, 1. Die Werte schwanken auf und ab und landen bisher immer bei 1. Probier es aus, zum Beispiel mit 27:
+
+<Collatz />
+
+Algorithmus B wurde für riesige Zahlen auf Computern getestet. Es wurde nie eine Zahl gefunden, bei der er nicht hält, aber auch niemand konnte beweisen, dass er immer hält. Diese Frage hat Lothar Collatz 1937 gestellt. Die **Collatz-Vermutung** sagt: Jede so gebildete Folge mündet in den Zyklus $4, 2, 1$, egal mit welcher Zahl $n > 0$ man beginnt. Sie ist seit fast 90 Jahren ungelöst.
+
+:::note[Korrektur gegenüber dem Skript]
+Im Skript stehen in Algorithmus B zwei getrennte `if` ohne `else`. Dann wird nach dem Halbieren im selben Durchlauf noch `odd(X)` geprüft: Aus 2 wird 1 und sofort 4, und das Programm kreist endlos. In dieser Fassung hält es nur bei Eingabe 1. Wähle im Baustein „B ohne else“, um das zu sehen. Außerdem ist die Frage nicht „seit über 60 Jahren“, sondern seit fast 90 Jahren offen.
+:::
+
+Wenn schon so ein winziges Programm solche Schwierigkeiten macht: Gibt es vielleicht trotzdem ein **Halte-Prüfprogramm**, das für jedes Programm $P$ und jede Eingabe $w$ entscheidet, ob $P$ bei Eingabe $w$ anhält? Es würde das **Halteproblem** entscheiden.
+
+<BlackBox eingaben={['Programm M', 'Eingabe w']} titel={'Hält M bei\nEingabe w?'} ausgaben={['ja', 'nein']} beschriftung="Das Halteproblem" />
+
+## Das Programm TRICK
+
+Nehmen wir an, ein schlauer Kopf hätte eine solche Routine geschrieben:
+
+```
+function boolean HALT(P: Programmtext, w: Eingabe)
+// liefert ja, wenn P angewandt auf w anhält
+// liefert nein, sonst
+{ … }
+```
+
+Dann können wir HALT als Hilfsprogramm in einem weiteren Programm benutzen:
+
+```
+program TRICK(P)
+begin
+   while HALT(P, P) do
+      writeln("Ich mache noch weiter")
+   writeln("Ich höre jetzt auf")
+end.
+```
+
+TRICK liest einen Text $P$ und fragt HALT, ob das Programm $P$ hält, wenn es **seinen eigenen Text** als Eingabe bekommt. Das ist weniger seltsam, als es klingt: Jedes Programm ist eine Datei, und jede Datei kann man als Eingabe lesen. Öffnet man etwa die ausführbare Datei eines Texteditors in diesem Texteditor, sieht man Zeilen wie
+
+```
+cffa edfe 0700 0001 0300 0080 0200 0000
+1d00 0000 4012 0000 8580 a100 0000 0000
+1900 0000 4800 0000 5f5f 5041 4745 5a45
+```
+
+Für Menschen ist das kaum lesbar, für Programme aber schon. Und jetzt die entscheidende Frage: **Hält TRICK, wenn man ihm seinen eigenen Text gibt?** Spiel es durch:
+
+<TrickSpiel />
+
+Für beide möglichen Antworten von HALT ergibt sich ein Widerspruch:
+
+- **HALT sagt ja:** Dann ist die Schleifenbedingung wahr, und TRICK schreibt endlos „Ich mache noch weiter“. TRICK hält also nicht, HALT lag falsch.
+- **HALT sagt nein:** Dann wird die Schleife übersprungen, TRICK schreibt „Ich höre jetzt auf“ und hält. Wieder lag HALT falsch.
+
+Da sonst alles richtig war, muss die Annahme falsch sein: **Die Routine HALT kann es nicht geben.** Das Halteproblem ist unentscheidbar. Diesen Gedankengang machen wir jetzt mit Turing-Maschinen präzise.
+
+## Turing-Maschinen als Zahlen
+
+In [Kapitel 6](../../turing-maschinen/universelle-tm/#gödelisierung) haben wir jeder Turing-Maschine $M$ ihr **Gödelwort** $g(M)$ über $\{\alpha, \beta, \lambda, \rho, a, |\}$ zugeordnet. Ersetzt man die sechs Zeichen durch die Ziffern 1 bis 6, wird daraus eine natürliche Zahl, die **Gödelnummer**. Umgekehrt kann man jede Zahl $n$ als Maschine lesen:
+
+$$
+M_n := \begin{cases} M & \text{falls } g(M) = n \\ > \# & \text{falls es kein } M \text{ mit } g(M) = n \text{ gibt} \end{cases}
+$$
+
+Dabei ist $>\#$ die triviale Maschine, die ein $\#$ schreibt und hält. Ob $n$ die Gödelnummer einer Maschine ist, lässt sich leicht prüfen.
+
+<Box typ="bemerkung" titel="Turing-Maschine als natürliche Zahl">
+Damit lassen sich Fragen über Turing-Maschinen als Fragen über natürliche Zahlen stellen. Nennen wir eine Zahl $n$ eine Turing-Maschine, so meinen wir die Maschine $M_n$, also die Maschine mit Gödelnummer $g(M) = n$.
+
+<Einfach>
+Ein Programm ist eine Zeichenkette, und jede Zeichenkette ist (als Bitfolge) eine Zahl. Deshalb darf man Programme in Formeln wie Zahlen behandeln, sie als Eingabe übergeben oder in eine Tabelle eintragen.
+</Einfach>
+</Box>
+
+## Drei Halteprobleme
+
+<Box typ="satz" titel="Varianten des Halteproblems" video="1cb_pNUiQlw">
+Die folgenden Fragen sind für jedes zugrunde liegende Alphabet $\Sigma$ unentscheidbar.
+
+- Das **allgemeine Halteproblem**: Hält die Turing-Maschine mit Gödelnummer $n$ bei Eingabe $i$?
+
+$$
+H_i := \{ (g(M), i) \mid \text{Turing-Maschine } M \text{ hält bei Eingabe } i \}
+$$
+
+- Das **spezielle Halteproblem**: Hält die Turing-Maschine mit Gödelnummer $n$ bei Eingabe $n$, also bei ihrer eigenen Nummer?
+
+$$
+H_h := \{ g(M) \mid \text{Turing-Maschine } M \text{ hält bei Eingabe } g(M) \}
+$$
+
+- Das **Null-Halteproblem**: Hält die Turing-Maschine mit Gödelnummer $n$ bei Eingabe $0$, also auf dem leeren Band?
+
+$$
+H_0 := \{ g(M) \mid \text{Turing-Maschine } M \text{ hält bei Eingabe } 0 \}
+$$
+
+<Einfach>
+Alle drei fragen „Hält die Maschine?“. Sie unterscheiden sich nur in der Eingabe: eine beliebige ($H_i$), die eigene Nummer ($H_h$, das ist TRICK) oder gar keine ($H_0$). Man könnte meinen, die Spezialfälle seien leichter. Sind sie nicht: Alle drei sind unentscheidbar.
+</Einfach>
+</Box>
+
+Die Beweise bauen aufeinander auf. Zuerst zeigen wir direkt, dass $H_h$ unentscheidbar ist. Daraus folgt mit einer [Reduktion](../reduktion/) die Unentscheidbarkeit von $H_0$, und daraus die von $H_i$.
+
+## Das spezielle Halteproblem
+
+$H_h$ ist genau die Sprache $L$ aus dem Satz „[akzeptierbar, aber Komplement nicht akzeptierbar](../aufzaehlbar/#akzeptierbar-aber-nicht-entscheidbar)“, nur mit Gödelnummern statt Positionen in einer Aufzählung.
+
+<Box typ="satz" titel="Spezielles Halteproblem" video="DpkkQcl0ruk">
+Das spezielle Halteproblem $H_h$ ist unentscheidbar.
+
+<Einfach>
+Das ist der TRICK-Beweis mit Turing-Maschinen: Gäbe es eine Maschine, die $H_h$ entscheidet, könnte man eine Maschine $M_t$ bauen, die genau das Gegenteil von dem tut, was über sie vorhergesagt wird. Bei ihrer eigenen Nummer gerät sie in einen unauflösbaren Widerspruch.
+</Einfach>
+</Box>
+
+<Beweis>
+Angenommen, es gibt eine Turing-Maschine $M_{H_h}$, die $H_h$ entscheidet. Sie hält also bei jeder Eingabe $n$:
+
+$$
+s, \#|^n\underline{\#} \vdash_{M_{H_h}}^* \begin{cases} h, \#Y\underline{\#} & \text{falls } n \in H_h \\ h, \#N\underline{\#} & \text{falls } n \notin H_h \end{cases}
+$$
+
+Sei $M_0$ die folgende Maschine. Sie geht mit $L$ auf die Antwort. Steht dort $Y$, läuft sie endlos nach rechts, steht dort $N$, macht sie einen Schritt nach rechts und hält.
+
+<Flussdiagramm statisch beschriftung="Die Maschine M0: bei Y endlos, bei N anhalten" fluss={`A: L @20,40
+B: R @130,40
+C: R @130,110
+A -Y-> B
+B -> B
+A -N-> C`} />
+
+Wir setzen beide hintereinander: $M_t := M_{H_h} M_0$.
+
+- $M_t$ bekommt eine Zahl $n$ und arbeitet zuerst wie $M_{H_h}$. Sie entscheidet also, ob die Maschine mit Gödelnummer $n$ bei Eingabe $n$ hält. Danach steht $Y$ oder $N$ auf dem Band.
+- Dann arbeitet $M_0$: Bei $Y$ läuft sie endlos, bei $N$ hält sie, und damit hält auch $M_t$.
+
+$M_t$ ist das Programm TRICK. Was tut $M_t$ bei ihrer eigenen Gödelnummer $t := g(M_t)$?
+
+- Ist $t \in H_h$, so liefert $M_{H_h}$ das Ergebnis $\#Y\underline{\#}$, und $M_0$ läuft endlos. $M_t$ hält bei Eingabe $t$ also nicht, das heißt $t \notin H_h$. Widerspruch.
+- Ist $t \notin H_h$, so liefert $M_{H_h}$ das Ergebnis $\#N\underline{\#}$, und $M_0$ hält. Also hält $M_t$ bei Eingabe $t$, das heißt $t \in H_h$. Widerspruch.
+
+Beide möglichen Fälle sind widersprüchlich. Die Annahme war falsch: $M_{H_h}$ existiert nicht, $H_h$ ist unentscheidbar.
+</Beweis>
+
+<Box typ="satz" titel="Spezielles Halteproblem akzeptierbar">
+Die Sprache $H_h$ ist akzeptierbar.
+
+<Einfach>
+Um herauszufinden, ob eine Maschine hält, kann man sie einfach laufen lassen. Hält sie, weiß man es irgendwann. Hält sie nicht, wartet man ewig, aber das ist beim Akzeptieren erlaubt.
+</Einfach>
+</Box>
+
+<Beweis>
+Hält $M_n$ bei Eingabe $n$, so lässt sich das in endlicher Zeit feststellen, indem man $M_n$ mit der [universellen Turing-Maschine](../../turing-maschinen/universelle-tm/#die-universelle-turing-maschine) $U$ simuliert.
+
+- Eine Maschine $M_{prep}$ bringt die Eingabe $n$ in die Form, die $U$ erwartet: Gödelwort von $M_n$ und Eingabe $|^n$.
+- $U$ simuliert $M_n$ bei Eingabe $n$.
+
+Für $M' := M_{prep}\,U$ gilt: $M'$ hält bei Eingabe $n$ genau dann, wenn $M_n$ bei Eingabe $n$ hält, also genau dann, wenn $n \in H_h$. $M'$ akzeptiert $H_h$.
+</Beweis>
+
+Zusammen mit dem Satz „[entscheidbar = $L$ und Komplement akzeptierbar](../aufzaehlbar/#entscheidbar-und-akzeptierbar)“ folgt: Das Komplement $\overline{H_h}$ ist **nicht** akzeptierbar.
+
+:::note[Korrektur gegenüber dem Skript]
+Im Beweis „$H_h$ akzeptierbar“ steht im Skript, man könne in endlicher Zeit feststellen, ob $M$ anhält „oder nicht“. Das ist gerade unentscheidbar. Feststellen lässt sich nur, **dass** $M$ hält, wenn sie hält. Außerdem fragt das Halte-Prüfprogramm im Skript, ob ein Programm „bei all seinen möglichen Eingaben anhält“; gemeint ist, wie in der Routine HALT, das Halten bei einer gegebenen Eingabe $w$.
+:::

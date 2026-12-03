@@ -1,0 +1,165 @@
+{
+ "titel": "Kapitel 7: Kontextsensitive Sprachen und Typ-0-Sprachen",
+ "karten": [
+  {
+   "frage": "Was ist eine Laufvariable in einer kontextsensitiven Grammatik?",
+   "antwort": "Eine Variable, die durch die Satzform wandert und dabei Information von einer Stelle zu einer anderen trägt. Beispiel: In der Grammatik für $a^nb^nc^n$ läuft $X_1$ nach rechts zu den $c$ und $X_2$ zurück nach links zu den $a$.",
+   "abschnitt": "index"
+  },
+  {
+   "frage": "Welches Automatenmodell gehört zur Sprachklasse $\\L_0$?",
+   "antwort": "Die Turing-Maschine: $L \\in \\L_0$ genau dann, wenn eine Turing-Maschine $L$ akzeptiert.",
+   "abschnitt": "typ-0"
+  },
+  {
+   "frage": "Wie akzeptiert eine Turing-Maschine die Sprache einer beliebigen Grammatik $G$?",
+   "antwort": "Eine nichtdeterministische 2-Band-TM schreibt $S$ auf Band 2, rät dort Regelanwendungen (mit Verschieben bei Längenänderung) und vergleicht das Ergebnis mit der Eingabe auf Band 1. Bei Gleichheit hält sie, sonst rechnet sie endlos weiter.",
+   "abschnitt": "typ-0"
+  },
+  {
+   "frage": "Wie simuliert eine Grammatik eine Turing-Maschine $M$?",
+   "antwort": "Sie erzeugt ein beliebiges Wort $w$ zweimal untereinander (zwei Spuren, Variablen aus $\\Sigma \\times \\Sigma$), mit dem Startzustand in der Zelle unter dem Kopf. Auf der unteren Spur spielt sie die Rechnung von $M$ nach. Erst wenn $M$ hält ($h$ erscheint), gibt es Regeln, die die untere Spur löschen; übrig bleibt $w$.",
+   "abschnitt": "typ-0"
+  },
+  {
+   "frage": "Warum kann die Grammatik im Beweis „TM-akzeptierte Sprachen sind in $\\L_0$“ kein Wort erzeugen, bei dem $M$ nicht hält?",
+   "antwort": "Ein Wort aus lauter Terminalen entsteht nur über die Aufräumregeln, und die erste Aufräumregel setzt eine Zelle mit dem Haltezustand $h$ voraus. Ohne Halten bleiben immer Variablen in der Satzform.",
+   "abschnitt": "typ-0"
+  },
+  {
+   "frage": "Was ist der Unterschied zwischen einer beschränkten und einer kontextsensitiven Regel?",
+   "antwort": "Beschränkt: $P \\to Q$ mit $|P| \\le |Q|$, alles darf sich ändern. Kontextsensitiv: $uAv \\to uQv$ mit $Q \\neq \\varepsilon$, es wird genau eine Variable $A$ ersetzt, der Kontext $u, v$ bleibt stehen. Jede kontextsensitive Regel ist beschränkt.",
+   "abschnitt": "beschraenkt"
+  },
+  {
+   "frage": "Erzeugen beschränkte und kontextsensitive Grammatiken dieselben Sprachen?",
+   "antwort": "Ja. Jede beschränkte Regel lässt sich in eine Folge kontextsensitiver Regeln zerlegen: erst die linke Seite mit neuen Variablen auf Länge 2 bringen, dann $P_1P_2 \\to Q_1\\ldots Q_t$ über eine neue Variable $\\overline{P}$ in drei Schritten umbauen.",
+   "abschnitt": "beschraenkt"
+  },
+  {
+   "frage": "Wie macht man aus der Vertauschungsregel $X_1B \\to BX_1$ kontextsensitive Regeln?",
+   "antwort": "Mit einer neuen Variablen $Z_1$: $X_1B \\to X_1Z_1$, dann $X_1Z_1 \\to BZ_1$, dann $BZ_1 \\to BX_1$. In jedem Schritt wird nur ein Symbol ersetzt.",
+   "abschnitt": "beschraenkt"
+  },
+  {
+   "frage": "Warum muss man eine beschränkte Grammatik vor dem Umformen in die Normalform „Terminale nur allein“ bringen?",
+   "antwort": "Damit alle Regeln mit mehreren Symbolen links nur aus Variablen bestehen. Die Umformung ersetzt Symbole durch neue Variablen, und das ist nur für Variablen erlaubt; Terminale dürfen auf einer linken Seite nicht einfach verschwinden.",
+   "abschnitt": "beschraenkt"
+  },
+  {
+   "frage": "Was ist ein linear beschränkter Automat (LBA)?",
+   "antwort": "Eine nichtdeterministische Turing-Maschine, deren Eingabe zwischen den Randmarkern $\\Dollar{}$ und $\\Cent{}$ steht. Sie geht auf $\\Dollar{}$ nur nach rechts, auf $\\Cent{}$ nur nach links und überschreibt die Marker nie. Sie arbeitet also nur auf dem Platz der Eingabe.",
+   "abschnitt": "lba"
+  },
+  {
+   "frage": "Wie sieht die Startkonfiguration eines LBA aus, und was ist anders als bei der Standard-TM?",
+   "antwort": "$s_0, \\Dollar{}w\\underline{a}\\Cent{}$: Der Kopf steht auf dem letzten Eingabezeichen (bei $\\varepsilon$: $s_0, \\Dollar{}\\underline{\\#}\\Cent{}$). Bei der Standard-TM steht er auf dem Blank rechts neben der Eingabe.",
+   "abschnitt": "lba"
+  },
+  {
+   "frage": "Warum reicht für kontextsensitive Sprachen der Platz der Eingabe?",
+   "antwort": "Kontextsensitive Regeln verkürzen die Satzform nie. Jede Satzform auf dem Weg zu $w$ ist also höchstens $|w|$ lang und passt auf das Bandstück der Eingabe.",
+   "abschnitt": "lba"
+  },
+  {
+   "frage": "Welches Automatenmodell gehört zur Sprachklasse $\\L_1$?",
+   "antwort": "Der linear beschränkte Automat: $L \\in \\L_1$ genau dann, wenn ein LBA $L$ akzeptiert.",
+   "abschnitt": "lba"
+  },
+  {
+   "frage": "Wie arbeitet der LBA im Beweis „LBA akzeptieren $\\L_1$“?",
+   "antwort": "Er legt unter die Eingabe eine zweite Spur, schreibt dort $S$, rät eine Ableitung der kontextsensitiven Grammatik (Satzformen länger als $|w|$ passen nicht und werden verworfen) und vergleicht das Ergebnis mit der oberen Spur. Bei Gleichheit hält er.",
+   "abschnitt": "lba"
+  },
+  {
+   "frage": "Was ist das LBA-Problem?",
+   "antwort": "Die seit 1964 (Kuroda) offene Frage, ob deterministische LBA genauso viel können wie nichtdeterministische. Die zweite Teilfrage, ob $\\L_1$ unter Komplement abgeschlossen ist, wurde 1987/88 von Immerman und Szelepcsényi mit Ja beantwortet.",
+   "abschnitt": "lba"
+  },
+  {
+   "frage": "Wie viele Konfigurationen hat ein LBA $M = (K, \\Sigma, \\Delta, s_0)$ bei Eingabe $w$ höchstens?",
+   "antwort": "$X = (|K| + 1) \\cdot |\\Sigma|^{|w|} \\cdot (|w| + 2)$: Zustand (mit $h$), Bandinhalt und Kopfposition (Eingabezellen oder einer der beiden Marker).",
+   "abschnitt": "entscheidbarkeit"
+  },
+  {
+   "frage": "Warum ist das Wortproblem für kontextsensitive Sprachen entscheidbar?",
+   "antwort": "Ein LBA hat bei Eingabe $w$ nur endlich viele Konfigurationen. Eine deterministische TM durchsucht den Konfigurationsbaum und verfolgt keinen Ast weiter, auf dem sich eine Konfiguration wiederholt. Der so beschnittene Baum ist endlich, die Suche hält immer.",
+   "abschnitt": "entscheidbarkeit"
+  },
+  {
+   "frage": "Was ist der Unterschied zwischen „jede Sprache in $\\L_1$ ist entscheidbar“ und dem uniformen Wortproblem für $\\L_1$?",
+   "antwort": "Das erste erlaubt für jede Sprache eine eigene Maschine. Beim uniformen Wortproblem bekommt eine einzige Maschine die Grammatik $G$ und das Wort $w$ als Eingabe. Der Beweis zu $L_D$ braucht die uniforme Variante.",
+   "abschnitt": "entscheidbarkeit"
+  },
+  {
+   "frage": "Wie entscheidet man das Wortproblem für $\\L_2$ und $\\L_3$ effizient?",
+   "antwort": "$\\L_2$: mit dem CYK-Algorithmus in $O(|w|^3 \\cdot |R|)$ für eine Grammatik in Chomsky-Normalform. $\\L_3$: mit einem DEA in $|w|$ Schritten.",
+   "abschnitt": "entscheidbarkeit"
+  },
+  {
+   "frage": "Warum ist ein Kellerautomat kein Entscheidungsverfahren für kontextfreie Sprachen?",
+   "antwort": "Kellerautomaten sind nichtdeterministisch, und deterministische Kellerautomaten erkennen nicht alle kontextfreien Sprachen (zum Beispiel nicht $\\{ww^R\\}$). Deshalb nimmt man CYK.",
+   "abschnitt": "entscheidbarkeit"
+  },
+  {
+   "frage": "Wie sieht das Gödelwort $\\tau(G)$ einer Grammatik aus?",
+   "antwort": "Variablen werden zu $V|, V||, \\ldots$, Terminale zu $T|, T||, \\ldots$, Startsymbol ist $V|$. Dann $\\tau(G) = (V|^1, \\ldots, V|^n, T|^1, \\ldots, T|^m;\\ \\tau(P_1) \\to \\tau(Q_1), \\ldots)$.",
+   "abschnitt": "goedel-grammatik"
+  },
+  {
+   "frage": "Wie wird aus dem Gödelwort einer Grammatik eine Zahl?",
+   "antwort": "Den acht Zeichen $V, T, |, (, ), {,}, ;, \\to$ ordnet man die Ziffern 1 bis 8 zu und liest die Ziffernfolge als Zahl. Weil keine 0 vorkommt, gehören zu verschiedenen Gödelwörtern verschiedene Zahlen.",
+   "abschnitt": "goedel-grammatik"
+  },
+  {
+   "frage": "Welche Eigenschaften braucht die Abbildung „Grammatik ↦ Gödelnummer“?",
+   "antwort": "Sie muss injektiv sein (verschiedene Grammatiken, verschiedene Nummern), berechenbar, und aus der Nummer muss man die Grammatik zurückgewinnen können. „Es gibt eine Abbildung nach ℕ“ allein wäre wertlos.",
+   "abschnitt": "goedel-grammatik"
+  },
+  {
+   "frage": "Wie ist die Diagonalsprache $L_D$ definiert?",
+   "antwort": "Man zählt alle beschränkten Grammatiken über $\\{|\\}$ auf als $G_0, G_1, \\ldots$ (Nicht-Gödelnummern bekommen $G_\\emptyset$). Dann ist $L_D = \\{|^i \\mid |^i \\notin L(G_i)\\}$.",
+   "abschnitt": "goedel-grammatik"
+  },
+  {
+   "frage": "Warum ist $L_D$ entscheidbar?",
+   "antwort": "Eine TM berechnet aus $|^i$ die Grammatik $G_i$, konstruiert daraus mit einem festen Verfahren den Entscheider für $L(G_i)$ und lässt ihn auf $|^i$ laufen. Die Antwort wird umgedreht.",
+   "abschnitt": "goedel-grammatik"
+  },
+  {
+   "frage": "Warum ist $L_D$ nicht kontextsensitiv?",
+   "antwort": "Sonst wäre $L_D = L(G_{i_0})$ für ein $i_0$. Dann gilt $|^{i_0} \\in L_D \\Leftrightarrow |^{i_0} \\notin L(G_{i_0}) \\Leftrightarrow |^{i_0} \\notin L_D$, ein Widerspruch.",
+   "abschnitt": "goedel-grammatik"
+  },
+  {
+   "frage": "Was ist eine rekursive Sprache?",
+   "antwort": "Eine entscheidbare Sprache: Es gibt eine Turing-Maschine, die bei jedem Wort hält und Ja oder Nein sagt. Es gilt $\\L_1 \\subset \\mathrm{REC} \\subset \\L_0$.",
+   "abschnitt": "goedel-grammatik"
+  },
+  {
+   "frage": "Unter welchen Operationen ist $\\L_0$ abgeschlossen, unter welchen nicht?",
+   "antwort": "Abgeschlossen unter Vereinigung, Durchschnitt, Konkatenation, Kleene-Stern, Spiegelung und Homomorphismus. Nicht abgeschlossen unter Komplement (sonst wäre jede Typ-0-Sprache entscheidbar).",
+   "abschnitt": "hierarchie"
+  },
+  {
+   "frage": "Ist $\\L_1$ unter Komplement abgeschlossen? Unter Homomorphismus?",
+   "antwort": "Komplement: ja (Satz von Immerman und Szelepcsényi, 1987/88). Homomorphismus: nein, wenn Zeichen auf $\\varepsilon$ abgebildet werden dürfen; für ε-freie Homomorphismen ja.",
+   "abschnitt": "hierarchie"
+  },
+  {
+   "frage": "Warum ist $\\L_0 \\subset \\L$ echt?",
+   "antwort": "Es gibt nur abzählbar viele Turing-Maschinen, also ist $\\L_0$ abzählbar. Die Menge aller Sprachen $2^{\\Sigma^*}$ ist überabzählbar. Die Differenz ist sogar überabzählbar.",
+   "abschnitt": "hierarchie"
+  },
+  {
+   "frage": "Nenne für jede Inklusion der Chomsky-Hierarchie eine trennende Sprache.",
+   "antwort": "$\\L_3 \\subset \\L_2$: $a^nb^n$. $\\L_2 \\subset \\L_1$: $a^nb^nc^n$. $\\L_1 \\subset \\mathrm{REC}$: $L_D$. $\\mathrm{REC} \\subset \\L_0$: das Halteproblem. $\\L_0 \\subset \\L$: das Komplement des Halteproblems.",
+   "abschnitt": "hierarchie"
+  },
+  {
+   "frage": "Warum ist „jede kontextfreie Grammatik ist kontextsensitiv“ falsch, $\\L_2 \\subseteq \\L_1$ aber richtig?",
+   "antwort": "Kontextfreie Grammatiken dürfen Regeln $A \\to \\varepsilon$ haben, kontextsensitive nur $S \\to \\varepsilon$ (und $S$ dann nicht rechts). Jede kontextfreie Grammatik lässt sich aber in eine ε-freie umformen, und die ist kontextsensitiv.",
+   "abschnitt": "hierarchie"
+  }
+ ]
+}

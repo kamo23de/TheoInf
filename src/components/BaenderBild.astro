@@ -1,0 +1,62 @@
+---
+/**
+ * Statisches Bild mehrerer Bänder vorher → nachher (z. B. 3-Band-TM im Beweis).
+ *   <BaenderBild links={[['#','|ⁱ','#'], …]} rechts={[…]} pfeil="⊢*" index="M" titel="…" />
+ * Zellen mit mehr als 2 Zeichen werden breiter gezeichnet. „…“ zeichnet eine offene Zelle.
+ */
+interface Props { links: string[][]; rechts: string[][]; pfeil?: string; index?: string; titel?: string; namen?: string[] }
+const { links, rechts, pfeil = '⊢*', index = '', titel, namen = links.map((_, i) => `Band ${i + 1}`) } = Astro.props;
+const H = 34, GAP = 22, ZW = 34;
+const breite = (z: string) => (z.length > 2 ? Math.max(ZW, z.length * 9 + 16) : ZW);
+const bandW = (b: string[]) => b.reduce((s, z) => s + breite(z), 0);
+const LX = 70;
+const lw = Math.max(...links.map(bandW));
+const PX = LX + lw + 30, PW = 80;
+const RX = PX + PW + 10;
+const rw = Math.max(...rechts.map(bandW));
+const W = RX + rw + 10;
+const Hges = links.length * (H + GAP) + 10;
+const zellen = (b: string[], x0: number, y: number) => {
+  let x = x0;
+  return b.map((z) => { const w = breite(z); const c = { x, w, z, y }; x += w; return c; });
+};
+---
+<figure class="ti-figure ti-baender">
+  <svg viewBox={`0 0 ${W} ${Hges}`} role="img" aria-label={titel ?? 'Bänder vorher und nachher'}>
+    {links.map((b, i) => {
+      const y = 8 + i * (H + GAP);
+      return (
+        <g>
+          <text x={LX - 10} y={y + H / 2 + 5} text-anchor="end" font-size="13" fill="currentColor">{namen[i]}</text>
+          {zellen(b, LX, y).map((c) => (
+            <g>
+              <rect x={c.x} y={c.y} width={c.w} height={H} fill="none" stroke="currentColor" stroke-width="1.3" stroke-dasharray={c.z === '…' ? '4 3' : undefined} />
+              <text x={c.x + c.w / 2} y={c.y + H / 2 + 5} text-anchor="middle" font-size="15" fill="currentColor">{c.z}</text>
+            </g>
+          ))}
+        </g>
+      );
+    })}
+    <text x={PX + PW / 2} y={Hges / 2 + 4} text-anchor="middle" font-size="22" fill="currentColor">{pfeil}</text>
+    {index && <text x={PX + PW / 2 + 18} y={Hges / 2 + 18} text-anchor="start" font-size="12" fill="currentColor" font-style="italic">{index}</text>}
+    {rechts.map((b, i) => {
+      const y = 8 + i * (H + GAP);
+      return (
+        <g>
+          {zellen(b, RX, y).map((c) => (
+            <g>
+              <rect x={c.x} y={c.y} width={c.w} height={H} fill="none" stroke="currentColor" stroke-width="1.3" stroke-dasharray={c.z === '…' ? '4 3' : undefined} />
+              <text x={c.x + c.w / 2} y={c.y + H / 2 + 5} text-anchor="middle" font-size="15" fill="currentColor">{c.z}</text>
+            </g>
+          ))}
+        </g>
+      );
+    })}
+  </svg>
+  {titel && <figcaption>{titel}</figcaption>}
+</figure>
+
+<style>
+  .ti-baender text { font-family: var(--sl-font-mono); }
+  .ti-baender svg { max-width: 640px; }
+</style>

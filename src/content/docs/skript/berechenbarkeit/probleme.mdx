@@ -1,0 +1,102 @@
+---
+title: Was können Algorithmen?
+description: Algorithmische Probleme, Instanzen und Entscheidungsprobleme an acht Beispielen. Warum endliche Probleme immer lösbar sind, und was die Church-Turing-These besagt.
+sidebar:
+  label: Was können Algorithmen?
+  order: 1
+---
+
+import Box from '../../../../components/Box.astro';
+import Wozu from '../../../../components/Wozu.astro';
+import Einfach from '../../../../components/Einfach.astro';
+import Beweis from '../../../../components/Beweis.astro';
+
+Ein **algorithmisches Problem** wird durch zwei Dinge beschrieben:
+
+- eine genaue Beschreibung der **zulässigen Eingaben**,
+- eine genaue Beschreibung der **gewünschten Ausgabe** in Abhängigkeit von der Eingabe.
+
+Betrachtet man ein Problem mit einer konkreten Eingabe, spricht man von einer **Instanz** des Problems.
+
+<Wozu>
+Bevor man fragt, ob ein Problem lösbar ist, muss man genau sagen, **was** das Problem ist. Genau diese Präzision brauchst du auch im Alltag der Softwareentwicklung: Eine Spezifikation legt fest, welche Eingaben erlaubt sind und was herauskommen soll. Und die acht Beispiele unten zeigen schon, dass es ganz verschiedene Arten von Problemen gibt: rechnen, sortieren, suchen, optimieren, entscheiden und sogar Fragen über andere Programme.
+</Wozu>
+
+## Acht Probleme
+
+| | Eingabe | Ausgabe | Art |
+| --- | --- | --- | --- |
+| 1 | zwei natürliche Zahlen $J$ und $K$ | die Zahl $J^2 + 3K$ | Arithmetik |
+| 2 | eine natürliche Zahl $N$ | die Summe der Zahlen von $1$ bis $N$ | Arithmetik, die Anzahl der Rechenschritte wächst mit der Eingabe |
+| 3 | eine natürliche Zahl $N$ | „ja“, falls $N$ eine Primzahl ist, sonst „nein“ | Entscheidungsproblem |
+| 4 | eine Liste $L$ von Wörtern der deutschen Sprache | $L$ alphabetisch sortiert | Ordnen von Wörtern |
+| 5 | zwei Texte in deutscher Sprache | die Wörter, die in beiden Texten vorkommen | Suchen |
+| 6 | eine Straßenkarte mit Entfernungen und zwei Städte $A$, $B$ | ein kürzester Weg von $A$ nach $B$ | Optimierung |
+| 7 | eine Straßenkarte mit Entfernungen und eine Zahl $K$ | „ja“, falls es eine Rundreise durch alle Städte gibt, die kürzer als $K$ Kilometer ist, sonst „nein“ | Entscheidungsproblem |
+| 8 | ein Programm $P$ (etwa in Java) mit Eingabevariable $X$ und Ausgabevariable $Y$, dazu eine Zahl $K$ | $2K$, falls $P$ den Wert von $Y$ stets auf $X^2$ setzt, sonst $3K$ | eine Frage **über ein Programm** |
+
+Die Eingaben sind Zahlen, Wörter, Texte, Landkarten oder sogar andere Programme. Bei einem **Entscheidungsproblem** lautet die Ausgabe nur „ja“ oder „nein“.
+
+Alle acht Probleme haben **unendlich viele** zulässige Eingaben. Ein Algorithmus **löst** ein Problem nur, wenn er für **jede** zulässige Eingabe die gewünschte Ausgabe liefert. Ein Sortierverfahren, das nur bei Listen mit höchstens 1000 Wörtern funktioniert, ist keine Lösung von Problem 4.
+
+Für die meisten dieser Probleme ist eine Lösung leicht zu finden:
+
+- Die Probleme 1 und 2 sind einfache Rechnungen.
+- Problem 3: Man teilt $N$ der Reihe nach durch $2, 3, \ldots, N-1$. Geht eine Division auf, ist die Antwort „nein“, sonst „ja“. (Es gibt viel schnellere Verfahren, hier geht es aber nur darum, **ob** es geht.)
+- Problem 4 lösen Sortierverfahren, Problem 5 die Suche jedes Wortes des einen Textes im anderen.
+- Problem 6: Da es nur endlich viele Städte gibt, gibt es auch nur endlich viele Wege ohne Umweg. Man kann sie alle durchprobieren.
+- Problem 7 lässt sich genauso durch Ausprobieren aller Rundreisen lösen, allerdings mit astronomischem Aufwand. Ob es **wesentlich** schneller geht, ist eine der großen offenen Fragen der Informatik (Kapitel 9, P = NP).
+- Problem 8 ist anders. Es fragt nach dem **Verhalten** eines beliebigen Programms bei **allen** Eingaben. Am Ende dieses Kapitels werden wir sehen, dass es **keinen** Algorithmus dafür geben kann: Das ist eine Folge des [Satzes von Rice](../rice/).
+
+## Endliche Probleme
+
+<Box typ="bemerkung" titel="Endliche Probleme">
+Besitzt ein algorithmisches Problem nur endlich viele mögliche Eingaben, so ist es immer lösbar (und als Entscheidungsproblem entscheidbar).
+
+<Einfach>
+Wenn es nur endlich viele Fragen gibt, kann man alle Antworten in eine Tabelle schreiben. Das Programm schlägt dann nur nach. Ob **wir** die Tabelle ausfüllen können, ist eine ganz andere Frage. Es genügt, dass es sie gibt.
+</Einfach>
+</Box>
+
+<Beweis>
+Hat ein Entscheidungsproblem nur die Eingaben $in_1, in_2, \ldots, in_K$, so gibt es einen Algorithmus, der nichts weiter tut, als in einer festen Tabelle nachzuschlagen:
+
+| Eingabe | Ausgabe |
+| --- | --- |
+| $in_1$ | nein |
+| $in_2$ | ja |
+| $in_3$ | nein |
+| $\vdots$ | $\vdots$ |
+| $in_K$ | ja |
+
+Eine der $2^K$ möglichen Tabellen ist die richtige, und der zugehörige Algorithmus löst das Problem. Wie schwer es ist, herauszufinden, **welche** Tabelle richtig ist, spielt für die Lösbarkeit keine Rolle.
+</Beweis>
+
+Der Beweis ist ein wenig frech: Er zeigt, dass es einen Algorithmus **gibt**, ohne ihn anzugeben. Ein Beispiel: „Ist die Collatz-Vermutung (siehe [Halteproblem](../halteproblem/#zwei-kleine-programme)) wahr?“ ist ein Problem ohne Eingabe. Einer der beiden Algorithmen „gib ja aus“ und „gib nein aus“ löst es, wir wissen nur nicht, welcher.
+
+Interessant sind deshalb nur Probleme mit **unendlich vielen** Eingaben. Bei ihnen ist nicht von vornherein klar, ob ein endlicher Algorithmus alle Fälle bewältigen kann.
+
+## Die Church-Turing-These
+
+Bisher haben wir „Algorithmus“ nur anschaulich benutzt. Um zu zeigen, dass es für ein Problem **keinen** Algorithmus gibt, braucht man einen präzisen Begriff. Die naheliegende Wahl ist die Turing-Maschine. Aber:
+
+- Gibt es vielleicht ein Rechenmodell, das mehr kann als die Turing-Maschine?
+- Gibt es einen Algorithmus, den man nicht auf einer Turing-Maschine programmieren kann?
+
+<Box typ="bemerkung" titel="Church-Turing-These">
+Der intuitive Begriff des Berechenbaren wird durch die mathematisch exakte Definition „von einer Turing-Maschine berechenbar“ genau wiedergegeben. Da „intuitiv berechenbar“ kein mathematischer Begriff ist, lässt sich diese Aussage nicht beweisen.
+
+<Einfach>
+Alles, was man mit irgendeinem Verfahren Schritt für Schritt ausrechnen kann, kann auch eine Turing-Maschine ausrechnen. Bisher hat niemand ein Gegenbeispiel gefunden, obwohl viele ganz verschiedene Rechenmodelle erfunden wurden. Sie alle können genau dasselbe wie die Turing-Maschine.
+</Einfach>
+</Box>
+
+Benannt ist die These nach dem amerikanischen Mathematiker Alonzo Church (1903–1995) und nach Alan Turing. Mehr dazu steht schon in [Kapitel 6](../../turing-maschinen/universelle-tm/#die-church-turing-these). Wenn die These stimmt, wovon man allgemein ausgeht, folgt:
+
+- Kein Rechenmodell kann **mehr Funktionen berechnen** als die bekannten Modelle. (Schneller rechnen kann es durchaus: Ein Quantencomputer kann manche Aufgaben viel schneller lösen, aber keine, die eine Turing-Maschine gar nicht lösen kann.)
+- Auf jedem heutigen Computer lässt sich, genug Speicher vorausgesetzt, jeder Algorithmus ausführen.
+- Was keine Turing-Maschine kann, kann **kein** Computer. Darum sind die Unentscheidbarkeitsergebnisse dieses Kapitels Aussagen über **alle** Programme.
+
+:::note[Korrektur gegenüber dem Skript]
+Im Skript heißt es, es könne „kein Rechnermodell geben, das mehr als die bisher bekannten Modelle kann“. Das ist zu absolut: Die These betrifft nur, **was** berechenbar ist, nicht wie schnell. Außerdem teilt der Primzahltest im Skript durch „2 bis $K-1$“, obwohl die Eingabe $N$ heißt, und die Probleme 7 und 8 werden dort nicht aufgelöst.
+:::

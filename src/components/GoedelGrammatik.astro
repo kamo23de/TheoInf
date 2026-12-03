@@ -1,0 +1,73 @@
+---
+/**
+ * Gödelwort τ(G) und Gödelnummer einer Grammatik; Rückweg: Nummer → Grammatik.
+ *   <GoedelGrammatik regeln="S -> ε | aSb" />
+ */
+interface Props { regeln?: string }
+const { regeln = 'S -> ε | aSb' } = Astro.props;
+---
+<ti-goedelg class="ti-card ti-algo ti-goedelg">
+  <p style="margin-top:0"><strong>Gödelnummer einer Grammatik</strong></p>
+  <label style="display:block">Regeln (Großbuchstaben, auch mit Ziffer, sind Variablen; die linke Seite der ersten Regel ist das Startsymbol):
+    <textarea data-regeln rows="3" spellcheck="false">{regeln}</textarea>
+  </label>
+  <div class="ti-row"><button class="ti-btn primary" data-kodieren>Gödelisieren</button></div>
+  <div data-aus aria-live="polite"></div>
+  <table class="tg-tab">
+    <tr><th>Zeichen</th><td>V</td><td>T</td><td>|</td><td>(</td><td>)</td><td>,</td><td>;</td><td>→</td></tr>
+    <tr><th>Ziffer</th><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td><td>6</td><td>7</td><td>8</td></tr>
+  </table>
+  <h4>Rückweg: Welche Grammatik steckt in einer Zahl?</h4>
+  <div class="ti-row">
+    <input type="text" data-nummer value="41362362337138613823132335" spellcheck="false" autocomplete="off" aria-label="Gödelnummer oder Gödelwort" style="width:22rem" />
+    <button class="ti-btn" data-dekodieren>Dekodieren</button>
+  </div>
+  <div data-rueck aria-live="polite"></div>
+</ti-goedelg>
+
+<style is:global>
+  .ti-goedelg .tg-wort { font-family: var(--sl-font-mono); overflow-wrap: anywhere; font-size: 1.05rem; }
+  .ti-goedelg .tg-wort .var { color: #1971c2; }
+  .ti-goedelg .tg-wort .term { color: #2b8a3e; }
+  .ti-goedelg .tg-wort .regel { background: var(--ti-neu-bg); }
+  :root[data-theme='dark'] .ti-goedelg .tg-wort .var { color: #74c0fc; }
+  :root[data-theme='dark'] .ti-goedelg .tg-wort .term { color: #8ce99a; }
+  .ti-goedelg .tg-nr { font-family: var(--sl-font-mono); overflow-wrap: anywhere; font-weight: 700; }
+  .ti-goedelg table.tg-tab { margin-top: .8rem; }
+  .ti-goedelg table.tg-tab th { font-family: var(--sl-font-body); }
+</style>
+
+<script>
+  import { goedelAusText, dekodiereGrammatik } from '../lib/sprachklassen';
+  const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+  const sub = (s: string) => esc(s).replace(/([A-Z])(\d+)/g, '$1<sub>$2</sub>');
+
+  class TiGoedelG extends HTMLElement {
+    connectedCallback() {
+      this.q('[data-kodieren]').addEventListener('click', () => this.kodiere());
+      this.q('[data-dekodieren]').addEventListener('click', () => this.dekodiere());
+      this.q('[data-nummer]').addEventListener('keydown', (e) => { if ((e as KeyboardEvent).key === 'Enter') this.dekodiere(); });
+      this.kodiere();
+    }
+    q(s: string) { return this.querySelector(s) as HTMLElement; }
+    kodiere() {
+      const aus = this.q('[data-aus]');
+      try {
+        const g = goedelAusText((this.q('[data-regeln]') as HTMLTextAreaElement).value);
+        const tab = [...g.vars, ...g.terms].map((s) => `${sub(s)} ↦ ${esc(g.code[s])}`).join(', ');
+        aus.innerHTML = `<p>Umbenennung: ${tab}</p>
+          <p>Gödelwort τ(G) = <span class="tg-wort">${g.teile.map((t) => `<span class="${t.was}">${esc(t.text)}</span>`).join('')}</span></p>
+          <p>Gödelnummer (${g.nummer.length} Ziffern): <span class="tg-nr">${g.nummer}</span></p>`;
+      } catch (e) { aus.innerHTML = `<p class="ti-bad">${esc((e as Error).message)}</p>`; }
+    }
+    dekodiere() {
+      const r = this.q('[data-rueck]');
+      try {
+        const d = dekodiereGrammatik((this.q('[data-nummer]') as HTMLInputElement).value);
+        r.innerHTML = `<p>Gödelwort: <span class="tg-wort">${esc(d.wort)}</span></p>
+          <p>${d.vars} Variable${d.vars === 1 ? '' : 'n'} (Startsymbol S), ${d.terms} Terminal${d.terms === 1 ? '' : 'e'}. Regeln: <code>${d.regeln.map(esc).join(' · ') || '(keine)'}</code></p>`;
+      } catch (e) { r.innerHTML = `<p><span class="ti-bad">Keine Gödelnummer einer Grammatik.</span> ${esc((e as Error).message)}</p>`; }
+    }
+  }
+  customElements.define('ti-goedelg', TiGoedelG);
+</script>

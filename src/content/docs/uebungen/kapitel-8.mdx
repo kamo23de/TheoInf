@@ -1,0 +1,201 @@
+---
+title: Kapitel 8 – Berechenbarkeit
+description: Aufgaben zu Kapitel 8 – berechenbare Funktionen, Entscheidbarkeit, Reduktionen vom Halteproblem, Satz von Rice, Software-Verifikation und das Post'sche Korrespondenzproblem.
+sidebar:
+  order: 8
+---
+
+import Abgabe from '../../../components/Abgabe.astro';
+
+Die Schwierigkeit ist mit Sternen markiert: ★ einfach, ★★ mittel, ★★★ anspruchsvoll. Die Aufgaben C8_… stammen aus dem Skript, die Aufgaben Z8_… sind Zusatzaufgaben zu den Ergänzungen auf der Website. Musterlösungen werden hier nicht veröffentlicht.
+
+:::tip[So geht man bei „Zeigen Sie, dass … unentscheidbar ist“ vor]
+1. Wähle ein bekanntes unentscheidbares Problem $H$, meist $H_0$, $H_h$ oder $H_i$.
+2. Beschreibe eine **berechenbare** Umformung $f$: Aus einer Instanz von $H$ (etwa der Gödelnummer $n$ einer Maschine) wird eine Instanz des neuen Problems $X$, oft eine neu gebaute Maschine.
+3. Zeige $n \in H \Leftrightarrow f(n) \in X$, **beide** Richtungen.
+4. Folgere mit dem [Reduktionslemma](../../skript/berechenbarkeit/reduktion/#reduktion): $X$ ist unentscheidbar.
+
+Achte auf die Richtung: $H \le X$, nicht umgekehrt. Bei Eigenschaften der akzeptierten Sprache kann auch der [Satz von Rice](../../skript/berechenbarkeit/rice/) helfen, wenn seine Voraussetzungen erfüllt sind.
+:::
+
+## Berechenbarkeit
+
+### Aufgabe C8_1A1 ★★
+
+Welche der folgenden Funktionen sind berechenbar, welche möglicherweise nicht?
+
+1. $f(n) =$ Anzahl der Elche, die in Skandinavien oberhalb von $100$ Metern Höhe leben
+
+2. $g(n) = \begin{cases} 1 & n = p - q \text{ für Primzahlen } p, q \\ 0 & \text{sonst} \end{cases}$
+
+## Entscheidbarkeit und Reduktion
+
+### Aufgabe C8_2A2 ★★★
+
+Zeigen Sie, dass
+
+$$
+H_{\Sigma^*} = \{ n \mid \text{die Turing-Maschine mit Gödelnummer } n \text{ hält bei jeder Eingabe} \}
+$$
+
+unentscheidbar ist.
+
+:::note[Hinweis]
+Dieser Satz wird im Skript bewiesen (mit der Reduktion $H_0 \le H_{\Sigma^*}$). Versuchen Sie es zuerst selbst. Als Erweiterung: Zeigen Sie $H_h \le H_{\Sigma^*}$ direkt, ohne den Umweg über $H_0$.
+:::
+
+### Aufgabe C8_2A3 ★★★
+
+Es sei $L_{ab} = \{a^nb^n \mid n \in \N\}$. Zeigen Sie, dass
+
+$$
+H_{L_{ab}} = \{ n \mid \text{für die Turing-Maschine } M \text{ mit Gödelnummer } n \text{ gilt } L(M) = L_{ab} \}
+$$
+
+unentscheidbar ist.
+
+### Aufgabe C8_2A4 ★★★
+
+Es sei $M = (K, \Sigma, \delta, s)$ eine Turing-Maschine, $q \in K$ und $w \in \Sigma^+$. Zeigen Sie durch geeignete Reduktion eines als unentscheidbar bekannten Problems, dass es unentscheidbar ist, ob der Zustand $q$ jemals erreicht wird, wenn $M$ auf die Eingabe $w$ angewendet wird.
+
+### Aufgabe C8_2A5 ★★
+
+Welche der folgenden Aussagen sind richtig?
+
+1. Jede kontextfreie Sprache ist entscheidbar.
+2. Jede unentscheidbare Sprache enthält eine entscheidbare Teilmenge.
+3. Jede Teilmenge einer entscheidbaren Sprache ist entscheidbar.
+4. Für jede unentscheidbare Sprache $L$ gibt es eine echte Obermenge, die ebenfalls unentscheidbar ist.
+5. Aus „$L_1$ entscheidbar“ und „$L_1 \cap L_2$ entscheidbar“ folgt, dass auch $L_2$ entscheidbar ist.
+
+### Aufgabe C8_2A6 ★
+
+Die Software-Firma *Verify* bietet die folgenden Produkte zur Software-Verifikation an:
+
+1. Produkt $P_1$ überprüft, ob ein gegebenes Programm auf allen Eingaben terminiert.
+2. Produkt $P_2$ überprüft, ob ein gegebenes Programm auf einer gegebenen Eingabe höchstens 1000 Rechenschritte durchführt.
+3. Produkt $P_3$ überprüft, ob ein gegebenes Programm auf einer gegebenen Eingabe höchstens 5 GB Speicher benötigt.
+4. Produkt $P_4$ überprüft, ob ein gegebenes Programm niemals die Ausgabe 42 produziert.
+
+Welche dieser Produkte kann es tatsächlich geben und welche nicht? Begründen Sie Ihre Antwort.
+
+### Aufgabe C8_2A7 ★★★
+
+Es sei $M = (K, \Sigma, \delta, s)$ eine Turing-Maschine. Zeigen Sie durch geeignete Reduktion eines als unentscheidbar bekannten Problems, dass es unentscheidbar ist, ob die von $M$ akzeptierte Sprache leer ist:
+
+$$
+H_\emptyset = \{ n \mid \text{für die Turing-Maschine } M \text{ mit Gödelnummer } g(M) = n \text{ ist } L(M) = \emptyset \}
+$$
+
+### Aufgabe C8_2A8 ★★★
+
+Ist die folgende Sprache entscheidbar?
+
+$$
+L_{akz} = \{ g(M) \mid \text{für die Turing-Maschine } M \text{ ist } L(M) \text{ akzeptierbar} \}
+$$
+
+### Aufgabe C8_2A9 ★★★
+
+Ist die folgende Sprache entscheidbar?
+
+$$
+L_a = \{ g(M) \mid \text{die Turing-Maschine } M \text{ schreibt niemals } a \text{ auf das Band} \}
+$$
+
+Dabei ist $a$ ein beliebiges, aber fest gewähltes Zeichen aus der Menge der zulässigen Zeichen.
+
+### Aufgabe C8_2A10 ★★★
+
+Sind die folgenden Sprachen entscheidbar? Geben Sie jeweils eine Begründung an.
+
+- $L_1$ ist die Menge der Gödelnummern $g(M)$ aller Turing-Maschinen $M$, die bei Eingabe $\varepsilon$ nach **höchstens** 100 Schritten halten.
+- $L_2$ ist die Menge der Gödelnummern $g(M)$ aller Turing-Maschinen $M$, die bei Eingabe $\varepsilon$ nach **mindestens** 100 Schritten halten.
+
+### Aufgabe C8_2A11 ★★★
+
+**Code Reachability Problem (CRP):** Wird ein bestimmtes Code-Fragment $C$ in einem Programm $P$ jemals ausgeführt? Ist das CRP entscheidbar?
+
+### Aufgabe C8_2A12 ★★★
+
+**Software Verification Problem (SVP):** Gibt es ein Programm $V$, das für ein beliebiges Programm $P$ überprüft, ob es eine Menge formaler Anforderungen $F$ erfüllt? Ist das SVP entscheidbar?
+
+### Aufgabe C8_2A13 ★★
+
+Welche der folgenden Fragen sind entscheidbar? Geben Sie jeweils eine Begründung an.
+
+1. Gegeben drei Zahlen $a, b, c$. Ist $a + b = c$?
+2. Gegeben zwei kontextfreie Grammatiken $G, G'$. Gilt $L(G) = L(G')$?
+3. Gegeben ein Graph $G$. Ist $G$ zusammenhängend?
+4. Gegeben eine natürliche Zahl $n$. Ist $n$ eine Primzahl?
+5. Gegeben ein Kellerautomat $A$. Gibt es ein Wort $w$, das er nicht akzeptiert?
+6. Gegeben eine kontextfreie Grammatik $G$ und ein Wort $w$. Ist $w \in L(G)$?
+7. Gegeben eine Turing-Maschine $M$ und ein Wort $w$. Hält $M$ bei Eingabe $w$ an?
+8. Gegeben eine Schachposition. Kann ein Spieler den Sieg erzwingen?
+
+## Zusatzaufgaben
+
+### Aufgabe Z8_1 ★
+
+Finden Sie eine Lösung für das PCP mit den Steinen
+
+$$
+\left\{ \pcpstein{a}{aa},\ \pcpstein{aaa}{abb},\ \pcpstein{abb}{b} \right\}
+$$
+
+(Stein 1, 2 und 3 in dieser Reihenfolge). Lösen Sie die Aufgabe ohne den Löser im [Dominospiel](../../skript/berechenbarkeit/pcp/#ein-dominospiel): Mit welchem Stein muss eine Lösung beginnen, und warum?
+
+<Abgabe aufgabe="Z8_1" />
+
+### Aufgabe Z8_2 ★★
+
+Zeigen Sie, dass das PCP mit den Steinen
+
+$$
+\left\{ \pcpstein{ab}{a},\ \pcpstein{b}{ba},\ \pcpstein{aa}{bba} \right\}
+$$
+
+keine Lösung hat.
+
+### Aufgabe Z8_3 ★
+
+Im Beweis „akzeptierbar ⇒ rekursiv aufzählbar“ werden die Rechnungen in Durchläufen verzahnt (siehe die [Animation](../../skript/berechenbarkeit/aufzaehlbar/#rekursiv-aufzählbar)). Die Maschine $M_L$ halte auf $w_1$ nach 5 Schritten, auf $w_2$ nie, auf $w_3$ nach 2 Schritten und auf $w_4$ nach 1 Schritt.
+
+1. In welchem Durchlauf wird jedes dieser Wörter zum ersten Mal aufgezählt?
+2. In welcher Reihenfolge werden $w_1$, $w_3$ und $w_4$ zum ersten Mal aufgezählt?
+3. Wie viele Rechenschritte von $M_L$ simuliert $M$ insgesamt in den Durchläufen 1 bis 5?
+
+### Aufgabe Z8_4 ★★
+
+Zeigen Sie mit einer Reduktion (nicht mit dem Satz von Rice), dass
+
+$$
+H_{ab} = \{ g(M) \mid \text{die Turing-Maschine } M \text{ hält bei Eingabe } ab \}
+$$
+
+unentscheidbar ist. Zeichnen Sie die Reduktion als Schaubild wie auf der Seite [Reduktion](../../skript/berechenbarkeit/reduktion/).
+
+### Aufgabe Z8_5 ★★
+
+Entscheiden Sie jeweils, ob der Satz von Rice anwendbar ist. Wenn ja, was folgt? Wenn nein, welche Voraussetzung fehlt, und ist die Frage trotzdem entscheidbar?
+
+1. $L(M)$ enthält ein Palindrom.
+2. $M$ hat eine gerade Anzahl von Zuständen.
+3. $M$ hält bei allen Eingaben der Länge höchstens 3.
+4. $L(M) = L(M')$ für eine fest gewählte Maschine $M'$ mit $L(M') = \{ab\}$.
+5. $M$ besucht bei Eingabe $\varepsilon$ niemals mehr als 10 verschiedene Bandzellen.
+
+## Typische Prüfungsfragen
+
+### Aufgabe C8PF ★
+
+1. Was bedeuten die Begriffe „entscheidbar“ und „akzeptierbar“? Worin unterscheiden sie sich? Wie hängen sie zusammen?
+2. Was besagt der Begriff Berechenbarkeit?
+3. Was heißt es, dass eine Funktion $f(n)$ berechenbar ist? Nehmen Sie als Beispiel die Funktion $f(n) = n^2 + 4n - 2$.
+4. Wo liegen die Grenzen der Berechenbarkeit?
+5. Was bedeutet die Reduktion einer Sprache auf eine andere, und wozu wird diese Reduktion angewendet?
+6. Ist das Null-Halteproblem entscheidbar?
+7. Was bedeutet die Church'sche These?
+8. Was ist das Halteproblem? Welche Konsequenz hat es für die Informatik?
+
+Weitere Leitfragen zu diesem Kapitel findest du in der [Prüfungssimulation](../../pruefung/). Ein Quiz zum Satz von Rice gibt es auf der Seite [Der Satz von Rice](../../skript/berechenbarkeit/rice/#teste-dich-hilft-der-satz-von-rice).
