@@ -1,0 +1,251 @@
+---
+title: Universal Turing machines
+description: Gödel numbering of Turing machines, the universal Turing machine as a 3-tape machine, the countability of all Turing machines and the existence of languages that no Turing machine accepts. With the Church–Turing thesis and a comparison of the machine models.
+sidebar:
+  label: Universal TM
+  order: 8
+---
+
+import Box from '../../../../../components/Box.astro';
+import Wozu from '../../../../../components/Wozu.astro';
+import Einfach from '../../../../../components/Einfach.astro';
+import Beweis from '../../../../../components/Beweis.astro';
+import YouTube from '../../../../../components/YouTube.astro';
+import Goedel from '../../../../../components/Goedel.astro';
+
+The Turing machines so far each had a **fixed program**: each one can compute exactly one particular function. Today's computers, on the other hand, are **universal**, they run quite different programs. In this section we build a Turing machine $U$ that gets as input the program of an **arbitrary** other Turing machine $M$, together with an input word $w$, and then simulates the work of $M$ on $w$. Such a machine is called a **universal Turing machine**.
+
+<YouTube id="L3ynv2wvjyM" title="Universal Turing machine (German)" />
+
+<figure class="ti-figure">
+<svg viewBox="0 0 520 150" width="520" style="max-width:100%;height:auto" role="img" aria-label="Universal Turing machine U gets the program g(M) and the input w and delivers what M delivers on w">
+  <defs><marker id="utmpf" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="currentColor"/></marker></defs>
+  <rect x="190" y="35" width="140" height="80" rx="14" fill="var(--sl-color-accent-low)" stroke="var(--sl-color-accent)" stroke-width="1.6"/>
+  <text x="260" y="70" font-size="20" text-anchor="middle" fill="currentColor" font-style="italic">U</text>
+  <text x="260" y="95" font-size="13" text-anchor="middle" fill="currentColor">universal TM</text>
+  <g stroke="currentColor" stroke-width="1.4" fill="none" marker-end="url(#utmpf)">
+    <line x1="110" y1="55" x2="186" y2="60"/><line x1="110" y1="100" x2="186" y2="92"/><line x1="334" y1="75" x2="400" y2="75"/>
+  </g>
+  <g font-size="14" fill="currentColor">
+    <text x="10" y="50">program g(M)</text>
+    <text x="10" y="70" font-size="12" class="ti-muted">“software”</text>
+    <text x="10" y="106">input w</text>
+    <text x="408" y="70">result of</text>
+    <text x="408" y="88">M auf w</text>
+  </g>
+</svg>
+<figcaption>The universal Turing machine gets a machine as data and runs it.</figcaption>
+</figure>
+
+<Wozu>
+The universal Turing machine is the idea behind every computer: **programs are just data too.** An interpreter for Python, a virtual machine for Java or an emulator for old game consoles do exactly what $U$ does. For the theory it is even more important: since machines can be written as words, you may ask machines questions about **other machines**, such as “does $M$ halt on input $w$?”. This leads to the halting problem in chapter 8.
+</Wozu>
+
+## Gödel numbering
+
+<span id="gödelisierung" aria-hidden="true"></span>
+
+So that a Turing machine can read the program of another one as input, the program must be suitably **encoded**, so that the individual transitions of $\delta$ can easily be looked up. Such a procedure is called **Gödel numbering** (after the mathematician Kurt Gödel, 1906–1978). It assigns to every Turing machine a word (**Gödel word**) or a number (**Gödel number**) from which the machine can be uniquely recovered.
+
+Every Turing machine $M$ has its own alphabet $\Sigma$ and its own set of states $K$. $U$ cannot simply adopt these: $U$ is itself a Turing machine and may only have a **fixed, finite** alphabet and finitely many states, but it has to simulate machines with arbitrarily large alphabets and sets of states. That is why states and symbols are encoded **in unary** by strokes $|^n$:
+
+- The states are numbered. The initial state gets number $1$, the halting state $h$ number $0$.
+- All alphabets are subsets of a fixed infinite alphabet $\Sigma_\infty = \{a_0, a_1, \ldots\}$ with $a_0 = \#$. A symbol $a_j$ is encoded as $|^{j+1}$, so the blank as $|$.
+
+We assume that the input of $M$ consists of only one word. With several words (as for addition) one replaces the separator $\#$ by a special symbol of its own.
+
+<Box typ="definition" titel="Gödel numbering of a TM" video="x4FLBu0lEgM">
+Let $M = (K, \Sigma, \delta, s_M)$ be a standard TM with $K = \{q_1, \ldots, q_n\}$, $s_M = q_1$ and $h = q_0$. Let $\Sigma_\infty = \{a_0, a_1, \ldots\}$ with $\# = a_0$ and $\Sigma = \{a_{i_1}, \ldots, a_{i_s}\} \subseteq \Sigma_\infty$ with $0 = i_1 < \ldots < i_s = l$.
+
+- The **entry** $E_{i,j}$ for $1 \le i \le n$ and $0 \le j \le l$ is
+$$
+E_{i,j} := \begin{cases}
+\varepsilon & \text{if } a_j \notin \Sigma \\
+|^t\, a\, |^{r+1} & \text{if } \delta(q_i, a_j) = (q_t, a_r) \\
+|^t\, \rho & \text{if } \delta(q_i, a_j) = (q_t, R) \\
+|^t\, \lambda & \text{if } \delta(q_i, a_j) = (q_t, L)
+\end{cases}
+$$
+- The **row** $i$ for $1 \le i \le n$ encodes all transitions from the state $q_i$:
+$$
+Z_i := \alpha\beta E_{i,0}\,\beta E_{i,1}\,\beta \ldots \beta E_{i,l}
+$$
+- The **Gödel word** of $M$ is
+$$
+g(M) := Z_1 Z_2 \ldots Z_n \in \{\alpha, \beta, \rho, \lambda, a, |\}^*
+$$
+- For a word $w = a_{j_1} \ldots a_{j_m} \in \Sigma_\infty^*$, $g(w) := a|^{j_1+1}\, a|^{j_2+1} \ldots a|^{j_m+1} \in \{a, |\}^*$.
+- For a state $q_i \in K \cup \{h\}$, $g(q_i) := |^i$.
+
+<Einfach>
+Gödel numbering writes the transition table of $M$ into **one** long word made of only six symbols. Every row of the table (one state) starts with $\alpha$, every entry (one symbol read) with $\beta$. An entry says with strokes which state comes next, and then with $a|^{\ldots}$, $\rho$ or $\lambda$ whether a symbol is written or the head moves right or left. Numbers are simply counted as strokes. In this way **every** machine, no matter how large, fits into the same small alphabet.
+</Einfach>
+</Box>
+
+The Gödel numbering of words is compatible with concatenation; it is a **homomorphism**: for all words $w, v$ we have $g(wv) = g(w)g(v)$.
+
+<Box typ="beispiel" titel="Gödel numbering" video="p9lFIZr-f3E">
+The following machine $M$ makes at least one step to the left and then keeps running to the left until it meets a blank. Along the way it turns every $|$ into an $a$ and vice versa. We have $M = (\{q_1, q_2, q_3\}, \{\#, |, a\}, \delta, q_1)$ with
+
+| | $\#$ | $\vert$ | $a$ |
+| --- | --- | --- | --- |
+| $q_1$ | $q_2, L$ | $q_2, L$ | $q_2, L$ |
+| $q_2$ | $h, \#$ | $q_3, a$ | $q_3, \vert$ |
+| $q_3$ | $q_3, \#$ | $q_2, L$ | $q_2, L$ |
+
+With $\# = a_0$, $| = a_1$ and $a = a_3$ we get, for example, $E_{2,1} = |||a||||$, since $\delta(q_2, a_1) = (q_3, a_3)$: three strokes for $q_3$, then $a$ and four strokes for $a_3$. Since $a_2$ does not occur in $\Sigma$, $E_{1,2} = E_{2,2} = E_{3,2} = \varepsilon$, which is why every row has two $\beta$ directly one after the other. Altogether
+
+$$
+g(M) = \alpha\beta||\lambda\beta||\lambda\beta\beta||\lambda\;\alpha\beta a|\beta|||a||||\beta\beta|||a||\;\alpha\beta|||a|\beta||\lambda\beta\beta||\lambda
+$$
+
+When **decoding** one reads: $\alpha$ starts a new row, $\beta$ a new entry, $\rho$ means $R$, $\lambda$ means $L$, and after $a$ comes a symbol to be written.
+
+$$
+\underbrace{\alpha\beta\overbrace{\underbrace{||}_{q_2}\underbrace{\lambda}_{L}}^{E_{1,0}}\beta\overbrace{||\lambda}^{E_{1,1}}\beta\beta\overbrace{||\lambda}^{E_{1,3}}}_{Z_1}\underbrace{\alpha\beta a|\beta|||a||||\beta\beta|||a||}_{Z_2}\underbrace{\alpha\beta|||a|\beta||\lambda\beta\beta||\lambda}_{Z_3}
+$$
+</Box>
+
+In the following component you see the table of the entries $E_{i,j}$ and the Gödel word. Hover over an entry and it is marked in the Gödel word. Below you can decode a Gödel word and encode your own machines.
+
+<Goedel titel="Gödel numbering of the example machine" zeichen="# = a0, | = a1, a = a3" wort="|a|" utm tm={`q1 # -> q2 L
+q1 | -> q2 L
+q1 a -> q2 L
+q2 # -> h #
+q2 | -> q3 a
+q2 a -> q3 |
+q3 # -> q3 #
+q3 | -> q2 L
+q3 a -> q2 L`} />
+
+## The universal Turing machine
+
+<span id="die-universelle-turing-maschine" aria-hidden="true"></span>
+
+With this encoding a universal Turing machine $U$ can be built concretely. Simplest is a **3-tape machine** in which the input is distributed over two tapes. This is only a simplification: if everything were on one tape, $U$ could distribute it to the tapes in a first step.
+
+- **Tape 1** contains the tape content of $M$ in Gödel-encoded form, initially $g(w)$ for the input word $w$.
+- **Tape 2** contains the Gödel word $g(M)$, i.e. the program of $M$. It is never changed.
+- **Tape 3** contains the current state of $M$ in Gödel-encoded form, initially $g(q_1) = |$.
+
+<YouTube id="D_4EhoqmCbo" title="Universal TM as a 3-tape machine (German)" />
+
+If $M$ is on a symbol $a_j$, the head of $U$ on tape 1 is on the $a$ of $g(a_j) = a|^{j+1}$. $U$ simulates one step of $M$ like this:
+
+1. It reads the current symbol $a_j$ on tape 1 (it counts the strokes after the $a$) and the current state $q_i$ on tape 3.
+2. It looks up the entry $E_{i,j}$ on tape 2: $i$-th $\alpha$, then $(j+1)$-th $\beta$.
+3. It writes the next state from $E_{i,j}$ onto tape 3.
+4. It performs the tape action from $E_{i,j}$ on tape 1. When writing, it replaces $a|^{j+1}$ by $a|^{r+1}$ (for which it may have to shift the rest of the tape). For a head move it runs to the next $a$ on the left or right. If $M$ runs to the right beyond the written part of the tape, $U$ appends a new $g(\#) = a|$.
+
+If tape 3 holds the state $q_0 = h$, $U$ halts too. The result is then on tape 1 in Gödel-encoded form. If $E_{i,j}$ is empty because the symbol read does not belong to $\Sigma$ at all, there is no transition for $M$. Then $U$ [gets stuck](../dtm/#fehlende-übergänge) and does not halt either.
+
+So for all input words $w \in (\Sigma_\infty - \{\#\})^*$:
+
+$$
+\begin{aligned}
+& M \text{ computes } s_M, \#w\underline{\#} \vdash^*_M h, u\underline{a_i}v \\
+\gdw\; & U \text{ computes } s_U, \#g(\#w)\underline{a}|, \#g(M)\underline{\#}, \underline{\#} \vdash^*_U h, \#g(u)\underline{a}|^{i+1}g(v), \#g(M)\underline{\#}, \underline{\#}
+\end{aligned}
+$$
+
+and $M$, started in $s_M, \#w\underline{\#}$, never halts $\gdw$ $U$, started in $s_U, \#g(\#w)\underline{a}|, \#g(M)\underline{\#}, \underline{\#}$, never halts.
+
+<Einfach>
+$U$ works like someone who runs a machine “by hand”: notepad 1 holds the tape, notepad 2 the program table, notepad 3 the current state. In every step $U$ looks at what is under the head, finds the matching row and column in the table, and does what it says there. Since everything is encoded with strokes, $U$ itself needs only a small fixed alphabet, no matter how large $M$ is.
+</Einfach>
+
+:::note[Correction to the lecture notes]
+The lecture notes give two different initial configurations for $U$ ($\#g(\#w\#)\underline{\#}$ and $\#\#g(\#w\#)\underline{\#}$). Since the head of $U$ should always be on the $a$ of an encoded symbol, we uniformly take $\#g(\#w)\underline{a}|$ here: the head is on the $a$ of $g(\#)$, the blank to the right of $w$. This matches exactly $M$'s initial configuration $s_M, \#w\underline{\#}$.
+:::
+
+You can see the process in the component above under “The universal machine U simulates M”: for the example machine and the input $|a|$ it shows the three tapes of $U$ and marks on tape 2 the entry $E_{i,j}$ that is needed right now.
+
+A complete construction of $U$ as a flowchart is very extensive. It can be found, for example, in Erk/Priese.
+
+## There are languages that no Turing machine accepts
+
+<span id="es-gibt-sprachen-die-keine-turing-maschine-akzeptiert" aria-hidden="true"></span>
+
+Since every Turing machine has a Gödel number, there are only **countably many** Turing machines.
+
+<Box typ="satz" titel="The set of Turing machines is countable" video="bHhDpEtrUrg">
+The set $\mathcal{M}_{TM} = \{ M \mid M \text{ is a Turing machine} \}$ of all Turing machines is countable.
+
+<Einfach>
+Every Turing machine is a finite text, and all finite texts can be enumerated one after the other: first the short ones, then the longer ones. That is why all Turing machines can be numbered as well: $M_1, M_2, M_3, \ldots$. Each one occurs somewhere in this list.
+</Einfach>
+</Box>
+
+<Beweis>
+By [Gödel numbering](#gödelisierung), every Turing machine $M \in \mathcal{M}_{TM}$ has a Gödel word $g(M)$ over $\{\alpha, \beta, \lambda, \rho, a, |\}$. If one assigns the digits $1, \ldots, 6$ to these six symbols and replaces the Gödel word symbol by symbol, it becomes a uniquely determined natural number, the **Gödel number** of $M$. Different Gödel words give different numbers.
+
+Conversely, every number $n \in \N$ can be read as the Gödel number of a machine. For this we agree
+
+$$
+M_n := \begin{cases} M & \text{if } g(M) = n \\ > \# & \text{if there is no } M \text{ with } g(M) = n \end{cases}
+$$
+
+Here $>\#$ is the trivial machine that writes a $\#$ and halts. Whether there is a machine for $n$ can easily be checked: you look whether $n$, read as a word over $\{\alpha, \beta, \lambda, \rho, a, |\}$, describes a transition function.
+
+The map $\N \to \mathcal{M}_{TM}$, $n \mapsto M_n$, is **surjective**: every machine $M$ is $M_{g(M)}$. So $\mathcal{M}_{TM}$ is countable.
+</Beweis>
+
+:::note[Correction to the lecture notes]
+The lecture notes say the Gödel number is a surjective map “between $L_{TM}$ and $\N$”. But the Gödel number $M \mapsto g(M)$ is **injective** into $\N$. The map in the other direction, $n \mapsto M_n$, is surjective. In addition, the set of machines is called $\mathcal{M}_{TM}$ here so that it is not confused with the set of languages $\L_{TM}$.
+:::
+
+It follows immediately: there must be languages that **no** Turing machine accepts.
+
+<Box typ="satz" titel="Existence of non-acceptable languages" video="bHhDpEtrUrg">
+Let $\Sigma$ be a nonempty alphabet. Then there are infinitely many (even uncountably many) languages over $\Sigma$ that are not accepted by any Turing machine.
+
+<Einfach>
+There are countably many Turing machines, but uncountably many languages. So there are many more problems than programs. Almost all languages have no machine that accepts them. It is like the real numbers, of which only countably many can be written down with a finite formula.
+</Einfach>
+</Box>
+
+<Beweis>
+Let $\Sigma$ be a nonempty finite alphabet. $\Sigma^*$ is [countable](../../grundlagen/abbildungen/#abzählbarkeit). Every language $L$ over $\Sigma$ is a subset $L \subseteq \Sigma^*$, i.e. an element of the power set $2^{\Sigma^*}$. By the [diagonal argument](../../grundlagen/beweistechniken/#diagonalisierung) this is uncountable.
+
+By the previous theorem the set of Turing machines is countable. Hence the set
+
+$$
+\L_{TM} = \{ L \subseteq \Sigma^* \mid \text{there is a TM } M \text{ with } L = L(M) \} \subset 2^{\Sigma^*}
+$$
+
+of languages accepted by Turing machines is countable as well, since each such language belongs to at least one machine.
+
+If $A$ is countable and $B$ uncountable with $A \subset B$, then $B - A$ is uncountable, in particular infinite. For if $B - A$ were countable, then $B = A \cup (B - A)$ would also be countable as the union of two countable sets. With $A = \L_{TM}$ and $B = 2^{\Sigma^*}$ it follows: there are uncountably many languages that are not accepted by any Turing machine.
+</Beweis>
+
+The proof is short and elegant, but also unsatisfying: it does not say what such a language **looks like**. You will get to know concrete examples in chapter 8. The best known is the complement of the halting problem.
+
+## The Church–Turing thesis
+
+<span id="die-church-turing-these" aria-hidden="true"></span>
+
+We have seen that two-way tapes, several tapes and nondeterminism do not make the Turing machine more powerful. The same holds for all other known models of computation: register machines, the $\lambda$-calculus, $\mu$-recursive functions, programming languages such as Java or Python. They all compute **exactly the same** functions as Turing machines.
+
+<Box typ="bemerkung" titel="Church–Turing thesis">
+Every function that is **computable** in the intuitive sense (i.e. for which there is a mechanical procedure of computation) is also **Turing-computable**.
+
+<Einfach>
+The thesis says: Turing machines can compute **everything** that can be computed at all. This cannot be proved, because “intuitively computable” is not a mathematical notion. But in more than 80 years nobody has found a procedure of computation that a Turing machine cannot imitate. That is why in proofs you may say “one can build a TM that …” as soon as you have described a procedure clearly.
+</Einfach>
+</Box>
+
+This is what gives the results of chapter 8 their significance: what no Turing machine can do, no computer can do either, no matter how fast, with which programming language and with how much memory.
+
+## The machine models compared
+
+<span id="die-maschinenmodelle-im-vergleich" aria-hidden="true"></span>
+
+| | Finite automaton | Pushdown automaton | Turing machine |
+| --- | --- | --- | --- |
+| Memory | only the state (finite) | state and a stack (unbounded, accessible only at the top) | state and a tape (unbounded, readable and writable everywhere) |
+| Head | reads once from left to right | reads once from left to right | runs back and forth as it likes |
+| End of the computation | after the last symbol | after the last symbol | when $h$ is reached (perhaps never) |
+| Accepting | final state reached | final state or empty stack | machine halts |
+| Nondeterminism | as powerful as deterministic | **more powerful** than deterministic | as powerful as deterministic |
+| Language class | regular languages (type 3) | context-free languages (type 2) | acceptable languages (type 0, chapter 7) |
+| Example | $(ab)^*$ | $a^nb^n$ | $a^nb^nc^n$, $a^{2^n}$, $wcw$ |

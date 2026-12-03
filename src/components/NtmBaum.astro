@@ -3,33 +3,36 @@
  * Konfigurationsbaum einer nichtdeterministischen TM, Ebene für Ebene (iterative deepening wie im Beweis „TM simuliert NTM“).
  *   <NtmBaum tm={`…`} wort="abab" tiefe={7} />
  */
+import { spracheVon as __sv, uebersetzer as __ue } from '../lib/i18n';
+const tx = __ue(__sv(Astro));
 interface Props { tm: string; wort?: string; tiefe?: number; titel?: string }
 const { wort = '', tiefe = 7 } = Astro.props;
 const text = Astro.props.tm.replace(/^\n+|\s+$/g, '');
-const titel = Astro.props.titel ?? 'Konfigurationsbaum durchsuchen';
+const titel = Astro.props.titel ?? tx('Konfigurationsbaum durchsuchen', 'Search the configuration tree');
 ---
 <ti-ntmbaum class="ti-card ti-algo ti-ntmbaum" data-tm={text} data-wort={wort} data-tiefe={tiefe}>
   <p style="margin-top:0"><strong>{titel}</strong></p>
   <div class="ti-row" style="margin-top:0">
-    <label>Eingabe <input type="text" data-wort value={wort} spellcheck="false" autocomplete="off" size="10" /></label>
-    <button class="ti-btn" data-start>Neu aufbauen</button>
+    <label>{tx('Eingabe', 'Input')} <input type="text" data-wort value={wort} spellcheck="false" autocomplete="off" size="10" /></label>
+    <button class="ti-btn" data-start>{tx('Neu aufbauen', 'Rebuild')}</button>
   </div>
   <div class="ti-row">
-    <button class="ti-btn" data-zurueck>Von vorn</button>
-    <button class="ti-btn primary" data-weiter>Eine Ebene tiefer</button>
-    <button class="ti-btn" data-alles>Bis zum Halt</button>
+    <button class="ti-btn" data-zurueck>{tx('Von vorn', 'Restart')}</button>
+    <button class="ti-btn primary" data-weiter>{tx('Eine Ebene tiefer', 'One level deeper')}</button>
+    <button class="ti-btn" data-alles>{tx('Bis zum Halt', 'Until halting')}</button>
     <span class="ti-schritt" data-zaehler></span>
   </div>
   <p data-info aria-live="polite"></p>
   <div class="tt-baum ti-scroll" data-baum></div>
   <details>
-    <summary>Welche Wegwörter die Maschine B bis hierher erzeugt hat</summary>
-    <p class="ti-muted">Jedes Wort aus Ziffern 1 … r beschreibt einen Weg von der Wurzel: Ziffer i heißt „nimm den i-ten möglichen Übergang“. B erzeugt die Wörter der Länge nach (längenlexikographisch). Fett: der Weg zur Haltekonfiguration.</p>
+    <summary>{tx('Welche Wegwörter die Maschine B bis hierher erzeugt hat', 'Which path words machine B has generated so far')}</summary>
+    <p class="ti-muted">{tx('Jedes Wort aus Ziffern 1 … r beschreibt einen Weg von der Wurzel: Ziffer i heißt „nimm den i-ten möglichen Übergang“. B erzeugt die Wörter der Länge nach (längenlexikographisch). Fett: der Weg zur Haltekonfiguration.', 'Each word of digits 1 … r describes a path from the root: digit i means “take the i-th possible transition”. B generates the words by length (shortlex order). Bold: the path to the halting configuration.')}</p>
     <p class="tt-wege" data-wege></p>
   </details>
 </ti-ntmbaum>
 
 <script>
+  import { tl } from '../lib/i18n';
   import { lies, baum, verzweigung, eingabeZeichen, symHtml, HALT, type TM, type Knoten } from '../lib/turing';
 
   const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
@@ -93,10 +96,10 @@ const titel = Astro.props.titel ?? 'Konfigurationsbaum durchsuchen';
         const fill = h ? 'var(--ti-neu-bg)' : neu ? 'var(--sl-color-accent-low)' : 'var(--sl-color-bg)';
         teile.push(`<rect x="${xx - 60}" y="${yy - 13}" width="120" height="25" rx="12" fill="${fill}" stroke="${hl ? 'var(--ti-neu)' : 'currentColor'}" stroke-width="${hl || h ? 2.2 : 1}"/>`);
         teile.push(`<text x="${xx}" y="${yy + 4}" text-anchor="middle" font-size="12.5" fill="currentColor" font-family="var(--sl-font-mono)">${konfSvg(k.k)}</text>`);
-        if (k.ende === 'stecken' || k.ende === 'haengt') teile.push(`<text x="${xx}" y="${yy + 28}" text-anchor="middle" font-size="11" fill="var(--sl-color-gray-3)">${k.ende === 'stecken' ? 'kein Übergang' : 'hängt'}</text>`);
+        if (k.ende === 'stecken' || k.ende === 'haengt') teile.push(`<text x="${xx}" y="${yy + 28}" text-anchor="middle" font-size="11" fill="var(--sl-color-gray-3)">${k.ende === 'stecken' ? tl('kein Übergang', 'no transition') : tl('hängt', 'hangs')}</text>`);
       }
       const breite = Math.max(1, blatt) * W, hoehe = (d + 1) * Hh;
-      return `<svg viewBox="-70 -22 ${breite + 20} ${hoehe + 20}" width="${breite + 20}" role="img" aria-label="Konfigurationsbaum bis Tiefe ${d}">${teile.join('')}</svg>`;
+      return `<svg viewBox="-70 -22 ${breite + 20} ${hoehe + 20}" width="${breite + 20}" role="img" aria-label="${tl(`Konfigurationsbaum bis Tiefe ${d}`, `Configuration tree up to depth ${d}`)}">${teile.join('')}</svg>`;
     }
     geh(d: number) {
       const tiefste = Math.max(...this.B.map((k) => k.tiefe));
@@ -105,12 +108,12 @@ const titel = Astro.props.titel ?? 'Konfigurationsbaum durchsuchen';
       const r = verzweigung(this.M);
       const ebene = this.B.filter((k) => k.tiefe === this.d).length;
       const gefunden = this.halt >= 0 && this.B[this.halt].tiefe <= this.d;
-      this.q('[data-zaehler]').textContent = `Tiefe ${this.d}`;
+      this.q('[data-zaehler]').textContent = tl(`Tiefe ${this.d}`, `Depth ${this.d}`);
       let info = this.d === 0
-        ? `Die Wurzel ist die Startkonfiguration. Jede Konfiguration hat höchstens r = ${r} Nachfolger. Die Suche geht <strong>in die Breite</strong>: erst alle Rechnungen der Länge 1, dann alle der Länge 2 usw.`
-        : `Auf Tiefe ${this.d} gibt es ${ebene} Konfiguration${ebene === 1 ? '' : 'en'} (blau). Die deterministische Maschine prüft dafür alle Wegwörter der Länge ${this.d}.`;
-      if (gefunden) info += ` <strong>Haltekonfiguration gefunden</strong> über das Wegwort ${this.B[this.halt].weg.join('')}: Die NTM akzeptiert die Eingabe, also hält auch die simulierende Maschine.`;
-      else if (this.d === tiefste) info += ' Bis hierher keine Haltekonfiguration. Eine Tiefensuche, die nur einem Weg folgt, könnte hier in einer Endlosschleife hängen bleiben; die Breitensuche nicht.';
+        ? tl(`Die Wurzel ist die Startkonfiguration. Jede Konfiguration hat höchstens r = ${r} Nachfolger. Die Suche geht <strong>in die Breite</strong>: erst alle Rechnungen der Länge 1, dann alle der Länge 2 usw.`, `The root is the initial configuration. Every configuration has at most r = ${r} successors. The search goes <strong>breadth-first</strong>: first all computations of length 1, then all of length 2 and so on.`)
+        : tl(`Auf Tiefe ${this.d} gibt es ${ebene} Konfiguration${ebene === 1 ? '' : 'en'} (blau). Die deterministische Maschine prüft dafür alle Wegwörter der Länge ${this.d}.`, `At depth ${this.d} there ${ebene === 1 ? 'is' : 'are'} ${ebene} configuration${ebene === 1 ? '' : 's'} (blue). For this the deterministic machine checks all path words of length ${this.d}.`);
+      if (gefunden) info += tl(` <strong>Haltekonfiguration gefunden</strong> über das Wegwort ${this.B[this.halt].weg.join('')}: Die NTM akzeptiert die Eingabe, also hält auch die simulierende Maschine.`, ` <strong>Halting configuration found</strong> via the path word ${this.B[this.halt].weg.join('')}: the NTM accepts the input, so the simulating machine halts as well.`);
+      else if (this.d === tiefste) info += tl(' Bis hierher keine Haltekonfiguration. Eine Tiefensuche, die nur einem Weg folgt, könnte hier in einer Endlosschleife hängen bleiben; die Breitensuche nicht.', ' No halting configuration so far. A depth-first search that follows only one path could get caught in an infinite loop here; breadth-first search cannot.');
       this.q('[data-info]').innerHTML = info;
       // Wegwörter bis zur aktuellen Tiefe
       const woerter: string[] = [];

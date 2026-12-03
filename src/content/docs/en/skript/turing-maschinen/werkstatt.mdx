@@ -1,0 +1,104 @@
+---
+title: Turing workshop
+description: Enter your own Turing machines as a transition table or a flowchart and run them step by step, examine nondeterministic machines in the configuration tree and compute Gödel numberings of machines.
+sidebar:
+  label: Workshop
+  order: 9
+---
+
+import Turingmaschine from '../../../../../components/Turingmaschine.astro';
+import Flussdiagramm from '../../../../../components/Flussdiagramm.astro';
+import NtmBaum from '../../../../../components/NtmBaum.astro';
+import Goedel from '../../../../../components/Goedel.astro';
+
+Here you can use all tools of the chapter with your own machines, for example to check your solutions to the [exercises](../../../uebungen/kapitel-6/). Open “Edit machine” or “Edit diagram”, enter your machine and load it.
+
+## Turing machine as a transition table
+
+<span id="turing-maschine-als-übergangstabelle" aria-hidden="true"></span>
+
+One transition per line in the form `q0 a -> q1 R`: state, symbol read, arrow, new state, and then `L`, `R` or the symbol to be written. The blank is `#`, the halting state is called `h`. Instead of `->` you may also write `δ(q0,a)=(q1,R)`. With `start: q0` you set the initial state (otherwise it is the state of the first line), with `layout: q0@50,80 q1@180,80` the position of the states in the diagram. If a transition is missing, the machine gets stuck. If there are several transitions for a pair of state and symbol, the machine is nondeterministic, and the simulator searches for a path to halting.
+
+The input is the tape content between the first `#` and the head. You separate several words by `#`, e.g. `|||#||` for the input $(3, 2)$.
+
+<Turingmaschine titel="Your own Turing machine" wort="aabb" editierbar tm={`start: q0
+q0 # -> q1 L
+q1 b -> q1 L
+q1 a -> q1 L
+q1 # -> q2 R
+q2 a -> q2 X
+q2 X -> q3 R
+q3 a -> q3 R
+q3 Y -> q3 R
+q3 b -> q4 Y
+q4 Y -> q4 L
+q4 a -> q4 L
+q4 X -> q2 R
+q2 Y -> q5 R
+q5 Y -> q5 R
+q5 # -> h #`} />
+
+A machine on a **two-way infinite tape**, with the folded representation on two tracks:
+
+<Turingmaschine titel="Your own two-way TM" wort="ba" editierbar zweiseitig spuren tm={`start: q0
+q0 # -> q1 L
+q1 a -> q1 L
+q1 b -> q1 L
+q1 # -> q2 b
+q2 b -> q3 L
+q3 # -> q4 a
+q4 a -> q5 R
+q5 a -> q5 R
+q5 b -> q5 R
+q5 # -> h #`} />
+
+## Flowcharts
+
+<span id="flussdiagramme" aria-hidden="true"></span>
+
+One node per line: `Name: building blocks @x,y`. Building blocks are `L`, `R`, a symbol to write, the search machines `R_#`, `L_a` and `R_!#` (for $R_{\overline{\#}}$) and `σ` for “write the remembered symbol”. You write arrows as `A -a-> B` (only if an $a$ is under the head), `A -σ≠#-> B` (remembers the symbol in σ) or `A -> B` (without condition, if no other arrow matches). With `bogen=-40` an arrow is curved, with `zu=2` it ends at the third building block of the target node (counted from 0). With several tapes, `baender: 2` goes at the top, and the tape number is attached to the building block as `^2`: `R^2`, `σ^1`, `-#^2->`.
+
+<Flussdiagramm titel="Your own flowchart" eingabe="abc" editierbar fluss={`A: L_# @20,40
+B: R @80,40
+C: # R_# R_# σ L_# L_# σ @170,40
+D: R_# @80,110
+A -> B
+B -σ≠#-> C
+C -> B bogen=-40 zu=0
+B -#-> D`} />
+
+## Configuration tree of an NTM
+
+<span id="konfigurationsbaum-einer-ntm" aria-hidden="true"></span>
+
+For a nondeterministic machine you see all paths here, level by level. The format is the same as above.
+
+<NtmBaum titel="Your own configuration tree" wort="abab" tiefe={7} tm={`start: q0
+q0 # -> q1 L
+q1 a -> q1 L
+q1 b -> q1 L
+q1 a -> q2 L
+q2 b -> q3 L
+q3 a -> h a
+q1 # -> f #
+q2 # -> f #
+q2 a -> f #
+q3 # -> f #
+q3 b -> f #
+f # -> f #`} />
+
+## Gödel numbering
+
+<span id="gödelisierung" aria-hidden="true"></span>
+
+Open “Encode your own machine”. The symbols get their numbers via the line “Numbers of the symbols”, e.g. `# = a0, | = a1, a = a3`.
+
+<Goedel titel="Gödel numbering of your own machine" zeichen="# = a0, | = a1, a = a3" wort="|a|" utm tm={`q1 # -> q2 L
+q1 | -> q2 L
+q1 a -> q2 L
+q2 # -> h #
+q2 | -> q3 a
+q2 a -> q3 |
+q3 # -> q3 #
+q3 | -> q2 L
+q3 a -> q2 L`} />

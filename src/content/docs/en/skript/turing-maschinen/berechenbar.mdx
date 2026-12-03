@@ -1,0 +1,112 @@
+---
+title: Computable, decidable, acceptable
+description: What is the result of a Turing machine? TM-computable functions, unary representation of numbers, decidable and acceptable languages and why the difference matters so much.
+sidebar:
+  label: Computable, decidable, acceptable
+  order: 2
+---
+
+import Box from '../../../../../components/Box.astro';
+import Wozu from '../../../../../components/Wozu.astro';
+import Einfach from '../../../../../components/Einfach.astro';
+
+What do we build Turing machines for? The definition and the way they work do not say that yet. Obviously the goal is that a machine reaches the halting state in the course of its computation. But what if it never reaches it? How do we then describe the **result** of a computation?
+
+Three notions serve this purpose: **computable**, **decidable** and **acceptable**. They are central for the rest of the course. In chapter 8 we use them to show that there are problems that cannot be solved in principle, neither with a Turing machine nor with any other model of computation.
+
+<Wozu>
+A program is useful to us if it **stops** and delivers a result. The three notions distinguish exactly what you may hope for from a machine: computing a function (computable), saying “yes” or “no” for every input (decidable), or at least stopping eventually in the “yes” case (acceptable). That these differences are real is one of the most important insights of computer science.
+</Wozu>
+
+## Computable functions
+
+<span id="berechenbare-funktionen" aria-hidden="true"></span>
+
+<Box typ="definition" titel="Computable function" video="bx7p0-uPJ3E">
+Let $\Sigma_0$ be an alphabet with $\# \notin \Sigma_0$. A (possibly only partially defined) function
+
+$$
+f : (\Sigma_0^*)^m \to (\Sigma_0^*)^n
+$$
+
+is called **TM-computable** if there is a Turing machine $M = (K, \Sigma, \delta, s)$ with $\Sigma_0 \subseteq \Sigma$ such that for all $w_1, \ldots, w_m, u_1, \ldots, u_n \in \Sigma_0^*$:
+
+- $f(w_1, \ldots, w_m) = (u_1, \ldots, u_n)$ if and only if $M$ computes $s, \#w_1\#\ldots\#w_m\underline{\#} \vdash_M^* h, \#u_1\#\ldots\#u_n\underline{\#}$, and
+- $f(w_1, \ldots, w_m)$ is undefined if and only if $M$, started in $s, \#w_1\#\ldots\#w_m\underline{\#}$, does not halt (i.e. hangs or computes forever).
+
+<Einfach>
+A function is computable if there is a Turing machine that writes the result onto the tape. At the start the input is on the tape (words separated by $\#$), at the end exactly the result is there, the input has been overwritten, and the head is again to the right of it. Where the function is not defined, the machine must not halt. Since $\#$ separates the words, $\#$ itself must not occur in the words.
+</Einfach>
+</Box>
+
+The notion formalises the intuitive idea of a computable function: you apply it to one or more input values and get a result consisting of one or more words. For every admissible input the machine delivers the function value on the tape. In the section on [flowcharts](../flussdiagramme/#die-additionsmaschine), for example, we will see a machine that computes the addition $(x, y) \mapsto x + y$.
+
+For numbers we use a particularly simple representation:
+
+<Box typ="bemerkung" titel="Unary representation of numbers" video="pDMNr2cCgZM">
+A number $n \in \No$ is represented on the tape by $n$ vertical strokes, $|^n$. The number $0$ is therefore the empty word. A Turing machine $M$ computes a function $f : \No^m \to \No^n$ in unary representation if: whenever $f(i_1, \ldots, i_m) = (j_1, \ldots, j_n)$, then
+
+$$
+s, \#|^{i_1}\#\ldots\#|^{i_m}\underline{\#} \vdash_M^* h, \#|^{j_1}\#\ldots\#|^{j_n}\underline{\#}
+$$
+
+If $f(i_1, \ldots, i_m)$ is undefined, then $M$ does not halt on input $\#|^{i_1}\#\ldots\#|^{i_m}\#$.
+
+<Einfach>
+The number 3 is written as $|||$ on the tape, like tally marks on a beer mat. This is impractically long, but very easy to process: adding means pushing strokes together. For the question **whether** something is computable, the representation does not matter. It would work just as well with binary numbers, only the machines would be more complicated.
+</Einfach>
+</Box>
+
+## Deciding and accepting
+
+<span id="entscheiden-und-akzeptieren" aria-hidden="true"></span>
+
+A Turing machine stops its computation when it reaches the halting state. If it never reaches it, it may compute forever on some input. The notion of acceptance of [finite automata](../../endliche-automaten/dea/) and [pushdown automata](../../kontextfreie-sprachen/kellerautomaten/) therefore comes in two strengths for Turing machines.
+
+<Box typ="definition" titel="Decidability and acceptance" video="6wS5NztOAK0">
+Let $L$ be a language over $\Sigma_0$ with $\Sigma_0 \cap \{\#, N, Y\} = \emptyset$ and $M = (K, \Sigma, \delta, s)$ a Turing machine with $\Sigma_0 \subseteq \Sigma$.
+
+- $M$ **decides** $L$ if for all $w \in \Sigma_0^*$:
+
+$$
+s, \#w\underline{\#} \vdash_M^* \begin{cases} h, \#Y\underline{\#} & \text{if } w \in L \\ h, \#N\underline{\#} & \text{otherwise} \end{cases}
+$$
+
+- $L$ is called **decidable** (or **recursive**) if there is a Turing machine that decides $L$. If there is no such machine, $L$ is called **undecidable**.
+- $M$ **accepts** a word $w \in \Sigma_0^*$ if $M$ halts on input $w$.
+- $M$ **accepts** the language $L$ if for all $w \in \Sigma_0^*$: $M$ accepts $w$ if and only if $w \in L$.
+- $L$ is called **acceptable** if there is a Turing machine that accepts $L$.
+
+Deciding requires that the machine **always** halts. For accepting this is not necessary: for $w \in L$ the machine halts eventually, for $w \notin L$ it computes forever, hangs or gets stuck.
+
+<Einfach>
+**Deciding** is like a good traffic light: for every word it shows green ($Y$) or red ($N$) after finite time. **Accepting** is weaker: for words from the language the machine reports back eventually (“done, belongs to it”), for all others it stays silent forever. The annoying part: as long as it is still computing, you do not know whether it is just slow or will never finish.
+</Einfach>
+</Box>
+
+Every decidable language is also acceptable: take the deciding machine and attach an infinite loop to the answer $N$. The converse does not hold; we show this in chapter 8 with the **halting problem**. Together with the result from the end of this chapter ([non-acceptable languages](../universelle-tm/#es-gibt-sprachen-die-keine-turing-maschine-akzeptiert)) we get this picture:
+
+<figure class="ti-figure">
+<svg viewBox="0 0 560 300" width="560" style="max-width:100%;height:auto" role="img" aria-label="Nested sets: decidable languages inside acceptable languages inside all languages, with examples">
+  <rect x="10" y="10" width="540" height="280" rx="18" fill="none" stroke="currentColor" stroke-width="1.4"/>
+  <text x="30" y="36" font-size="15" fill="currentColor"><tspan font-weight="700">all languages</tspan> over Σ (uncountably many)</text>
+  <rect x="34" y="50" width="390" height="220" rx="16" fill="var(--sl-color-accent-low)" fill-opacity=".45" stroke="var(--sl-color-accent)" stroke-width="1.4"/>
+  <text x="52" y="76" font-size="15" fill="currentColor"><tspan font-weight="700">acceptable</tspan> (TM halts exactly for w ∈ L)</text>
+  <rect x="58" y="90" width="230" height="160" rx="14" fill="var(--ti-neu-bg)" stroke="var(--ti-neu)" stroke-width="1.4"/>
+  <text x="76" y="116" font-size="15" fill="currentColor"><tspan font-weight="700">decidable</tspan> (TM always halts)</text>
+  <text x="76" y="146" font-size="14" font-style="italic" fill="currentColor">regular languages, e.g. (ab)*</text>
+  <text x="76" y="170" font-size="14" font-style="italic" fill="currentColor">context-free, e.g. aⁿbⁿ</text>
+  <text x="76" y="194" font-size="14" font-style="italic" fill="currentColor">aⁿbⁿcⁿ, a^(2ⁿ), ww</text>
+  <text x="76" y="218" font-size="14" font-style="italic" fill="currentColor">primes in unary representation</text>
+  <text x="300" y="150" font-size="14" font-style="italic" fill="currentColor">halting problem</text>
+  <text x="300" y="170" font-size="12.5" fill="currentColor">(chapter 8)</text>
+  <text x="440" y="150" font-size="14" font-style="italic" fill="currentColor">complement</text>
+  <text x="440" y="170" font-size="14" font-style="italic" fill="currentColor">of the halting</text>
+  <text x="440" y="190" font-size="14" font-style="italic" fill="currentColor">problem</text>
+</svg>
+<figcaption>Decidable ⊂ acceptable ⊂ all languages. Both inclusions are proper.</figcaption>
+</figure>
+
+:::tip[Why accepting is not deciding]
+Imagine a machine that accepts a word by systematically searching for a “proof” of $w \in L$, for instance a derivation in a grammar. If it finds one, it halts. If there is none, it searches forever. From the outside you cannot tell which case applies to a running machine. A deciding machine would additionally have to know **when it may stop searching**. In some cases precisely this knowledge is missing in principle. If, however, both $L$ and its complement $\overline{L}$ are acceptable, you can run both searches alternately step by step: one of them is sure to halt. Then $L$ is decidable (see exercise C6_1A10).
+:::

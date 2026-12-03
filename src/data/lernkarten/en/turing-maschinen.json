@@ -1,0 +1,160 @@
+{
+ "titel": "Chapter 6: Turing machines",
+ "karten": [
+  {
+   "frage": "How is a (standard) Turing machine defined?",
+   "antwort": "As a tuple $M = (K, \\Sigma, \\delta, s)$ with a finite set of states $K$ ($h \\notin K$), an alphabet $\\Sigma$ with $\\# \\in \\Sigma$ and $L, R \\notin \\Sigma$, an initial state $s \\in K$ and a transition function $\\delta : K \\times \\Sigma \\to (K \\cup \\{h\\}) \\times (\\Sigma \\cup \\{L, R\\})$.",
+   "abschnitt": "dtm"
+  },
+  {
+   "frage": "What can a Turing machine do in one step?",
+   "antwort": "Depending on the state and the symbol read, exactly one of three things: write a symbol into the current cell, move one step to the left or move one step to the right. In addition it changes its state.",
+   "abschnitt": "dtm"
+  },
+  {
+   "frage": "What does a configuration of a Turing machine look like?",
+   "antwort": "$q, w\\underline{a}u$: current state $q$, tape content $w$ to the left of the head, symbol $a$ under the head and tape content $u$ to the right of the head up to the last non-blank. The blanks after that are not written down.",
+   "abschnitt": "dtm"
+  },
+  {
+   "frage": "What is the difference between halting and hanging?",
+   "antwort": "A TM halts when it reaches the halting state $h$. It hangs when it is supposed to make a step to the left at the left end of the tape. A hanging machine has no successor configuration, but it does not halt.",
+   "abschnitt": "dtm"
+  },
+  {
+   "frage": "What is the standard initial configuration for input $w$?",
+   "antwort": "$s, \\#w\\underline{\\#}$: a blank at the very left, then the input, the head is on the blank directly to the right of the input. Several input words are separated by $\\#$.",
+   "abschnitt": "dtm"
+  },
+  {
+   "frage": "When is a function called TM-computable?",
+   "antwort": "If there is a TM that reaches $h, \\#u_1\\#\\ldots\\#u_n\\underline{\\#}$ from $s, \\#w_1\\#\\ldots\\#w_m\\underline{\\#}$ exactly when $f(w_1, \\ldots, w_m) = (u_1, \\ldots, u_n)$, and that does not halt where $f$ is undefined.",
+   "abschnitt": "berechenbar"
+  },
+  {
+   "frage": "How are natural numbers written onto the tape in unary representation?",
+   "antwort": "The number $n$ as $n$ strokes $|^n$. $0$ is the empty word. Several numbers are separated by $\\#$, e.g. $\\#|||\\#||\\#$ for $(3, 2)$.",
+   "abschnitt": "berechenbar"
+  },
+  {
+   "frage": "When does a TM decide a language $L$?",
+   "antwort": "If it halts on every input $w$, namely with $h, \\#Y\\underline{\\#}$ for $w \\in L$ and with $h, \\#N\\underline{\\#}$ for $w \\notin L$.",
+   "abschnitt": "berechenbar"
+  },
+  {
+   "frage": "When does a TM accept a language $L$?",
+   "antwort": "If on input $w$ it halts exactly when $w \\in L$. For $w \\notin L$ it computes forever, hangs or gets stuck.",
+   "abschnitt": "berechenbar"
+  },
+  {
+   "frage": "How are decidable and acceptable languages related?",
+   "antwort": "Every decidable language is acceptable (you attach an infinite loop to the answer $N$). The converse does not hold: the halting problem is acceptable but not decidable. $L$ is decidable if and only if $L$ and $\\overline{L}$ are acceptable.",
+   "abschnitt": "berechenbar"
+  },
+  {
+   "frage": "What is a flowchart for Turing machines?",
+   "antwort": "A representation without states: nodes are small machines ($L$, $R$, writing a symbol, $R_\\#$, …) that are executed one after the other. An arrow labelled $a$ is taken if $a$ is under the head afterwards. If no arrow matches, the machine halts.",
+   "abschnitt": "flussdiagramme"
+  },
+  {
+   "frage": "What do the search machines $R_\\#$ and $L_{\\overline{\\#}}$ do?",
+   "antwort": "$R_\\#$ moves at least one step to the right and then keeps going until a $\\#$ is under the head. $L_{\\overline{\\#}}$ moves to the left until a symbol different from $\\#$ is under the head.",
+   "abschnitt": "flussdiagramme"
+  },
+  {
+   "frage": "What does $\\sigma$ stand for in a flowchart?",
+   "antwort": "For a symbol read that the machine remembers and writes again later. It is only an abbreviation: behind $\\sigma$ there is a separate branch with its own states for every symbol of the alphabet.",
+   "abschnitt": "flussdiagramme"
+  },
+  {
+   "frage": "How is a Turing machine represented as a state diagram?",
+   "antwort": "States are nodes, $\\delta(q, a) = (q', b)$ is an edge from $q$ to $q'$ labelled $a, b$ (read, then action). The initial state has a small arrow, the halting state $h$ a double circle.",
+   "abschnitt": "zustandsdiagramme"
+  },
+  {
+   "frage": "How does a TM check whether the number of $a$s is a power of two?",
+   "antwort": "It halves the number in every pass by turning every second $a$ into $x$. If exactly one $a$ is left, it accepts. If the number is odd and greater than 1 along the way, it gets stuck.",
+   "abschnitt": "beispiele"
+  },
+  {
+   "frage": "Which basic technique do many TM constructions such as for $a^nb^n$ or $wcw$ use?",
+   "antwort": "Marking (ticking off): a symbol is replaced by an auxiliary symbol such as $X$ or $x$, the machine runs to the matching counterpart, ticks it off as well and runs back. In this way symbols are compared in pairs.",
+   "abschnitt": "beispiele"
+  },
+  {
+   "frage": "Why is a TM with the modified transition function $\\delta : K \\times \\Sigma \\to (K \\cup \\{h\\}) \\times \\Sigma \\times \\{L, R\\}$ not more powerful?",
+   "antwort": "The two models simulate each other: “write and move” becomes two standard steps, “only write” becomes “write, right, back to the left”.",
+   "abschnitt": "varianten"
+  },
+  {
+   "frage": "How does a standard TM simulate a TM with a two-way infinite tape?",
+   "antwort": "It folds the tape at a point to the left of the input and works on two tracks. A symbol $\\alpha$ marks the fold. On the lower track (right part) it moves like the two-way TM, on the upper one (left part, backwards) in the opposite direction. At $\\alpha$ it changes the track.",
+   "abschnitt": "varianten"
+  },
+  {
+   "frage": "What is a $k$-tape TM?",
+   "antwort": "A TM with $k$ half-tapes, each with its own independent head. $\\delta$ reads $k$ symbols and gives an action (write, $L$, $R$) for every tape.",
+   "abschnitt": "varianten"
+  },
+  {
+   "frage": "How does a standard TM simulate a $k$-tape TM, and what does it cost?",
+   "antwort": "With $2k$ tracks: odd-numbered tracks contain the tape contents, even-numbered tracks an $\\uparrow$ at the head position. Two passes per step (read symbols, then perform the action). $t$ steps become $\\mathcal{O}(t(|w| + t))$.",
+   "abschnitt": "varianten"
+  },
+  {
+   "frage": "What is a nondeterministic Turing machine (NTM)?",
+   "antwort": "A TM $M = (K, \\Sigma, \\Delta, s)$ with a transition relation $\\Delta \\subseteq (K \\times \\Sigma) \\times (K \\cup \\{h\\}) \\times (\\Sigma \\cup \\{L, R\\})$. A configuration can have several (finitely many) successors.",
+   "abschnitt": "ntm"
+  },
+  {
+   "frage": "When does an NTM accept a word $w$?",
+   "antwort": "If there is at least one computation from $s, \\#w\\underline{\\#}$ that reaches the halting state. Other paths may hang, get stuck or run forever.",
+   "abschnitt": "ntm"
+  },
+  {
+   "frage": "How do you show that NTMs do not accept more languages than deterministic TMs?",
+   "antwort": "A deterministic 3-tape TM searches the configuration tree of the NTM breadth-first: it generates the path words $1, 2, \\ldots, r, 11, \\ldots$ in shortlex order and simulates every path from the start. If there is a halting path, it finds it.",
+   "abschnitt": "ntm"
+  },
+  {
+   "frage": "Why must the simulation of an NTM search breadth-first and not depth-first?",
+   "antwort": "A single path can be infinitely long. With depth-first search the simulation would then never get to another path that might halt.",
+   "abschnitt": "ntm"
+  },
+  {
+   "frage": "What is a universal Turing machine?",
+   "antwort": "A TM $U$ that gets as input the encoding $g(M)$ of an arbitrary TM $M$ and a word $w$ and simulates the work of $M$ on $w$. It halts exactly when $M$ halts on $w$, with the encoded result.",
+   "abschnitt": "universelle-tm"
+  },
+  {
+   "frage": "How is the Gödel word $g(M)$ of a TM built?",
+   "antwort": "Row by row, one row $Z_i = \\alpha\\beta E_{i,0}\\beta E_{i,1}\\ldots$ per state $q_i$. An entry $E_{i,j}$ encodes $\\delta(q_i, a_j)$ as $|^t a|^{r+1}$ (write $a_r$), $|^t\\rho$ (right) or $|^t\\lambda$ (left), where $q_t$ is the next state. The start is $q_1$, $h$ is $q_0$.",
+   "abschnitt": "universelle-tm"
+  },
+  {
+   "frage": "Why are states and symbols encoded in unary for the universal TM?",
+   "antwort": "The universal TM itself has only a fixed, finite alphabet, but has to simulate machines with arbitrarily many states and symbols. With strokes every number fits into the same small alphabet $\\{\\alpha, \\beta, \\rho, \\lambda, a, |\\}$.",
+   "abschnitt": "universelle-tm"
+  },
+  {
+   "frage": "How does the universal TM work as a 3-tape machine?",
+   "antwort": "Tape 1: Gödel-encoded tape content of $M$ (head on the $a$ of the current symbol). Tape 2: $g(M)$, unchanged. Tape 3: current state. In every step it reads symbol and state, looks up $E_{i,j}$ on tape 2 and executes the entry on tapes 1 and 3.",
+   "abschnitt": "universelle-tm"
+  },
+  {
+   "frage": "Why are there only countably many Turing machines?",
+   "antwort": "Every TM has a Gödel word and thus a Gödel number $n \\in \\N$. The map $n \\mapsto M_n$ (with a substitute machine for numbers without a TM) is surjective from $\\N$ onto the set of all TMs.",
+   "abschnitt": "universelle-tm"
+  },
+  {
+   "frage": "Why are there languages that no Turing machine accepts?",
+   "antwort": "There are only countably many TMs, hence only countably many acceptable languages. But the set of all languages $2^{\\Sigma^*}$ is uncountable. So (uncountably many) languages without an accepting machine remain.",
+   "abschnitt": "universelle-tm"
+  },
+  {
+   "frage": "What does the Church–Turing thesis say?",
+   "antwort": "Every function that is computable in the intuitive sense is Turing-computable. It cannot be proved, because “intuitively computable” is not a mathematical notion, but it is supported by the equivalence of all known models of computation.",
+   "abschnitt": "universelle-tm"
+  }
+ ]
+}

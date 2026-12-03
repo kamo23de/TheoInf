@@ -110,8 +110,9 @@ const pda = (alphabet: string[], gehoert: (w: string) => boolean, grund: (w: str
 
 // --- Kapitel 6: Turing-Maschinen. Testfälle direkt aus der geforderten Funktion bzw. Sprache ---
 const strich = (n: number) => '|'.repeat(n).split('').filter(Boolean);
-const tm = (aufforderung: string, faelle: () => TmFall[], erlaubt?: string[]): Aufgabe => ({
+const tm = (aufforderung: string, faelle: () => TmFall[], erlaubt?: string[], en = ''): Aufgabe => ({
   art: 'tm',
+  aufforderungEn: `${en} Enter your machine as a transition table, one line per transition as in the Turing simulator: «q0 # -> q1 L» (state, symbol read -> new state, L, R or symbol to write). The initial state is the state of the first line or is given in a line «start: q0».`,
   aufforderung: `${aufforderung} Gib deine Maschine als Übergangstabelle ein, eine Zeile pro Übergang wie im Turing-Simulator: «q0 # -> q1 L» (Zustand, gelesenes Zeichen -> neuer Zustand, L, R oder zu schreibendes Zeichen). Der Startzustand ist der Zustand der ersten Zeile oder steht in einer Zeile «start: q0».`,
   spec: { faelle, erlaubt },
 });
@@ -271,20 +272,21 @@ export const AUFGABEN: Record<string, Aufgabe> = {
       f.push({ band, kopf: w1.length + 1, soll: { halt: true, band: ziel, kopf: w1.length }, text: `w₁ = ${w1 || 'ε'}, w₂ = ${w2 || 'ε'}, w₃ = ${w3 || 'ε'}` });
     }
     return f;
-  }, ['#', 'a', 'b']),
+  }, ['#', 'a', 'b'], 'Wanted is a machine that computes s, w₁#[#]w₂#w₃ ⊢* h, w₁[#]w₂##w₃ (the head is on the symbol in [ ]). It is tested with various w₁, w₃ ∈ {a, b, #}* and w₂ ∈ {a, b}*.'),
   C6_1A2_mult: tm('Teil Mult: s, #|ⁿ#|ᵐ[#] ⊢* h, #|ⁿ·ᵐ[#]. Getestet wird mit allen n, m von 0 bis 3.',
-    () => paare(3).map(([n, m]) => standardFall([strich(n), strich(m)], [strich(n * m)], `n = ${n}, m = ${m}`)), ['#', '|']),
+    () => paare(3).map(([n, m]) => standardFall([strich(n), strich(m)], [strich(n * m)], `n = ${n}, m = ${m}`)), ['#', '|'], 'Part Mult: s, #|ⁿ#|ᵐ[#] ⊢* h, #|ⁿ·ᵐ[#]. It is tested with all n, m from 0 to 3.'),
   C6_1A2_compare: tm('Teil Compare: s, #|ⁿ#|ᵐ[#] ⊢* h, #|ⁿ#|ᵐ[#] genau dann, wenn n = m. Für n ≠ m darf die Maschine nicht halten. Getestet wird mit allen n, m von 0 bis 3.',
-    () => paare(3).map(([n, m]) => standardFall([strich(n), strich(m)], n === m ? [strich(n), strich(m)] : null, `n = ${n}, m = ${m}`)), ['#', '|']),
+    () => paare(3).map(([n, m]) => standardFall([strich(n), strich(m)], n === m ? [strich(n), strich(m)] : null, `n = ${n}, m = ${m}`)), ['#', '|'], 'Part Compare: s, #|ⁿ#|ᵐ[#] ⊢* h, #|ⁿ#|ᵐ[#] if and only if n = m. For n ≠ m the machine must not halt. It is tested with all n, m from 0 to 3.'),
   C6_1A7: tm('Teil 1 (Standard-TM): s, #w[#] ⊢* h, #ww̄[#], dabei ist w̄ das binäre Komplement von w. Getestet wird mit allen w ∈ {0, 1}* bis zur Länge 4.',
-    () => woerterBis(['0', '1'], 4).map((w) => standardFall([[...w]], [[...w, ...[...w].map((c) => (c === '0' ? '1' : '0'))]], `w = ${w || 'ε'}`)), ['#', '0', '1']),
+    () => woerterBis(['0', '1'], 4).map((w) => standardFall([[...w]], [[...w, ...[...w].map((c) => (c === '0' ? '1' : '0'))]], `w = ${w || 'ε'}`)), ['#', '0', '1'], 'Part 1 (standard TM): s, #w[#] ⊢* h, #ww̄[#], where w̄ is the binary complement of w. It is tested with all w ∈ {0, 1}* up to length 4.'),
   C6_1A8: tm('Gesucht ist eine Maschine, die f(u, v) = v∘u berechnet, also s, #u#v[#] ⊢* h, #vu[#]. Getestet wird mit allen u, v ∈ {a, b}* bis zur Länge 2.', () => {
     const w = woerterBis(['a', 'b'], 2);
     return w.flatMap((u) => w.map((v) => standardFall([[...u], [...v]], [[...v, ...u]], `u = ${u || 'ε'}, v = ${v || 'ε'}`)));
-  }, ['#', 'a', 'b']),
+  }, ['#', 'a', 'b'], 'Wanted is a machine that computes f(u, v) = v∘u, i.e. s, #u#v[#] ⊢* h, #vu[#]. It is tested with all u, v ∈ {a, b}* up to length 2.'),
   C6_1A12: {
     art: 'rechnung',
     aufforderung: 'Schreib die Konfigurationsfolge auf, eine Konfiguration pro Zeile, den Kopf in eckigen Klammern. Die erste Zeile ist die Startkonfiguration «q0, #|||#||||[#]».',
+    aufforderungEn: 'Write down the sequence of configurations, one configuration per line, the head in square brackets. The first line is the initial configuration «q0, #|||#||||[#]».',
     spec: {
       wort: '|||#||||',
       startText: 'q0, #|||#||||[#]',
@@ -292,7 +294,7 @@ export const AUFGABEN: Record<string, Aufgabe> = {
     },
   },
   C6PF_3: tm('Frage 3 als Maschine: Sie soll die Sprache der geraden Dualzahlen entscheiden, also s, #w[#] ⊢* h, #Y[#] für gerade und h, #N[#] für ungerade Dualzahlen w. Getestet wird mit allen w ∈ {0, 1}* der Länge 1 bis 5 (führende Nullen sind erlaubt).',
-    () => woerterBis(['0', '1'], 5, 1).map((w) => standardFall([[...w]], [[w.endsWith('0') ? 'Y' : 'N']], `w = ${w}`)), ['#', '0', '1', 'Y', 'N']),
+    () => woerterBis(['0', '1'], 5, 1).map((w) => standardFall([[...w]], [[w.endsWith('0') ? 'Y' : 'N']], `w = ${w}`)), ['#', '0', '1', 'Y', 'N'], 'Question 3 as a machine: it should decide the language of even binary numbers, i.e. s, #w[#] ⊢* h, #Y[#] for even and h, #N[#] for odd binary numbers w. It is tested with all w ∈ {0, 1}* of length 1 to 5 (leading zeros are allowed).'),
   // ------------------------------------------------------------------ Kapitel 7
   Z7_1: {
     art: 'goedelg',

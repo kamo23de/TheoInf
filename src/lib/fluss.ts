@@ -12,6 +12,7 @@
 // Bedingungen: a | a,b | σ (jedes Zeichen, merken) | σ≠# | !# (≠ #, ohne merken) | mit Band: σ^1≠#, #^2.
 
 import { symHtml } from './kontextfrei';
+import { tl } from './i18n';
 
 export const BLANK = '#';
 export type Masch = { art: 'L' | 'R' | 'LS' | 'RS' | 'W'; x: string; nicht: boolean; band: number; text: string };
@@ -71,11 +72,11 @@ export function liesFluss(text: string): Fluss {
       knoten.push({ name: m[1], m: m[2].trim().split(/\s+/).filter(Boolean).map(lesM), x: m[3] ? +m[3] : 40 + knoten.length * 160, y: m[4] ? +m[4] : 40, notiz });
       return;
     }
-    throw new Error(`Zeile ${i + 1}: „${z}“ verstehe ich nicht.`);
+    throw new Error(tl(`Zeile ${i + 1}: „${z}“ verstehe ich nicht.`, `Line ${i + 1}: I do not understand “${z}”.`));
   });
-  if (!knoten.length) throw new Error('Es gibt noch keine Knoten.');
+  if (!knoten.length) throw new Error(tl('Es gibt noch keine Knoten.', 'There are no nodes yet.'));
   if (!start) start = knoten[0].name;
-  for (const k of kanten) for (const n of [k.von, k.nach]) if (!knoten.some((x) => x.name === n)) throw new Error(`Der Knoten „${n}“ ist nicht definiert.`);
+  for (const k of kanten) for (const n of [k.von, k.nach]) if (!knoten.some((x) => x.name === n)) throw new Error(tl(`Der Knoten „${n}“ ist nicht definiert.`, `The node “${n}” is not defined.`));
   return { baender, start, knoten, kanten };
 }
 
@@ -116,30 +117,30 @@ export function einzel(F: Fluss, s0: FZustand): FZustand {
     // Knoten fertig: Pfeil wählen
     const ks = F.kanten.filter((e) => e.von === k.name);
     const e = ks.find((x) => bedPasst(x.bed, s));
-    if (!e) { s.ende = 'halt'; s.info = ks.length ? `Kein Pfeil passt zum Zeichen ${zeichenHtml(lesen(s.baender[(ks[0]?.bed.band ?? 1) - 1]))}: Die Maschine hält.` : 'Hier endet das Diagramm: Die Maschine hält.'; return s; }
+    if (!e) { s.ende = 'halt'; s.info = ks.length ? tl(`Kein Pfeil passt zum Zeichen ${zeichenHtml(lesen(s.baender[(ks[0]?.bed.band ?? 1) - 1]))}: Die Maschine hält.`, `No arrow matches the symbol ${zeichenHtml(lesen(s.baender[(ks[0]?.bed.band ?? 1) - 1]))}: the machine halts.`) : tl('Hier endet das Diagramm: Die Maschine hält.', 'The diagram ends here: the machine halts.'); return s; }
     if (e.bed.art === 'var') s.sigma = lesen(s.baender[e.bed.band - 1]);
     s.knoten = e.nach; s.m = e.zuM ?? 0; s.gestartet = false; s.kante = e;
-    s.info = e.bed.art === 'immer' ? 'Weiter zur nächsten Maschine.' : `Unter dem Kopf steht ${zeichenHtml(lesen(s.baender[e.bed.band - 1]))}, also gilt der Pfeil ${bedHtml(e.bed)}${e.bed.art === 'var' ? ` und die Maschine merkt sich σ = ${zeichenHtml(s.sigma)}` : ''}.`;
+    s.info = e.bed.art === 'immer' ? tl('Weiter zur nächsten Maschine.', 'On to the next machine.') : tl(`Unter dem Kopf steht ${zeichenHtml(lesen(s.baender[e.bed.band - 1]))}, also gilt der Pfeil ${bedHtml(e.bed)}${e.bed.art === 'var' ? ` und die Maschine merkt sich σ = ${zeichenHtml(s.sigma)}` : ''}.`, `The head reads ${zeichenHtml(lesen(s.baender[e.bed.band - 1]))}, so the arrow ${bedHtml(e.bed)} applies${e.bed.art === 'var' ? ` and the machine remembers σ = ${zeichenHtml(s.sigma)}` : ''}.`);
     return s;
   }
   const m = k.m[s.m];
   const b = s.baender[m.band - 1];
-  const links = () => { if (b.kopf === 0) { s.ende = 'haengt'; s.info = 'Linksschritt am linken Bandende: Die Maschine hängt.'; return false; } b.kopf--; return true; };
+  const links = () => { if (b.kopf === 0) { s.ende = 'haengt'; s.info = tl('Linksschritt am linken Bandende: Die Maschine hängt.', 'Left move at the left end of the tape: the machine hangs.'); return false; } b.kopf--; return true; };
   const rechts = () => { b.kopf++; if (b.kopf >= b.z.length) b.z.push(BLANK); };
   s.schritte++;
-  if (m.art === 'L') { if (links()) { s.info = `${maschHtml(m)}: ein Schritt nach links.`; s.m++; } return s; }
-  if (m.art === 'R') { rechts(); s.info = `${maschHtml(m)}: ein Schritt nach rechts.`; s.m++; return s; }
+  if (m.art === 'L') { if (links()) { s.info = `${maschHtml(m)}: ${tl('ein Schritt nach links.', 'one step to the left.')}`; s.m++; } return s; }
+  if (m.art === 'R') { rechts(); s.info = `${maschHtml(m)}: ${tl('ein Schritt nach rechts.', 'one step to the right.')}`; s.m++; return s; }
   if (m.art === 'W') {
     const c = m.x === 'σ' ? s.sigma : m.x;
-    b.z[b.kopf] = c; s.info = `${maschHtml(m)}: schreibt ${zeichenHtml(c)}.`; s.m++; return s;
+    b.z[b.kopf] = c; s.info = `${maschHtml(m)}: ${tl('schreibt', 'writes')} ${zeichenHtml(c)}.`; s.m++; return s;
   }
   // Suchmaschine: erst ein Schritt, dann so lange weiter, bis das gesuchte Zeichen gefunden ist
   if (m.art === 'LS') { if (!links()) return s; } else rechts();
   const c = lesen(b);
   const gefunden = m.nicht ? c !== m.x : c === m.x;
   s.gestartet = !gefunden;
-  if (gefunden) { s.m++; s.info = `${maschHtml(m)}: ${zeichenHtml(c)} gefunden, fertig.`; }
-  else s.info = `${maschHtml(m)}: ${zeichenHtml(c)} ist ${m.nicht ? 'noch' : 'nicht'} ${m.nicht ? zeichenHtml(m.x) : 'das gesuchte Zeichen'}, weiter.`;
+  if (gefunden) { s.m++; s.info = `${maschHtml(m)}: ${zeichenHtml(c)} ${tl('gefunden, fertig.', 'found, done.')}`; }
+  else s.info = tl(`${maschHtml(m)}: ${zeichenHtml(c)} ist ${m.nicht ? 'noch' : 'nicht'} ${m.nicht ? zeichenHtml(m.x) : 'das gesuchte Zeichen'}, weiter.`, `${maschHtml(m)}: ${zeichenHtml(c)} is ${m.nicht ? 'still ' + zeichenHtml(m.x) : 'not the symbol searched for'}, continue.`);
   return s;
 }
 
@@ -152,7 +153,7 @@ export function makro(F: Fluss, s0: FZustand, max = 5000): FZustand {
   const k = F.knoten.find((x) => x.name === s0.knoten)!;
   if (s0.m < k.m.length && !s.ende) {
     const m = k.m[s0.m];
-    if (m.art === 'LS' || m.art === 'RS') s.info = `${maschHtml(m)}: läuft nach ${m.art === 'LS' ? 'links' : 'rechts'} bis zum ersten ${m.nicht ? `Zeichen ≠ ${zeichenHtml(m.x)}` : zeichenHtml(m.x)}.`;
+    if (m.art === 'LS' || m.art === 'RS') s.info = tl(`${maschHtml(m)}: läuft nach ${m.art === 'LS' ? 'links' : 'rechts'} bis zum ersten ${m.nicht ? `Zeichen ≠ ${zeichenHtml(m.x)}` : zeichenHtml(m.x)}.`, `${maschHtml(m)}: runs to the ${m.art === 'LS' ? 'left' : 'right'} up to the first ${m.nicht ? `symbol ≠ ${zeichenHtml(m.x)}` : zeichenHtml(m.x)}.`);
   }
   return s;
 }
@@ -165,7 +166,7 @@ export function ausfuehren(F: Fluss, start: FZustand, modus: 'makro' | 'einzel',
   while (!s.ende && out.length < max) {
     s = modus === 'makro' ? makro(F, s) : einzel(F, s); out.push(s);
     const k = schl(s);
-    if (!s.ende && gesehen.has(k)) { s = { ...s, ende: 'schleife', info: `${s.info} Diese Situation gab es schon einmal: Die Maschine läuft endlos und hält nie.` }; out[out.length - 1] = s; break; }
+    if (!s.ende && gesehen.has(k)) { s = { ...s, ende: 'schleife', info: `${s.info} ${tl('Diese Situation gab es schon einmal: Die Maschine läuft endlos und hält nie.', 'This situation has occurred before: the machine runs forever and never halts.')}` }; out[out.length - 1] = s; break; }
     gesehen.add(k);
   }
   if (!s.ende) out[out.length - 1] = { ...s, ende: 'grenze', info: `Nach ${max} Schritten abgebrochen.` };
@@ -265,7 +266,7 @@ export function flussSvg(F: Fluss, o: { aktiv?: [string, number]; kante?: FKante
   minX -= pad; minY -= pad; maxX += pad; maxY += pad;
   const mk = (n: string, f: string) => `<marker id="${id}${n}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="${f}"/></marker>`;
   void H;
-  return `<svg viewBox="${minX.toFixed(0)} ${minY.toFixed(0)} ${(maxX - minX).toFixed(0)} ${(maxY - minY).toFixed(0)}" width="${(maxX - minX).toFixed(0)}" style="max-width:100%;height:auto" role="img" aria-label="${esc(o.beschriftung ?? 'Flussdiagramm einer Turing-Maschine')}"><defs>${mk('p', 'currentColor')}${mk('n', 'var(--ti-neu, #e8590c)')}</defs>${teile.join('')}${texte.join('')}</svg>`;
+  return `<svg viewBox="${minX.toFixed(0)} ${minY.toFixed(0)} ${(maxX - minX).toFixed(0)} ${(maxY - minY).toFixed(0)}" width="${(maxX - minX).toFixed(0)}" style="max-width:100%;height:auto" role="img" aria-label="${esc(o.beschriftung ?? tl('Flussdiagramm einer Turing-Maschine', 'Flowchart of a Turing machine'))}"><defs>${mk('p', 'currentColor')}${mk('n', 'var(--ti-neu, #e8590c)')}</defs>${teile.join('')}${texte.join('')}</svg>`;
 }
 
 /** Bandinhalt in Skriptschreibweise w a̲ u (ohne Zustand). */

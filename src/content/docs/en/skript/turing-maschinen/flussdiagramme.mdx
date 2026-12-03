@@ -1,0 +1,204 @@
+---
+title: Flowcharts
+description: Composing Turing machines from building blocks – L, R, writing, branching, loops. Addition, searching, copying and shifting as runnable flowcharts.
+sidebar:
+  label: Flowcharts
+  order: 3
+---
+
+import Box from '../../../../../components/Box.astro';
+import Einfach from '../../../../../components/Einfach.astro';
+import Wozu from '../../../../../components/Wozu.astro';
+import Flussdiagramm from '../../../../../components/Flussdiagramm.astro';
+import YouTube from '../../../../../components/YouTube.astro';
+
+A Turing machine given as a list of $\delta$ transitions quickly becomes confusing. As with the automata so far, a graphical representation is clearer. There are two kinds:
+
+- as a **flowchart** (this page) and
+- as a **state diagram** ([next page](../zustandsdiagramme/)).
+
+In a flowchart one leaves out the states and draws only the consecutive **working steps**. Each working step is itself a small Turing machine. This gives a construction kit from which large machines are assembled like programs.
+
+<YouTube id="5D6Uj6_Z0yw" title="Flowcharts for Turing machines (German)" />
+
+<Box typ="vereinbarung" titel="Building blocks of flowcharts">
+- **$L$, $R$, $a$:** the machine $L$ moves exactly one step to the left and halts, $R$ exactly one step to the right. The machine $a$ (for $a \in \Sigma$) writes $a$ into the current cell and halts.
+- **Subroutines:** if $M$ is the flowchart of a Turing machine, the symbol $M$ may itself occur again in another flowchart.
+- **Sequence $M_1M_2$:** $M_1 \to M_2$ or, shorter, $M_1M_2$ works like $M_1$ first and, if $M_1$ halts, afterwards like $M_2$. So when $M_1$ is finished, $M_1M_2$ is not in the halting state but in the initial state of $M_2$.
+- **Start $>$:** the first working step is marked with an arrowhead $>$.
+- **Conditional arrow $M_1 \xrightarrow{x} M_2$:** $M_2$ is only executed if $M_1$ halts and the symbol $x$ is under the head. $M_1 \xrightarrow{a,b} M_2$ means “if $a$ or $b$ is under the head”.
+- **Variable $\sigma$:** $M_1 \xrightarrow{\sigma} M_2$ remembers the symbol read as $\sigma$; later $\sigma$ can be written again. $M_1 \xrightarrow{\sigma \ne \#} M_2$ only continues if the symbol is not a blank. If the symbol is not needed later, one briefly writes $M_1 \xrightarrow{\overline{\#}} M_2$ (“different from $\#$”).
+- **Jumps and loops** are drawn as arrows back to an earlier step.
+- If after a step **no** arrow matches the symbol read, the machine **halts**.
+
+<Einfach>
+A flowchart is a program made of ready-made building blocks: “go left”, “go right”, “write a”, “run to the next blank” and so on. The arrows are the control structure: a labelled arrow is an `if` on the symbol under the head, an arrow back is a loop. $\sigma$ is a variable that remembers exactly one symbol. It is only an abbreviation: behind $\sigma$ there is a separate branch for every possible symbol (see the picture at the bottom right). And where no arrow matches, the program is over.
+</Einfach>
+</Box>
+
+Two of the abbreviations written out: on the left the machine first works like $M_0$; if $M_0$ halts with the symbol $a_i$ under the head, it continues with $M_i$. On the right is what $M \xrightarrow{\sigma} \ldots\sigma$ means for $\Sigma = \{a_1, \ldots, a_n\}$: a separate branch for every symbol.
+
+<div style="display:flex;flex-wrap:wrap;gap:1rem;justify-content:center;align-items:center">
+<Flussdiagramm statisch beschriftung="Conditional execution: from M0, depending on the symbol a1 to an, to M1 to Mn" fluss={`A: M_0 @20,70
+B: M_1 @150,15
+C: M_2 @150,60
+D: ⋮ @150,95
+E: M_n @150,135
+A -a_1-> B
+A -a_2-> C
+A -a_n-> E`} />
+<Flussdiagramm statisch beschriftung="The variable sigma as an abbreviation: one branch per symbol" fluss={`A: M @20,70
+B: … a_1 @150,15
+C: … a_2 @150,60
+D: ⋮ @150,95
+E: … a_n @150,135
+A -a_1-> B
+A -a_2-> C
+A -a_n-> E`} />
+</div>
+
+<Box typ="bemerkung" titel="Relation to imperative programming languages">
+Flowcharts contain all elements of an imperative programming language: sequences of statements, conditional branches and loops. So you can see immediately that Turing machines can reproduce the usual control structures of programs.
+</Box>
+
+<Box typ="beispiel" titel="Copying a symbol" video="zDyl7C36lq0">
+The machine $> L \xrightarrow{\sigma} R\,\sigma\,R$ first moves one step to the left. If there is a symbol there, it remembers it as $\sigma$, moves one step to the right, writes $\sigma$ and moves one more step to the right. For example, it computes $s, \#abc\underline{\#} \vdash^* h, \#abcc\underline{\#}$.
+</Box>
+
+<Flussdiagramm titel="Copying a symbol" eingabe="abc" fluss={`A: L @20,40
+B: R σ R @110,40
+A -σ-> B`} />
+
+## The addition machine
+
+<span id="die-additionsmaschine" aria-hidden="true"></span>
+
+<Box typ="beispiel" titel="Addition machine" video="3DsQWVrhcV4">
+The Turing machine $M_+ = (\{q_0, q_1, q_2, q_3, q_4\}, \{|, \#\}, \delta, q_0)$ with the transitions
+
+| $q_0, \# \to q_1, L$ | $q_1, \# \to h, \#$ | $q_1, \vert \to q_2, L$ | $q_2, \# \to q_3, \vert$ |
+| --- | --- | --- | --- |
+| $q_2, \vert \to q_2, L$ | $q_3, \vert \to q_3, R$ | $q_3, \# \to q_4, L$ | $q_4, \vert \to h, \#$ |
+
+adds two numbers in unary representation, i.e. it computes
+
+$$
+s, \#|^n\#|^m\underline{\#} \vdash_{M_+}^* h, \#|^{n+m}\underline{\#}
+$$
+
+To do this, it fills the gap between $|^n$ and $|^m$ with a stroke and in return deletes the last stroke of $|^m$. If $m = 0$, there is nothing to do. The missing transitions (such as $\delta(q_0, |)$) are never needed for correct inputs. The corresponding flowchart is short:
+</Box>
+
+<Flussdiagramm titel="Addition as a flowchart" eingabe="|||#||||" fluss={`A: L @20,40
+B: L @90,40
+C: | R @170,40
+E: L # @280,40
+F: # @20,110
+A -|-> B
+B -|-> B
+B -#-> C
+C -|-> C zu=1
+C -#-> E
+A -#-> F`} />
+
+The tape contents for the input $3 + 4$ as they result from the flowchart (the states cannot be seen in the flowchart, so they are not shown):
+
+$$
+\begin{aligned}
+&\#|||\#||||\underline{\#} && \text{start} \\
+\vdash\ &\#|||\#|||\underline{|} && \text{one step to the left} \\
+\vdash^*\ &\#|||\underline{\#}|||| && \text{loop: left up to } \# \\
+\vdash\ &\#|||\underline{|}|||| && \text{overwrite } \# \text{ with } | \\
+\vdash^*\ &\#||||||||\underline{\#} && \text{loop: right up to } \# \\
+\vdash\ &\#|||||||\underline{|} && \text{to the left} \\
+\vdash\ &\#|||||||\underline{\#} && \text{overwrite with } \#\text{, halt}
+\end{aligned}
+$$
+
+This machine is a first example of a computable function: $f : \No \times \No \to \No$, $f(n, m) = n + m$.
+
+## Searching, copying, shifting
+
+<span id="suchen-kopieren-verschieben" aria-hidden="true"></span>
+
+Some building blocks are needed again and again. They get their own names.
+
+<Box typ="beispiel" titel="Machines for searching particular symbols">
+Often the head should run in one direction until a particular symbol comes.
+
+1. $R_\#$ finds the first blank **to the right** of the current position.
+2. $L_\#$ finds the first blank **to the left** of the current position.
+3. $R_{\overline{\#}}$ finds the first symbol different from $\#$ to the right.
+4. $L_{\overline{\#}}$ finds the first symbol different from $\#$ to the left.
+
+For example, $R_\#$ computes $s, \underline{\#}w\# \vdash^* h, \#w\underline{\#}$ for $w$ without blanks. Instead of $\#$ you can take any other symbol, e.g. $R_a$ or $L_a$. Important: the search **always starts with a step**. If the head is already on a $\#$, $R_\#$ finds the next one.
+
+<Einfach>
+This is “keep going until you see X”. As a flowchart it is a loop: take a step, look, and as long as the symbol does not match, take another step.
+</Einfach>
+</Box>
+
+<div style="display:flex;flex-wrap:wrap;gap:1rem;justify-content:center;align-items:center">
+<div style="text-align:center"><Flussdiagramm statisch beschriftung="R_# as a loop" fluss={`A: R @20,50
+A -!#-> A`} /><p class="ti-muted" style="margin:0">R<sub>#</sub></p></div>
+<div style="text-align:center"><Flussdiagramm statisch beschriftung="L_# as a loop" fluss={`A: L @20,50
+A -!#-> A`} /><p class="ti-muted" style="margin:0">L<sub>#</sub></p></div>
+<div style="text-align:center"><Flussdiagramm statisch beschriftung="R with overlined # as a loop" fluss={`A: R @20,50
+A -#-> A`} /><p class="ti-muted" style="margin:0">R<sub><span style="text-decoration:overline">#</span></sub></p></div>
+<div style="text-align:center"><Flussdiagramm statisch beschriftung="L with overlined # as a loop" fluss={`A: L @20,50
+A -#-> A`} /><p class="ti-muted" style="margin:0">L<sub><span style="text-decoration:overline">#</span></sub></p></div>
+</div>
+
+<YouTube id="6yjH1aXJEio" title="Examples of the graphical representation of Turing machines (German)" />
+
+<Box typ="beispiel" titel="Turing machine for copying">
+The machine **Copy** copies the input word $w$ once to its right:
+
+$$
+s, \#w\underline{\#} \vdash_{\text{Copy}}^* h, \#w\#w\underline{\#} \qquad \text{for all } w \in (\Sigma - \{\#\})^*
+$$
+
+It goes through the word from left to right. It remembers each symbol as $\sigma$, marks its place with a $\#$, runs with $R_\#R_\#$ to the end of the copy, writes $\sigma$ there, runs back with $L_\#L_\#$ to the mark and writes $\sigma$ back into its place. When the whole word has been copied, it runs to the end with $R_\#$.
+
+<Einfach>
+The blank as a bookmark: the machine “borrows” the cell of the symbol currently being copied, so that on the way back it knows where it was. $L_\#L_\#$ means: first back over the copy up to the gap between original and copy, then on to the bookmark.
+</Einfach>
+</Box>
+
+Switch to **single steps** to see every head move, or to **whole machines** to look only after each building block, as in the lecture notes. Under “The tape contents of the whole computation” you find the sequence printed in the lecture notes for $w = abc$.
+
+<Flussdiagramm titel="Copy" eingabe="abc" fluss={`A: L_# @20,40
+B: R @90,40
+C: # R_# R_# σ L_# L_# σ @180,40
+D: R_# @90,110
+A -> B
+B -σ≠#-> C
+C -> B bogen=-40 zu=0
+B -#-> D`} />
+
+<Box typ="beispiel" titel="Turing machine for shift right">
+The machine $S_R$ makes room on the tape by shifting the content to the right of the head up to the next double blank by one cell to the right. It computes
+
+$$
+s, w_1\underline{\#}w_2\#\#w_3 \vdash_{S_R}^* h, w_1\#\underline{\#}w_2\#w_3 \qquad \text{for } w_2 \text{ without blanks.}
+$$
+
+To do this, it runs with $R_\#$ to the end of $w_2$ and then, from right to left, moves every symbol one cell further.
+
+<Einfach>
+As when moving up in a queue, you start at the back: the last symbol moves into the free cell, then the second to last into the cell that has become free, and so on. If you started at the front, you would overwrite the next symbol before it has been moved.
+</Einfach>
+</Box>
+
+Here, as an exception, the head is **not** to the right of the input at the start, but on the blank in front of $w_2 = cd$ (cell 3).
+
+<Flussdiagramm titel="Shift right" eingabe="ab#cd##ef" kopf={3} fluss={`A: R_# @20,40
+B: L @90,40
+C: R σ L @170,40
+D: R # @90,110
+A -> B
+B -σ≠#-> C
+C -> B bogen=-40
+B -#-> D`} />
+
+Later you also need the counterpart $S_L$ (shift left). Constructing it is [exercise C6_1A1](../../../uebungen/kapitel-6/#aufgabe-c6_1a1-).

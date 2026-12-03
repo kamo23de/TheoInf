@@ -1,0 +1,68 @@
+---
+title: State diagrams
+description: Turing machines as a graph with states as nodes and transitions as edges. The addition machine and the machine for aⁿbⁿ as state diagrams in the simulator.
+sidebar:
+  label: State diagrams
+  order: 4
+---
+
+import Box from '../../../../../components/Box.astro';
+import Einfach from '../../../../../components/Einfach.astro';
+import Turingmaschine from '../../../../../components/Turingmaschine.astro';
+
+A second graphical representation is the **state diagram**. It looks like the ones for [finite automata](../../endliche-automaten/dea/): the states are nodes, the transitions are edges. Unlike the flowchart, it shows every single state and is therefore more precise, but also less clear for large machines.
+
+<Box typ="definition" titel="TM as a state diagram">
+- The states of the Turing machine form the nodes of the graph.
+- The edges represent the transition function $\delta$:
+  1. If $\delta(q, a) = (q', b)$, there is an edge labelled $a, b$ from $q$ to $q'$.
+  2. If $\delta(q, a) = (q', L)$, there is an edge labelled $a, L$ from $q$ to $q'$.
+  3. If $\delta(q, a) = (q', R)$, there is an edge labelled $a, R$ from $q$ to $q'$.
+- The initial state is marked with a small arrow.
+- The halting state $h$ is marked with a double circle.
+
+<Einfach>
+Every arrow is one row of the transition table: “if I am here and read $a$, then do $b$ (write $b$ or go $L$/$R$) and go there”. Before the comma is always what is read, after it what happens. Here the double circle does not mean “accepting” as for a DFA, but the halting state: there the computation is over.
+</Einfach>
+</Box>
+
+<Box typ="beispiel" titel="Addition machine as a state diagram">
+The [addition machine](../flussdiagramme/#die-additionsmaschine) $M_+$ as a state diagram. In the simulator you see in every step which edge is used.
+</Box>
+
+<Turingmaschine titel="Addition as a state diagram" wort="|||#||||" tm={`start: q0
+layout: q0@50,90 q1@180,90 q2@310,90 q3@440,90 q4@570,90 h@310,230
+q0 # -> q1 L
+q1 # -> h #
+q1 | -> q2 L
+q2 # -> q3 |
+q2 | -> q2 L
+q3 | -> q3 R
+q3 # -> q4 L
+q4 | -> h #`} />
+
+<Box typ="beispiel" titel="Turing machine for Lab as a state diagram">
+The machine for $L_{ab} = \{a^nb^n \mid n \ge 1\}$ from the section [Deterministic TM](../dtm/#erste-beispiele). The four blocks can be recognised in the diagram: $q_0, q_1$ run to the left (block 1), $q_2, q_3$ replace a pair (block 2), $q_4$ runs back (block 3), $q_5$ checks the end (block 4).
+</Box>
+
+<Turingmaschine titel="aⁿbⁿ as a state diagram" wort="aaabbb" tempo={350} tm={`start: q0
+layout: q0@50,80 q1@190,80 q2@330,80 q3@470,80 q4@610,80 q5@330,240 h@500,240
+q0 # -> q1 L
+q1 b -> q1 L
+q1 a -> q1 L
+q1 # -> q2 R
+q2 a -> q2 X
+q2 X -> q3 R
+q3 a -> q3 R
+q3 Y -> q3 R
+q3 b -> q4 Y
+q4 Y -> q4 L
+q4 a -> q4 L
+q4 X -> q2 R
+q2 Y -> q5 R
+q5 Y -> q5 R
+q5 # -> h #`} />
+
+:::tip[Try it yourself]
+The sequence of configurations of the addition for input $\#|||\#||||\underline{\#}$ is [exercise C6_1A12](../../../uebungen/kapitel-6/#aufgabe-c6_1a12-). Write it down yourself first and then compare with “The whole computation as a sequence of configurations” in the simulator above.
+:::

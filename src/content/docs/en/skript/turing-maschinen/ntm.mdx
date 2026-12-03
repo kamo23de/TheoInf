@@ -1,0 +1,243 @@
+---
+title: Nondeterministic Turing machines
+description: Nondeterministic Turing machines with a transition relation, computation, halting and accepting. Example substring aba with a configuration tree, non-primes by guessing, and the theorem that every NTM can be simulated by a deterministic TM.
+sidebar:
+  label: Nondeterministic TM
+  order: 7
+---
+
+import Box from '../../../../../components/Box.astro';
+import Wozu from '../../../../../components/Wozu.astro';
+import Einfach from '../../../../../components/Einfach.astro';
+import Beweis from '../../../../../components/Beweis.astro';
+import Turingmaschine from '../../../../../components/Turingmaschine.astro';
+import NtmBaum from '../../../../../components/NtmBaum.astro';
+
+The last variant is the **nondeterministic** Turing machine. As with [nondeterministic finite automata](../../endliche-automaten/ndea/) and [pushdown automata](../../kontextfreie-sprachen/kellerautomaten/), it has a transition **relation** $\Delta$ instead of a transition function $\delta$.
+
+<Wozu>
+Nondeterminism is a tool for **describing**: instead of laboriously trying out all possibilities, the machine may “guess”. For Turing machines this gives no additional computational power, as the theorem at the end of this page shows. For the **running time** it is a completely different question: whether guessing saves time is the famous open problem $P = NP$ (chapter 9).
+</Wozu>
+
+## Definition
+
+<Box typ="definition" titel="Nondeterministic Turing machine" video="PPzzptbvgGU">
+A **nondeterministic Turing machine** $M$ is a tuple $M = (K, \Sigma, \Delta, s)$ with $K$, $\Sigma$ and $s$ as for the standard TM and the transition relation
+
+$$
+\Delta \subseteq (K \times \Sigma) \times (K \cup \{h\}) \times (\Sigma \cup \{L, R\})
+$$
+
+For short we write **NTM**.
+
+<Einfach>
+For the deterministic machine there is exactly **one** instruction for every situation “state $q$, symbol $a$”. For the NTM there may be **several** (or none). The machine then has the choice. In the state diagram you recognise this by two arrows with the same symbol read leaving the same state.
+</Einfach>
+</Box>
+
+Configurations are defined as for the deterministic machine. But now a configuration can have **several** successor configurations, always only finitely many.
+
+<Box typ="definition" titel="Successor configuration, computation of an NTM" video="cNZTrdEJk9U">
+- A configuration $C_2$ is called a **successor configuration** of $C_1$, written $C_1 \vdash_M C_2$, if $C_i = q_i, w_i\underline{a_i}u_i$ for $i \in \{1, 2\}$ and there is a transition $((q_1, a_1), q_2, b) \in \Delta$ such that one of the three cases from the [definition of the successor configuration](../dtm/#konfigurationen) holds.
+- $C_0, \ldots, C_n$ is called a **computation** of the NTM $M$ if $C_i \vdash_M C_{i+1}$ for all $i < n$.
+
+<Einfach>
+A computation is one possible **path**: in every step one of the allowed possibilities is taken. So for an input word there is no longer just one computation, but many.
+</Einfach>
+</Box>
+
+:::note[Correction to the lecture notes]
+The lecture notes say $\forall i < n: \exists C_i$ with $C_i \vdash_M C_{i+1}$. But the $C_i$ are already given, an existential quantifier in front is wrong. What is meant is simply that every configuration is a successor configuration of the previous one.
+:::
+
+For halting, hanging and accepting one has to say more precisely what is meant when there are several possible computations.
+
+<Box typ="definition" titel="Halting, hanging, accepting for NTMs" video="v9zx9N4JPlw">
+Let $M = (K, \Sigma, \Delta, s)$ be an NTM.
+
+- $M$ **halts** on input $w$ if among the possible computations from $s, \#w\underline{\#}$ there is **one** that reaches a halting configuration.
+- $M$ **hangs** in a configuration if there is no successor configuration.
+- $M$ **accepts** a word $w$ if it can reach a halting state from $s, \#w\underline{\#}$. $M$ **accepts** a language $L$ if it accepts exactly the words from $L$.
+
+<Einfach>
+**One** successful path is enough. The machine accepts $w$ if there is any sequence of decisions that leads to halting. Paths that hang, get stuck or run forever do no harm as long as there is one good path.
+</Einfach>
+</Box>
+
+:::caution[Hanging for NTMs]
+For the deterministic machine “hanging” means: it tries to run beyond the left end of the tape. Here “hanging” covers every configuration without a successor, i.e. also [getting stuck](../dtm/#fehlende-übergänge) because of missing transitions. For accepting this makes no difference, since all that matters is whether **some** path halts.
+:::
+
+As with the nondeterministic automata so far, there are two ways of picturing this:
+
+- The machine **guesses** in every step which successor configuration it chooses, and always guesses correctly if there is a correct path.
+- The machine follows **all** possible computation paths **in parallel**. It accepts if at least one of the paths ends in a halting configuration.
+
+## Examples
+
+<span id="beispiele" aria-hidden="true"></span>
+
+<Box typ="beispiel" titel="Substring aba" video="MbqiLoWGKNA">
+The language $L = \{ w \in \{a, b\}^* \mid w \text{ has the substring } aba \}$ is accepted by the following NTM. It runs over the word from right to left. At every $a$ it may **guess** that this is the last $a$ of $aba$ ($q_1 \to q_2$). Then it checks whether $b$ and $a$ come before it. If it guessed wrong or there is no $aba$ to be found, it gets into the error state $f$ and runs there forever.
+
+<Einfach>
+When searching for a substring, a deterministic machine must remember how much of the pattern it has already found. The NTM makes it easy for itself: it points at one place (“this is where it starts”) and checks only that one. If there is an $aba$ at all, then there is also a guess that is right.
+</Einfach>
+</Box>
+
+<Turingmaschine titel="NTM for the substring aba" wort="abab" tm={`start: q0
+layout: q0@50,80 q1@180,80 q2@320,80 q3@460,80 h@590,80 f@320,220
+q0 # -> q1 L
+q1 a -> q1 L
+q1 b -> q1 L
+q1 a -> q2 L
+q2 b -> q3 L
+q3 a -> h a
+q1 # -> f #
+q2 # -> f #
+q2 a -> f #
+q3 # -> f #
+q3 b -> f #
+f # -> f #`} />
+
+The simulator searches for a path to halting and plays it back to you. Which paths there are altogether is shown by the **configuration tree**: the root is the initial configuration, the children of a node are its successor configurations. The tree is built level by level, exactly as in the proof below. The path words $1, 2, 11, \ldots$ say which choice was made on each level.
+
+<NtmBaum titel="Configuration tree for the substring aba" wort="abab" tiefe={7} tm={`start: q0
+q0 # -> q1 L
+q1 a -> q1 L
+q1 b -> q1 L
+q1 a -> q2 L
+q2 b -> q3 L
+q3 a -> h a
+q1 # -> f #
+q2 # -> f #
+q2 a -> f #
+q3 # -> f #
+q3 b -> f #
+f # -> f #`} />
+
+<Box typ="beispiel" titel="Set of non-primes" video="HVEvrz9Nv24">
+The language $L = \{ |^n \mid n \ge 2, n \text{ is not a prime} \}$ is accepted by an NTM that **guesses** two numbers, multiplies them and compares the product with the input:
+
+$$
+> \mathtt{Guess}\ \mathtt{Guess}\ \mathtt{Mult}\ \mathtt{Compare}
+$$
+
+Here:
+
+- $\mathtt{Guess}$ is an NTM that guesses a number $n \ge 2$: $s, \underline{\#} \vdash^*_{\mathtt{Guess}} h, \#|^n\underline{\#}$.
+- $\mathtt{Mult}$ is a machine that multiplies two numbers: $s, \#|^n\#|^m\underline{\#} \vdash^*_{\mathtt{Mult}} h, \#|^{n \cdot m}\underline{\#}$ (as in the [examples](../beispiele/#multiplikation)).
+- $\mathtt{Compare}$ is a machine that compares two numbers and halts only if they are equal: $s, \#|^n\#|^m\underline{\#} \vdash^*_{\mathtt{Compare}} h, \#|^n\#|^m\underline{\#} \gdw n = m$.
+
+The start is $s, \#|^n\underline{\#}$. Afterwards the input and the two guessed numbers are next to each other on the tape, $\mathtt{Mult}$ replaces the two guessed ones by their product, and $\mathtt{Compare}$ compares it with the input. You construct the three sub-machines in [exercise C6_1A2](../../../uebungen/kapitel-6/#aufgabe-c6_1a2-).
+
+<Einfach>
+$n$ is not a prime if $n = p \cdot q$ with $p, q \ge 2$. Instead of trying out all divisors, the machine simply guesses $p$ and $q$. For a composite number there is a correct choice, and on this path the machine halts. For a prime there is none, so it never halts.
+</Einfach>
+</Box>
+
+:::note[Correction to the lecture notes]
+The lecture notes say $> R\ \mathtt{Guess}\ R\ \mathtt{Guess}\ \mathtt{Mult}\ \mathtt{Compare}$. But $\mathtt{Guess}$ starts on a $\#$ and itself produces $\#|^n\underline{\#}$. With the additional $R$ there would be two $\#$ between the numbers, but $\mathtt{Mult}$ and $\mathtt{Compare}$ expect only one.
+:::
+
+## NTM = TM
+
+<Box typ="satz" titel="TM simulates NTM" video="acuUg6DdIQA">
+Every language that is accepted by a nondeterministic Turing machine is also accepted by a deterministic standard TM.
+
+<Einfach>
+Guessing gives a Turing machine no new abilities. A deterministic machine can try out all possibilities one after the other: first all paths of length 1, then all of length 2, and so on. If there is a path to halting, it finds it eventually. This can take very long (exponentially many paths), but it works.
+</Einfach>
+</Box>
+
+<Beweis>
+**The configuration tree.** From the initial configuration $C_0$ an NTM can have several computation paths. Picture them as a directed tree whose root is $C_0$. The children of a configuration $C$ are its successor configurations. A computation is a path in this tree starting at the root. If a configuration has no successor, a leaf has been reached and the computation ends. The tree can become infinitely deep.
+
+<figure class="ti-figure">
+<svg viewBox="0 0 520 210" width="520" style="max-width:100%;height:auto" role="img" aria-label="Configuration tree: root C0 with children C1, C2 to Cr, below them their children">
+  <defs><marker id="kbpf" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="currentColor"/></marker></defs>
+  <g stroke="currentColor" stroke-width="1.2" fill="none" marker-end="url(#kbpf)">
+    <line x1="245" y1="38" x2="100" y2="82"/><line x1="255" y1="40" x2="250" y2="80"/><line x1="268" y1="38" x2="410" y2="82"/>
+    <line x1="85" y1="112" x2="40" y2="150"/><line x1="95" y1="112" x2="95" y2="150"/><line x1="105" y1="112" x2="150" y2="150"/>
+    <line x1="245" y1="112" x2="225" y2="146"/><line x1="255" y1="112" x2="275" y2="146"/>
+    <line x1="400" y1="112" x2="360" y2="150"/><line x1="410" y1="112" x2="410" y2="150"/><line x1="420" y1="112" x2="460" y2="150"/>
+  </g>
+  <g fill="var(--sl-color-accent-low)" stroke="var(--sl-color-accent)" stroke-width="1.4">
+    <rect x="228" y="10" width="54" height="28" rx="10"/>
+    <rect x="70" y="84" width="54" height="28" rx="10"/><rect x="225" y="84" width="54" height="28" rx="10"/><rect x="383" y="84" width="54" height="28" rx="10"/>
+    <rect x="10" y="152" width="58" height="28" rx="10"/><rect x="68" y="152" width="58" height="28" rx="10" fill="none" stroke="none"/><rect x="126" y="152" width="58" height="28" rx="10"/>
+    <rect x="330" y="152" width="58" height="28" rx="10"/><rect x="436" y="152" width="58" height="28" rx="10"/>
+  </g>
+  <g font-size="14" text-anchor="middle" fill="currentColor" font-style="italic">
+    <text x="255" y="29">C₀</text>
+    <text x="97" y="103">C₁</text><text x="252" y="103">C₂</text><text x="410" y="103">C_r</text>
+    <text x="39" y="171">C₁,₁</text><text x="97" y="171">…</text><text x="155" y="171">C₁,r</text>
+    <text x="252" y="164">…</text>
+    <text x="359" y="171">C_r,1</text><text x="410" y="171">…</text><text x="465" y="171">C_r,r</text>
+    <text x="330" y="103">…</text>
+    <text x="39" y="200">⋮</text><text x="155" y="200">⋮</text><text x="359" y="200">⋮</text><text x="465" y="200">⋮</text>
+  </g>
+</svg>
+<figcaption>Configuration or computation tree, starting from $C_0$. Every node has at most $r$ children.</figcaption>
+</figure>
+
+Let $L$ be a language and $M = (K, \Sigma, \Delta, s)$ an NTM that accepts $L$. We construct a standard TM $M'$ that systematically searches the tree for a halting configuration of $M$ and halts exactly when it finds one. Simply simulating individual computations one after the other does not work, because a computation can be infinitely long, and then the next one would never get its turn.
+
+**Finite branching degree.** Although there can be infinitely many computations, every configuration has only finitely many successors, at most $(|K| + 1) \cdot (|\Sigma| + 2)$: there are at most $|K| + 1$ next states, and the machine can write one of $|\Sigma|$ symbols or move left or right. Let
+
+$$
+r = \max\{ |\Delta(q, a)| \mid q \in K, a \in \Sigma \}
+$$
+
+be the largest number of possible successors. It depends only on $M$, not on the input. For every pair $(q, a)$ we number the possible actions $1, \ldots, r$ in a fixed way. If there are fewer than $r$, we repeat some, so that there are always exactly $r$. Then $r$ is the largest branching degree in the tree, and with this numbering the tree is uniquely determined.
+
+**Breadth-first search.** The tree must be searched **breadth-first**: first all paths of length $0$, then all of length $1$ and so on (*iterative deepening*). $M'$ halts as soon as it finds a halting configuration.
+
+**The auxiliary machine $M_d$.** It is a deterministic version of $M$ with the same set of states and two tapes:
+
+- The **work tape** (tape 2 in $M'$) initially holds the input $w$; here $M_d$ computes like $M$.
+- The **path tape** (tape 3 in $M'$) holds a **path word** $i_1 \ldots i_n \in \{1, \ldots, r\}^*$ that describes a path in the tree.
+
+In the first step, $M_d$ chooses among the $r$ possible actions $(p_1, b_1), \ldots, (p_r, b_r)$ the one with the number $i_1$ that the head of the path tape points to, executes it on the work tape and moves one cell to the right on the path tape. Then it chooses action $i_2$, then $i_3$ and so on. If it encounters $\#$ on the path tape, the path word has been processed and $M_d$ halts without $M$ having halted. If the simulated machine $M$ reaches the state $h$, $M_d$ halts as well, namely in the halting state of $M$.
+
+**The machine $M'$** has three tapes:
+
+- **Tape 1** holds the input $w$ unchanged during the whole computation, because every path is simulated anew from the initial configuration.
+- **Tape 2** is the work tape, **tape 3** contains the path word, initially $\varepsilon$.
+
+<figure class="ti-figure">
+<svg viewBox="0 0 500 140" width="500" style="max-width:100%;height:auto" role="img" aria-label="Flowchart: C1-2, then B3, then Md2,3; if Md halted in h, halt, otherwise back to C1-2">
+  <defs><marker id="simpf" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="currentColor"/></marker></defs>
+  <g font-size="16" fill="currentColor" font-style="italic">
+    <text x="14" y="46">&gt;</text>
+    <text x="34" y="46">C<tspan baseline-shift="super" font-size="11">1–2</tspan></text>
+    <text x="150" y="46">B<tspan baseline-shift="super" font-size="11">3</tspan></text>
+    <text x="250" y="46">M<tspan baseline-shift="sub" font-size="11">d</tspan><tspan baseline-shift="super" font-size="11">2,3</tspan></text>
+    <text x="430" y="46" font-style="normal">halt</text>
+  </g>
+  <g stroke="currentColor" stroke-width="1.3" fill="none" marker-end="url(#simpf)">
+    <line x1="88" y1="41" x2="142" y2="41"/>
+    <line x1="172" y1="41" x2="242" y2="41"/>
+    <line x1="312" y1="41" x2="422" y2="41"/>
+    <path d="M280 52 L280 110 L60 110 L60 56"/>
+  </g>
+  <g font-size="12.5" fill="currentColor">
+    <text x="318" y="32">M has halted in h</text>
+    <text x="110" y="128">otherwise (path word processed or path ends)</text>
+  </g>
+</svg>
+<figcaption>The machine $M'$ simulating the NTM $M$. Without the exit to the right, $M'$ would never halt.</figcaption>
+</figure>
+
+- $C^{1-2}$ erases tape 2 and copies the input $w$ from tape 1 to tape 2.
+- $B^3$ generates the next path word in **shortlex** order on tape 3. Starting from the empty word, this gives $1, 2, \ldots, r, 11, 12, \ldots, rr, 111, \ldots$ one after the other. Every word stands for exactly one path in the tree.
+- $M_d^{2,3}$ simulates $M$ on tape 2 along the path word on tape 3. If $M$ has reached the halting state, $M'$ halts. Otherwise the next attempt starts at $C^{1-2}$.
+
+**$M'$ halts if and only if $M$ halts.** If $M'$ halts, then $M_d$ has reached the halting state of $M$ along a path word $i_1 \ldots i_n$ from the initial configuration $s, \#w\underline{\#}$. That is a halting computation of $M$. Conversely, if there is a computation of $M$ that halts after $n$ steps, then it has a path word of length $n$. At the latest after the $r + r^2 + \cdots + r^n$ shorter or equally long but earlier generated path words, $B$ chooses this word, $M_d$ reaches the halting configuration, and $M'$ halts.
+
+Since by the theorem [k-tape TM = TM](../varianten/#mehrere-bänder) $k$-tape machines can be simulated by standard TMs, there is also a standard TM that accepts $L$.
+</Beweis>
+
+:::note[Corrections in the proof compared with the lecture notes]
+The path words $1, 2, \ldots, r, 11, \ldots$ are ordered in **shortlex** order (in pure lexicographic order $11$ would come before $2$). In the figure of the lecture notes only one arrow leads back from $M_d^{2,3}$, there is no exit, so $M'$ would never halt. In addition, the tape numbers for $M_d$ change (first tape 1/2, then tape 2/3). Here they are consistent, and the exit “$M$ has halted” has been added.
+:::

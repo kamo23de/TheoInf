@@ -1,0 +1,63 @@
+---
+title: 6 Turing machines
+description: The simplest model of a computer – one tape, one head, finitely many states. Computable, decidable, acceptable, flowcharts, variants, universal Turing machine and Gödel numbering.
+sidebar:
+  label: Overview
+  order: 0
+---
+
+import { LinkCard, CardGrid } from '@astrojs/starlight/components';
+import Wozu from '../../../../../components/Wozu.astro';
+import Selbsttest from '../../../../../components/Selbsttest.astro';
+import YouTube from '../../../../../components/YouTube.astro';
+
+Finite automata recognise the regular languages, pushdown automata the context-free ones. Both read their input exactly once from left to right. But even $\{a^nb^nc^n \mid n \in \N\}$ is [not context-free](../kontextfreie-sprachen/pumping-lemma/). Which machine model do we need for such languages? Is a different memory enough, say a queue instead of a stack?
+
+The answer is surprisingly simple. The **Turing machine**, conceived by Alan Turing in 1936, has a tape made of cells, a read/write head that may move freely to the left and to the right, and finitely many states. Nothing more. Still, it can compute everything that any computer can compute. That is why it is suited to show the **limits** of what can be computed: there are problems that no computer solves, no matter in which language it is programmed and how much time and memory it has.
+
+<YouTube id="bsqgKk3f098" title="Explanation of the Turing machine (German)" />
+
+<Wozu titel="What this chapter is about">
+- How does a **Turing machine** work, what is a configuration, when does it halt, when does it hang?
+- What does it mean that a function is **computable** or a language is **decidable** or **acceptable**?
+- How do you describe Turing machines clearly as a **flowchart** or a **state diagram**?
+- Do a two-way infinite tape, several tapes or **nondeterminism** make the machine more powerful? (No, only more convenient.)
+- How can a **universal** Turing machine simulate every other one, and why are there only **countably many** Turing machines, but languages that none of them accepts?
+</Wozu>
+
+## Test first, then read
+
+<span id="erst-testen-dann-lesen" aria-hidden="true"></span>
+
+Eight short questions across the whole chapter. If you know everything for sure, you can jump straight to the [workshop](werkstatt/); otherwise the links lead to the matching section.
+
+<Selbsttest name="turing-maschinen" />
+
+## The sections
+
+<span id="die-abschnitte" aria-hidden="true"></span>
+
+<CardGrid>
+  <LinkCard title="Deterministic Turing machines" description="Tape, head, states; configuration, halting and hanging, computation; first examples in the simulator" href="dtm/" />
+  <LinkCard title="Computable, decidable, acceptable" description="What a Turing machine delivers as a result, unary representation, the difference between deciding and accepting" href="berechenbar/" />
+  <LinkCard title="Flowcharts" description="Composing machines from building blocks: L, R, searching, copying, shifting – all diagrams can be run" href="flussdiagramme/" />
+  <LinkCard title="State diagrams" description="Turing machines as a graph, addition and aⁿbⁿ" href="zustandsdiagramme/" />
+  <LinkCard title="Examples" description="Subtraction, multiplication, powers of two, word repetition and aⁱbʲcᵏ with i·j = k" href="beispiele/" />
+  <LinkCard title="Variants" description="Different transition function, two-way infinite tape, k tapes – with an animation of the simulation on tracks" href="varianten/" />
+  <LinkCard title="Nondeterministic Turing machines" description="Guessing, configuration tree, breadth-first search: why NTMs cannot do more than TMs" href="ntm/" />
+  <LinkCard title="Universal Turing machine" description="Gödel numbering, one machine for all programs, countability and the Church–Turing thesis" href="universelle-tm/" />
+  <LinkCard title="Turing workshop" description="Build and test your own Turing machines and flowcharts" href="werkstatt/" />
+</CardGrid>
+
+For practice: [exercises for chapter 6](../../uebungen/kapitel-6/), [flashcards chapter 6](../../lernkarten/turing-maschinen/) and exam questions in the [exam simulation](../../pruefung/).
+
+## Good sources for further reading
+
+<span id="gute-quellen-zum-nachlesen" aria-hidden="true"></span>
+
+- **A. M. Turing: On Computable Numbers, with an Application to the Entscheidungsproblem** (Proceedings of the London Mathematical Society, 1936): the original paper. Surprisingly readable, especially sections 1 and 9, in which Turing argues why his machine can do everything a computing human can do.
+- **K. Erk, L. Priese: Theoretische Informatik** (Springer, German): the notation in the lecture notes (configurations, flowcharts, Gödel numbering) follows this book. It also contains the complete construction of the universal Turing machine.
+- **J. E. Hopcroft, R. Motwani, J. D. Ullman: Introduction to Automata Theory, Languages, and Computation** (Pearson): Turing machines with the transition function “write and move in one step”, many programming techniques.
+- **M. Sipser: Introduction to the Theory of Computation** (Cengage): very intuitive, especially on variants and on the Church–Turing thesis.
+- **D. W. Hoffmann: Theoretische Informatik** (Hanser, German): compact, with many exercises.
+- **[Turing Machine Simulator](https://turingmachinesimulator.com/)** and **[FLACI](https://flaci.com/)**: further simulators on the web (with slightly different notation).
