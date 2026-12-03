@@ -1,0 +1,715 @@
+---
+title: Chapter 4 – Finite automata
+description: Exercises on DFA and NFA, subset construction, grammars, regular expressions, pumping lemma, closure properties and minimisation.
+sidebar:
+  order: 4
+---
+
+import Abgabe from '../../../../components/Abgabe.astro';
+import Automat from '../../../../components/Automat.astro';
+import Kreuzwort from '../../../../components/Kreuzwort.astro';
+import kreuzwort from '../../../../data/kreuzwort/kapitel-4.json';
+import automaten from '../../../../data/kreuzwort/kapitel-4-automaten.json';
+
+The difficulty is marked with stars: ★ easy, ★★ medium, ★★★ challenging. The exercises come from the lecture notes; model solutions are not published here.
+
+For the construction exercises you can enter your DFA directly below the exercise and have it **checked**; the same goes for the two crossword puzzles. The check compares your automaton with all short words and shows you counterexamples. It knows no model solution, and “no counterexample found” does not replace the justification.
+
+:::tip[How to proceed]
+You can test automata you construct yourself in the [automaton workshop](../../skript/endliche-automaten/werkstatt/): does it accept the desired words, and **only** those? The workshop also converts NFAs into DFAs and minimises. Use it as a check after you have worked it out by hand. In the exam you have no workshop.
+:::
+
+## Construction of automata
+
+<span id="konstruktion-von-automaten" aria-hidden="true"></span>
+
+### Exercise C4_1A1 ★
+
+<span id="aufgabe-c4_1a1-" aria-hidden="true"></span>
+
+In error-detecting data transmission the parity code plays an important role. The idea is to send only data packets that contain an even number of ones. For this, the packets are extended by a **parity bit** before sending. It is set so that the total number of ones becomes even. The following table lists all code words of the 5-bit parity code. $x_0, \ldots, x_3$ are the data bits, $p$ is the parity bit.
+
+| $x_3$ | $x_2$ | $x_1$ | $x_0$ | $p$ | | $x_3$ | $x_2$ | $x_1$ | $x_0$ | $p$ |
+| :-: | :-: | :-: | :-: | :-: | - | :-: | :-: | :-: | :-: | :-: |
+| 0 | 0 | 0 | 0 | 0 | | 1 | 0 | 0 | 0 | 1 |
+| 0 | 0 | 0 | 1 | 1 | | 1 | 0 | 0 | 1 | 0 |
+| 0 | 0 | 1 | 0 | 1 | | 1 | 0 | 1 | 0 | 0 |
+| 0 | 0 | 1 | 1 | 0 | | 1 | 0 | 1 | 1 | 1 |
+| 0 | 1 | 0 | 0 | 1 | | 1 | 1 | 0 | 0 | 0 |
+| 0 | 1 | 0 | 1 | 0 | | 1 | 1 | 0 | 1 | 1 |
+| 0 | 1 | 1 | 0 | 0 | | 1 | 1 | 1 | 0 | 1 |
+| 0 | 1 | 1 | 1 | 1 | | 1 | 1 | 1 | 1 | 0 |
+
+1. Create a finite automaton that checks the integrity of a received data packet and accepts all correctly transmitted words. If a single bit was corrupted during transmission, the automaton should reject the input word.
+2. How does the automaton behave if two bits are corrupted during transmission?
+
+<Abgabe aufgabe="C4_1A1" />
+
+### Exercise C4_1A2 ★
+
+<span id="aufgabe-c4_1a2-" aria-hidden="true"></span>
+
+Let the finite automaton $A = (\{s_0, s_1, s_2, s_3\}, \{a, b, c\}, \delta, s_0, \{s_3\})$ be given by the following state diagram.
+
+<Automat zustaende="s0|s_0@50,50 s; s1|s_1@160,50; s2|s_2@270,50; s3|s_3@380,50 e" kanten="s0 >a> s1; s1 >b> s2; s2 >c> s3" beschriftung="Automaton for exercise C4_1A2" />
+
+$A$ accepts the language $L = \{abc\}$. Is it a DFA or an NFA? Justify your answer.
+
+### Exercise C4_1A3 ★★
+
+<span id="aufgabe-c4_1a3-" aria-hidden="true"></span>
+
+The wolf–goat–cabbage problem (WGC problem) consists of the following situation: a person has to bring a wolf, a goat and a cabbage across a river. They only have a small boat with which they can transport only one of the three at a time. If they leave the two animals alone, the wolf eats the goat. If the goat stays behind with the cabbage, it eats the cabbage.
+
+Model the WGC problem with a finite automaton. Each state should uniquely encode a particular position of those involved. Label the transitions with a symbol from $\{P, PW, PG, PC\}$, depending on whether the person crosses alone, with the wolf, with the goat or with the cabbage.
+
+1. How must the person carry out the crossing so that everyone arrives safely on the other bank?
+2. Can the solutions of the WGC problem be derived directly from the set of words accepted by your automaton?
+
+### Exercise C4_1A4 ★
+
+<span id="aufgabe-c4_1a4-" aria-hidden="true"></span>
+
+Let $\Sigma = \{0, 1\}$. Construct finite automata accepting the following languages:
+
+1. $L = \{0, 11, 0011\}$
+2. $L = \{w \in \Sigma^* \mid w \text{ contains } 10\}$
+3. $L = \{w \in \Sigma^* \mid w \text{ contains neither } 00 \text{ nor } 11\}$
+4. $L = \{w \in \Sigma^* \mid \abs{w} \text{ is odd}\}$
+5. $L = \{awa \mid a \in \Sigma, w \in \Sigma^*\}$
+
+### Exercise C4_1A5 ★
+
+<span id="aufgabe-c4_1a5-" aria-hidden="true"></span>
+
+Over the input alphabet $\Sigma = \{A, a, B, b, \ldots, Z, z\}$, construct a finite automaton that only understands “Bahnhof” (German for “station”; *nur Bahnhof verstehen* is an idiom for not understanding a thing). The symbol “o” may occur any number of times. Give the transition function and construct the automaton so that it is minimal. Justify the minimality.
+
+### Exercise C4_1A6 ★
+
+<span id="aufgabe-c4_1a6-" aria-hidden="true"></span>
+
+Let $L$ be a rational language over the alphabet $\Sigma$. Show that the language $L^R = \{w \in \SigmaStar \mid \exists v \in L : w = v^R\}$ is also rational.
+
+### Exercise C4_1A7 ★★
+
+<span id="aufgabe-c4_1a7-" aria-hidden="true"></span>
+
+Show that every finite language is rational.
+
+### Exercise C4_1A8 ★
+
+<span id="aufgabe-c4_1a8-" aria-hidden="true"></span>
+
+Let $L \subseteq \{0, 1\}^*$ be the language of all words with an even number of ones and an even number of zeros. Construct a finite automaton $A$ with $L(A) = L$.
+
+<Abgabe aufgabe="C4_1A8" />
+
+### Exercise C4_1A9 ★
+
+<span id="aufgabe-c4_1a9-" aria-hidden="true"></span>
+
+For the following automaton, construct a complete deterministic automaton that accepts the same language.
+
+<Automat zustaende="q0@60,130 s; q1@190,40; q2@190,220; q3@320,130 e" kanten="q0 >a> q1; q0 >b> q2; q1 >a> q2; q1 >a> q3; q2 >b> q0; q2 >b> q3; q3 >b> q3 | loop=rechts" beschriftung="Automaton for exercise C4_1A9" />
+
+[Open in the ToolBox TI](http://toolboxti.hs-osnabrueck.de/machine/finitestatemachine/definition/(q0,q1,q2,q3)(a,b)((q0,a,q1),(q0,b,q2),(q1,a,q2),(q1,a,q3),(q2,b,q0),(q2,b,q3),(q3,b,q3)),(q0),(q3))
+
+### Exercise C4_1A10 ★
+
+<span id="aufgabe-c4_1a10-" aria-hidden="true"></span>
+
+For a word $w \in \{0, 1\}^+$ let $bin(w)$ denote the numerical value of the binary string, interpreted as a binary number.
+
+1. Construct a DFA $A_2$ that accepts all words whose binary number is divisible by $2$, i.e. $L_2 = \{w \in \{0, 1\}^+ \mid bin(w) \bmod 2 = 0\}$.
+2. Construct a DFA $A_4$ for $L_4 = \{w \in \{0, 1\}^+ \mid bin(w) \bmod 4 = 0\}$.
+
+<Abgabe aufgabe="C4_1A10_A2" />
+
+<Abgabe aufgabe="C4_1A10_A4" />
+
+### Exercise C4_1A10a ★★
+
+<span id="aufgabe-c4_1a10a-" aria-hidden="true"></span>
+
+For a word $w \in \{0, 1\}^+$ let $bin(w)$ denote the numerical value of the binary string, interpreted as a binary number. Construct a DFA $A_5$ that accepts all words whose binary number is divisible by $5$:
+
+$$L_5 = \{w \in \{0, 1\}^+ \mid bin(w) \bmod 5 = 0\}$$
+
+<Abgabe aufgabe="C4_1A10a" />
+
+### Exercise C4_1A11 ★★
+
+<span id="aufgabe-c4_1a11-" aria-hidden="true"></span>
+
+Construct an automaton for the language of all words $w \in \{a, b\}^*$ that are either of the form $w = (ab)^naa^m$ or $w = bab$ or $w = (ba)^naab^m$, where $n, m \in \N_0$.
+
+1. First construct an automaton with $\epsilon$-edges.
+2. Then transform the automaton into a DFA in two steps:
+   1. Construct an NFA.
+   2. Construct a DFA.
+
+### Exercise C4_1A12 ★
+
+<span id="aufgabe-c4_1a12-" aria-hidden="true"></span>
+
+Let the following automaton $A$ be given.
+
+<Automat zustaende="q0@60,60 s; q2@190,60; q6@320,60; q8@450,60; q4@60,190; q3@190,190 e; q5@320,190; q7@450,190 e" kanten="q0 >a> q2; q0 >b> q4; q4 >b> q2; q4 >a> q3; q2 >a> q3; q2 >b> q5; q5 >a> q3; q6 >a> q5; q6 >b> q8; q8 >a> q7; q7 >a> q8; q7 >a> q5; q7 >b> q6" beschriftung="Automaton for exercise C4_1A12" />
+
+1. Name the reachable states and give the automaton $A^{reach}$.
+2. Name the co-reachable states and give the automaton $A^{co\text{-}reach}$.
+3. Name the trim states and give the automaton $A^{trim}$.
+
+### Exercise C4_1A13 ★★
+
+<span id="aufgabe-c4_1a13-" aria-hidden="true"></span>
+
+Let the nondeterministic automaton $A = (\{q_0, q_1, q_2, q_3, q_4\}, \{0, 1\}, \Delta, q_0, \{q_4\})$ be given, whose transition relation $\Delta$ is given in the following table.
+
+| $\Delta$ | $q_0$ | $q_1$ | $q_2$ | $q_3$ | $q_4$ |
+| :-: | :-: | :-: | :-: | :-: | :-: |
+| $0$ | $q_1$ | $q_1$ | $\varnothing$ | $\varnothing$ | $\varnothing$ |
+| $1$ | $\varnothing$ | $\{q_1, q_2\}$ | $q_3$ | $q_4$ | $\varnothing$ |
+
+1. The above description of the automaton is not quite correct formally. Where is the inaccuracy?
+2. Construct an equivalent deterministic automaton $A'$ with $L(A) = L(A')$.
+
+[Open in the ToolBox TI](http://toolboxti.hs-osnabrueck.de/machine/finitestatemachine/definition/(q0,q1,q2,q3,q4)(0,1)((q0,0,q1),(q1,0,q1),(q1,1,q1),(q1,1,q2),(q2,1,q3),(q3,1,q4)),(q0),(q4))
+
+### Exercise C4_1A50 ★★
+
+<span id="aufgabe-c4_1a50-" aria-hidden="true"></span>
+
+Let $L_0 = \{w \in \{0, 1\}^* \mid w \text{ contains } 0\}$ and $L_1 = \{w \in \{0, 1\}^* \mid w \text{ contains } 1\}$.
+
+1. Construct two automata $A_0$ and $A_1$ with $L(A_0) = L_0$ and $L(A_1) = L_1$.
+2. Construct the product automaton $A_{0 \times 1}$ of $A_0$ and $A_1$.
+3. Which language does the automaton $A_{0 \times 1}$ accept?
+
+### Exercise C4_1A51 ★★
+
+<span id="aufgabe-c4_1a51-" aria-hidden="true"></span>
+
+Construct a complete DFA (as a state diagram) for each of the following languages over $\Sigma = \{a, b\}$. Justify in each case why your automaton accepts the language.
+
+1. $L_1 = \{w \in \Sigma^* \mid \abs{w} = 3k + 1, k \in \N_0\}$
+2. $L_2 = \{w \in \Sigma^* \mid \exists n, m \in \N_0 : \#_a(w) = 2n, \#_b(w) = 2m\}$
+3. $L_3 = \{w \in \Sigma^* \mid \exists n, m \in \N_0 : \#_a(w) = 2n, \#_b(w) = 3m\}$
+
+<Abgabe aufgabe="C4_1A51_1" />
+
+<Abgabe aufgabe="C4_1A51_2" />
+
+<Abgabe aufgabe="C4_1A51_3" />
+
+### Exercise C4_1A52 ★★
+
+<span id="aufgabe-c4_1a52-" aria-hidden="true"></span>
+
+Construct a complete DFA (as a state diagram) for the following language over $\Sigma = \{a, b, c\}$ and justify the construction:
+
+$$L = \{w \in \Sigma^* \mid \#_a(w) = 2i, \#_b(w) = 3j, \#_c(w) = 2k;\ i, j, k \in \N_0\}$$
+
+<Abgabe aufgabe="C4_1A52" />
+
+### Exercise C4_1A53 ★
+
+<span id="aufgabe-c4_1a53-" aria-hidden="true"></span>
+
+Three containers $A, B, C$ with capacities of 8, 5 and 3 litres are available. Container $A$ is completely filled with water. The goal is to measure exactly 4 litres by pouring. There are no other aids, the containers can only be emptied or filled completely, and nothing may be spilled. Solve the problem by modelling it as a finite automaton.
+
+1. What do the states and the edges of the automaton mean?
+2. With which label is the start node marked?
+3. How many states does the automaton have?
+4. How many pouring operations are required at least?
+
+### Exercise C4_1A54 ★★
+
+<span id="aufgabe-c4_1a54-" aria-hidden="true"></span>
+
+Solve the following crossword puzzles. Each word sought is an element of the language over $\Sigma = \{a, b, c\}$ accepted by the corresponding automaton. Enter the words in the rows and columns and also justify that the puzzle has a unique solution. The automata $L_1$ to $L_9$ apply to both puzzles.
+
+**Puzzle 1**
+
+<Kreuzwort {...kreuzwort.a54a} pruefen="C4_1A54" />
+
+**Puzzle 2**
+
+<Kreuzwort {...kreuzwort.a54b} pruefen="C4_1A54" />
+
+**The automata**
+
+<Automat {...automaten.L1} beschriftung="Automaton for L₁" />
+
+<Automat {...automaten.L2} beschriftung="Automaton for L₂" />
+
+<Automat {...automaten.L3} beschriftung="Automaton for L₃" />
+
+<Automat {...automaten.L4} beschriftung="Automaton for L₄" />
+
+<Automat {...automaten.L5} beschriftung="Automaton for L₅" />
+
+<Automat {...automaten.L6} beschriftung="Automaton for L₆" />
+
+<Automat {...automaten.L7} beschriftung="Automaton for L₇" />
+
+<Automat {...automaten.L8} beschriftung="Automaton for L₈" />
+
+<Automat {...automaten.L9} beschriftung="Automaton for L₉" />
+
+## Automata and grammars
+
+<span id="automaten-und-grammatiken" aria-hidden="true"></span>
+
+### Exercise C4_2A1 ★
+
+<span id="aufgabe-c4_2a1-" aria-hidden="true"></span>
+
+Let $G$ be the grammar with the following set of rules:
+
+$$
+\begin{array}{rcl}
+S & \to & aS \mid bS \mid cS \mid aA \\
+A & \to & bB \mid cC \\
+B & \to & aB \mid bB \mid cB \mid \epsilon \\
+C & \to & aB
+\end{array}
+$$
+
+Give an automaton $A$ with $L(A) = L(G)$.
+
+[Open in the ToolBox TI](http://toolboxti.hs-osnabrueck.de/formallanguage/grammar/definition/(S,A,B,C)(a,b,c)(S--aS:bS:cS:aA,A--bB:cC,B--aB:bB:cB:e_,C--aB)(S))
+
+### Exercise C4_2A2 ★★
+
+<span id="aufgabe-c4_2a2-" aria-hidden="true"></span>
+
+Let $L = \{w \in \{a, b\}^* \mid \#_a(w) = \#_b(w)\}$. Give a grammar $G$ with $L = L(G)$ and prove that this actually holds.
+
+### Exercise C4_2A3 ★
+
+<span id="aufgabe-c4_2a3-" aria-hidden="true"></span>
+
+Give a grammar of maximal Chomsky type for the language $L = \{x \in \{a, b, c\}^* \mid x \text{ does not contain } ab\}$.
+
+### Exercise C4_2A4 ★★
+
+<span id="aufgabe-c4_2a4-" aria-hidden="true"></span>
+
+Let the following finite automaton $A$ be given.
+
+<Automat zustaende="q0@60,120 s; q1@210,50 e; q2@210,190" kanten="q0 >b> q1; q0 >a> q2; q1 >b> q1 | loop=rechts; q1 >a> q2; q2 >a> q1; q2 >b> q2 | loop=rechts" beschriftung="Automaton for exercise C4_2A4" />
+
+1. Which type of automaton (DFA or NFA) is it?
+2. Which language $L(A)$ does the automaton accept?
+3. Give a right-linear grammar $G$ with $L(G) = L(A)$.
+
+### Exercise C4_2A5 ★★
+
+<span id="aufgabe-c4_2a5-" aria-hidden="true"></span>
+
+Let the language $L = \{w \in \{0, 1\}^* \mid \exists v \in \{0, 1\}^* : w = 01v01\}$ be given. So it contains all words that begin and end with the string $01$.
+
+1. Create a right-linear grammar that generates $L$. In the [ToolBox TI](http://toolboxti.hs-osnabrueck.de/), create a derivation of the word $0100110001$.
+2. Let the following NFA $A = (\{q_0, q_1, q_2, q_3, q_4\}, \{0, 1\}, \Delta, q_0, \{q_4\})$ be given. Justify why $L(A) = L$.
+
+<Automat zustaende="q0@50,60 s; q1@160,60; q2@270,60; q3@380,60; q4@490,60 e" kanten="q0 >0> q1; q1 >1> q2; q2 >0,1> q2 | loop=oben; q2 >0> q3; q3 >1> q4" beschriftung="Automaton for exercise C4_2A5" />
+
+3. Construct a DFA $A'$ with $L(A') = L(A)$ and justify the correctness.
+
+## Regular expressions
+
+<span id="reguläre-ausdrücke" aria-hidden="true"></span>
+
+### Exercise C4_3A1 ★
+
+<span id="aufgabe-c4_3a1-" aria-hidden="true"></span>
+
+Simplify the following regular expressions over $\Sigma = \{0, 1\}$:
+
+1. $0(10)^*1 + \epsilon$
+2. $(00)^* + 0(00)^*$
+3. $((00)^*0)^*$
+4. $(00 + 000)^*$
+
+### Exercise C4_3A2 ★★
+
+<span id="aufgabe-c4_3a2-" aria-hidden="true"></span>
+
+Which languages over $\Sigma = \{a, b\}$ do the following automata accept? Give regular expressions for the languages. Are the two automata minimal?
+
+<Automat zustaende="q1@60,60 s; q2@200,60 e" kanten="q1 >b> q1 | loop=oben; q1 >a> q2; q2 >a> q2 | loop=oben; q2 >b> q1" beschriftung="Automaton a" />
+
+[Open automaton a in the ToolBox TI](http://toolboxti.hs-osnabrueck.de/machine/finitestatemachine/definition/(q1,q2)(a,b)((q1,a,q2),(q1,b,q1),(q2,a,q2),(q2,b,q1)),(q1),(q2))
+
+<Automat zustaende="q0@60,50 s; q1@200,50 e; q2@60,170; q3@200,170 e" kanten="q0 >a> q1; q0 >b> q2; q1 >a,b> q1 | loop=rechts; q2 >b> q2 | loop=links; q2 >a> q3; q3 >a> q3 | loop=rechts; q3 >b> q2" beschriftung="Automaton b" />
+
+[Open automaton b in the ToolBox TI](http://toolboxti.hs-osnabrueck.de/machine/finitestatemachine/definition/(q0,q1,q2,q3)(a,b)((q0,a,q1),(q0,b,q2),(q1,a,q1),(q1,b,q1),(q2,b,q2),(q2,a,q3),(q3,a,q3),(q3,b,q2)),(q0),(q1,q3))
+
+### Exercise C4_3A3 ★★
+
+<span id="aufgabe-c4_3a3-" aria-hidden="true"></span>
+
+Over $\Sigma = \{a, b, c\}$, build a nondeterministic automaton that accepts the language defined by the regular expression $(ab^*c) + ((ab)^*c)$. Then convert this automaton into a deterministic automaton.
+
+<Abgabe aufgabe="C4_3A3" />
+
+### Exercise C4_3A4 ★★★
+
+<span id="aufgabe-c4_3a4-" aria-hidden="true"></span>
+
+Consider the regular expression $\alpha = a(ab)^*ba^*b^*$.
+
+1. Give a corresponding DFA $M$ with $L(M) = L(\alpha)$.
+2. How long must a word $w \in L(\alpha)$ be at least so that it can be pumped according to the pumping lemma? Give an example of a pumpable word.
+3. What is the characteristic of a right-linear grammar? Describe $L(\alpha)$ by a right-linear grammar.
+4. Determine a finite automaton for the complementary language $\overline{L(\alpha)}$.
+
+<Abgabe aufgabe="C4_3A4_1" />
+
+<Abgabe aufgabe="C4_3A4_4" />
+
+### Exercise C4_3A5 ★★
+
+<span id="aufgabe-c4_3a5-" aria-hidden="true"></span>
+
+Let the regular expression $\alpha = (b + ab)^*aa(abb + b)^*$ be given.
+
+1. Construct a DFA $A$ with $L(A) = L(\alpha)$. Give $A$ completely.
+2. What does a DFA $A'$ look like if the empty word is additionally to be contained in the language (but otherwise nothing changes)?
+3. Give a DFA for the language $L(\alpha)^R := \{w^R \mid w \in L(\alpha)\}$, where $w^R$ denotes the reverse of a word $w$.
+
+<Abgabe aufgabe="C4_3A5_1" />
+
+<Abgabe aufgabe="C4_3A5_2" />
+
+<Abgabe aufgabe="C4_3A5_3" />
+
+### Exercise C4_3A6 ★★★
+
+<span id="aufgabe-c4_3a6-" aria-hidden="true"></span>
+
+Let the regular expression $r = (0 + 1)^*101$ be given.
+
+1. Construct a finite automaton $A$ with $L(A) = L(r)$.
+2. Construct a finite automaton that accepts the complement of $L(r)$.
+3. Describe an algorithm that determines, for an arbitrary regular expression $s$, a complementary regular expression $\overline{s}$, i.e. with $\overline{L(s)} = L(\overline{s})$.
+
+<Abgabe aufgabe="C4_3A6_1" />
+
+<Abgabe aufgabe="C4_3A6_2" />
+
+### Exercise C4_3A7 ★★
+
+<span id="aufgabe-c4_3a7-" aria-hidden="true"></span>
+
+For each of the following languages give a regular expression $r_i$ with $L(r_i) = L_i$.
+
+1. Words with at most 5 symbols: $L_1 = \{w \in \{0, 1\}^* \mid \abs{w} \le 5\}$
+2. Words that never contain two or more zeros in a row: $L_2 = \{w \in \{0, 1\}^* \mid \forall u, v \in \{0, 1\}^* : w \ne u00v\}$
+3. Words that never contain three or more zeros in a row: $L_3 = \{w \in \{0, 1\}^* \mid \forall u, v \in \{0, 1\}^* : w \ne u000v\}$
+4. Words of even length that never contain two equal symbols in a row: $L_4 = \{w \in \{0, 1\}^{2n} \mid n \in \N_0, \forall u, v \in \{0, 1\}^*, \forall x \in \{0, 1\} : w \ne uxxv\}$
+
+## Pumping lemma
+
+### Exercise C4_4A1 ★
+
+<span id="aufgabe-c4_4a1-" aria-hidden="true"></span>
+
+Show that the language $L = \{a^{(2^n)} \mid n \in \N\}$ is not rational.
+
+### Exercise C4_4A2 ★★★
+
+<span id="aufgabe-c4_4a2-" aria-hidden="true"></span>
+
+Formulate an algorithm that uses the pumping lemma to check whether a regular language $L$ is infinite.
+
+### Exercise C4_4A3 ★★★
+
+<span id="aufgabe-c4_4a3-" aria-hidden="true"></span>
+
+Show with the pumping lemma or the Myhill–Nerode theorem that the following languages over $\{0, 1\}$ are not rational:
+
+1. $L = \{0^n1^m \mid n, m \ge 0, n > m\}$
+2. $L = \{0^n1^m \mid n, m \ge 0, n < m\}$
+3. $L = \{ww \mid w \in \SigmaStar\}$
+4. $L = \{w \in \SigmaStar \mid w \text{ is not a palindrome}\}$
+5. $L = \{1^{n^2} \mid n \ge 0\}$
+
+### Exercise C4_4A4 ★★
+
+<span id="aufgabe-c4_4a4-" aria-hidden="true"></span>
+
+Show with the pumping lemma that the language $L = \{w \in \{0, 1\}^* \mid \#_0(w) = \#_1(w)\}$ is not rational. Is one of the two versions of the pumping lemma better suited?
+
+### Exercise C4_4A5 ★★★
+
+<span id="aufgabe-c4_4a5-" aria-hidden="true"></span>
+
+Prove the [variant of the pumping lemma](../../skript/endliche-automaten/pumping-lemma/): if $L \in \RAT$ is an infinite language, then there is an $n \in \N$ such that: for all $x \in L$ with $\abs{x} \ge n$ there are $u, v, w \in \SigmaStar$ with
+
+- $x = uvw$,
+- $\abs{uv} \le n$,
+- $v \ne \epsilon$ and
+- $uv^mw \in L$ for all $m \in \N_0$.
+
+### Exercise C4_4A6 ★★
+
+<span id="aufgabe-c4_4a6-" aria-hidden="true"></span>
+
+Let $L$ be a language over a finite alphabet $\Sigma$.
+
+1. Briefly describe how, in general, one can prove $L \in \L_2 \setminus \L_3$.
+2. Show this using the example of the language $L = \{a^nb^{2n} \mid n \ge 0\}$.
+
+### Exercise C4_4A7 ★
+
+<span id="aufgabe-c4_4a7-" aria-hidden="true"></span>
+
+Show that the language $L = \{a^{(n^3)} \mid n \in \N\}$ is not rational.
+
+:::note[Pumping game]
+With the [pumping game](../../skript/endliche-automaten/pumping-lemma/#das-pumping-lemma-anwenden) you can check whether the word you chose really withstands every decomposition. You still have to carry out the proof in general for all $n$.
+:::
+
+## Properties of automata and ℒ₃
+
+<span id="eigenschaften-von-automaten-und-ℒ₃" aria-hidden="true"></span>
+
+### Exercise C4_5A1 ★★
+
+<span id="aufgabe-c4_5a1-" aria-hidden="true"></span>
+
+Formulate an algorithm that determines whether two regular languages $L_1$ and $L_2$ contain at least one common string.
+
+### Exercise C4_5A2 ★★
+
+<span id="aufgabe-c4_5a2-" aria-hidden="true"></span>
+
+Let $L$ be a regular language over the finite alphabet $\Sigma$. Formulate an algorithm that checks whether $L = \SigmaStar$, i.e. whether $L$ contains all strings over $\Sigma$.
+
+### Exercise C4_5A3 ★★★
+
+<span id="aufgabe-c4_5a3-" aria-hidden="true"></span>
+
+Let $M$ be an NFA. Give a procedure that decides whether the following holds:
+
+1. $L(M) = \SigmaStar$
+2. $L(M)$ contains no word consisting of an even number of letters $a$.
+3. There is a subset of $L(M)$ that is not regular.
+
+### Exercise C4_5A4 ★★
+
+<span id="aufgabe-c4_5a4-" aria-hidden="true"></span>
+
+Which of the following statements are true, which are false? Justify your answer.
+
+1. Every subset of a regular language is regular.
+2. Every superset of a regular language is regular.
+3. The union of two non-regular languages is not regular.
+4. The intersection of two non-regular languages is not regular.
+
+### Exercise C4_5A5 ★★
+
+<span id="aufgabe-c4_5a5-" aria-hidden="true"></span>
+
+Let $L_{a \ne b} = \{w \in \{a, b\}^* \mid \#_a(w) \ne \#_b(w)\}$, where $\#_a(w)$ denotes the number of $a$ in $w$. Consider why $L_{a \ne b}$ cannot be a rational language.
+
+### Exercise C4_5A6 ★★★
+
+<span id="aufgabe-c4_5a6-" aria-hidden="true"></span>
+
+How many non-empty languages are there that consist only of strings of length $n$ over $0$ and $1$?
+
+1. $2^n - 1$
+2. $2^{2^n}$
+3. $2^n$
+4. $2^{2^n} - 1$
+
+### Exercise C4_5A7 ★★★
+
+<span id="aufgabe-c4_5a7-" aria-hidden="true"></span>
+
+The following automaton $A$ accepts no word of length 0, no word of length 1 and only two words of length 2 ($01$ and $10$).
+
+<Automat zustaende="q0@60,120 s; q1@190,40; q2@190,200; q4@320,120 e" kanten="q0 >0> q1; q0 >1> q2; q1 >1> q4; q2 >0> q4; q4 >0> q0; q4 >1> q1" beschriftung="Automaton A for exercise C4_5A7" />
+
+Let $N(k)$ be the number of words of length $k$ accepted by $A$. Determine which of the following statements is correct, and develop a recurrence for $N(k)$ in doing so:
+
+- $N(12) = 1366$
+- $N(11) = 32$
+- $N(11) = 682$
+- $N(13) = 624$
+
+## Equivalence and minimisation
+
+<span id="äquivalenz-und-minimierung" aria-hidden="true"></span>
+
+### Exercise C4_6A1 ★
+
+<span id="aufgabe-c4_6a1-" aria-hidden="true"></span>
+
+What is the input alphabet of the following automaton? Is this automaton minimal?
+
+<Automat zustaende="q0@50,130 s; q1@170,50; q2@300,50; q3@430,50 e; q4@170,210; q5@300,210; q6@430,210 e" kanten="q0 >a> q1; q0 >b> q4; q1 >c> q2; q1 >b> q4; q1 >a> q5; q2 >a> q1; q2 >c> q3; q2 >b> q5; q4 >a> q5; q5 >b> q4; q5 >c> q6; q6 >c> q2" beschriftung="Automaton for exercise C4_6A1" />
+
+### Exercise C4_6A2 ★
+
+<span id="aufgabe-c4_6a2-" aria-hidden="true"></span>
+
+Let $A = (K, \Sigma, \delta, s_0, F)$ be a finite automaton. Two states $q_1, q_2 \in K$ are called equivalent ($q_1 \sim q_2$) if for all $w \in \SigmaStar$: $\delta^*(q_1, w) \in F \Leftrightarrow \delta^*(q_2, w) \in F$. Show that $\sim$ is an equivalence relation on $K$ (compare the notion of equivalence on the page [minimisation](../../skript/endliche-automaten/minimierung/)).
+
+### Exercise C4_6A3 ★
+
+<span id="aufgabe-c4_6a3-" aria-hidden="true"></span>
+
+Minimise the following automaton.
+
+<Automat zustaende="q0@50,190 s; q3@170,30; q1@170,120; q6@300,120 e; q2@170,260; q4@300,260; q5@170,350 e" kanten="q0 >b> q1; q0 >a> q2; q1 >a> q3; q1 >b> q6; q3 >a> q3 | loop=oben; q3 >b> q6; q6 >a> q6 | loop=rechts; q6 >b> q1; q2 >a> q4; q2 >b> q5; q4 >a> q4 | loop=rechts; q4 >b> q5; q5 >a> q5 | loop=unten; q5 >b> q2" beschriftung="Automaton for exercise C4_6A3" />
+
+### Exercise C4_6A4 ★★
+
+<span id="aufgabe-c4_6a4-" aria-hidden="true"></span>
+
+Let $L = \{0w \mid w \in \{0, 1\}^*\}$.
+
+1. Show with the Myhill–Nerode theorem that $L$ is regular.
+2. Construct a minimal automaton $M$ with $L(M) = L$.
+
+### Exercise C4_6A5 ★★
+
+<span id="aufgabe-c4_6a5-" aria-hidden="true"></span>
+
+Let $A$ be the following deterministic finite automaton.
+
+<Automat zustaende="q0@50,130 s; q1@170,60; q2@170,210; q3@300,30; q4@300,130; q5@300,240 e; q7@430,30; q6@430,140" kanten="q0 >a> q1; q0 >b> q2; q1 >a> q2; q1 >b> q4; q2 >a,b> q5; q3 >a> q2; q3 >b> q7; q4 >a> q3; q4 >b> q6; q5 >a> q4; q5 >b> q5 | loop=unten; q6 >a,b> q5; q7 >a> q3; q7 >b> q6" beschriftung="Automaton for exercise C4_6A5" />
+
+1. Construct the minimal automaton for $A$ and give it completely.
+2. Briefly justify your construction.
+
+### Exercise C4_6A6 ★★
+
+<span id="aufgabe-c4_6a6-" aria-hidden="true"></span>
+
+Let $L = \{0w0 \mid w \in \{0, 1\}^*\}$.
+
+1. Construct a complete DFA $A$ with $L = L(A)$.
+2. Justify with the Myhill–Nerode theorem that $L$ is regular.
+3. Using the Myhill–Nerode theorem, construct a minimal automaton $M$ with $L(M) = L$.
+4. Show that the language $L_n = \{0^nw0^n \mid w \in \{0, 1\}^*, n \in \N\}$ is not rational.
+
+<Abgabe aufgabe="C4_6A6_1" />
+
+### Exercise C4_6A7 ★★
+
+<span id="aufgabe-c4_6a7-" aria-hidden="true"></span>
+
+Show that the equivalence relation $\sim_L$ for the language $L = \{w \in \{a, b\}^* \mid \#_a(w) \equiv 1 \bmod 3\}$ from the [example on Myhill–Nerode](../../skript/endliche-automaten/myhill-nerode/) actually has exactly the three equivalence classes given.
+
+### Exercise C4_6A8 ★★
+
+<span id="aufgabe-c4_6a8-" aria-hidden="true"></span>
+
+Let $L = \{0x1 \mid x \in \{0, 1\}^*\}$.
+
+- Show with the Myhill–Nerode theorem that $L$ is a rational language.
+- Construct a minimal automaton $M_L$ for $L$ and justify why $M_L$ is minimal.
+
+### Exercise C4_6A9 ★★★
+
+<span id="aufgabe-c4_6a9-" aria-hidden="true"></span>
+
+Let $A_1$ and $A_2$ be minimal automata for the languages $L(A_1)$ and $L(A_2)$ respectively. Show that then the product automaton $A_1 \times A_2$ is also minimal for the language $L(A_1 \times A_2)$.
+
+### Exercise C4_6A10 ★★
+
+<span id="aufgabe-c4_6a10-" aria-hidden="true"></span>
+
+Let $L = \{w \in \{a, b\}^* \mid \#_b(w) > 3 \cdot \#_a(w)\}$.
+
+1. Show with the Myhill–Nerode theorem that $L$ is not a rational language.
+2. Give the proof with the pumping lemma.
+
+### Exercise C4_6A11 ★★
+
+<span id="aufgabe-c4_6a11-" aria-hidden="true"></span>
+
+A game consists of two consecutive throws of a die with the numbers 1 to 6. The game is won if the sum of the pips is divisible by 3. A game is encoded as a word $w \in \{1, \ldots, 6\}^2$: the first symbol stands for the first throw, the second for the second throw.
+
+1. Develop a DFA $A$ that accepts the encoding of a game if and only if the game is won. Give the automaton completely.
+2. Minimise $A$ and give the minimised automaton $A'$ completely.
+3. Generalise $A$ or $A'$ so that, for a dice game of any length, it accepts if and only if the sum of all throws is divisible by 3. Give the generalised automaton $A_{all}$ completely as well.
+
+## Simulation environments
+
+<span id="simulationsumgebungen" aria-hidden="true"></span>
+
+### Exercise C4_7A1 ★
+
+<span id="aufgabe-c4_7a1-" aria-hidden="true"></span>
+
+Work with [FLACI](https://flaci.com/) or the [automaton workshop](../../skript/endliche-automaten/werkstatt/).
+
+1. Why can FLACI convert the different representations of regular languages into each other? Justify briefly.
+2. Could FLACI in principle automatically derive a grammar from a list of entered words? Which cases can be distinguished?
+3. NFAs and DFAs can be converted into each other and describe the same thing. Why then is there no nondeterministic computer?
+4. Why do regular expressions look different even for “equal” languages, although they describe the same thing?
+
+## Short exercises for the oral exam
+
+<span id="kurzaufgaben-zur-mündlichen-prüfung" aria-hidden="true"></span>
+
+These exercises take up questions from the exam dialogue. They are short, but well suited for formulating the answers out loud. Matching key questions can be found in the [exam simulation](../../pruefung/).
+
+### Exercise P4_1 ★
+
+<span id="aufgabe-p4_1-" aria-hidden="true"></span>
+
+Let $\Sigma = \{0, 1\}$.
+
+1. Construct a DFA for $L_1 = \{w \in \Sigma^* \mid w \text{ does not contain the subword } 101\}$.
+2. Construct a DFA for $L_2 = \{w \in \Sigma^* \mid w \text{ ends in } 1\}$.
+3. Which languages can a complete DFA with exactly one state accept? Justify.
+4. Show by step-by-step simulation of your automaton from part 1 that the word $11010$ is not accepted.
+
+<Abgabe aufgabe="P4_1_1" />
+
+<Abgabe aufgabe="P4_1_2" />
+
+### Exercise P4_2 ★
+
+<span id="aufgabe-p4_2-" aria-hidden="true"></span>
+
+Describe the following languages in your own words. For each, give three words that belong to the language and one over the same alphabet that does not.
+
+1. $(ab + ba)^*$
+2. $\epsilon + a(a + b)^*$
+3. $a(b + c)^*d$
+4. $a^*bb^*$
+5. $(a + b)^*abb(a + b)^*$
+
+### Exercise P4_3 ★★
+
+<span id="aufgabe-p4_3-" aria-hidden="true"></span>
+
+Give regular expressions over $\Sigma = \{0, 1\}$ for the following languages:
+
+1. all words of even length
+2. all words ending in $1$
+3. all words in which two equal symbols never follow each other directly (compare exercise C4_3A7, here without a condition on the length)
+4. all words that do not contain the subword $101$ (hint: start from your automaton from exercise P4_1.)
+
+You can convert your expressions into automata in the [automaton workshop](../../skript/endliche-automaten/werkstatt/) and compare them with your DFAs.
+
+### Exercise P4_4 ★
+
+<span id="aufgabe-p4_4-" aria-hidden="true"></span>
+
+1. Give a right-linear grammar for $L = \{a^nb \mid n \in \No\}$.
+2. Give a right-linear grammar for all words over $\{a, b, c\}$ ending in $abc$.
+3. Which language does the grammar with the rules $S \to aA$, $A \to bS \mid \epsilon$ generate? Construct a finite automaton for it.
+4. Is the grammar $S \to aSb \mid \epsilon$ right-linear? Is the generated language regular? Explain why these are two different questions.
+
+<Abgabe aufgabe="P4_4_1" />
+
+<Abgabe aufgabe="P4_4_2" />

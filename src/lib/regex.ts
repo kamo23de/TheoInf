@@ -6,6 +6,7 @@
  * Übersetzung in einen ε-NDEA (Thompson-Konstruktion), der mit den
  * Funktionen aus automat.ts ausgewertet werden kann.
  */
+import { tl } from './i18n';
 import type { Maschine } from './automat';
 
 export type Ast =
@@ -35,7 +36,7 @@ export function parseRegex(eingabe: string): Ast {
       const r = postfix();
       l = l ? { t: 'folge', l, r } : r;
     }
-    if (!l) throw new RegexFehler(i < s.length ? `Vor „${spitze()}“ fehlt ein Ausdruck.` : 'Der Ausdruck endet unerwartet.', i);
+    if (!l) throw new RegexFehler(i < s.length ? tl(`Vor „${spitze()}“ fehlt ein Ausdruck.`, `An expression is missing before “${spitze()}”.`) : tl('Der Ausdruck endet unerwartet.', 'The expression ends unexpectedly.'), i);
     return l;
   }
   function postfix(): Ast {
@@ -53,20 +54,20 @@ export function parseRegex(eingabe: string): Ast {
       i++;
       if (spitze() === ')') { i++; return { t: 'eps' }; }
       const x = ausdruck();
-      if (spitze() !== ')') throw new RegexFehler('Eine schließende Klammer „)“ fehlt.', i);
+      if (spitze() !== ')') throw new RegexFehler(tl('Eine schließende Klammer „)“ fehlt.', 'A closing bracket “)” is missing.'), i);
       i++;
       return x;
     }
     if (c === 'ε') { i++; return { t: 'eps' }; }
     if (c === '∅') { i++; return { t: 'leer' }; }
-    if (c === '*' || c === '⁺' || c === '?') throw new RegexFehler(`„${c}“ braucht links einen Ausdruck.`, i);
-    if (c === ')') throw new RegexFehler('Zu viele schließende Klammern.', i);
+    if (c === '*' || c === '⁺' || c === '?') throw new RegexFehler(tl(`„${c}“ braucht links einen Ausdruck.`, `“${c}” needs an expression on its left.`), i);
+    if (c === ')') throw new RegexFehler(tl('Zu viele schließende Klammern.', 'Too many closing brackets.'), i);
     i++;
     return { t: 'zeichen', c };
   }
-  if (!s.length) throw new RegexFehler('Der Ausdruck ist leer. (Für das leere Wort schreibe ε.)', 0);
+  if (!s.length) throw new RegexFehler(tl('Der Ausdruck ist leer. (Für das leere Wort schreibe ε.)', 'The expression is empty. (For the empty word write ε.)'), 0);
   const ast = ausdruck();
-  if (i < s.length) throw new RegexFehler(`Unerwartetes Zeichen „${s[i]}“.`, i);
+  if (i < s.length) throw new RegexFehler(tl(`Unerwartetes Zeichen „${s[i]}“.`, `Unexpected character “${s[i]}”.`), i);
   return ast;
 }
 

@@ -1,0 +1,202 @@
+---
+title: Theorem of Rabin & Scott – the subset construction
+description: DFA and NFA are equally powerful. The subset construction turns every NFA into a DFA, with algorithm, examples and an interactive step-by-step mode.
+sidebar:
+  label: Subset construction
+  order: 4
+---
+
+import Box from '../../../../../components/Box.astro';
+import Beweis from '../../../../../components/Beweis.astro';
+import Wozu from '../../../../../components/Wozu.astro';
+import Einfach from '../../../../../components/Einfach.astro';
+import Automat from '../../../../../components/Automat.astro';
+import Potenzmengen from '../../../../../components/Potenzmengen.astro';
+
+After the [comparison of DFA and NFA](../ndea/#dea-vs-ndea-warum-überhaupt-nichtdeterminismus) it may come as a surprise: both concepts are **equally powerful**. They accept exactly the same languages. The following theorem is also a nice example of how to construct a second automaton (DFA) formally from a first one (NFA) without having to understand exactly what the first one actually does.
+
+<Box typ="satz" titel="Rabin & Scott: DFA as powerful as NFA" video="T0zo9C-6H9o">
+A language is rational if and only if it is accepted by a nondeterministic finite automaton.
+
+<Einfach>
+Everything a guessing automaton can do, a non-guessing one can do as well. The trick: instead of guessing, the DFA remembers **all** states the NFA could currently be in. This set is its state. Since there are only finitely many such sets, the DFA stays finite; at most it gets bigger.
+</Einfach>
+</Box>
+
+<Beweis>
+Two directions have to be shown. For every DFA there is an equivalent NFA (that is easy), and for every NFA there is an equivalent DFA. This direction is proved **constructively**: the DFA is actually built. This is the **subset construction** (also powerset construction): the states of the new automaton are subsets of the old set of states.
+
+**“⇒”:** If $L$ is rational, there is a DFA $A$ with $L = L(A)$. But every DFA already is an NFA (see [DFA as a special case](../ndea/)).
+
+**“⇐”:** Let $\ndeaAut$ be an NFA. We construct a DFA $A'$ with $L(A) = L(A')$:
+
+> In $A$ there may be several successor states for a state $q$ and a symbol $a$. A state in $A'$ is therefore a **set** of states of $A$: if in $A$ you get nondeterministically into one of the states $q_1, \ldots, q_n$ with $a$, then in $A'$ you get into the state $\{q_1, \ldots, q_n\}$ with $a$.
+
+As set of states $K'$ we take the power set $2^K$ and define
+
+$$
+\delta : 2^K \times \Sigma \to 2^K \quad\text{with}\quad \delta(M, a) = \bigcup_{q \in M} \Delta(q, a) \quad\text{for } M \subseteq K. \tag{RS}
+$$
+
+**Auxiliary claim:** As usual we extend $\delta$ to $\delta^*$ and show by induction on $\abs{w}$ that $\delta^*(M, w) = \bigcup_{q \in M} \DeltaStar(q, w)$ for all $M \subseteq K$.
+
+- *Base case:* $\delta^*(M, \epsilon) = M = \bigcup_{q \in M} \{q\} = \bigcup_{q \in M} \DeltaStar(q, \epsilon)$.
+- *Induction step:*
+
+$$
+\begin{array}{rcll}
+\delta^*(M, wa) & = & \delta(\delta^*(M, w), a) & \text{definition } \delta^* \\[1mm]
+& = & \bigcup_{p \in \delta^*(M, w)} \Delta(p, a) & \text{definition (RS)} \\[1mm]
+& = & \bigcup_{p \in \bigcup_{q \in M} \DeltaStar(q, w)} \Delta(p, a) & \text{induction hypothesis} \\[1mm]
+& = & \{q' \mid \exists q \in M, \exists p \in \DeltaStar(q, w) : q' \in \Delta(p, a)\} & \\[1mm]
+& = & \{r \mid \exists q \in M : r \in \DeltaStar(q, wa)\} & \text{definition } \DeltaStar \\[1mm]
+& = & \bigcup_{q \in M} \DeltaStar(q, wa) &
+\end{array}
+$$
+
+We define $A' = (K', \Sigma, \delta, s'_0, F')$ with $K' := 2^K$, $s'_0 := I$ and $F' := \{M \subseteq K \mid M \cap F \neq \emptyset\}$. Then
+
+$$
+\begin{array}{rcll}
+w \in L(A') & \Longleftrightarrow & \delta^*(s'_0, w) \in F' & \text{language of an automaton} \\[1mm]
+& \Longleftrightarrow & \delta^*(I, w) \cap F \neq \emptyset & \text{definition of } \delta, s'_0, F' \\[1mm]
+& \Longleftrightarrow & \bigcup_{q \in I} \DeltaStar(q, w) \cap F \neq \emptyset & \text{auxiliary claim} \\[1mm]
+& \Longleftrightarrow & \exists q \in I, \exists q' \in F : q' \in \DeltaStar(q, w) & \\[1mm]
+& \Longleftrightarrow & w \in L(A) &
+\end{array}
+$$
+
+Hence $L(A') = L(A)$.
+</Beweis>
+
+We now formulate the construction from the proof as an algorithm. In the worst case the effort is exponential, since the power set has $2^{\abs{K}}$ elements. In practice this can be improved: you only consider the subsets that are actually reached during the construction and build $K'$ step by step. For this we use a **queue** $Q$ (FIFO: `enq` appends at the back, `deq` removes from the front) holding the states still to be processed.
+
+<Box typ="algorithmus" titel="Subset construction">
+1. Initialisation: $s'_0 := I$, $K' := \{I\}$ and $\texttt{enq}(Q, I)$
+2. Repeat while $Q \neq \emptyset$:
+   - $M := \texttt{deq}(Q)$ (we have $M \subseteq K$)
+   - for each $a \in \Sigma$:
+     - set $N_a := \bigcup_{q \in M} \Delta(q, a)$
+     - if $N_a \notin K'$: $K' := K' \cup \{N_a\}$ and $\texttt{enq}(Q, N_a)$
+3. $K'$ now consists of the states of $A'$ actually used. Set $\delta(M, a) := \bigcup_{q \in M} \Delta(q, a)$ for each $M \in K'$.
+</Box>
+
+## Examples
+
+<span id="beispiele" aria-hidden="true"></span>
+
+<Box typ="beispiel" titel="Words ending in ab">
+The NFA accepts $L = \{uab \mid u \in \SigmaStar\}$ with the states $\{q_0, q_1, q_2\}$:
+
+<Automat zustaende="q0@60,70 s; q1@200,70; q2@340,70 e" kanten="q0 >a, b> q0; q0 >a> q1; q1 >b> q2" />
+
+The formally constructed DFA would have $2^3 = 8$ states. The subset construction shows that only three of them are needed:
+
+| State | $a$ | $b$ |
+|---|---|---|
+| $\{q_0\}$ | $\{q_0, q_1\}$ | $\{q_0\}$ |
+| $\{q_0, q_1\}$ | $\{q_0, q_1\}$ | $\{q_0, q_2\}$ |
+| $\{q_0, q_2\}$ | $\{q_0, q_1\}$ | $\{q_0\}$ |
+
+With the names $Q_0 = \{q_0\}$, $Q_{0,1} = \{q_0, q_1\}$ and $Q_{0,2} = \{q_0, q_2\}$ we get this DFA:
+
+<Automat
+  zustaende="Q0@60,90 s; Q0,1@210,90; Q0,2@360,90 e"
+  kanten="Q0 >b> Q0; Q0 >a> Q0,1; Q0,1 >a> Q0,1; Q0,1 >b> Q0,2; Q0,2 >a> Q0,1 | bend=0.35; Q0,2 >b> Q0 | bend=0.4"
+/>
+</Box>
+
+Here the DFA has as many states as the NFA. But this is not always the case.
+
+<Box typ="beispiel" titel="A DFA with more states" video="26rwVNKRj78">
+For this NFA the transition function is determined step by step. The queue holds the sets still to be processed (head on the left, tail on the right). Click through the construction with “Next step”:
+
+<Potenzmengen
+  zustaende="q0@60,70 s; q1@200,70 e; q2@340,70"
+  kanten="q0 >a> q0; q0 >a, b> q1; q1 >a, b> q2; q2 >b> q2"
+  titel="Construction of the transition function"
+/>
+
+For comparison, the DFA from the script, with $Q_e = \emptyset$ as trap state. Unlike in the first example, the DFA has considerably more states than the NFA:
+
+<Automat
+  zustaende="Q0@230,50 s; Q0,1@110,150 e; Q1@350,150 e; Q0,1,2@60,270 e; Q1,2@230,270 e; Q2@400,270; Qe|Q_e@400,380"
+  kanten="Q0 >a> Q0,1; Q0 >b> Q1; Q0,1 >a> Q0,1,2; Q0,1 >b> Q1,2; Q0,1,2 >a> Q0,1,2 | loop=links; Q0,1,2 >b> Q1,2; Q1,2 >a, b> Q2; Q1 >a, b> Q2; Q2 >b> Q2 | loop=rechts; Q2 >a> Qe; Qe >a, b> Qe | loop=rechts"
+/>
+</Box>
+
+### Two start states
+
+<span id="zwei-startzustände" aria-hidden="true"></span>
+
+<Box typ="beispiel" titel="Subword aab or aba">
+The language $L_{aab/aba} = \{w \in \{a, b\}^* \mid w \text{ contains } aab \text{ or } aba \text{ as a subword}\}$ is accepted by this NFA. It has two start states and consists of two unconnected parts:
+
+<Automat
+  zustaende="q1@60,60 s; q2@180,60; q3@300,60; q4@420,60 e; q5@60,190 s; q6@180,190; q7@300,190; q8@420,190 e"
+  kanten="q1 >a, b> q1; q1 >a> q2; q2 >a> q3; q3 >b> q4; q4 >a, b> q4; q5 >a, b> q5 | loop=unten; q5 >a> q6; q6 >b> q7; q7 >a> q8; q8 >a, b> q8 | loop=unten"
+/>
+
+**Start state and first transitions.** The DFA $A'$ may have only one start state. Since its states are sets of states of $A$, this is the set of all start states: $\{q_1, q_5\}$. From there $A'$ needs a transition for each letter:
+
+- For $a$: $\Delta(q_1, a) = \{q_1, q_2\}$ and $\Delta(q_5, a) = \{q_5, q_6\}$. This yields the new state $\delta_{A'}(\{q_1, q_5\}, a) = \{q_1, q_2, q_5, q_6\}$.
+- For $b$: $\Delta(q_1, b) = \{q_1\}$ and $\Delta(q_5, b) = \{q_5\}$. $A'$ stays in the start state.
+
+**Further states.** For the new state $\{q_1, q_2, q_5, q_6\}$:
+
+- For $a$: $\Delta(q_1, a) = \{q_1, q_2\}$, $\Delta(q_2, a) = \{q_3\}$, $\Delta(q_5, a) = \{q_5, q_6\}$, $\Delta(q_6, a) = \emptyset$. New state $\{q_1, q_2, q_3, q_5, q_6\}$.
+- For $b$: $\Delta(q_1, b) = \{q_1\}$, $\Delta(q_2, b) = \emptyset$, $\Delta(q_5, b) = \{q_5\}$, $\Delta(q_6, b) = \{q_7\}$. New state $\{q_1, q_5, q_7\}$.
+
+**Final states.** The final states of $A'$ are those containing at least one final state of $A$. If you reach such a state with $w$, there is a computation in $A$ that reaches a final state with $w$, so $w \in L(A)$.
+
+Completing the construction yields a DFA with 16 states. The interactive mode shows all steps (a set like $\{q1,q4,q5,q7\}$ stands for $\{q_1, q_4, q_5, q_7\}$):
+
+<Potenzmengen
+  zustaende="q1@60,60 s; q2@180,60; q3@300,60; q4@420,60 e; q5@60,190 s; q6@180,190; q7@300,190; q8@420,190 e"
+  kanten="q1 >a, b> q1; q1 >a> q2; q2 >a> q3; q3 >b> q4; q4 >a, b> q4; q5 >a, b> q5 | loop=unten; q5 >a> q6; q6 >b> q7; q7 >a> q8; q8 >a, b> q8 | loop=unten"
+  titel="All steps for L(aab/aba)"
+/>
+
+This automaton can still be simplified. For example, all transitions of the final states lead only to other final states, so they can be merged into a single final state. How to do this systematically is shown in [minimisation](../minimierung/).
+</Box>
+
+<Box typ="beispiel" titel="Third-to-last letter b">
+The NFA section was about the second-to-last letter. This NFA checks the **third-to-last** one: it accepts $L_{3_l} = \{w \in \SigmaStar \mid w = ubv;\ u, v \in \SigmaStar;\ \abs{v} = 2\}$, i.e. all words with $b$ in third-to-last position.
+
+<Automat zustaende="q0@60,70 s; q1@190,70; q2@320,70; q3@450,70 e" kanten="q0 >a, b> q0; q0 >b> q1; q1 >a, b> q2; q2 >a, b> q3" />
+
+The subset construction gives this table:
+
+| State | $a$ | $b$ |
+|---|---|---|
+| $\{q_0\}$ | $\{q_0\}$ | $\{q_0, q_1\}$ |
+| $\{q_0, q_1\}$ | $\{q_0, q_2\}$ | $\{q_0, q_1, q_2\}$ |
+| $\{q_0, q_1, q_2\}$ | $\{q_0, q_2, q_3\}$ | $\{q_0, q_1, q_2, q_3\}$ |
+| $\{q_0, q_2\}$ | $\{q_0, q_3\}$ | $\{q_0, q_1, q_3\}$ |
+| $\{q_0, q_2, q_3\}$ | $\{q_0, q_3\}$ | $\{q_0, q_1, q_3\}$ |
+| $\{q_0, q_1, q_2, q_3\}$ | $\{q_0, q_2, q_3\}$ | $\{q_0, q_1, q_2, q_3\}$ |
+| $\{q_0, q_3\}$ | $\{q_0\}$ | $\{q_0, q_1\}$ |
+| $\{q_0, q_1, q_3\}$ | $\{q_0, q_2\}$ | $\{q_0, q_1, q_2\}$ |
+
+The corresponding DFA has $2^3 = 8$ states:
+
+<Automat
+  zustaende="Q0@50,200 s; Q0,1@180,200; Q0,2@330,290; Q0,1,2@250,80; Q0,1,2,3@420,40 e; Q0,2,3@560,130 e; Q0,1,3@460,250 e; Q0,3@330,400 e"
+  kanten="Q0 >a> Q0 | loop=unten; Q0 >b> Q0,1; Q0,1 >a> Q0,2; Q0,1 >b> Q0,1,2; Q0,1,2 >a> Q0,2,3; Q0,1,2 >b> Q0,1,2,3; Q0,2 >a> Q0,3; Q0,2 >b> Q0,1,3; Q0,1,2,3 >a> Q0,2,3; Q0,1,2,3 >b> Q0,1,2,3 | loop=oben; Q0,2,3 >a> Q0,3; Q0,2,3 >b> Q0,1,3; Q0,3 >a> Q0 | bend=-0.2; Q0,3 >b> Q0,1; Q0,1,3 >a> Q0,2; Q0,1,3 >b> Q0,1,2"
+  beschriftung="DFA for “third-to-last letter is b”"
+/>
+</Box>
+
+The examples show: the number of states of the constructed DFA can vary greatly. The generalisation of the last example, the language of words with $b$ in $n$-th-to-last position,
+
+$$
+L_{n_l} = \{w \in \SigmaStar \mid w = ubv;\ u, v \in \SigmaStar;\ \abs{v} = n - 1\},
+$$
+
+is an unfavourable case: an NFA with $n + 1$ states turns into a DFA with $2^n$ states. Later we show that [every DFA for this language needs at least $2^n$ states](../minimierung/#der-worst-case-das-n-letzte-zeichen). So this is not a shortcoming of the construction.
+
+<Wozu titel="What do I need this for? Regular expressions in practice">
+Exactly this construction is built into tools such as `grep`, `lex`/`flex` and many regex libraries: a regular expression is first translated into an NFA (easy), then into a DFA by the subset construction (fast when searching, because only one table lookup per symbol is needed). The possible explosion of the number of states is a real practical problem, which is why some tools build the DFA states only on demand (lazily), just like our algorithm with the queue.
+</Wozu>
+
+You can convert your own automata in the [automaton workshop](../werkstatt/).

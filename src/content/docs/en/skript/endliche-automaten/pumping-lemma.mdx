@@ -1,0 +1,203 @@
+---
+title: Limits of ℒ₃ and the pumping lemma
+description: Which languages can no finite automaton recognise? Closure properties as a tool, the pumping lemma, a recipe for proofs and the pumping game.
+sidebar:
+  label: Pumping lemma
+  order: 9
+---
+
+import Box from '../../../../../components/Box.astro';
+import Beweis from '../../../../../components/Beweis.astro';
+import Wozu from '../../../../../components/Wozu.astro';
+import Einfach from '../../../../../components/Einfach.astro';
+import Automat from '../../../../../components/Automat.astro';
+import PumpingSpiel from '../../../../../components/PumpingSpiel.astro';
+
+Many languages can be recognised by finite automata, including quite complex ones such as “identifiers of a programming language”, “valid e-mail addresses” or “valid XML tags”. But there are also languages for which no accepting finite automaton exists. It does not matter whether we consider deterministic or nondeterministic automata, since by the [theorem of Rabin & Scott](../potenzmengenkonstruktion/) they recognise the same languages.
+
+So where are the limits? Which languages are too difficult for finite automata, right-linear grammars or regular expressions? It is not enough to say: “I cannot find a finite automaton for the language $L$.” We need sound arguments.
+
+## Consequences of the closure properties
+
+<span id="folgerungen-aus-den-abschlusseigenschaften" aria-hidden="true"></span>
+
+The rational languages are [closed](../abschlusseigenschaften/) under many operations. This provides tools to prove the rationality (or non-rationality) of a language.
+
+<Box typ="beispiel" titel="Decimal numbers">
+Let $\Sigma = \{0, 1, \ldots, 9\}$ and $L \subseteq \SigmaStar$ the set of representations (i.e. of the strings, not the numbers themselves) of decimal numbers without leading zero that are divisible by $2$ or $3$. For example $0, 3, 6, 241, 580 \in L$, but $1, 03, 00 \notin L$. We show that $L$ is rational.
+
+- Let $L_1$ be the set of representations of natural numbers: $L_1 = \{0\} \cup \{1, \ldots, 9\}\SigmaStar$. The right-hand side is a regular expression, so $L_1$ is regular and therefore rational.
+- Let $L_2$ be the representations of numbers divisible by $2$. These are the words from $L_1$ ending in $0, 2, 4, 6$ or $8$: $L_2 = L_1 \cap \SigmaStar\{0, 2, 4, 6, 8\}$. Because of closure under intersection, $L_2$ is regular.
+- Let $L_3$ be the representations of numbers divisible by $3$. A number is divisible by $3$ if and only if its digit sum is divisible by $3$. An automaton $A_3$ remembers the digit sum modulo $3$ in its state: $q_0$ for remainder $0$, $q_1$ for remainder $1$ and $q_2$ for remainder $2$.
+
+<Automat zustaende="q0@70,60 s e; q1@250,60; q2@160,200" kanten="q0 >0,3,6,9> q0; q1 >0,3,6,9> q1; q2 >0,3,6,9> q2 | loop=unten; q0 >1,4,7> q1; q1 >1,4,7> q2; q2 >1,4,7> q0; q0 >2,5,8> q2; q2 >2,5,8> q1; q1 >2,5,8> q0" beschriftung="Automaton A₃: digit sum modulo 3" simulieren wort="241" />
+
+  Obviously $L_3 = L_1 \cap L(A_3)$, so $L_3$ is rational.
+
+Altogether $L = L_2 \cup L_3$ and hence, again by closure, rational.
+</Box>
+
+## Pumping lemma for ℒ₃
+
+<span id="pumping-lemma-für-ℒ₃" aria-hidden="true"></span>
+
+What properties do languages have for which no finite automaton exists? A finite automaton has only **finitely many states**. Everything it has to remember while reading must be stored in its state. This limit does not depend on the individual word but on the automaton: an automaton with $n$ states can only distinguish $n$ different situations.
+
+<Box typ="beispiel" titel="Why aⁿbⁿ is difficult">
+What would an automaton for $L_{ab} = \{a^nb^n \mid n \in \N\}$ look like? It has to compare the number of $a$ read with the number of $b$ read, and for that it has to remember the number of $a$. But if it has only $n$ states, it can no longer distinguish whether it has read $n+1$, $n+2$ or $n+3$ occurrences of $a$.
+</Box>
+
+The regular languages are exactly the languages that can be described by regular expressions or finite automata. This allows conclusions about the structure of infinite $\L_3$ languages:
+
+- In a regular expression there is only one operator with which infinitely many words can be described: the Kleene star. So in the words of an infinite type-3 language, certain letter sequences must repeat arbitrarily often.
+- A finite automaton has only finitely many states. If a word is longer than the number of states, the automaton must visit some state several times while reading. So the graph of the automaton must contain **cycles**.
+
+Infinite regular languages therefore necessarily have a repeating structure. This is exactly what the pumping lemma states: if an infinite language does not have this repetition pattern, it cannot be regular.
+
+<Box typ="satz" titel="Pumping lemma" video="EVNDms9bTwY">
+Let $L \in \RAT$ be an infinite language. Then there is an $n \in \N$ such that: for all $w \in L$ with $\abs{w} \ge n$ there are $x, y, z \in \SigmaStar$ with
+
+- $w = xyz$,
+- $1 \le \abs{y} < n$ and
+- $xy^mz \in L$ for all $m \in \N_0$.
+
+So in an infinite regular language all words from a certain length on have a middle part $y$ that can be repeated any number of times (or omitted entirely) without leaving the language.
+
+<Einfach>
+A long word inevitably leads the automaton in a cycle, because it does not have enough states for a path without repetition. You can run through this cycle as often as you like, or not at all: the automaton does not notice and accepts anyway. So the piece of the word belonging to the cycle may be “pumped up”.
+</Einfach>
+</Box>
+
+<Beweis>
+First an informal consideration. If $L$ is infinite, the words in $L$ over a finite alphabet become arbitrarily long. But an accepting finite automaton has only finitely many states. So for a very long word $w \in L$ the automaton passes through at least one state $q$ several times. The word thus falls into three parts: an **initial part** up to the first time $q$ is reached, a **middle part** from $q$ back to $q$ and a **final part** from $q$ to a final state.
+
+<Automat zustaende="q0|q_0@50,60 s; q|q@200,60; qq|q@350,60; qn|q_n@500,60 e" kanten="q0 >initial part> q | strich; q >middle part> qq | strich; qq >final part> qn | strich" beschriftung="The same state q is visited twice" />
+
+The accepting path in the graph of the automaton thus contains a cycle, namely the middle stretch from $q$ back to $q$. This cycle can be traversed any number of times. There always remains an accepting path from the start state to a final state. So every word made of the initial part, any number of repetitions of the middle part and the final part is accepted.
+
+<Automat zustaende="q0|q_0@50,90 s; q|q@230,90; qn|q_n@410,90 e" kanten="q0 >initial part> q | strich; q >middle part> q | strich loop=oben; q >final part> qn | strich" beschriftung="The two q pushed on top of each other: the middle part is a cycle" />
+
+Now formally. Let $L = L(A)$ for a finite automaton $\deaAut{A}$.
+
+- *Case 1: $L$ is finite.* Then let $w_{\max}$ be the longest word in $L$ and $n := \abs{w_{\max}} + 1$. There is no $w \in L$ with $\abs{w} \ge n$, so the statement holds trivially.
+- *Case 2: $L$ is infinite.* Then $L$ contains arbitrarily long words. We choose $n := \abs{K} + 1$ and consider an arbitrary $w = x_1x_2 \cdots x_t \in L$ with $x_i \in \Sigma$ and $t \ge n$. Let $q_0, q_1, \ldots, q_t$ be the states passed through when accepting $w$, i.e. $q_0 = s_0$, $q_t \in F$ and $\delta(q_i, x_{i+1}) = q_{i+1}$ for $i \in \{0, \ldots, t-1\}$.
+
+  Since $t + 1 > \abs{K}$ states are passed through, there are $i \ne j$ with $q_i = q_j$. If $j - i \ge \abs{K} + 1$, apply the same argument to the stretch $q_i, \ldots, q_j$ and find two equal states closer together. Finally you find $i < j$ with $0 < j - i < \abs{K} + 1$ and $q_i = q_j$. We choose
+
+  $$
+  \left.\begin{array}{rcl}
+  x & := & x_1 \cdots x_i \\
+  y & := & x_{i+1} \cdots x_j \\
+  z & := & x_{j+1} \cdots x_t
+  \end{array}\right\} \quad w = xyz \text{ with } 1 \le \abs{y} < n
+  $$
+
+<Automat zustaende="q0|q_0@50,90 s; qi|q_i = q_j@250,90; qt|q_t@450,90 e" kanten="q0 >x_1 … x_i> qi; qi >x_{i+1} … x_j> qi | loop=oben; qi >x_{j+1} … x_t> qt" beschriftung="Acceptance of a pumpable word w" />
+
+  For all $m \ge 0$ there is a path from $q_0$ to $q_i$ labelled $xy^m$ and thus a path from $q_0$ to $q_t$ labelled $xy^mz$. So $xy^mz \in L$ for all $m \in \N_0$. Since $j - i < \abs{K} + 1 = n$, we also have $\abs{y} < n$.
+</Beweis>
+
+In the literature (for example Hopcroft/Ullman or Hollas) you also find a slightly different version.
+
+<Box typ="satz" titel="Pumping lemma, variant" video="-D51GrauUyw">
+Let $L \in \RAT$ be an infinite language. Then there is an $n \in \N$ such that: for all $w \in L$ with $\abs{w} \ge n$ there are $x, y, z \in \SigmaStar$ with
+
+- $w = xyz$,
+- $\abs{xy} \le n$,
+- $y \ne \epsilon$ and
+- $xy^mz \in L$ for all $m \in \N_0$.
+
+<Einfach>
+The same as above, only with a more precise location: the cycle already begins within the first $n$ symbols. Of course, because after $n$ symbols the automaton has visited more states than it has.
+</Einfach>
+</Box>
+
+The difference lies only in the position of the middle part $y$. In the variant the whole initial part $xy$ is bounded in length, not just the middle part. So the state $q$ that is repeated is already reached within the first $n$ symbols. This is intuitively clear, since $n$ is (up to one) exactly the number of states of the automaton.
+
+## Applying the pumping lemma
+
+<span id="das-pumping-lemma-anwenden" aria-hidden="true"></span>
+
+<Box typ="bemerkung" titel="Applying it is complex!" video="f_c9KHovkV0">
+Mathematically the pumping lemma is not a simple theorem. It contains five quantifiers alone:
+
+- For every rational language …
+- there is an $n$ …
+- for all words …
+- there are three words …
+- for every $m$ …
+
+Applying it is sometimes easy, sometimes tricky, and is often done wrong. **The pumping lemma cannot be used to prove that a language is rational.** It describes a property that every infinite rational language must have. It is therefore used for a **proof by contradiction**: you show that the property does not hold for a language. Then the language is not rational.
+
+<Einfach>
+The pumping lemma is a test that every infinite regular language passes. If a language fails, it is certainly not regular. If it passes, you know nothing: there are also non-regular languages that pass the test.
+</Einfach>
+</Box>
+
+So to show that $L$ is not rational, you show: for the $n$ from the pumping lemma there is at least one word that cannot be pumped accordingly. This almost always follows the same scheme.
+
+<Box typ="algorithmus" titel="Recipe for the pumping lemma" video="s90pfByu9-A">
+1. **Assumption:** $L$ is rational.
+2. The pumping lemma holds for all infinite rational languages, hence also for $L$.
+3. Let $n$ be the language-dependent number from the pumping lemma.
+4. **Choose cleverly** a word $w \in L$ with $\abs{w} \ge n$.
+5. Consider **all possible** decompositions $w = xyz$ allowed by the pumping lemma. Case distinctions are often needed here.
+6. For each case choose an $m$ such that $xy^mz \notin L$. This contradicts the pumping lemma.
+7. So the assumption was wrong: $L$ is not rational.
+
+<Einfach>
+Imagine a game against an opponent. The opponent chooses $n$. You choose a word. The opponent splits it as they like. You choose how often to pump. You win if the pumped word falls out of the language, no matter how the opponent split it. The art is to choose the word so that the opponent has no chance.
+</Einfach>
+</Box>
+
+You can play exactly this game here. Choose a language, enter a word and then try to pump it out of the language. With $(ab)^*$ you will lose, because the language is regular.
+
+<PumpingSpiel />
+
+<Box typ="beispiel" titel="Pumping lemma for L_aba" video="7MNGtlUoY7w">
+We show that $L_{aba} = \{a^nba^n \mid n \in \N\}$ is not rational. We use the first version of the pumping lemma. The seven steps of the recipe are set in *italics*.
+
+1. *Assumption: $L_{aba}$ is rational.*
+2. *Then the pumping lemma holds for $L_{aba}$.* $L_{aba}$ is infinite.
+3. *Let $n$ be the number from the pumping lemma.*
+4. *Choose a word $w \in L$ with $\abs{w} \ge n$:* we choose $w = a^nba^n$.
+5. *Consider the possible decompositions.* By the pumping lemma there are $x, y, z$ with $a^nba^n = xyz$ such that the statements of the lemma hold.
+6. *For each case choose an $m$ with $xy^mz \notin L$.* There are exactly three ways in which $a^nba^n$ can be distributed over $x, y, z$:
+   1. $x = a^k$, $y = a^j$, $z = a^iba^n$ with $i, k \ge 0$, $j > 0$ and $i + j + k = n$. Pumping up gives $xy^2z = a^ka^{2j}a^iba^n = a^{n+j}ba^n \notin L_{aba}$.
+   2. $x = a^nba^i$, $y = a^j$, $z = a^k$: analogous to the first case.
+   3. $x = a^k$, $y = a^jba^i$, $z = a^l$ with $k + j = i + l = n$. Then $xy^2z = a^{k+j}ba^{i+j}ba^{i+l}$ contains two $b$ and is not in $L_{aba}$.
+7. *The assumption was wrong:* in every case there is a pumped word outside $L_{aba}$. So $L_{aba}$ is not rational.
+</Box>
+
+<Box typ="beispiel" titel="Pumping lemma for L_ab">
+The language $L_{ab} := \{a^nb^n \mid n \in \N\}$ is not rational.
+
+<Beweis>
+We use the variant of the pumping lemma. The steps of the recipe are marked with $(S_x)$.
+
+$(S_1)$ Assume $L_{ab}$ is rational. $(S_2, S_3)$ Then there is an $n \in \N$ with the properties from the pumping lemma, and $L_{ab}$ contains arbitrarily long words. $(S_4)$ We consider $w = a^nb^n \in L_{ab}$. $(S_5)$ By the pumping lemma there are $x, y, z$ with $w = xyz$, $\abs{xy} \le n$ and $y \ne \epsilon$.
+
+Since $\abs{xy} \le n$, $y$ lies entirely in the $a$-block. So there is only one possibility: $x = a^k$, $y = a^j$, $z = a^ib^n$ with $i, k \ge 0$, $j > 0$ and $i + j + k = n$. $(S_6)$ Pumping up gives $xy^2z = a^ka^{2j}a^ib^n = a^{n+j}b^n \notin L_{ab}$. $(S_7)$ This contradicts the pumping lemma, so $L_{ab}$ is not rational.
+</Beweis>
+</Box>
+
+:::tip[Think about it]
+Why does the proof for $L_{aba}$ with the first version need three cases, but the proof for $L_{ab}$ with the variant only one? What if you used the first version for $L_{ab}$?
+:::
+
+<Box typ="beispiel" titel="Pumping lemma for L_p" video="V6aGSL4JdII">
+The language $L_p := \{a^p \mid p \text{ is prime}\}$ is not rational.
+
+<Beweis>
+$(S_1)$ Assume $L_p$ is rational. $(S_3)$ Then there is a number $n$ with the properties of the pumping lemma. Since there are infinitely many primes, $L_p$ contains arbitrarily long words. $(S_4)$ Let $w = a^p \in L_p$ with $p \ge n$. $(S_5)$ Then there is a decomposition $a^p = xyz$ with $x = a^i$, $y = a^j$, $z = a^k$, $i + j + k = p$ and $0 < j < n$. By the pumping lemma $xy^mz \in L_p$ would have to hold for all $m \in \N_0$, i.e. $i + mj + k$ would always have to be prime. $(S_6)$ But that is not true. Since $j < n \le p$, we have $i + k \ge 1$.
+
+- *Case 1: $i + k > 1$.* Pump $y$ exactly $(i+k)$ times: $xy^{i+k}z = a^ia^{j(i+k)}a^k = a^{(j+1)(i+k)}$. Since $j + 1 \ge 2$ and $i + k \ge 2$, $(j+1)(i+k)$ is not prime.
+- *Case 2: $i + k = 1$.* Then $p = j + 1$. Pump $y$ exactly $(j+2)$ times: $xy^{j+2}z = a^{j(j+2)+1} = a^{(j+1)^2}$, and $(j+1)^2$ is not prime.
+
+In both cases you find a pumped word outside $L_p$. $(S_7)$ This contradicts the pumping lemma, so $L_p$ is not rational.
+</Beweis>
+</Box>
+
+<Wozu titel="What do I need this for? Knowing the limits">
+If you know the limits of a tool, you waste no time on the impossible. A regular expression cannot check whether the parentheses in an arithmetic expression or the tags in an HTML document are correctly nested. That requires a memory that can count, and this is exactly what the [context-free grammars and pushdown automata](../../) of the next chapters provide. You will meet the proof technique itself there again: for context-free languages there is also a pumping lemma, only with two places that are pumped simultaneously. In the oral exam, “Show that … is not regular” is a classic.
+</Wozu>

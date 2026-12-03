@@ -4,22 +4,25 @@
  *   <RegexTester ausdruck="(ab + aab)*" woerter="ab aab aba" />
  * Zeigt die vollständige Klammerung, alle Wörter bis zu einer Länge und prüft eingegebene Wörter.
  */
+import { spracheVon as __sv, uebersetzer as __ue } from '../lib/i18n';
+const tx = __ue(__sv(Astro));
 interface Props { ausdruck?: string; woerter?: string; titel?: string; alphabet?: string }
-const { ausdruck = '(a+b)*abb', woerter = '', titel = 'RegEx-Tester', alphabet = '' } = Astro.props;
+const { ausdruck = '(a+b)*abb', woerter = '', titel = tx('RegEx-Tester', 'Regex tester'), alphabet = '' } = Astro.props;
 ---
 <ti-regex class="ti-card ti-regex" data-alphabet={alphabet}>
   <p><strong>{titel}</strong></p>
   <div class="ti-row">
-    <label>Ausdruck <input data-ausdruck value={ausdruck} spellcheck="false" autocomplete="off" /></label>
+    <label>{tx('Ausdruck', 'Expression')} <input data-ausdruck value={ausdruck} spellcheck="false" autocomplete="off" /></label>
   </div>
-  <p class="ti-muted ti-klein">Schreibweise: <code>+</code> oder <code>|</code> für „oder“, Hintereinanderschreiben für die Verkettung, <code>*</code> Stern, <code>ε</code> (oder <code>eps</code>) leeres Wort, <code>∅</code> leere Menge, Klammern. Extras: <code>r⁺</code> (oder <code>r^+</code>) und <code>r?</code>.</p>
+  {tx(<p class="ti-muted ti-klein">Schreibweise: <code>+</code> oder <code>|</code> für „oder“, Hintereinanderschreiben für die Verkettung, <code>*</code> Stern, <code>ε</code> (oder <code>eps</code>) leeres Wort, <code>∅</code> leere Menge, Klammern. Extras: <code>r⁺</code> (oder <code>r^+</code>) und <code>r?</code>.</p>,
+    <p class="ti-muted ti-klein">Notation: <code>+</code> or <code>|</code> for “or”, juxtaposition for concatenation, <code>*</code> star, <code>ε</code> (or <code>eps</code>) empty word, <code>∅</code> empty set, brackets. Extras: <code>r⁺</code> (or <code>r^+</code>) and <code>r?</code>.</p>)}
   <p data-struktur></p>
   <div class="ti-row">
-    <label>Wörter prüfen <input data-test value={woerter} spellcheck="false" autocomplete="off" placeholder="durch Leerzeichen getrennt" /></label>
+    <label>{tx('Wörter prüfen', 'Check words')} <input data-test value={woerter} spellcheck="false" autocomplete="off" placeholder={tx('durch Leerzeichen getrennt', 'separated by spaces')} /></label>
   </div>
   <p data-ergebnis aria-live="polite"></p>
   <div class="ti-row">
-    <label>Alle Wörter bis Länge <input data-laenge type="number" min="0" max="12" value="4" /></label>
+    <label>{tx('Alle Wörter bis Länge', 'All words up to length')} <input data-laenge type="number" min="0" max="12" value="4" /></label>
   </div>
   <p data-liste class="ti-regex-liste"></p>
 </ti-regex>
@@ -35,6 +38,7 @@ const { ausdruck = '(a+b)*abb', woerter = '', titel = 'RegEx-Tester', alphabet =
 </style>
 
 <script>
+  import { tl } from '../lib/i18n';
   import { parseRegex, zuMaschine, klammern, RegexFehler } from '../lib/regex';
   import { akzeptiert, woerter } from '../lib/automat';
 
@@ -51,11 +55,11 @@ const { ausdruck = '(a+b)*abb', woerter = '', titel = 'RegEx-Tester', alphabet =
         const ast = parseRegex(this.q('[data-ausdruck]').value);
         const alpha = this.dataset.alphabet ? [...this.dataset.alphabet] : undefined;
         m = zuMaschine(ast, alpha);
-        struktur.innerHTML = `Vollständig geklammert: <code></code>`;
+        struktur.innerHTML = `${tl('Vollständig geklammert', 'Fully bracketed')}: <code></code>`;
         struktur.querySelector('code')!.textContent = klammern(ast);
       } catch (e) {
         struktur.innerHTML = '<span class="fehler"></span>';
-        struktur.firstElementChild!.textContent = e instanceof RegexFehler ? `Fehler an Stelle ${e.pos + 1}: ${e.message}` : String(e);
+        struktur.firstElementChild!.textContent = e instanceof RegexFehler ? tl(`Fehler an Stelle ${e.pos + 1}: ${e.message}`, `Error at position ${e.pos + 1}: ${e.message}`) : String(e);
         erg.textContent = ''; liste.textContent = '';
         return;
       }
@@ -71,7 +75,7 @@ const { ausdruck = '(a+b)*abb', woerter = '', titel = 'RegEx-Tester', alphabet =
       }
       const n = Math.max(0, Math.min(12, Number(this.q('[data-laenge]').value) || 0));
       const ws = woerter(m, n, 200);
-      liste.textContent = ws.length ? `{ ${ws.join(', ')}${ws.length >= 200 ? ', …' : ''} }` : '∅ (kein Wort bis zu dieser Länge)';
+      liste.textContent = ws.length ? `{ ${ws.join(', ')}${ws.length >= 200 ? ', …' : ''} }` : tl('∅ (kein Wort bis zu dieser Länge)', '∅ (no word up to this length)');
     }
   }
   customElements.define('ti-regex', TiRegex);

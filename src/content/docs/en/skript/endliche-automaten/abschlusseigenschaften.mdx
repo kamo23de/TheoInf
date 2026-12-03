@@ -1,0 +1,342 @@
+---
+title: Closure properties
+description: ℒ₃ is closed under complement, union, intersection, concatenation, Kleene star, difference, homomorphism and inverse homomorphism. With product automaton.
+sidebar:
+  order: 7
+---
+
+import Box from '../../../../../components/Box.astro';
+import Beweis from '../../../../../components/Beweis.astro';
+import Wozu from '../../../../../components/Wozu.astro';
+import Einfach from '../../../../../components/Einfach.astro';
+import Automat from '../../../../../components/Automat.astro';
+import Produktautomat from '../../../../../components/Produktautomat.astro';
+
+<Box typ="definition" titel="Closure">
+A language class $\K$ is called **closed** under an operation on languages if applying the operation to languages from $\K$ again yields a language from $\K$.
+
+<Einfach>
+Closed means: you cannot leave the class with this operation. Just as the sum of two integers is again an integer, the union of two regular languages, for example, is again regular.
+</Einfach>
+</Box>
+
+## Closure under set operations
+
+<span id="abschluss-unter-mengenoperationen" aria-hidden="true"></span>
+
+<Box typ="satz" titel="Closure properties of ℒ₃" video="CiXvSh9Cthg">
+$\L_3$ is closed under negation, union, intersection, concatenation and Kleene star, i.e. for $L_1, L_2, L \in \L_3$:
+
+1. **Negation:** $\overline{L} = \SigmaStar - L \in \L_3$
+2. **Union:** $L_1 \cup L_2 = \{w \mid w \in L_1 \text{ or } w \in L_2\} \in \L_3$
+3. **Intersection:** $L_1 \cap L_2 = \{w \mid w \in L_1 \text{ and } w \in L_2\} \in \L_3$
+4. **Concatenation:** $L_1 \circ L_2 = \{w_1 w_2 \mid w_1 \in L_1, w_2 \in L_2\} \in \L_3$
+5. **Kleene star:** $L^* = \bigcup_{n \ge 0} L^n \in \L_3$
+
+<Einfach>
+You can calculate with regular languages without falling out of the class: take the opposite, throw together, take what they have in common, put one after the other, repeat as often as you like. For each of these operations there is a recipe that builds a new automaton from the old ones.
+</Einfach>
+</Box>
+
+Almost all proofs follow the same scheme. To show that a language class $\K$ is closed under an operation $\otimes$:
+
+1. Let $L_1, L_2 \in \K$. Then there are automata $A_1, A_2$ with $L_1 = L(A_1)$ and $L_2 = L(A_2)$.
+2. Construct an automaton $A$ with $L(A) = L_1 \otimes L_2$.
+
+Instead of automata you can also argue with grammars. But beware: the newly constructed grammar may then only contain right-linear rules.
+
+<Beweis>
+We use automata $A_i = (K_i, \Sigma_i, \Delta_i, I_i, F_i)$ for $i = 1, 2$ with $L_i = L(A_i)$ and $K_1 \cap K_2 = \emptyset$. Let $\Sigma = \Sigma_1 \cup \Sigma_2$.
+
+**On 1 (negation).** ▶ [Video](https://www.youtube.com/watch?v=3osGV1asbH8) Let $L = L(A)$ with $\deaAut{A}$. Then $\overline{L} = L(A')$ with $A' = (K, \Sigma, \delta, s_0, K - F)$. So final and non-final states are swapped. A word $w$ is in $L(A')$ if and only if $\delta^*(s_0, w) \in K - F$, i.e. if $w \notin L(A)$.
+
+It is important here that the DFA $A$ is **complete** (which always holds by the DFA definition). Otherwise there could be words accepted by neither $A$ nor $A'$, because the automaton gets stuck.
+
+**On 2 (union).** ▶ [Video](https://www.youtube.com/watch?v=itReTe6isao) The automaton
+
+$$
+A_{L_1 \cup L_2} = (K_1 \cup K_2, \Sigma_1 \cup \Sigma_2, \Delta_1 \cup \Delta_2, I_1 \cup I_2, F_1 \cup F_2)
+$$
+
+accepts $L_1 \cup L_2$. You simply place both automata next to each other and obtain a common (nondeterministic) automaton. If you want only one start state, introduce a new start state $s_n$ and connect it to the old start states via $\epsilon$-edges. This last step is not necessary.
+
+<Automat
+  zustaende="W1|L(A_1)@240,70 wolke=135,50; S1|s_1@140,80; F1|f_1@340,80 e; W2|L(A_2)@240,210 wolke=135,50; S2|s_2@140,220; F2|f_2@340,220 e; Sn|s_n@20,150 s neu"
+  kanten="S1 >…> F1 | strich; S2 >…> F2 | strich; Sn >eps> S1 | neu; Sn >eps> S2 | neu"
+  beschriftung="Union of two rational languages: both automata side by side, optionally with a new start state sₙ"
+/>
+
+Correctness (with new start state $s_n$): for $w \in \SigmaStar$ the automaton reaches a state from $F_1 \cup F_2$ from $s_n$ if and only if it reaches one from $F_1$ or one from $F_2$, since the two parts are disjoint. So $A_{L_1 \cup L_2}$ accepts $w$ if and only if $A_1$ or $A_2$ accepts it.
+
+*Via grammars:* let $G_1 = (V_1, \Sigma_1, R_1, S_1)$ and $G_2 = (V_2, \Sigma_2, R_2, S_2)$ be right-linear. The obvious choice would be $G$ with $V := V_1 \cup V_2 \cup \{S\}$ and $R := R_1 \cup R_2 \cup \{S \to S_1 \mid S_2\}$. But the rule $S \to S_1 \mid S_2$ is not right-linear! So instead of $S \to S_1$ we include the rule $S \to wA$ for every rule $S_1 \to wA \in R_1$, and likewise for $S_2$:
+
+$$
+R = R_1 \cup R_2 \cup \{S \to wA \mid S_1 \to wA \in R_1\} \cup \{S \to vB \mid S_2 \to vB \in R_2\}.
+$$
+
+(Correspondingly for rules $S_1 \to w$ or $S_2 \to v$ without a variable.) Then exactly the derivations possible in $G_1$ or in $G_2$ are possible, and $L(G) = L(G_1) \cup L(G_2)$.
+
+**On 4 (concatenation).** ▶ [Video](https://www.youtube.com/watch?v=LlNPXnfxfGM) The automaton with $\epsilon$-edges
+
+$$
+A_{L_1 \circ L_2} = (K_1 \cup K_2, \Sigma_1 \cup \Sigma_2, \Delta_1 \cup \Delta_2 \cup (F_1 \times \{\epsilon\}) \times I_2, I_1, F_2)
+$$
+
+accepts $L_1 \circ L_2$. It starts in $I_1$, reads a word from $L_1$ and lands in $F_1$. The states of $F_1$ are **no longer final** here. Via an $\epsilon$-edge it moves to $I_2$ and from there reads a word from $L_2$.
+
+<Automat
+  zustaende="W1|A_1@160,80 wolke=125,50; I1|i_1@80,90 s; F1|f_1@240,90; W2|A_2@440,80 wolke=125,50; I2|i_2@360,90; F2|f_2@520,90 e"
+  kanten="I1 >…> F1 | strich; F1 >eps> I2 | neu; I2 >…> F2 | strich"
+  beschriftung="Automaton for the concatenation of two rational languages"
+/>
+
+**On 5 (Kleene star).** ▶ [Video](https://www.youtube.com/watch?v=iG6yhKcDxzo) The automaton with $\epsilon$-edges
+
+$$
+A_{L_1^*} = (K_1 \cup \{\epsilon_{neu}\}, \Sigma_1, \Delta_1 \cup (F_1 \times \{\epsilon\}) \times I_1, I_1 \cup \{\epsilon_{neu}\}, F_1 \cup \{\epsilon_{neu}\})
+$$
+
+accepts $L_1^*$. It has feedback from the final states to the start states. The new state $\epsilon_{neu}$ is both a start and a final state, since $\epsilon \in L_1^*$.
+
+<Automat
+  zustaende="W|A_1@210,90 wolke=135,50; I1|i_1@120,100 s; F1|f_1@300,100 e; En|ε_{neu}@60,210 s e neu"
+  kanten="I1 >…> F1 | strich; F1 >eps> I1 | neu bend=0.45"
+  beschriftung="Automaton for the Kleene star of a rational language"
+/>
+
+**On 3 (intersection).** ▶ [Video](https://www.youtube.com/watch?v=GNpKqKu2ATQ) By De Morgan's laws $L_1 \cap L_2 = \overline{\overline{L_1} \cup \overline{L_2}}$, and we have already shown closure under union and negation.
+</Beweis>
+
+Closure under intersection can also be shown **constructively**: you can build an automaton for $L_1 \cap L_2$ directly.
+
+<Box typ="bemerkung" titel="Product automaton" video="QNxfqosiOvE">
+Let $A_i = (K_i, \Sigma_i, \delta_i, s_i, F_i)$ for $i = 1, 2$ be DFAs with $L_i = L(A_i)$, $K_1 \cap K_2 = \emptyset$ and $\Sigma = \Sigma_1 \cup \Sigma_2$. (The considerations also hold for NFAs; the proof just becomes more unwieldy.)
+
+The idea: both automata work **in parallel**. A word is in $L_1 \cap L_2$ if it is in both languages, i.e. accepted by both automata. This parallel connection is called the **product automaton**. Both automata compute simultaneously and synchronously on $w$. If one rejects, the product automaton rejects as well.
+
+Formally via the Cartesian product:
+
+$$
+A_{L_1 \cap L_2} = A_1 \times A_2 := (K_1 \times K_2, \Sigma, \delta, (s_1, s_2), F_1 \times F_2)
+$$
+
+with $\delta((p_1, p_2), a) = (\delta_1(p_1, a), \delta_2(p_2, a))$. The product automaton is again deterministic, and $L(A_{L_1 \cap L_2}) = L(A_1) \cap L(A_2)$.
+</Box>
+
+<Beweis>
+1. First we extend $\delta$ to words. Analogously to the definition of $\delta^*$,
+   $$
+   \delta^*((s_1, s_2), w) = (\delta_1^*(s_1, w), \delta_2^*(s_2, w)).
+   $$
+   Induction on $\abs{w}$:
+   - *Base case:* $\delta^*((s_1, s_2), \epsilon) = (s_1, s_2) = (\delta_1^*(s_1, \epsilon), \delta_2^*(s_2, \epsilon))$.
+   - *Induction step:*
+   $$
+   \begin{array}{rcll}
+   \delta^*((s_1, s_2), wa) & = & \delta(\delta^*((s_1, s_2), w), a) & \text{def. } \delta^* \\
+   & = & \delta((\delta_1^*(s_1, w), \delta_2^*(s_2, w)), a) & \text{I.H.} \\
+   & = & (\delta_1(\delta_1^*(s_1, w), a), \delta_2(\delta_2^*(s_2, w), a)) & \text{def. } \delta \\
+   & = & (\delta_1^*(s_1, wa), \delta_2^*(s_2, wa)) & \text{def. } \delta_1^*, \delta_2^*
+   \end{array}
+   $$
+2. $A_{L_1 \cap L_2}$ accepts $w$ if and only if $A_1$ and $A_2$ accept the word.
+   - “⇒”: if $A$ accepts the word $w$, then $\delta^*((s_1, s_2), w) = (f_1, f_2) \in F_1 \times F_2$. By 1., $\delta_1^*(s_1, w) = f_1$ and $\delta_2^*(s_2, w) = f_2$; both accept.
+   - “⇐”: if $A_1$ and $A_2$ accept, there are $f_1 \in F_1$, $f_2 \in F_2$ with $\delta_1^*(s_1, w) = f_1$ and $\delta_2^*(s_2, w) = f_2$. By 1., $\delta^*((s_1, s_2), w) = (f_1, f_2)$, so $A$ accepts as well.
+</Beweis>
+
+<Box typ="beispiel" titel="A small product automaton">
+$A_1$ accepts the words over $\{a, b\}$ with an even number of $a$, $A_2$ the words ending in $b$. The product automaton has the states $(p, q)$ with $p \in \{e, o\}$ (even, odd) and $q \in \{n, y\}$ (does not / does end in $b$). Only $(e, y)$ is final:
+
+<Automat
+  zustaende="gn|(e,n)@60,70 s; gj|(e,y)@260,70 e; un|(o,n)@60,220; uj|(o,y)@260,220"
+  kanten="gn >a> un; gn >b> gj; gj >b> gj | loop=rechts; gj >a> un; un >a> gn; un >b> uj; uj >b> uj | loop=rechts; uj >a> gn"
+  simulieren wort="abab"
+  beschriftung="Product automaton for “even number of a” ∩ “ends in b”"
+/>
+</Box>
+
+This is how the product automaton arises step by step. You start with the pair of the two start states and look up, for each symbol, where the two automata go **simultaneously**. Each new pair is later processed in the same way. Only the pairs actually reached arise. Which pairs are final depends on the operation: for $\cap$ both components must be final, for $\cup$ one suffices.
+
+<Produktautomat
+  z1="e@60,70 s e; o@220,70"
+  k1="e >a> o; o >a> e; e >b> e | loop=unten; o >b> o | loop=unten"
+  z2="n@60,70 s; y@220,70 e"
+  k2="n >a> n | loop=unten; n >b> y; y >b> y | loop=unten; y >a> n"
+  name1="A₁ (even number of a)"
+  name2="A₂ (ends in b)"
+/>
+
+<Box typ="bemerkung" titel="Application of the product automaton">
+In interactive applications, inputs have to be checked for validity (**validation**), for example a date. The check can be split into individual tests:
+
+- Does the input contain only digits and dots?
+- Does it contain exactly two dots?
+- Is the beginning from $\{1, \ldots, 31\}$?
+- Does a word from $\{1, \ldots, 12\}$ follow after the first dot?
+
+Each individual test accepts a language, and their intersection is the overall test. All individual tests can be described with automata or right-linear grammars, and since intersection and union of rational languages are again rational, there is also an automaton for the overall test. If a further format such as $20/10/2013$ is to be allowed, you build a separate overall test for it and take the union of both.
+</Box>
+
+<Box typ="lemma" titel="Difference of rational languages">
+If $L_1$ and $L_2$ are rational languages over $\Sigma$, then $L_1 - L_2 = \{w \in \SigmaStar \mid w \in L_1, w \notin L_2\}$ is also rational.
+
+<Einfach>
+“In $L_1$ but not in $L_2$” is the same as “in $L_1$ and in the opposite of $L_2$”. Automata can do both, so they can do the combination too.
+</Einfach>
+</Box>
+
+<Beweis>
+We have $L_1 - L_2 = L_1 \cap \overline{L_2}$, and $\L_3$ is closed under intersection and complement. An automaton is obtained directly: complement automaton of $A_2$ (swap final and non-final states) and then the product automaton with $A_1$.
+</Beweis>
+
+## Closure under homomorphisms
+
+<span id="abschluss-unter-homomorphismen" aria-hidden="true"></span>
+
+Now we want to replace individual symbols of a word by strings. For example, in a word over $\{0, 1\}$ you could replace every $0$ by $ab$ and every $1$ by $\epsilon$. Then $001100$ becomes $abababab$. Formally this is done with maps between alphabets, which in mathematics are called **homomorphisms**: maps that preserve a structure.
+
+<Box typ="definition" titel="Homomorphism" video="xy_A0DLZ9W4">
+Let $\Sigma, \Gamma$ be alphabets.
+
+- A map $h : \Sigma \to \Gamma^*$ is called a **homomorphism**.
+- $h$ is extended to $h : \SigmaStar \to \Gamma^*$ by $h(a_1 \ldots a_n) = h(a_1)\,h(a_2) \cdots h(a_n)$.
+- If $L$ is a language over $\Sigma$, then $h(L) = \{h(w) \mid w \in L\}$ is the **homomorphic image** of $L$.
+
+<Einfach>
+A homomorphism is a replacement table: for each letter it states which word replaces it. You translate a whole word letter by letter and glue the results together. Morse code works exactly like this.
+</Einfach>
+</Box>
+
+<Box typ="beispiel" titel="Homomorphism as an encoding">
+Let $\Sigma = \{a, b, c, d\}$, $\Gamma = \{0, 1\}$ and $h(a) = 00$, $h(b) = 01$, $h(c) = 10$, $h(d) = 11$. The homomorphic image of $L = \{abba, baba, dada\}$ is
+
+$$
+h(L) = \{00010100, 01000100, 11001100\}.
+$$
+</Box>
+
+Here $h$ is an **encoding** of the alphabet $\Sigma$: each symbol is mapped to a string over $\Gamma$, and a word is encoded symbol by symbol. Well-known examples are **Morse code** and **Huffman coding**.
+
+<Box typ="bemerkung" titel="Homomorphic image of a language">
+Mapping all words of a language $L$ over $\Sigma$ with $h$ yields the homomorphic image $h(L)$, a set of words over $\Gamma$.
+
+<figure class="ti-figure">
+  <svg viewBox="0 0 520 190" width="520" role="img" aria-label="Homomorphic image: L in Sigma-star is mapped by h onto h(L) in Gamma-star">
+    <ellipse cx="110" cy="95" rx="100" ry="85" fill="var(--sl-color-gray-6)" stroke="currentColor" stroke-width="1.3" />
+    <ellipse cx="410" cy="95" rx="100" ry="85" fill="var(--sl-color-gray-6)" stroke="currentColor" stroke-width="1.3" />
+    <text x="40" y="40" font-size="16" font-style="italic" fill="currentColor">Σ*</text>
+    <text x="465" y="40" font-size="16" font-style="italic" fill="currentColor">Γ*</text>
+    <ellipse cx="120" cy="105" rx="45" ry="32" fill="var(--sl-color-bg)" stroke="var(--ti-neu)" stroke-width="2" />
+    <ellipse cx="400" cy="105" rx="45" ry="32" fill="var(--sl-color-bg)" stroke="var(--ti-neu)" stroke-width="2" />
+    <text x="120" y="111" text-anchor="middle" font-size="16" font-style="italic" fill="currentColor">L</text>
+    <text x="400" y="111" text-anchor="middle" font-size="16" font-style="italic" fill="currentColor">h(L)</text>
+    <path d="M 120 73 L 400 73 M 120 137 L 400 137" stroke="currentColor" stroke-dasharray="5 4" stroke-width="1" />
+    <text x="260" y="100" text-anchor="middle" font-size="16" font-style="italic" fill="currentColor">h : Σ* → Γ*</text>
+  </svg>
+</figure>
+</Box>
+
+The homomorphic image of a rational language is again rational:
+
+<Box typ="satz" titel="Closure under homomorphism" video="k-EPG6Rs--0">
+Let $h : \SigmaStar \to \Gamma^*$ be a homomorphism. For every rational language $L \subseteq \SigmaStar$, $h(L) \subseteq \Gamma^*$ is also rational. So $\L_3$ is closed under homomorphism.
+
+<Einfach>
+If you translate all words of a regular language with a replacement table, you again get a regular language. You simply take the old automaton and write the replacement word $h(a)$ instead of $a$ on each arrow.
+</Einfach>
+</Box>
+
+<Beweis>
+Let $L \in \RAT$ and $\deaAut{A}$ a DFA with $L = L(A)$. We define an automaton with word edges $A' = (K', \Sigma', \Delta', I', F')$ by $K' := K$, $\Sigma' := \Gamma$, $I' := \{s_0\}$, $F' := F$, and for every transition $\delta(q_1, a) = q_2$ in $A$ a transition $(q_1, h(a))\,\Delta'\, q_2$ in $A'$. Then $L(A') = h(L)$:
+
+1. $h(L) \subseteq L(A')$: let $w = a_1 \ldots a_n \in L$. Then there are states with $\delta(s_0, a_1) = q_1, \ldots, \delta(q_{n-1}, a_n) = q_n \in F$. Correspondingly, in $A'$
+   $$
+   \Delta'(s_0, h(a_1) \ldots h(a_n)) \ni \Delta'(q_1, h(a_2) \ldots h(a_n)) \ni \cdots \ni q_n \in F',
+   $$
+   so $h(w) \in L(A')$.
+2. $L(A') \subseteq h(L)$: the graphs $G_A$ and $G_{A'}$ have the same structure: the same nodes, the same edges, only different labels. Every edge in $G_{A'}$ carries a word $h(a)$. If $w \in L(A')$, there is an accepting path of length $n$ with $w = v_1 \ldots v_n$, and by construction there are $a_1, \ldots, a_n$ with $h(a_i) = v_i$. So $w = h(a_1 \ldots a_n)$, and because of the identical structure $a_1 \ldots a_n \in L$, so $w \in h(L)$.
+</Beweis>
+
+Homomorphisms can also be applied backwards, as an **inverse homomorphism**. For $h : \SigmaStar \to \Gamma^*$ and $L \subseteq \Gamma^*$,
+
+$$
+h^{-1}(L) = \{w \in \SigmaStar \mid h(w) \in L\} \subseteq \SigmaStar,
+$$
+
+i.e. all words over $\Sigma$ whose translation lands in $L$.
+
+<figure class="ti-figure">
+  <svg viewBox="0 0 520 190" width="520" role="img" aria-label="Inverse homomorphism: h to the minus 1 of L in Sigma-star">
+    <ellipse cx="110" cy="95" rx="100" ry="85" fill="var(--sl-color-gray-6)" stroke="currentColor" stroke-width="1.3" />
+    <ellipse cx="410" cy="95" rx="100" ry="85" fill="var(--sl-color-gray-6)" stroke="currentColor" stroke-width="1.3" />
+    <text x="40" y="40" font-size="16" font-style="italic" fill="currentColor">Σ*</text>
+    <text x="465" y="40" font-size="16" font-style="italic" fill="currentColor">Γ*</text>
+    <ellipse cx="120" cy="105" rx="50" ry="32" fill="var(--sl-color-bg)" stroke="var(--ti-neu)" stroke-width="2" />
+    <ellipse cx="400" cy="105" rx="45" ry="32" fill="var(--sl-color-bg)" stroke="var(--ti-neu)" stroke-width="2" />
+    <text x="120" y="111" text-anchor="middle" font-size="16" font-style="italic" fill="currentColor">h⁻¹(L)</text>
+    <text x="400" y="111" text-anchor="middle" font-size="16" font-style="italic" fill="currentColor">L</text>
+    <path d="M 120 73 L 400 73 M 120 137 L 400 137" stroke="currentColor" stroke-dasharray="5 4" stroke-width="1" />
+    <text x="260" y="100" text-anchor="middle" font-size="16" font-style="italic" fill="currentColor">h⁻¹ : Γ* → Σ*</text>
+  </svg>
+  <figcaption>Effect of an inverse homomorphism on a language</figcaption>
+</figure>
+
+<Box typ="beispiel" titel="Inverse homomorphism">
+Let $\Sigma = \{a, b\}$, $\Gamma = \{0, 1\}$ and $L = \{w \in \Gamma^* \mid \text{zeros occur only in pairs}\}$. $L$ contains for example $100100$ and $1100001$, but not $000$ and $1010$. Let $h(a) = 01$ and $h(b) = 10$. Then
+
+$$
+h^{-1}(L) = \{w \in \SigmaStar \mid w = (ba)^n, n \ge 0\}.
+$$
+
+For this we show $h(w) \in L \Leftrightarrow \exists n \in \No : w = (ba)^n$.
+
+- If $w = (ba)^n$, then $h(w) = (h(ba))^n = (1001)^n$. In $1001$ the zeros occur in pairs, hence also in $(1001)^n$, and $h(w) \in L$.
+- Conversely we show indirectly: if $w$ does not have this form, then $h(w) \notin L$.
+  - If $w$ starts with $a$, $h(w)$ starts with $01$, so it contains a single $0$.
+  - If $w$ ends with $b$, $h(w)$ ends with $10$, again a single $0$.
+  - If $w$ contains two consecutive $a$, $h(w)$ contains the sequence $0101$, again a single $0$.
+  - If $w$ contains two consecutive $b$, $h(w)$ contains the sequence $1010$, likewise.
+
+  If none of these cases occurs, $w$ starts with $b$, ends with $a$ and contains neither $aa$ nor $bb$. Then $w$ has the form $baba \ldots ba$.
+</Box>
+
+<Box typ="satz" titel="Closure under inverse homomorphism">
+Let $h : \SigmaStar \to \Gamma^*$ be a homomorphism and $L \subseteq \Gamma^*$ rational. Then $h^{-1}(L)$ is also rational.
+
+<Einfach>
+You build an automaton that first translates each symbol $a$ it reads and then lets the old automaton process the whole replacement word $h(a)$. In this way it checks whether the translation lands in $L$.
+</Einfach>
+</Box>
+
+<Beweis>
+Let $\deaAut{A}$ be the DFA with $L = L(A)$. We define $B = (K, \Sigma, \beta, s_0, F)$: states, start and final states as in $A$, the alphabet is $\Sigma$ (the domain of $h$), and $\beta(q, a) := \delta^*(q, h(a))$.
+
+So $B$ works like $A$, except that each input is first translated by $h$:
+
+<figure class="ti-figure">
+  <svg viewBox="0 0 360 300" width="360" role="img" aria-label="Automaton for h to the minus 1 of L: input w is translated by h and then checked by A">
+    <defs><marker id="hinv-p" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="currentColor" /></marker></defs>
+    <text x="180" y="20" text-anchor="middle" font-size="15" fill="currentColor">input <tspan font-style="italic">w</tspan></text>
+    <path d="M 180 28 L 180 52" stroke="currentColor" stroke-width="1.5" marker-end="url(#hinv-p)" />
+    <rect x="95" y="55" width="170" height="44" rx="8" fill="var(--sl-color-accent-low)" stroke="var(--ti-neu)" stroke-width="2" />
+    <text x="180" y="83" text-anchor="middle" font-size="15" font-style="italic" fill="currentColor">h : Σ* → Γ*</text>
+    <path d="M 180 99 L 180 138" stroke="currentColor" stroke-width="1.5" marker-end="url(#hinv-p)" />
+    <text x="190" y="124" font-size="14" font-style="italic" fill="currentColor">h(w)</text>
+    <rect x="125" y="141" width="110" height="50" rx="8" fill="var(--sl-color-gray-5)" stroke="currentColor" stroke-width="1.5" />
+    <text x="180" y="172" text-anchor="middle" font-size="18" font-style="italic" fill="currentColor">A</text>
+    <path d="M 150 191 L 80 236" stroke="currentColor" stroke-width="1.5" marker-end="url(#hinv-p)" />
+    <path d="M 210 191 L 280 236" stroke="currentColor" stroke-width="1.5" marker-end="url(#hinv-p)" />
+    <text x="70" y="256" text-anchor="middle" font-size="14" fill="currentColor">accept</text>
+    <text x="70" y="280" text-anchor="middle" font-size="14" font-style="italic" fill="currentColor">δ*(s₀, h(w)) ∈ F</text>
+    <text x="290" y="256" text-anchor="middle" font-size="14" fill="currentColor">reject</text>
+    <text x="290" y="280" text-anchor="middle" font-size="14" font-style="italic" fill="currentColor">δ*(s₀, h(w)) ∉ F</text>
+  </svg>
+  <figcaption>Automaton for h⁻¹(L)</figcaption>
+</figure>
+
+$h(a)$ may be $\epsilon$, a single symbol or a string. By using $\delta^*$, $\beta$ is nevertheless well defined. As usual $\beta$ can be extended to $\beta^*$, and by induction $\beta^*(q, w) = \delta^*(q, h(w))$. Since $A$ and $B$ have the same states, the same start and the same final states, $B$ accepts a word $w$ if and only if $A$ accepts the word $h(w)$, i.e. exactly the words from $h^{-1}(L)$.
+</Beweis>
+
+<Wozu titel="What do I need this for? Building blocks instead of handiwork">
+Closure properties are a powerful tool in **both** directions. To show that a complicated language is regular, you split it into simple regular parts (as with date validation). To show that a language is **not** regular, you can intersect it with a regular language: if the result is a language known to be non-regular, the original cannot have been regular. We use this for the [limits of ℒ₃](../pumping-lemma/).
+</Wozu>

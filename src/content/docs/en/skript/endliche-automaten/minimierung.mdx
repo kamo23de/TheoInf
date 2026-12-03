@@ -1,0 +1,536 @@
+---
+title: Minimisation of automata
+description: Recognising and merging equivalent states. Reduced and minimal automata, automaton morphisms, partitioning lemma and the minimisation algorithm to click through.
+sidebar:
+  order: 11
+---
+
+import Box from '../../../../../components/Box.astro';
+import Beweis from '../../../../../components/Beweis.astro';
+import Wozu from '../../../../../components/Wozu.astro';
+import Einfach from '../../../../../components/Einfach.astro';
+import Automat from '../../../../../components/Automat.astro';
+import Minimierung from '../../../../../components/Minimierung.astro';
+
+For a rational language there is not just one but arbitrarily many automata. But for every language one can find an automaton with a minimal number of states. It will turn out that the [standard automaton](../myhill-nerode/#satz-von-myhill-nerode) $M_L$ is minimal among all automata for $L$. However, the equivalence classes of $\sim_L$ are not always easy to determine. The goal of this section is therefore a **procedure** with which the minimal automaton can be computed algorithmically.
+
+## State equivalence
+
+<span id="zustandsäquivalenz" aria-hidden="true"></span>
+
+<Box typ="definition" titel="Equivalence of states and automata" video="4ZwmPeLBOGs">
+Let $A_i = (K_i, \Sigma, \delta_i, s_i, F_i)$, $i = 1, 2$, be two finite automata and $q \in K_1$, $q' \in K_2$.
+
+- The states $q$ and $q'$ are called **equivalent** ($q \sim q'$) if $\forall w \in \SigmaStar : \delta_1^*(q, w) \in F_1 \Leftrightarrow \delta_2^*(q', w) \in F_2$.
+- The automata $A_1$ and $A_2$ are called **equivalent** ($A_1 \sim A_2$) if $L(A_1) = L(A_2)$.
+
+<Einfach>
+Two states are equivalent if you cannot tell them apart from outside: exactly the same remaining words are accepted from both. Then they can safely be merged into one state.
+</Einfach>
+</Box>
+
+So from equivalent states exactly the same words are accepted and exactly the same are rejected. If two such states lie in the same automaton, the automaton shows the same behaviour in both, and they can be merged into one state.
+
+<Box typ="lemma" titel="State equivalence is an equivalence relation">
+The equivalence of states defined above is an equivalence relation. (The proof is an exercise.)
+</Box>
+
+<Box typ="beispiel" titel="State equivalence in the automaton for (ab + ba)*" video="04sj6HNUxhI">
+Let $A$ be the following automaton for $(ab + ba)^*$, i.e. the automaton from the page [Myhill–Nerode](../myhill-nerode/) without the unreachable states.
+
+<Automat zustaende="q1@60,60 s e; q2@190,60; q3@320,60 e; q4@60,190; q5@190,190; q6@320,190" kanten="q1 >a> q2; q1 >b> q4; q2 >b> q3; q2 >a> q5; q3 >a> q2; q3 >b> q6; q4 >a> q1; q4 >b> q5; q5 >a,b> q5 | loop=unten; q6 >a> q3; q6 >b> q5" />
+
+- $q_1$ and $q_2$ are not equivalent, since $q_1$ is final and $q_2$ is not: $\delta^*(q_1, \epsilon) \in F$, but $\delta^*(q_2, \epsilon) \notin F$.
+- $q_2$ and $q_4$ cannot be distinguished with $\epsilon$; neither is final. But $\delta(q_2, a) = q_5 \notin F$ and $\delta(q_4, a) = q_1 \in F$, so they are not equivalent.
+- $q_4$ and $q_6$: neither is final. Words starting with $b$ do not distinguish them, since $\delta(q_4, b) = q_5 = \delta(q_6, b)$. Further, $\delta(q_4, a) = q_1 \in F$ and $\delta(q_6, a) = q_3 \in F$. For word length two, $\delta^*(q_4, aa) = q_5 = \delta^*(q_6, aa)$, $\delta^*(q_4, ab) = q_4$ and $\delta^*(q_6, ab) = q_6$. So no word starting with $a$ can be found that distinguishes them either: $q_4 \sim q_6$.
+</Box>
+
+<Box typ="beispiel" titel="State equivalence in a larger automaton">
+Consider the following automaton over $\{0, 1\}$.
+
+<Automat zustaende="q0@60,70 s; q1@190,70; q2@320,70 e; q3@450,70; q4@60,200; q5@190,200; q6@320,200; q7@450,200" kanten="q0 >0> q1; q0 >1> q5; q1 >0> q6; q1 >1> q2; q2 >0> q0 | bend=-0.35; q2 >1> q2 | loop=oben; q3 >0> q2; q3 >1> q6; q4 >0> q7 | bend=0.3; q4 >1> q5; q5 >0> q2; q5 >1> q6; q6 >0> q6 | loop=unten; q6 >1> q4 | bend=0.35; q7 >0> q6; q7 >1> q2" />
+
+- $q_2$ and $q_6$ are not equivalent, since $q_2$ is final and $q_6$ is not.
+- $q_0$ and $q_6$ can be distinguished neither with $\epsilon$ nor with $0$: $\delta(q_0, 0) = q_1 \notin F$ and $\delta(q_6, 0) = q_6 \notin F$. But $\delta^*(q_0, 01) = q_2 \in F$ and $\delta^*(q_6, 01) = q_4 \notin F$, so they are not equivalent.
+- $q_0$ and $q_4$: neither is final. Words starting with $1$ do not distinguish them, since $\delta(q_0, 1) = q_5 = \delta(q_4, 1)$. Further, $\delta(q_0, 0) = q_1$ and $\delta(q_4, 0) = q_7$, both not final. Since $\delta(q_1, 0) = q_6 = \delta(q_7, 0)$ and $\delta(q_1, 1) = q_2 = \delta(q_7, 1)$, no word starting with $0$ that distinguishes them can be found either. So $q_0 \sim q_4$.
+</Box>
+
+<Box typ="definition" titel="Reduced and minimal automata" video="PoMhH9zq1Ak">
+An automaton $\deaAut{A}$ is called
+
+- **reduced** if for all $q, q' \in K$: $q \sim q' \Rightarrow q = q'$,
+- **minimal** if for all DFAs $A'$: $A' \sim A \Rightarrow \abs{K_A} \le \abs{K_{A'}}$. So there is no automaton with fewer states accepting $L(A)$.
+
+<Einfach>
+**Reduced** means: there are no two states in the automaton doing the same thing. **Minimal** means: no other automaton for the same language manages with fewer states. The first notion only looks inside the automaton, the second compares with all others. Surprisingly, for reachable automata both are the same.
+</Einfach>
+</Box>
+
+<Box typ="lemma" titel="The standard automaton is reduced">
+For $L \subseteq \SigmaStar$ the standard automaton $\deaAut{M_L}$ is reduced.
+</Box>
+
+<Beweis>
+Let $q_1, q_2 \in K$ with $q_1 \sim q_2$, say $q_1 = \classL{w_1}$ and $q_2 = \classL{w_2}$. We must show $q_1 = q_2$.
+
+$$
+\begin{array}{rcl}
+q_1 \sim q_2 & \Longrightarrow & \forall u \in \SigmaStar : \delta^*(\classL{w_1}, u) \in F \Leftrightarrow \delta^*(\classL{w_2}, u) \in F \\
+& \Longrightarrow & \forall u \in \SigmaStar : \classL{w_1u} \in F \Leftrightarrow \classL{w_2u} \in F \\
+& \Longrightarrow & \forall u \in \SigmaStar : w_1u \in L \Leftrightarrow w_2u \in L \\
+& \Longrightarrow & w_1 \sim_L w_2 \\
+& \Longrightarrow & \classL{w_1} = \classL{w_2}, \text{ so } q_1 = q_2
+\end{array}
+$$
+</Beweis>
+
+For the minimality of $M_L$ we must show that no automaton with fewer states accepts $L$.
+
+<Box typ="lemma" titel="The standard automaton is minimal" video="61XHkTSXacw">
+For a rational language $L$ the standard automaton $M_L$ is minimal.
+
+<Einfach>
+The standard automaton has exactly one state per class of $\sim_L$, and no automaton can have fewer. So it is the smallest possible.
+</Einfach>
+</Box>
+
+<Beweis>
+The number of states of $M_L$ is exactly the number of classes of $\sim_L$. By the [lemma on the minimal index](../myhill-nerode/) this number is a lower bound for the number of states of every automaton $A'$ with $L = L(A')$. So $M_L$ is minimal.
+</Beweis>
+
+## The worst case: the n-th-to-last symbol
+
+<span id="der-worst-case-das-n-letzte-zeichen" aria-hidden="true"></span>
+
+We have already considered languages in which a particular symbol is in the [second-to-last](../ndea/#dea-vs-ndea-warum-überhaupt-nichtdeterminismus) or [third-to-last](../potenzmengenkonstruktion/) position. With the Myhill–Nerode theorem and the last lemma we can now show that these languages are a genuine worst case for deterministic automata. We generalise right away to the $n$-th-to-last symbol.
+
+<Box typ="satz" titel="A DFA for L_n_l needs 2ⁿ states">
+Let $L_{n_l}$ be the language of all words over $\{0, 1\}$ whose $n$-th-to-last symbol is a $1$. Then:
+
+1. There is an NFA for $L_{n_l}$ with $n + 1$ states.
+2. Every DFA for $L_{n_l}$ has at least $2^n$ states.
+
+<Einfach>
+An NFA may guess when the $n$-th-to-last symbol comes and therefore needs only $n + 1$ states. A DFA cannot guess. It must constantly remember the last $n$ symbols, and there are $2^n$ possibilities for these. So here the subset construction does not explode through clumsiness, but necessarily.
+</Einfach>
+</Box>
+
+<Beweis>
+1. The following NFA stays in $q_0$ until it (correctly) guesses that the $n$-th-to-last symbol is coming. Then it moves to $q_1$ and afterwards can only continue step by step. With the last symbol it lands in the only final state $q_n$. Obviously it accepts exactly $L_{n_l}$.
+
+<Automat zustaende="q0@50,90 s; q1@160,90; q2@270,90; d|…@370,90 text; qn1|q_{n-1}@470,90; qn|q_n@590,90 e" kanten="q0 >0,1> q0 | loop=oben; q0 >1> q1; q1 >0,1> q2; q2 >0,1> d; d >0,1> qn1; qn1 >0,1> qn" beschriftung="NFA for L_n_l with n + 1 states" />
+
+2. By Myhill–Nerode it suffices to show that any two different words from $\{0, 1\}^n$ are not equivalent with respect to $\sim_{L_{n_l}}$. Let $x = x_1 \ldots x_n$ and $y = y_1 \ldots y_n$ with $x \ne y$. Then there is an index $i$ with $x_i \ne y_i$, without loss of generality $x_i = 0$ and $y_i = 1$. In the word $x0^{i-1} = x_1 \ldots x_i \ldots x_n0 \ldots 0$ the $n$-th-to-last symbol is exactly $x_i = 0$. So $x0^{i-1} \notin L_{n_l}$, but $y0^{i-1} \in L_{n_l}$, and hence $x \not\sim_{L_{n_l}} y$. Since there are $2^n$ words of length $n$, $\sim_{L_{n_l}}$ has at least $2^n$ classes. So the standard automaton has at least $2^n$ states, and since it is minimal, this holds for every DFA for $L_{n_l}$.
+</Beweis>
+
+## Comparing automata
+
+<span id="vergleich-von-automaten" aria-hidden="true"></span>
+
+To compare automata, one defines an **automaton morphism**: a map $h$ from the states of one automaton to the states of another that maps the start state to the start state and final states to final states, and for which it does not matter whether $h$ is applied before or after a state transition. So an automaton morphism preserves the structure of an automaton.
+
+<Box typ="definition" titel="Automaton morphism">
+An **automaton morphism** $h : A_1 \to A_2$ with $A_i = (K_i, \Sigma, \delta_i, s_i, F_i)$, $i = 1, 2$, is a map $h : K_1 \to K_2$ with
+
+1. $h(s_1) = s_2$,
+2. $h(F_1) \subseteq F_2$,
+3. $h(K_1 - F_1) \subseteq K_2 - F_2$,
+4. $h(\delta_1(q, a)) = \delta_2(h(q), a)$ for all $q \in K_1$, $a \in \Sigma$.
+
+If $h$ is bijective, $h$ is called an **automaton isomorphism**.
+
+<Einfach>
+A morphism is a “map” from one automaton to another that respects everything important: start stays start, goal stays goal, non-goal stays non-goal, and every arrow in the first automaton has a matching arrow in the second. An isomorphism is the same picture with different names.
+</Einfach>
+</Box>
+
+If there is an automaton isomorphism $h : A_1 \to A_2$, then the inverse map $h^{-1} : A_2 \to A_1$ is one too. The automata are then called **isomorphic**. Isomorphisms can be composed: if there are isomorphisms $A_1 \to A_2$ and $A_2 \to A_3$, then also $A_1 \to A_3$.
+
+<Box typ="lemma" titel="An automaton morphism preserves the language">
+If $h : A_1 \to A_2$ is an automaton morphism, then $L(A_1) = L(A_2)$.
+</Box>
+
+<Beweis>
+By induction one shows that property 4 carries over to $\delta^*$: $h(\delta_1^*(q, w)) = \delta_2^*(h(q), w)$ for all $w \in \SigmaStar$. Hence
+
+$$
+\begin{array}{rcll}
+w \in L(A_1) & \iff & \delta_1^*(s_1, w) \in F_1 & \\
+& \iff & h(\delta_1^*(s_1, w)) \in F_2 & \text{by 2. and 3.} \\
+& \iff & \delta_2^*(h(s_1), w) \in F_2 & \text{by 4.} \\
+& \iff & \delta_2^*(s_2, w) \in F_2 & \text{by 1.} \\
+& \iff & w \in L(A_2) &
+\end{array}
+$$
+</Beweis>
+
+The following map is rather technical. We need it for the next two theorems.
+
+<Box typ="definition" titel="The map ρ">
+Let $\deaAut{A}$ be a reachable finite automaton. Then $\rho : K_A \to K_{M_{L(A)}}$ is defined for all $q \in K_A$ by
+
+$$\rho(q) := [w]_{\sim_{L(A)}}, \quad \text{if } \delta^*(s_0, w) = q$$
+
+Here $K_A$ is the set of states of $A$ and $K_{M_{L(A)}}$ that of the standard automaton.
+
+<Einfach>
+$\rho$ sends each state of $A$ to the state of the standard automaton that “knows the same”: the class of words with which you reach the state.
+</Einfach>
+</Box>
+
+So $\rho$ assigns to each state $q$ the $\sim_{L(A)}$-class of the words with which $q$ is reached, i.e. the class containing $E_q$.
+
+<Box typ="satz" titel="ρ is a surjective automaton morphism">
+$\rho$ is a surjective automaton morphism.
+</Box>
+
+<Beweis>
+- *$\rho$ is a well-defined, total map.* Since $A$ is reachable, for every $q \in K$ there is a $w$ with $\delta^*(s_0, w) = q$. If there is another $x$ with $\delta^*(s_0, x) = q$, then for all $u \in \SigmaStar$: $wu \in L(A) \Leftrightarrow xu \in L(A)$, since both words lead into the same state. So $w \sim_{L(A)} x$ and $[w]_{\sim_{L(A)}} = [x]_{\sim_{L(A)}}$. Hence exactly one class is assigned to each $q$.
+- *$\rho$ is an automaton morphism.*
+  - *Start:* $\rho(s_0) = [\epsilon]_{\sim_{L(A)}}$, since $\delta^*(s_0, \epsilon) = s_0$, and this is the start state of $M_{L(A)}$.
+  - *Final states:* $q \in F_A \iff \exists w \in L(A) : \delta^*(s_0, w) = q \iff \exists w \in L(A) : \rho(q) = [w]_{\sim_{L(A)}} \iff \rho(q) \in F_{M_{L(A)}}$.
+  - *Transitions:* with $\delta^*(s_0, w) = q$,
+  $$\delta_{M_{L(A)}}(\rho(q), a) = \delta_{M_{L(A)}}([w]_{\sim_{L(A)}}, a) = [wa]_{\sim_{L(A)}} = \rho(\delta^*(s_0, wa)) = \rho(\delta_A(q, a))$$
+- *$\rho$ is surjective:* every class $[w]_{\sim_{L(A)}}$ is the image of $\delta^*(s_0, w)$.
+</Beweis>
+
+<Box typ="satz" titel="Equivalence theorem for minimal and reduced automata">
+Let $A$ be a reachable finite automaton and $L = L(A)$. The following statements are equivalent:
+
+1. $A$ is minimal.
+2. $A$ is reduced.
+3. $A$ is isomorphic to $M_L$.
+4. For every finite automaton $A'$ with $L(A') = L$ there is a surjective automaton morphism from $A'^{reach}$ to $A$.
+
+<Einfach>
+For reachable automata, “smallest possible”, “no duplicate states” and “essentially the standard automaton” coincide. So up to the names of the states there is **exactly one** minimal automaton. If you minimise two automata and get the same picture, you know that they accept the same language.
+</Einfach>
+</Box>
+
+<Beweis>
+The proof is a cycle of implications: (1) ⇒ (3) ⇒ (4) ⇒ (1) and (3) ⇒ (2) ⇒ (3).
+
+- **(1) ⇒ (3):** let $A$ be minimal. Since $A$ is reachable, there is the surjective automaton morphism $\rho : A \to M_L$. If $\rho$ were not injective, two states of $A$ would be mapped to the same state of $M_L$, so $\abs{K_A} > \abs{K_{M_L}}$. This contradicts the minimality of $A$. So $\rho$ is bijective and $A$ is isomorphic to $M_L$.
+- **(3) ⇒ (4):** let $A$ be isomorphic to $M_L$, with a bijective automaton morphism $h : M_L \to A$. For an automaton $A'$ with $L(A') = L$, $\rho : A'^{reach} \to M_L$ is a surjective automaton morphism. The composition $h \circ \rho : A'^{reach} \to A$ is then a surjective automaton morphism.
+- **(4) ⇒ (1):** for every automaton $A'$ with $L(A') = L$ there is a surjective automaton morphism $A'^{reach} \to A$. So $\abs{K_A} \le \abs{K_{A'^{reach}}} \le \abs{K_{A'}}$, and $A$ is minimal.
+- **(3) ⇒ (2):** auxiliary consideration: if $h : A_1 \to A_2$ is an automaton isomorphism, then $q \sim q' \iff h(q) \sim h(q')$. This follows directly from the definitions. Now if $h : A \to M_L$ is an isomorphism and $q \sim q'$, then $h(q) \sim h(q')$. Since $M_L$ is reduced, it follows that $h(q) = h(q')$ and, by bijectivity, $q = q'$.
+- **(2) ⇒ (3):** let $A$ be reduced. Since $A$ is reachable, there is the surjective automaton morphism $\rho : A \to M_L$. Assume $\rho$ is not injective: there are $q_1 \ne q_2$ with $\rho(q_1) = \rho(q_2)$. Then for all $u \in \SigmaStar$
+$$\rho(\delta_A^*(q_1, u)) = \delta_{M_L}^*(\rho(q_1), u) = \delta_{M_L}^*(\rho(q_2), u) = \rho(\delta_A^*(q_2, u))$$
+and since $\rho$ maps final to final and non-final to non-final states:
+$$\delta_A^*(q_1, u) \in F_A \iff \rho(\delta_A^*(q_1, u)) \in F_{M_L} \iff \rho(\delta_A^*(q_2, u)) \in F_{M_L} \iff \delta_A^*(q_2, u) \in F_A$$
+So $q_1 \sim q_2$, a contradiction to $A$ being reduced. Hence $\rho$ is bijective.
+</Beweis>
+
+<Box typ="definition" titel="The reduced automaton A^red">
+Let $\deaAut{A}$ be a finite automaton and $\sim$ the equivalence of states in $A$. The reduced automaton of $A$ is
+
+$$A^{red} := (K^{reach}/_\sim, \Sigma, \delta^{red}, [s_0]_\sim, F^{reach}/_\sim)$$
+
+with
+
+- $K^{reach}/_\sim := \{[q]_\sim \mid q \in K, q \text{ reachable}\}$,
+- $F^{reach}/_\sim := \{[q]_\sim \mid q \in F, q \text{ reachable}\}$,
+- $\delta^{red}([q]_\sim, a) := [\delta(q, a)]_\sim$.
+
+<Einfach>
+This is how to build the reduced automaton: first throw away all unreachable states, then glue each group of equivalent states together into a single state. The arrows are simply taken over from any member of the group.
+</Einfach>
+</Box>
+
+So to form $A^{red}$, starting from the reachable automaton $A^{reach}$, you merge equivalent states. As usual, $\delta^{red}$ can be extended to ${\delta^{red}}^*$ with ${\delta^{red}}^*([q]_\sim, w) = [\delta^*(q, w)]_\sim$. Formally it remains to show that $\delta^{red}$ does not depend on the choice of the representative $q$.
+
+<Box typ="lemma" titel="A^red is well defined">
+If $[q_1]_\sim = [q_2]_\sim$, then also $[\delta(q_1, a)]_\sim = [\delta(q_2, a)]_\sim$.
+</Box>
+
+<Beweis>
+$$
+\begin{array}{rcl}
+[q_1]_\sim = [q_2]_\sim & \Longrightarrow & q_1 \sim q_2 \\
+& \Longrightarrow & \forall a \in \Sigma\ \forall w \in \SigmaStar : \delta^*(q_1, aw) \in F \Leftrightarrow \delta^*(q_2, aw) \in F \\
+& \Longrightarrow & \forall a \in \Sigma\ \forall w \in \SigmaStar : \delta^*(\delta(q_1, a), w) \in F \Leftrightarrow \delta^*(\delta(q_2, a), w) \in F \\
+& \Longrightarrow & \delta(q_1, a) \sim \delta(q_2, a) \\
+& \Longrightarrow & [\delta(q_1, a)]_\sim = [\delta(q_2, a)]_\sim
+\end{array}
+$$
+</Beweis>
+
+<Box typ="satz" titel="A^red is isomorphic to M_L">
+For all finite automata $A$:
+
+- $A^{red}$ is reduced and reachable,
+- $L(A) = L(A^{red})$.
+
+Consequently $A^{red}$ is isomorphic to $M_{L(A)}$, i.e. it is the minimal automaton.
+</Box>
+
+## Computing the minimal automaton
+
+<span id="berechnung-des-minimalautomaten" aria-hidden="true"></span>
+
+To check $q_1 \sim q_2$ you would have to test for **infinitely many** words $w$ whether $\delta^*(q_1, w) \in F \Leftrightarrow \delta^*(q_2, w) \in F$. Of course this does not work algorithmically. The way out is to consider state equivalence for words of bounded length first.
+
+<Box typ="definition" titel="State equivalence for words up to length n" video="M5T32Bz7K0c">
+- $\Sigma^{\le n} := \{w \in \SigmaStar \mid \abs{w} \le n\}$ is the set of all words up to length $n$.
+- For states $q, q'$ of a finite automaton let
+$$q \sim_n q' \iff \forall w \in \Sigma^{\le n} : \delta^*(q, w) \in F \Leftrightarrow \delta^*(q', w) \in F$$
+
+<Einfach>
+$q \sim_n q'$ means: with test words up to length $n$ you cannot tell the two states apart. With each longer test the groups become finer, until at some point nothing changes any more.
+</Einfach>
+</Box>
+
+$\sim_n$, too, is an equivalence relation for every $n$ and partitions the set of states into classes. This partition can be refined step by step by first considering words of length $\le 1$, then of length $\le 2$ and so on. The partitioning lemma below shows that at most $\abs{K} - 2$ steps are needed to arrive at the classes of $\sim$.
+
+<Box typ="beispiel" titel="State equivalence of bounded word length" video="b1J73lkdX3M">
+Let $A$ again be the automaton for $(ab + ba)^*$ from above. Final states are **bold** in the tables.
+
+**$\sim_0$:** with the empty word you only distinguish final and non-final states: $[q_1]_{\sim_0} = \{q_1, q_3\}$ and $[q_2]_{\sim_0} = \{q_2, q_4, q_5, q_6\}$.
+
+**$\sim_1$:** only states that are already equivalent with respect to $\sim_0$ can be equivalent with respect to $\sim_1$. Within each class we compare where $a$ and $b$ lead. An entry $q$ in row $x$ and column $p$ means $\delta(p, x) = q$.
+
+| $\sim_1$ | $q_1$ | $q_3$ | $q_2$ | $q_4$ | $q_5$ | $q_6$ |
+| :-: | :-: | :-: | :-: | :-: | :-: | :-: |
+| $a$ | $q_2$ | $q_2$ | $q_5$ | $\mathbf{q_1}$ | $q_5$ | $\mathbf{q_3}$ |
+| $b$ | $q_4$ | $q_6$ | $\mathbf{q_3}$ | $q_5$ | $q_5$ | $q_5$ |
+
+The class $\{q_2, q_4, q_5, q_6\}$ splits into $\{q_2\}$, $\{q_4, q_6\}$ and $\{q_5\}$. The states whose columns have the same pattern stay in one class. $q_4$ and $q_6$, for example, both go into a final state with $a$ and into a non-final state with $b$. That these are different final states does not matter.
+
+**$\sim_2$:** now with the words of length 2:
+
+| $\sim_2$ | $q_1$ | $q_3$ | $q_2$ | $q_4$ | $q_6$ | $q_5$ |
+| :-: | :-: | :-: | :-: | :-: | :-: | :-: |
+| $aa$ | $q_5$ | $q_5$ | $q_5$ | $q_2$ | $q_2$ | $q_5$ |
+| $ab$ | $\mathbf{q_3}$ | $\mathbf{q_3}$ | $q_5$ | $q_4$ | $q_6$ | $q_5$ |
+| $ba$ | $\mathbf{q_1}$ | $\mathbf{q_3}$ | $q_2$ | $q_5$ | $q_5$ | $q_5$ |
+| $bb$ | $q_5$ | $q_5$ | $q_6$ | $q_5$ | $q_5$ | $q_5$ |
+
+The classes are not refined any further. By the partitioning lemma the procedure has thus ended.
+</Box>
+
+<Box typ="beispiel" titel="State equivalence of bounded word length, second example">
+We examine this automaton:
+
+<Automat zustaende="s1|1@60,70 s; s2|2@190,70; s3|3@320,70; s4|4@450,70 e; s5|5@60,200; s6|6@190,200; s7|7@320,200 e; s8|8@450,200" kanten="s1 >a> s2; s1 >b> s5; s2 >a> s1; s2 >b> s3; s3 >a> s8 | bend=0.25; s3 >b> s4; s4 >a> s8; s4 >b> s4 | loop=oben; s5 >a> s4; s5 >b> s6; s6 >a> s7; s6 >b> s8 | bend=0.4; s7 >a> s4; s7 >b> s8; s8 >a,b> s8 | loop=unten" />
+
+**$\sim_0$:** $F = \{4, 7\}$ and $K - F = \{1, 2, 3, 5, 6, 8\}$.
+
+**$\sim_1$:**
+
+| $\sim_1$ | $4$ | $7$ | $1$ | $2$ | $3$ | $5$ | $6$ | $8$ |
+| :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
+| $a$ | $8$ | $\mathbf{4}$ | $2$ | $1$ | $8$ | $\mathbf{4}$ | $\mathbf{7}$ | $8$ |
+| $b$ | $\mathbf{4}$ | $8$ | $5$ | $3$ | $\mathbf{4}$ | $6$ | $8$ | $8$ |
+
+The columns are only distinguished by whether a final or a non-final state is reached. $\{1, 2, 3, 5, 6, 8\}$ splits into $\{1, 2, 8\}$ (neither $a$ nor $b$ leads into a final state), $\{5, 6\}$ ($a$ leads into a final state) and $\{3\}$ ($b$ leads into a final state). $\{4, 7\}$ splits into $\{7\}$ and $\{4\}$.
+
+**$\sim_2$:**
+
+| $\sim_2$ | $4$ | $7$ | $1$ | $2$ | $8$ | $5$ | $6$ | $3$ |
+| :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
+| $aa$ | $8$ | $8$ | $1$ | $2$ | $8$ | $8$ | $\mathbf{4}$ | $8$ |
+| $ab$ | $8$ | $\mathbf{4}$ | $3$ | $5$ | $8$ | $\mathbf{4}$ | $8$ | $8$ |
+| $ba$ | $8$ | $8$ | $\mathbf{4}$ | $8$ | $8$ | $\mathbf{7}$ | $8$ | $8$ |
+| $bb$ | $\mathbf{4}$ | $8$ | $6$ | $\mathbf{4}$ | $8$ | $8$ | $8$ | $\mathbf{4}$ |
+
+All classes split into single states, for example because $\delta^*(1, ba) \in F$ but $\delta^*(2, ba) \notin F$. No further refinement is possible. So this automaton is already minimal.
+</Box>
+
+To turn this into a procedure we still need a termination criterion. It is provided by the following lemma.
+
+<Box typ="lemma" titel="Partitioning lemma" video="miudlFdRk-4">
+Let $\deaAut{A}$ be a reachable finite automaton, $E_n := \{[q]_{\sim_n} \mid q \in K\}$ the partition of $K$ belonging to $\sim_n$ and $E$ the partition belonging to state equivalence $\sim$. Then:
+
+1. For all $n$, $E_{n+1}$ is a refinement of $E_n$, and $E$ is a refinement of $E_n$:
+$$[q]_\sim \subseteq [q]_{\sim_{n+1}} \subseteq [q]_{\sim_n} \quad \forall q \in K, n \in \N$$
+2. For all $q_1, q_2 \in K$ and $n \in \N$: $q_1 \sim_{n+1} q_2$ if and only if $q_1 \sim_1 q_2$ and $\delta(q_1, a) \sim_n \delta(q_2, a)$ for all $a \in \Sigma$.
+3. If $E_n = E_{n+1}$, then already $E = E_n$. (If the partition is not refined in one step, it never will be.)
+4. $E_{n_0} = E$ for $n_0 = \abs{K} - 2$.
+
+<Einfach>
+You start with two groups (final, not final) and in each round split groups whose members move into different groups with one symbol. As soon as a round changes nothing, you are done. This happens after at most $\abs{K} - 2$ rounds, because each round creates at least one more group and there can never be more groups than states.
+</Einfach>
+</Box>
+
+<Beweis>
+**On 1.** For $p \in [q]_\sim$ we have $p \sim q$, so certainly $p \sim_{n+1} q$ (fewer test words) and thus $p \sim_n q$.
+
+**On 2.**
+
+$$
+\begin{array}{rcl}
+q_1 \sim_{n+1} q_2 & \iff & \forall w \text{ with } \abs{w} \le n+1 : \delta^*(q_1, w) \in F \Leftrightarrow \delta^*(q_2, w) \in F \\
+& \iff & q_1 \sim_0 q_2 \text{ and } \forall a \in \Sigma, \forall w' \text{ with } \abs{w'} \le n : \delta^*(q_1, aw') \in F \Leftrightarrow \delta^*(q_2, aw') \in F \\
+& \iff & q_1 \sim_1 q_2 \text{ and } \forall a \in \Sigma, \forall w' \text{ with } \abs{w'} \le n : \delta^*(\delta(q_1, a), w') \in F \Leftrightarrow \delta^*(\delta(q_2, a), w') \in F \\
+& \iff & q_1 \sim_1 q_2 \text{ and } \forall a \in \Sigma : \delta(q_1, a) \sim_n \delta(q_2, a)
+\end{array}
+$$
+
+**On 3.** Let $E_n = E_{n+1}$. We show $E_{n+1} = E_{n+2}$:
+
+$$
+\begin{array}{rcll}
+[q]_{\sim_{n+2}} & = & \{p \in K \mid p \sim_1 q \text{ and } \forall a \in \Sigma : \delta(p, a) \sim_{n+1} \delta(q, a)\} & \text{by 2.} \\
+& = & \{p \in K \mid p \sim_1 q \text{ and } \forall a \in \Sigma : \delta(p, a) \sim_n \delta(q, a)\} & \text{since } E_n = E_{n+1} \\
+& = & [q]_{\sim_{n+1}} & \text{by 2.}
+\end{array}
+$$
+
+By induction $E_n = E_{n+k}$ for all $k \in \N$, and hence $E_n = E$.
+
+**On 4.**
+
+- *Case $K = F$ or $F = \varnothing$:* then $p \sim q$ for all $p, q$, so $E = E_0 = E_n$ for all $n$.
+- *Case $\varnothing \ne F \ne K$:* we have $\abs{E_0} = 2$, since $E_0 = \{F, K - F\}$. Every new partition $E_{n+1} \ne E_n$ has at least one class more than $E_n$; otherwise by 3. already $E_n = E$. And there are never more classes than states. So for every partition $E_n \ne E_{n-1}$ we have $\abs{K} \ge \abs{E_n} \ge n + 2$, i.e. $n \le \abs{K} - 2$. So $E = E_{\abs{K}-2}$.
+</Beweis>
+
+<Box typ="satz" titel="Computing A^red">
+Let $\deaAut{A}$ be a reachable finite automaton. Then for $p, q \in K$:
+
+$$p \sim q \iff p \sim_{n_0} q \quad \text{with } n_0 = \abs{K} - 2$$
+
+<Einfach>
+To check whether two states are equivalent, you need not test infinitely many words. Words up to length $\abs{K} - 2$ suffice.
+</Einfach>
+</Box>
+
+This gives an effective procedure: start with the partition into final and non-final states and refine step by step until nothing changes any more.
+
+<Box typ="beispiel" titel="Automaton minimisation" video="b1J73lkdX3M">
+For the automaton for $(ab + ba)^*$ we get this minimal automaton. It is isomorphic to the [standard automaton](../myhill-nerode/#satz-von-myhill-nerode) from the example on Myhill–Nerode.
+
+<Automat zustaende="q1|[q1]@60,60 s e; q2|[q2]@230,60; q4|[q4]@60,190; q5|[q5]@230,190" kanten="q1 >a> q2; q2 >b> q1; q1 >b> q4; q4 >a> q1; q2 >a> q5; q4 >b> q5; q5 >a,b> q5 | loop=rechts" />
+</Box>
+
+<Box typ="beispiel" titel="Automaton minimisation by equivalence of bounded word length">
+Again consider the automaton over $\{0, 1\}$ from above.
+
+**$\sim_0$:** $\{q_2\}$ and $\{q_0, q_1, q_3, q_4, q_5, q_6, q_7\}$.
+
+**$\sim_1$:** only the non-final states need to be examined.
+
+| $\sim_1$ | $q_0$ | $q_1$ | $q_3$ | $q_4$ | $q_5$ | $q_6$ | $q_7$ |
+| :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
+| $0$ | $q_1$ | $q_6$ | $\mathbf{q_2}$ | $q_7$ | $\mathbf{q_2}$ | $q_6$ | $q_6$ |
+| $1$ | $q_5$ | $\mathbf{q_2}$ | $q_6$ | $q_5$ | $q_6$ | $q_4$ | $\mathbf{q_2}$ |
+
+We get $E_1 = \{\{q_0, q_4, q_6\}, \{q_1, q_7\}, \{q_3, q_5\}, \{q_2\}\}$.
+
+**$\sim_2$:**
+
+| $\sim_2$ | $q_0$ | $q_4$ | $q_6$ | $q_3$ | $q_5$ | $q_1$ | $q_7$ |
+| :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
+| $00$ | $q_6$ | $q_6$ | $q_6$ | $q_0$ | $q_0$ | $q_6$ | $q_6$ |
+| $01$ | $\mathbf{q_2}$ | $\mathbf{q_2}$ | $q_4$ | $\mathbf{q_2}$ | $\mathbf{q_2}$ | $q_4$ | $q_4$ |
+| $10$ | $\mathbf{q_2}$ | $\mathbf{q_2}$ | $q_7$ | $q_6$ | $q_6$ | $q_0$ | $q_0$ |
+| $11$ | $q_6$ | $q_6$ | $q_5$ | $q_4$ | $q_4$ | $\mathbf{q_2}$ | $\mathbf{q_2}$ |
+
+So $E_2 = \{\{q_0, q_4\}, \{q_6\}, \{q_1, q_7\}, \{q_3, q_5\}, \{q_2\}\}$. No further refinement results; by the partitioning lemma the partition is final. The minimal automaton is:
+
+<Automat zustaende="q0|[q0]@60,130 s; q1|[q1]@200,50; q3|[q3]@200,210; q6|[q6]@340,130; q2|[q2]@480,130 e" kanten="q0 >0> q1; q0 >1> q3; q1 >0> q6; q1 >1> q2 | bend=-0.25; q3 >0> q2 | bend=0.25; q3 >1> q6; q6 >0> q6 | loop=oben; q6 >1> q0; q2 >0> q0 | bend=0.55; q2 >1> q2 | loop=rechts" />
+</Box>
+
+Try the procedure yourself. The component uses the more efficient variant described below: the table contains classes instead of states.
+
+<Minimierung titel="Minimisation of the automaton over {0, 1}" zustaende="q0@60,70 s; q1@190,70; q2@320,70 e; q3@450,70; q4@60,200; q5@190,200; q6@320,200; q7@450,200" kanten="q0 >0> q1; q0 >1> q5; q1 >0> q6; q1 >1> q2; q2 >0> q0 | bend=-0.35; q2 >1> q2 | loop=oben; q3 >0> q2; q3 >1> q6; q4 >0> q7 | bend=0.3; q4 >1> q5; q5 >0> q2; q5 >1> q6; q6 >0> q6 | loop=unten; q6 >1> q4 | bend=0.35; q7 >0> q6; q7 >1> q2" />
+
+A consequence of the pumping lemma is the following theorem.
+
+<Box typ="satz" titel="Minimal automaton and pumping lemma">
+Let $L$ be a regular language and $n$ the number of states of the minimal automaton for $L$. Then $L$ is infinite if and only if there is an $x \in L$ with $n \le \abs{x} < 2n$.
+
+<Einfach>
+Whether a regular language is infinite can be determined by trying finitely many words: you only need to test the words with length between $n$ and $2n - 1$.
+</Einfach>
+</Box>
+
+<Beweis>
+**“⇒”:** let $L$ be infinite. Since there are only finitely many words of length less than $n$, there are words $x \in L$ with $\abs{x} \ge n$. Let $x$ be the shortest of them. While reading $x$, the minimal automaton passes through $\abs{x} + 1 > n$ states, so among the first $n + 1$ some state twice. As in the proof of the pumping lemma, $x = uvw$ can be split with $1 \le \abs{v} \le n$ and $uw \in L$. Since $x$ is the shortest word in $L$ with $\abs{x} \ge n$ and $uw$ is shorter, $\abs{uw} < n$. So $\abs{x} = \abs{uw} + \abs{v} \le (n - 1) + n < 2n$.
+
+**“⇐”:** if there is an $x \in L$ with $\abs{x} \ge n$, the automaton passes through some state twice while reading $x$, and by the argument of the pumping lemma all $uv^mw$ lie in $L$. So $L$ is infinite.
+</Beweis>
+
+## The algorithm
+
+<span id="der-algorithmus" aria-hidden="true"></span>
+
+In practice the procedure above is only usable for small automata and alphabets. If $\abs{\Sigma} = k$, in step $n$ there are already $k^n$ words of length $n$ to check. But by part 2 of the partitioning lemma it suffices to look only at the words of length 1 in each step and to note **which class** of the previous step they lead into.
+
+<Box typ="bemerkung" titel="More efficient variant of minimisation">
+Again partitions of the set of states are formed step by step. You start with $E_0$, the partition into final and non-final states. In step $i$ a partition $E_i = \{E_{i.1}, E_{i.2}, \ldots, E_{i.k_i}\}$ of $K$ arises that refines $E_{i-1}$. ($E_{i.j}$ is the $j$-th class of the $i$-th partition; the dot only separates the indices.) $E_i$ corresponds exactly to the classes of $\sim_i$. On the classes one defines the transition function $\delta_i : K \times \Sigma \to E_i$ by
+
+$$\delta_i(q, a) = E_{i.j} \iff \delta(q, a) \in E_{i.j}$$
+</Box>
+
+<Box typ="algorithmus" titel="Computing the minimal automaton">
+**Input:** complete, reachable finite automaton $\deaAut{A}$
+**Output:** minimal automaton $A' = (K', \Sigma, \delta', s', F')$ with $L(A') = L(A)$
+
+```text
+E0.1 := F;  E0.2 := K − F;  E0 := {E0.1, E0.2}
+n := −1
+repeat
+    n := n + 1
+    E(n+1) := { }
+    for all classes En.i in En
+        build a table: columns = states q from En.i, rows = symbols a,
+        entry (q, a) = the class δn(q, a) from En
+        if all columns are equal
+            then take En.i unchanged into E(n+1)
+            else split En.i by equal columns into j classes
+                 and add these j classes to E(n+1)
+until E(n+1) = En
+K'  := En
+δ'(M, a) := the class that δ(q, a) leads into, for any q ∈ M
+s'  := the class M with s ∈ M
+F'  := { M ∈ K' | M ∩ F ≠ ∅ }
+```
+
+<Einfach>
+Instead of checking ever longer test words, in each round you look only one symbol ahead, but note which **group** that takes you to. Equal entries stay together, different ones are separated. When nothing changes any more, the groups are the new states.
+</Einfach>
+</Box>
+
+Here, too, a transition table is filled in. But instead of the state $p = \delta(q, a)$ you enter the class $E_{i.j}$ containing $p$.
+
+<Box typ="beispiel" titel="Automaton minimisation with the algorithm" video="3vQB89uyDu8">
+We run the algorithm for the automaton for $(ab + ba)^*$ from above.
+
+1. The first partition $E_0 = \{E_{0.1}, E_{0.2}\}$ separates final and non-final states: $E_{0.1} = \{q_1, q_3\}$, $E_{0.2} = \{q_2, q_4, q_5, q_6\}$.
+2. The table of $\delta_0$ (classes with final states in bold):
+
+   | $\delta_0$ | $q_1$ | $q_3$ | $q_2$ | $q_4$ | $q_5$ | $q_6$ |
+   | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
+   | Class | $E_{0.1}$ | $E_{0.1}$ | $E_{0.2}$ | $E_{0.2}$ | $E_{0.2}$ | $E_{0.2}$ |
+   | $a$ | $E_{0.2}$ | $E_{0.2}$ | $E_{0.2}$ | $\mathbf{E_{0.1}}$ | $E_{0.2}$ | $\mathbf{E_{0.1}}$ |
+   | $b$ | $E_{0.2}$ | $E_{0.2}$ | $\mathbf{E_{0.1}}$ | $E_{0.2}$ | $E_{0.2}$ | $E_{0.2}$ |
+
+   $E_{0.1}$ is kept as $E_{1.1}$, since the columns of $q_1$ and $q_3$ are equal. $E_{0.2}$ splits into $E_{1.2} = \{q_2\}$, $E_{1.3} = \{q_5\}$ and $E_{1.4} = \{q_4, q_6\}$. So $E_1 = \{E_{1.1}, E_{1.2}, E_{1.3}, E_{1.4}\}$ with $E_{1.1} = \{q_1, q_3\}$.
+3. Since $E_0 \ne E_1$, the loop runs once more:
+
+   | $\delta_1$ | $q_1$ | $q_3$ | $q_2$ | $q_5$ | $q_4$ | $q_6$ |
+   | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
+   | Class | $E_{1.1}$ | $E_{1.1}$ | $E_{1.2}$ | $E_{1.3}$ | $E_{1.4}$ | $E_{1.4}$ |
+   | $a$ | $E_{1.2}$ | $E_{1.2}$ | $E_{1.3}$ | $E_{1.3}$ | $\mathbf{E_{1.1}}$ | $\mathbf{E_{1.1}}$ |
+   | $b$ | $E_{1.4}$ | $E_{1.4}$ | $\mathbf{E_{1.1}}$ | $E_{1.3}$ | $E_{1.3}$ | $E_{1.3}$ |
+
+All classes with more than one state are kept, $E_1$ does not change any more, the procedure ends. The minimal automaton is read off from the last table. The start state is $E_{1.1}$, because this class contains the old start state $q_1$. $E_{1.1}$ is also the only final state. The automaton is isomorphic to the standard automaton from the example on Myhill–Nerode.
+
+<Automat zustaende="e1|E_{1.1}@60,60 s e; e2|E_{1.2}@230,60; e4|E_{1.4}@60,190; e3|E_{1.3}@230,190" kanten="e1 >a> e2; e2 >b> e1; e1 >b> e4; e4 >a> e1; e2 >a> e3; e4 >b> e3; e3 >a,b> e3 | loop=rechts" />
+</Box>
+
+<Minimierung titel="The same example to click through" zustaende="q1@60,60 s e; q2@190,60; q3@320,60 e; q4@60,190; q5@190,190; q6@320,190" kanten="q1 >a> q2; q1 >b> q4; q2 >b> q3; q2 >a> q5; q3 >a> q2; q3 >b> q6; q4 >a> q1; q4 >b> q5; q5 >a,b> q5 | loop=unten; q6 >a> q3; q6 >b> q5" />
+
+Finally, the correctness of the algorithm.
+
+<Box typ="satz" titel="Correctness of the minimisation algorithm">
+For a given complete, reachable finite automaton $A$, the algorithm constructs the corresponding minimal automaton.
+</Box>
+
+<Beweis>
+We only need to put the results so far together. By the remark on the more efficient variant, the partition $E_i$ corresponds exactly to the classes of $\sim_i$. The algorithm ends when the classes are no longer refined. By the partitioning lemma the last partition is then the set of states of the reduced automaton $A^{red}$, and by the theorem above this is isomorphic to the minimal automaton.
+</Beweis>
+
+<Wozu titel="What do I need this for? Smaller is faster and cheaper">
+Minimised automata save memory and chip area: a sequential circuit with four instead of eight states needs one flip-flop less. Scanner generators such as `lex` and regex libraries minimise their automata before searching text with them. And because the minimal automaton is **unique** up to renaming, you can check two automata for equality by minimising both and comparing. This is exactly what the [decidability](../entscheidbarkeit/) of the equivalence problem uses. You can minimise your own automata in the [automaton workshop](../werkstatt/).
+</Wozu>

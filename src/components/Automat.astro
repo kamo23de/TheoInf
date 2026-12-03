@@ -7,6 +7,7 @@
  * abarbeiten (auch NDEA, ε-Kanten und Wortkanten): aktive Zustände werden hervorgehoben.
  */
 import { parse, svg } from '../lib/automat';
+import { spracheVon, uebersetzer } from '../lib/i18n';
 interface Props {
   zustaende: string;
   kanten?: string;
@@ -18,16 +19,17 @@ interface Props {
 }
 const { zustaende, kanten = '', beschriftung, simulieren = false, wort = '', skala = 1, aktiv } = Astro.props;
 const a = parse(zustaende, kanten);
-const html = svg(a, { beschriftung, skala });
+const tx = uebersetzer(spracheVon(Astro));
+const html = svg(a, { beschriftung: beschriftung ?? tx('Zustandsdiagramm eines Automaten', 'State diagram of an automaton'), skala });
 ---
 {simulieren ? (
   <ti-automat class="ti-card ti-automat" data-zu={zustaende} data-ka={kanten}>
     <figure class="ti-figure" set:html={html} />
     <div class="ti-row">
-      <label>Eingabewort: <input data-eingabe value={wort} spellcheck="false" autocomplete="off" /></label>
-      <button class="ti-btn" data-anfang>Von vorn</button>
-      <button class="ti-btn primary" data-schritt>Schritt</button>
-      <button class="ti-btn" data-ende>Bis zum Ende</button>
+      <label>{tx('Eingabewort:', 'Input word:')} <input data-eingabe value={wort} spellcheck="false" autocomplete="off" /></label>
+      <button class="ti-btn" data-anfang>{tx('Von vorn', 'Restart')}</button>
+      <button class="ti-btn primary" data-schritt>{tx('Schritt', 'Step')}</button>
+      <button class="ti-btn" data-ende>{tx('Bis zum Ende', 'To the end')}</button>
     </div>
     <p class="ti-band" data-band></p>
     <p data-status aria-live="polite"></p>
@@ -54,6 +56,7 @@ const html = svg(a, { beschriftung, skala });
 </style>
 
 <script>
+  import { tl } from '../lib/i18n';
   import { parse, maschine, startKonf, schritt, aktiveZustaende } from '../lib/automat';
 
   class TiAutomat extends HTMLElement {
@@ -101,7 +104,7 @@ const html = svg(a, { beschriftung, skala });
       });
       const band = this.q('[data-band]');
       band.innerHTML = '';
-      if (!w) band.textContent = 'ε (leeres Wort)';
+      if (!w) band.textContent = tl('ε (leeres Wort)', 'ε (empty word)');
       [...w].forEach((c, i) => {
         const s = document.createElement('span');
         s.textContent = c;
@@ -109,9 +112,9 @@ const html = svg(a, { beschriftung, skala });
         if (i === this.pos) s.className = 'kopf';
         band.append(s);
       });
-      let msg = `Lauf: ${this.spur.join(' → ')}`;
-      if (this.konf.size === 0) msg += ' · kein passender Übergang: Wort wird abgelehnt ✗';
-      else if (fertig) msg += ja ? ' · Wort wird akzeptiert ✓' : ' · kein Endzustand erreicht: Wort wird abgelehnt ✗';
+      let msg = `${tl('Lauf', 'Run')}: ${this.spur.join(' → ')}`;
+      if (this.konf.size === 0) msg += tl(' · kein passender Übergang: Wort wird abgelehnt ✗', ' · no matching transition: word is rejected ✗');
+      else if (fertig) msg += ja ? tl(' · Wort wird akzeptiert ✓', ' · word is accepted ✓') : tl(' · kein Endzustand erreicht: Wort wird abgelehnt ✗', ' · no accepting state reached: word is rejected ✗');
       this.q('[data-status]').textContent = msg;
     }
   }

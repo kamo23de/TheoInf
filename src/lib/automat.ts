@@ -10,6 +10,7 @@
  *   "q0 >a> q1; q1 >a,b> q1 | loop=unten; q1 >b> q0 | bend=0.3 neu strich"
  *   Optionen: bend=Zahl (Krümmung), loop=oben|unten|links|rechts, neu, grau, strich (gestrichelt), ohnepfeil
  */
+import { tl } from './i18n';
 
 export type Form = 'kreis' | 'rect' | 'wolke' | 'text';
 export interface Zustand {
@@ -45,7 +46,7 @@ export function parse(zustaende: string, kanten: string): Automat {
   const zs: Zustand[] = [];
   for (const roh of zustaende.split(';').map((s) => s.trim()).filter(Boolean)) {
     const m = roh.match(/^(.+?)@\s*(-?[\d.]+)\s*,\s*(-?[\d.]+)\s*(.*)$/);
-    if (!m) throw new Error(`Zustand nicht lesbar: ${roh}`);
+    if (!m) throw new Error(tl(`Zustand nicht lesbar: ${roh}`, `Cannot read state: ${roh}`));
     let [id, label] = m[1].split('|');
     id = id.trim(); label = (label ?? id).trim();
     const z: Zustand = { id, label, x: +m[2], y: +m[3], form: 'kreis', r: 20 };
@@ -71,7 +72,7 @@ export function parse(zustaende: string, kanten: string): Automat {
   for (const roh of kanten.split(';').map((s) => s.trim()).filter(Boolean)) {
     const [haupt, opt = ''] = roh.split('|');
     const teileK = haupt.split('>');
-    if (teileK.length < 3) throw new Error(`Kante nicht lesbar: ${roh}`);
+    if (teileK.length < 3) throw new Error(tl(`Kante nicht lesbar: ${roh}`, `Cannot read edge: ${roh}`));
     const von = teileK[0].trim(), nach = teileK[teileK.length - 1].trim();
     const label = teileK.slice(1, -1).join('>').trim();
     const k: Kante = { von, nach, labels: [label] };
@@ -86,7 +87,7 @@ export function parse(zustaende: string, kanten: string): Automat {
     const gleich = ks.find((x) => x.von === von && x.nach === nach && x.bend === k.bend && x.loop === k.loop && !!x.neu === !!k.neu && !!x.strich === !!k.strich);
     if (gleich) gleich.labels.push(label); else ks.push(k);
   }
-  for (const k of ks) for (const id of [k.von, k.nach]) if (!zs.some((z) => z.id === id)) throw new Error(`Unbekannter Zustand in Kante: ${id}`);
+  for (const k of ks) for (const id of [k.von, k.nach]) if (!zs.some((z) => z.id === id)) throw new Error(tl(`Unbekannter Zustand in Kante: ${id}`, `Unknown state in edge: ${id}`));
   return { zustaende: zs, kanten: ks };
 }
 
@@ -238,7 +239,7 @@ export function svg(a: Automat, o: SvgOptionen = {}): string {
   const w = maxX - minX, h = maxY - minY;
   const mk = (mid: string, f: string) => `<marker id="${mid}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="${f}"/></marker>`;
   const sk = o.skala ?? 1;
-  return `<svg class="ta-svg" viewBox="${minX.toFixed(0)} ${minY.toFixed(0)} ${w.toFixed(0)} ${h.toFixed(0)}" width="${(w * sk).toFixed(0)}" role="img" aria-label="${esc(o.beschriftung ?? 'Zustandsdiagramm eines Automaten')}"><defs>${mk(`${id}-p`, 'currentColor')}${mk(`${id}-n`, 'var(--ti-neu, #e8590c)')}${mk(`${id}-g`, 'var(--sl-color-gray-4, #999)')}</defs>${teileSvg.join('')}${knoten.join('')}${labelsSvg.join('')}</svg>`;
+  return `<svg class="ta-svg" viewBox="${minX.toFixed(0)} ${minY.toFixed(0)} ${w.toFixed(0)} ${h.toFixed(0)}" width="${(w * sk).toFixed(0)}" role="img" aria-label="${esc(o.beschriftung ?? tl('Zustandsdiagramm eines Automaten', 'State diagram of an automaton'))}"><defs>${mk(`${id}-p`, 'currentColor')}${mk(`${id}-n`, 'var(--ti-neu, #e8590c)')}${mk(`${id}-g`, 'var(--sl-color-gray-4, #999)')}</defs>${teileSvg.join('')}${knoten.join('')}${labelsSvg.join('')}</svg>`;
 }
 
 /* ---------- Semantik (NDEA mit ε-Kanten und Wortkanten) ---------- */
@@ -298,14 +299,14 @@ export function akzeptiert(m: Maschine, wort: string): boolean {
   return aktiveZustaende(s).some((q) => m.final.has(q));
 }
 export function istDeterministisch(m: Maschine): { det: boolean; vollstaendig: boolean; grund?: string } {
-  if (m.start.length !== 1) return { det: false, vollstaendig: false, grund: `${m.start.length} Startzustände` };
+  if (m.start.length !== 1) return { det: false, vollstaendig: false, grund: tl(`${m.start.length} Startzustände`, `${m.start.length} start states`) };
   let vollst = true;
   for (const q of m.zustaende) {
     const ue = m.delta.get(q) ?? [];
-    if (ue.some(([w]) => w.length !== 1)) return { det: false, vollstaendig: false, grund: `${q} hat ε- oder Wortkanten` };
+    if (ue.some(([w]) => w.length !== 1)) return { det: false, vollstaendig: false, grund: tl(`${q} hat ε- oder Wortkanten`, `${q} has ε- or word edges`) };
     for (const a of m.alphabet) {
       const n = ue.filter(([w]) => w === a).length;
-      if (n > 1) return { det: false, vollstaendig: false, grund: `${q} hat mehrere ${a}-Kanten` };
+      if (n > 1) return { det: false, vollstaendig: false, grund: tl(`${q} hat mehrere ${a}-Kanten`, `${q} has several ${a}-edges`) };
       if (n === 0) vollst = false;
     }
   }
@@ -355,8 +356,8 @@ export const mengenName = mname;
 export interface MinRunde { klassen: string[][]; tabelle: Record<string, Record<string, number>> }
 export function minimiere(m: Maschine): { erreichbar: string[]; runden: MinRunde[] } | { fehler: string } {
   const det = istDeterministisch(m);
-  if (!det.det) return { fehler: `Der Automat ist nicht deterministisch (${det.grund}). Wandle ihn zuerst mit der Potenzmengenkonstruktion um.` };
-  if (!det.vollstaendig) return { fehler: 'Der Automat ist nicht vollständig. Ergänze zuerst einen Fangzustand für die fehlenden Übergänge.' };
+  if (!det.det) return { fehler: tl(`Der Automat ist nicht deterministisch (${det.grund}). Wandle ihn zuerst mit der Potenzmengenkonstruktion um.`, `The automaton is not deterministic (${det.grund}). Convert it with the subset construction first.`) };
+  if (!det.vollstaendig) return { fehler: tl('Der Automat ist nicht vollständig. Ergänze zuerst einen Fangzustand für die fehlenden Übergänge.', 'The automaton is not complete. First add a trap state for the missing transitions.') };
   const d = (q: string, a: string) => (m.delta.get(q) ?? []).find(([w]) => w === a)![1];
   const erreichbar: string[] = [m.start[0]];
   for (let i = 0; i < erreichbar.length; i++) for (const a of m.alphabet) { const z = d(erreichbar[i], a); if (!erreichbar.includes(z)) erreichbar.push(z); }

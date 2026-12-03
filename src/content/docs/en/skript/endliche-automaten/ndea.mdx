@@ -1,0 +1,282 @@
+---
+title: Nondeterministic finite automata
+description: NFA with transition relation and several start states, accepted language, reachable and co-reachable states, sub-automata and why nondeterminism is useful.
+sidebar:
+  label: Nondeterministic automata (NFA)
+  order: 3
+---
+
+import Box from '../../../../../components/Box.astro';
+import Beweis from '../../../../../components/Beweis.astro';
+import Wozu from '../../../../../components/Wozu.astro';
+import Einfach from '../../../../../components/Einfach.astro';
+import Automat from '../../../../../components/Automat.astro';
+import Erreichbarkeit from '../../../../../components/Erreichbarkeit.astro';
+
+The automata in the [previous section](../dea/) were **deterministic**: in every state $q$, reading $a$ leads to exactly one next state $q' = \delta(q, a)$. A **nondeterministic** finite automaton, on the other hand, may have several next states, or none at all.
+
+<Box typ="definition" titel="Nondeterministic finite automaton" video="H6nMpjq-1Pc">
+A **nondeterministic finite automaton** (**NFA**) is a tuple $\ndeaAut$, where
+
+- $K$ is a finite set of states,
+- $\Sigma$ is a finite alphabet,
+- $\Delta \subseteq (K \times \Sigma) \times K$ is a transition relation,
+- $I \subseteq K$ is a set of start states,
+- $F \subseteq K$ is the set of accepting states.
+
+<Einfach>
+At a fork, an NFA may have several arrows with the same letter, and it may also have several starting points. Imagine that at every fork it tries **all** paths at the same time, like water spreading through a system of canals. If an arrow is missing, that path simply dries up.
+</Einfach>
+</Box>
+
+Compared with the DFA there are two differences: the transition **function** has become a transition **relation**, and instead of one start state there is a **set** $I$ of start states.
+
+<Box typ="vereinbarung" titel="NFA as a graph">
+As for the DFA, every NFA $A$ has a graph $G(A)$; the construction is completely analogous. The difference: a node may have **several** outgoing edges with the same label, and there need not be an outgoing edge for every symbol.
+
+<Einfach>
+The picture of an NFA is drawn just like that of a DFA. You recognise an NFA by two arrows with the same letter leaving one circle, a letter missing completely, or several start arrows.
+</Einfach>
+</Box>
+
+Since there can be several start states, several states may be marked as start in the graph. In addition, the graph of an NFA need not be connected; it can consist of several separate parts (you will find an example in the [subset construction](../potenzmengenkonstruktion/#zwei-startzustände)).
+
+<Box typ="beispiel" titel="An NFA">
+This automaton is nondeterministic, because there are two outgoing edges labelled $a$ in $q_0$. If the automaton is in $q_0$ and reads an $a$, it can move to $q_1$ **or** to $q_4$. In the simulator you can see that, as a result, two states are active at the same time after the first $a$.
+
+<Automat
+  zustaende="q0@60,110 s; q1@180,50; q2@300,50; q3@420,50 e; q4@180,170; q5@320,170 e"
+  kanten="q0 >a> q1; q1 >a> q2; q2 >a> q3; q0 >a> q4; q4 >a> q5; q5 >a> q4"
+  simulieren wort="aaa"
+/>
+
+[Try it in the ToolBox TI](http://toolboxti.hs-osnabrueck.de/machine/finitestatemachine/definition/(q0,q1,q2,q3,q4,q5)(a)((q0,a,q1),(q0,a,q4),(q1,a,q2),(q2,a,q3),(q4,a,q5),(q5,a,q4)),(q0),(q3,q5))
+</Box>
+
+So in a state $q$, an NFA may have several options when reading $a$. One says it **guesses** the next state. As for the DFA, we extend the transition relation to whole words, $\DeltaStar \subseteq (K \times \SigmaStar) \times K$:
+
+$$
+\begin{array}{lcl}
+(q, \epsilon)\, \DeltaStar\, q' & \Longleftrightarrow & q' = q \\
+(q, wa)\, \DeltaStar\, q' & \Longleftrightarrow & \exists q'' \in K : (q, w)\, \DeltaStar\, q'' \text{ and } (q'', a)\, \Delta\, q'
+\end{array}
+$$
+
+Instead of $(q, w)\,\DeltaStar\, q'$ one also writes $((q, w), q') \in \DeltaStar$ or $q' \in \DeltaStar(q, w)$, and for short $\Delta$ instead of $\DeltaStar$ when there is no risk of confusion.
+
+With a “guessing” automaton, the notion of acceptance also has to be adapted.
+
+<Box typ="definition" titel="Language accepted by an NFA" video="sQ404MvLZVc">
+The **language accepted** by a nondeterministic automaton $A$ is
+
+$$
+L(A) := \{w \in \SigmaStar \mid \exists s_0 \in I, \exists q \in F : (s_0, w)\, \DeltaStar\, q\}.
+$$
+
+<Einfach>
+An NFA accepts a word if there is **at least one** path through the picture that leads from a start to a double circle and spells exactly this word. It does not matter that other paths end in dead ends. It is enough to guess right once.
+</Einfach>
+</Box>
+
+So an NFA accepts $w$ if there is **at least one** path labelled $w$ in $G(A)$ that ends in an accepting state. Besides it there may be any number of unsuccessful paths. When constructing, however, you must make sure that after a word $w' \notin L(A)$ the automaton does **not** end up in an accepting state on **any** path.
+
+<Box typ="bemerkung" titel="What happens if the automaton gets stuck?">
+If an NFA cannot process a word $w = uv$ completely and gets stuck after $u$ in a state $q$, then $w$ is **not** accepted, even if $q \in F$. By definition, $\Delta(s_0, uv) = \Delta(q, v) = \emptyset$, and since $\emptyset \cap F = \emptyset$ the word is not in $L(A)$.
+
+You cannot see this in the picture; there, getting stuck looks like staying in the state reached. If that state is accepting, this is often wrongly interpreted as acceptance. That is wrong!
+</Box>
+
+:::tip[Think about it]
+Enter the word $aaaa$ in the simulator above and step through it. The upper branch reaches the accepting state $q_3$ after three symbols, but then gets stuck. Is $aaaa$ accepted anyway? Why?
+:::
+
+Nondeterministic automata are a generalisation of deterministic ones. The following definition establishes the connection.
+
+<Box typ="definition" titel="deterministic, complete">
+An NFA is called **deterministic** if it never has a choice when changing state, and **complete** if it has at least one next state for every state and every symbol:
+
+$$
+A \text{ deterministic} \Longleftrightarrow \forall a \in \Sigma\ \forall q \in K : \abs{\Delta(q, a)} \le 1
+$$
+$$
+A \text{ complete} \Longleftrightarrow \forall a \in \Sigma\ \forall q \in K : \abs{\Delta(q, a)} \ge 1
+$$
+
+<Einfach>
+**Deterministic**: no circle has two outgoing arrows with the same letter, there is never a choice. **Complete**: every circle has at least one outgoing arrow for every letter, you never get stuck. Both together, plus a single start, give exactly a DFA.
+</Einfach>
+</Box>
+
+<Box typ="bemerkung" titel="DFA as a special case">
+So a finite automaton in the sense of the [DFA definition](../dea/) is a complete and deterministic NFA with exactly one start state.
+</Box>
+
+## Reachable states and sub-automata
+
+<span id="erreichbare-zustände-und-teilautomaten" aria-hidden="true"></span>
+
+An automaton can contain states that cannot be reached from any start state. They contribute nothing to the language. Likewise there are states from which no accepting state can be reached any more. In nondeterministic automata such states can be left out.
+
+<Box typ="definition" titel="reachable, co-reachable, trim" video="9CgbQKP7D1k">
+Let $\ndeaAut$ be an NFA. A state $q \in K$ is called
+
+- **reachable** if the automaton gets from a start state to $q$ with some word: $\exists w \in \SigmaStar, \exists s \in I : (s, w)\,\DeltaStar\, q$,
+- **co-reachable** if the automaton reaches an accepting state from $q$ with some word: $\exists w \in \SigmaStar, \exists f \in F : (q, w)\,\DeltaStar\, f$,
+- **trim** if $q$ is reachable and co-reachable.
+
+The automaton $A$ is called **reachable**, **co-reachable** or **trim** if all its states are.
+
+<Einfach>
+**Reachable**: you can get there from the start somehow. **Co-reachable**: from there you can still get to the goal somehow. **Trim**: both, so the state lies on at least one successful path. All other states are dead corners that can be left out.
+</Einfach>
+</Box>
+
+<Box typ="beispiel" titel="Reachable automaton">
+In this automaton (the edge labels do not matter) $q_1, \ldots, q_6$ are reachable, $q_1, \ldots, q_4, q_7, q_8$ are co-reachable and $q_1, \ldots, q_4$ are trim.
+
+<Automat
+  zustaende="q1@50,50 s; q2@160,50; q3@270,50; q4@380,50 e; q5@50,150; q6@160,150; q7@270,150; q8@380,150; q9@50,240; q10@160,240"
+  kanten="q1 >> q2; q2 >> q3; q3 >> q4; q1 >> q5; q5 >> q6; q7 >> q8; q8 >> q4; q9 >> q10; q10 >> q9"
+/>
+</Box>
+
+<Box typ="definition" titel="Sub-automaton">
+Let $A = (K_A, \Sigma_A, \Delta_A, I_A, F_A)$ and $A' = (K_{A'}, \Sigma_{A'}, \Delta_{A'}, I_{A'}, F_{A'})$ be automata.
+
+- $A'$ is called a **sub-automaton** of $A$ if $K_{A'} \subseteq K_A$, $\Sigma_{A'} \subseteq \Sigma_A$, $\Delta_{A'} \subseteq \Delta_A$, $I_{A'} \subseteq I_A$ and $F_{A'} \subseteq F_A$.
+- $A'$ is called the **sub-automaton of $A$ generated by $K'$** if $K' \subseteq K_A$ and
+  $$
+  A' = (K', \Sigma_A, \Delta_A \cap (K' \times \Sigma_A) \times K', I_A \cap K', F_A \cap K').
+  $$
+
+<Einfach>
+A sub-automaton is a cut-out: you erase some circles and with them all arrows leading to or from them. Start and accepting markings remain only on the circles that are left.
+</Einfach>
+</Box>
+
+So in the sub-automaton generated by $K'$, start and accepting states are restricted to $K'$, and only the transitions $(q, a)\,\Delta\, q'$ with $q$ and $q'$ in $K'$ remain.
+
+<Box typ="definition" titel="Areach, Aco-reach, Atrim">
+- $A^{reach}$ is the sub-automaton generated by the reachable states of $A$,
+- $A^{co\text{-}reach}$ the sub-automaton generated by the co-reachable states,
+- $A^{trim}$ the sub-automaton generated by the trim states.
+
+<Einfach>
+Three ways of tidying up: $A^{reach}$ throws away everything you can never get to. $A^{co\text{-}reach}$ throws away everything from which you can never reach the goal again. $A^{trim}$ does both.
+</Einfach>
+</Box>
+
+Unreachable states contribute nothing to the language, and words that lead into a state that is not co-reachable cannot be accepted. Therefore
+
+$$
+L(A) = L(A^{reach}) = L(A^{co\text{-}reach}) = L(A^{trim}).
+$$
+
+(The German lecture notes write $A^{err}$ and $A^{co\text{-}e}$.)
+
+<Box typ="beispiel" titel="Trimmed automaton">
+So the automaton from the previous example accepts the same language as this automaton reduced to the trim states:
+
+<Automat zustaende="q1@50,50 s; q2@160,50; q3@270,50; q4@380,50 e" kanten="q1 >> q2; q2 >> q3; q3 >> q4" />
+</Box>
+
+<Box typ="lemma" titel="Determining reachable states">
+Let $\deaAut{A}$ be a DFA. The set of reachable states of $A$ can be determined in time $\bigO(\abs{K}\,\abs{\Sigma})$.
+
+<Einfach>
+To find out where you can get to at all, you walk through the picture once systematically, as when searching a maze. Every arrow is looked at at most once, which is why this is fast.
+</Einfach>
+</Box>
+
+<Beweis>
+The set of reachable states is the closure of $\{s_0\}$ under the relation $\{(p, q) \mid \delta(p, a) = q \text{ for some } a \in \Sigma\}$. It can be determined as follows:
+
+<Box typ="algorithmus" titel="Reachable states">
+1. Initialisation: $R := \{s_0\}$
+2. Repeat as long as there are $p \in R$ and $a \in \Sigma$ with $\delta(p, a) \notin R$:
+   $R := R \cup \{\delta(p, a)\}$
+3. $R$ now contains the states reachable from the start state.
+</Box>
+
+This is just a depth-first or breadth-first search in the graph (depending on how access to $R$ is organised). Since each of the $\abs{K}$ nodes has exactly $\abs{\Sigma}$ outgoing edges, the search runs in time $\bigO(\abs{K}\,\abs{\Sigma})$.
+</Beweis>
+
+This gives an algorithm for determining the sub-automaton $A^{reach}$ of an automaton: first compute the reachable states, then reduce $A$ to these states.
+
+Try the algorithm step by step. You start at the start state and look, one after the other, at every arrow leaving a state already found. If it leads to a new state, you remember it. In this way the automaton is coloured from left to right. What remains faded at the end is not reachable.
+
+<Erreichbarkeit
+  zustaende="q0@60,70 s; q1@200,70; q2@340,70 e; q3@200,200; q4@340,200; q5@480,200 e"
+  kanten="q0 >a> q1; q0 >b> q3; q1 >a> q1 | loop=oben; q1 >b> q2; q2 >a> q1; q2 >b> q2 | loop=oben; q3 >a,b> q3 | loop=unten; q4 >a> q2; q4 >b> q5; q5 >a,b> q4"
+/>
+
+## DFA vs. NFA: why nondeterminism at all?
+
+<span id="dea-vs-ndea-warum-überhaupt-nichtdeterminismus" aria-hidden="true"></span>
+
+Nondeterminism is not an entirely trivial concept, and digital computers are completely deterministic systems. So where is the advantage?
+
+Let us look again at the NFA from the beginning of this page. In the start state, on reading $a$ it can move to $q_1$ or to $q_4$.
+
+- If it moves to $q_1$, it can only accept the word $aaa$.
+- If it moves to $q_4$, it accepts all words with an even number of $a$'s.
+
+So the language of the automaton is $\{aaa\} \cup \{a^{2n} \mid n \ge 1\}$. For a DFA for this language you have to puzzle a little, whereas the NFA is very simple: the language is a union of two sets, and there is a separate **branch** for each set. In the start state the automaton guesses which branch to take. In an individual case it may guess wrong, but by guessing right it can accept every word of the language. That is exactly what the notion of acceptance for NFAs expresses.
+
+<Box typ="beispiel" titel="DFA vs. NFA" video="7WHOMhknUEg">
+The language $L = \{ab, aba\}^*$ is accepted by this DFA:
+
+<Automat
+  zustaende="q0@50,80 s e; q1@170,80; q2@290,80 e; q3@410,80 e; q4@170,200"
+  kanten="q0 >a> q1; q1 >b> q2; q2 >a> q3; q3 >b> q2 | bend=-0.35; q3 >a> q1 | bend=0.3; q0 >b> q4; q1 >a> q4; q2 >b> q4; q4 >a, b> q4"
+  beschriftung="DFA for {ab, aba}*"
+/>
+
+The NFA $A'$ for the same language is much simpler:
+
+<Automat
+  zustaende="q0@60,60 s e; q1@230,60; q2@145,170"
+  kanten="q0 >a> q1; q1 >b> q0; q1 >b> q2; q2 >a> q0"
+  simulieren wort="abaab"
+  beschriftung="NFA for {ab, aba}*"
+/>
+
+[Try the NFA in the ToolBox TI](http://toolboxti.hs-osnabrueck.de/machine/finitestatemachine/definition/(q0,q1,q2)(a,b)((q0,a,q1),(q1,b,q0),(q1,b,q2),(q2,a,q0)),(q0),(q0))
+</Box>
+
+<Box typ="beispiel" titel="Second-to-last letter a">
+The language $L = \{a, b\}^*\{a\}\{a, b\}$ consists of all words over $\{a, b\}$ whose **second-to-last** letter is an $a$. We build a DFA and an NFA.
+
+**DFA:** the states store the two letters read last. As soon as a third letter comes, the oldest can be forgotten. This needs four states:
+
+- $q_0$: the two symbols read last were $bb$,
+- $q_1$: the two symbols read last were $ab$,
+- $q_2$: the two symbols read last were $ba$,
+- $q_3$: the two symbols read last were $aa$.
+
+$q_1$ and $q_3$ are accepting, because there the second-to-last symbol was an $a$.
+
+<Automat
+  zustaende="q0@50,130 s; q1@200,50 e; q2@200,210; q3@350,130 e"
+  kanten="q0 >b> q0 | loop=unten; q0 >a> q2; q2 >a> q3; q2 >b> q1; q3 >a> q3; q3 >b> q1; q1 >a> q2; q1 >b> q0"
+  simulieren wort="abab"
+  beschriftung="DFA: second-to-last letter is a"
+/>
+
+**NFA:** the nondeterministic automaton “guesses” when the second-to-last symbol comes:
+
+<Automat
+  zustaende="q0@60,70 s; q1@200,70; q2@340,70 e"
+  kanten="q0 >a, b> q0; q0 >a> q1; q1 >a, b> q2"
+  simulieren wort="abab"
+  beschriftung="NFA: second-to-last letter is a"
+/>
+
+This language will later show how much DFA and NFA can differ in the number of states. For the language of words whose $n$-th-to-last letter is an $a$, a DFA needs $2^n$ states, one for every combination of letters of length $n$. An NFA manages with $n + 1$ states. We give the formal proof in the section on [minimisation](../minimierung/#der-worst-case-das-n-letzte-zeichen).
+
+[Try the NFA in the ToolBox TI](http://toolboxti.hs-osnabrueck.de/machine/finitestatemachine/definition/(q0,q1,q2)(a,b)((q0,a,q0),(q0,b,q0),(q0,a,q1),(q1,a,q2),(q1,b,q2)),(q0),(q2))
+</Box>
+
+<Wozu titel="Why do I need this? Guessing as a design tool">
+Nondeterminism is a **thinking tool**: when designing, you may “guess” and only need to take care of the case in which the guess was right. This makes automata shorter and proofs simpler. In the next section we will see that the guessing can always be computed away again. The concept reappears later, in pushdown automata and Turing machines, and centrally in complexity theory: the class $\NP$ is defined precisely via nondeterministic guessing.
+</Wozu>

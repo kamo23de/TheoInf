@@ -1,0 +1,186 @@
+---
+title: Decidable problems and automata with output
+description: Emptiness, universality, finiteness, disjointness and equivalence of regular languages are decidable. Plus an outlook on Mealy and Moore machines.
+sidebar:
+  label: Decidable problems
+  order: 12
+---
+
+import Box from '../../../../../components/Box.astro';
+import Beweis from '../../../../../components/Beweis.astro';
+import Wozu from '../../../../../components/Wozu.astro';
+import Einfach from '../../../../../components/Einfach.astro';
+import Automat from '../../../../../components/Automat.astro';
+import Erreichbarkeit from '../../../../../components/Erreichbarkeit.astro';
+import Produktautomat from '../../../../../components/Produktautomat.astro';
+
+## Decidable problems for ℒ₃
+
+<span id="entscheidbare-probleme-für-ℒ₃" aria-hidden="true"></span>
+
+When dealing with regular languages, questions arise for which one would like to have algorithms: the **word problem** (does a word belong to the language?), the **emptiness problem** (does the language contain any word at all?) or the **equivalence problem** (do two automata describe the same language?). For regular languages all these questions are decidable. This is by no means self-evident: for the more powerful language classes of later chapters, some of them become undecidable.
+
+<Box typ="lemma" titel="Decidable questions for finite automata" video="6xKXuBP9Rqg">
+Let $A$, $A_1$, $A_2$ be finite automata. It is decidable whether
+
+1. $L(A) = \varnothing$,
+2. $L(A) = \SigmaStar$,
+3. $L(A)$ contains infinitely many words,
+4. $L(A_1) \cap L(A_2) = \varnothing$,
+5. $L(A_1) = L(A_2)$.
+
+<Einfach>
+Since a finite automaton is a finite graph, these questions can be answered by walking around in the graph: can you reach a goal at all? Is there somewhere you cannot reach a goal from? Is there a cycle on the way to the goal? For the questions with two automata you first build a suitable product automaton.
+</Einfach>
+</Box>
+
+<Beweis>
+**On 1.** $L(A)$ is non-empty if and only if there is a path in the graph of the automaton from the start state to a final state (see the [theorem on the graph of a DFA](../dea/)). The reachable states can be [determined in linear time](../ndea/#erreichbare-zustände-und-teilautomaten). So you form $A^{reach}$, and $L(A) = L(A^{reach})$ is empty if and only if $A^{reach}$ contains no final state.
+
+**On 2.** Make $A$ deterministic with the [subset construction](../potenzmengenkonstruktion/) and complete it with a trap state. For this complete DFA, $L(A) = \SigmaStar$ if and only if **every reachable state is final**. Equivalently: by 1., the complement automaton $\overline{A}$ (final and non-final states swapped) accepts the empty language.
+
+**On 3.** Form the trim automaton $A^{trim}$. $L(A) = L(A^{trim})$ is infinite if and only if the graph of $A^{trim}$ contains a cycle. Alternatively, the theorem [minimal automaton and pumping lemma](../minimierung/) helps: test all words with $n \le \abs{w} < 2n$.
+
+**On 4.** $\L_3$ is closed under $\cap$, so there is an automaton $A_\cap$ with $L(A_\cap) = L(A_1) \cap L(A_2)$, for example the [product automaton](../abschlusseigenschaften/). Whether $L(A_\cap) = \varnothing$ can be decided by 1.
+
+**On 5.** $\L_3$ is closed under union, intersection and complement. So one can construct an automaton $A_=$ with
+
+$$L(A_=) = \big(L(A_1) \cap \overline{L(A_2)}\big) \cup \big(\overline{L(A_1)} \cap L(A_2)\big)$$
+
+We have $L(A_1) = L(A_2) \iff L(A_=) = \varnothing$, and this can be decided by 1. Another way: minimise both automata and check whether the minimal automata are isomorphic.
+</Beweis>
+
+The emptiness test from 1. is nothing other than the search for the [reachable states](../ndea/#erreichbare-zustände-und-teilautomaten): if the search finds a final state, the language is not empty, and the word with which you reach it is an example straight away. In this automaton $q_2$ looks like a goal, but you never get there:
+
+<Erreichbarkeit
+  modus="leer"
+  zustaende="q0@60,80 s; q1@220,80; q2@380,80 e"
+  kanten="q0 >a> q1; q1 >a,b> q0; q0 >b> q0 | loop=oben; q2 >a,b> q1"
+/>
+
+<Box typ="bemerkung" titel="Equality via the symmetric difference">
+The proof of 5. uses the **symmetric difference** of the two languages:
+
+$$L(A_1) \triangle L(A_2) = \big(L(A_1) \setminus L(A_2)\big) \cup \big(L(A_2) \setminus L(A_1)\big)$$
+
+It contains exactly the words accepted by one of the two automata but not by the other.
+
+<figure class="ti-figure">
+<svg viewBox="0 0 520 190" role="img" aria-label="Two Venn diagrams: on the left overlapping languages with non-empty symmetric difference, on the right equal languages with empty symmetric difference" style="max-width:520px">
+  <defs>
+    <clipPath id="sd-l"><circle cx="100" cy="80" r="52" /></clipPath>
+    <clipPath id="sd-r"><circle cx="152" cy="80" r="52" /></clipPath>
+  </defs>
+  <rect x="20" y="14" width="212" height="132" fill="none" stroke="currentColor" stroke-opacity=".4" />
+  <circle cx="100" cy="80" r="52" fill="var(--sl-color-accent)" fill-opacity=".35" />
+  <circle cx="152" cy="80" r="52" fill="var(--sl-color-accent)" fill-opacity=".35" />
+  <circle cx="152" cy="80" r="52" clip-path="url(#sd-l)" fill="var(--sl-color-bg, #fff)" />
+  <circle cx="100" cy="80" r="52" fill="none" stroke="currentColor" />
+  <circle cx="152" cy="80" r="52" fill="none" stroke="currentColor" />
+  <text x="78" y="85" text-anchor="middle" font-style="italic" fill="currentColor">L₁</text>
+  <text x="174" y="85" text-anchor="middle" font-style="italic" fill="currentColor">L₂</text>
+  <text x="226" y="30" text-anchor="end" fill="currentColor">Σ*</text>
+  <text x="126" y="166" text-anchor="middle" fill="currentColor">L₁ △ L₂ ≠ ∅</text>
+  <text x="126" y="184" text-anchor="middle" font-size="13" fill="currentColor">not equivalent</text>
+  <rect x="288" y="14" width="212" height="132" fill="none" stroke="currentColor" stroke-opacity=".4" />
+  <circle cx="394" cy="80" r="52" fill="none" stroke="currentColor" />
+  <text x="394" y="85" text-anchor="middle" font-style="italic" fill="currentColor">L₁ = L₂</text>
+  <text x="494" y="30" text-anchor="end" fill="currentColor">Σ*</text>
+  <text x="394" y="166" text-anchor="middle" fill="currentColor">L₁ △ L₂ = ∅</text>
+  <text x="394" y="184" text-anchor="middle" font-size="13" fill="currentColor">equivalent</text>
+</svg>
+</figure>
+
+We have
+
+$$L(A_1) = L(A_2) \iff L(A_1) \triangle L(A_2) = \varnothing$$
+
+If both languages are equal, there is no word that belongs to only one of them, so the symmetric difference is empty. Conversely, if the symmetric difference is empty, every word belongs either to both languages or to neither, so $L(A_1) = L(A_2)$.
+
+Algorithmically one uses a [product automaton](../abschlusseigenschaften/) whose final states are the pairs in which **exactly one** component is final. If none of these final states is reachable from the start, the symmetric difference is empty and the automata are equivalent. A reachable final state even yields a counterexample right away: the word with which you reach it.
+
+<Einfach>
+Two automata are equal if there is no word on which they disagree. You let both run in parallel and look for a pair of states “one says yes, the other no”. If you find none, they are equal.
+</Einfach>
+</Box>
+
+Here is the equivalence test to click through. $A_1$ and $A_2$ both accept the words with an even number of $a$. $A_2$ is just built in a more roundabout way. The product automaton finds no pair in which exactly one of the two automata is in a final state. With the buttons you can also switch to $\cap$, $\cup$ or the difference.
+
+<Produktautomat
+  titel="Equivalence test with the product automaton"
+  op="symdiff"
+  z1="e@60,70 s e; o@220,70"
+  k1="e >a> o; o >a> e; e >b> e | loop=unten; o >b> o | loop=unten"
+  z2="p0@60,70 s e; p1@200,70; p2@340,70 e"
+  k2="p0 >a> p1; p1 >a> p2; p2 >a> p1; p0 >b> p0 | loop=unten; p1 >b> p1 | loop=unten; p2 >b> p2 | loop=unten"
+/>
+
+<Box typ="lemma" titel="Word problem for rational languages">
+Let $L \subseteq \SigmaStar$ be a rational language and $w \in \SigmaStar$. The **word problem**, i.e. the question whether $w \in L$, is decidable.
+
+<Einfach>
+You simply let an automaton for $L$ read the word. After exactly $\abs{w}$ steps it is done and says yes or no.
+</Einfach>
+</Box>
+
+<Beweis>
+If $L$ is rational, there is a DFA $A$ with $L = L(A)$. Apply $A$ to $w$. The automaton halts after $\abs{w}$ steps. If it ends in a final state, $w \in L$, otherwise not.
+</Beweis>
+
+:::tip[Think about it]
+Why must the automaton in the proof of part 2 be complete and deterministic? Find a small NFA in which every reachable state is final but which nevertheless does not accept $\SigmaStar$.
+:::
+
+## Finite automata with output
+
+<span id="endliche-automaten-mit-ausgabe" aria-hidden="true"></span>
+
+So far, automata only checked whether a word follows certain rules. With an extended notion of automaton one can also **compute functions**. For this the automaton gets an **output tape** in addition to the input tape, on which it writes one symbol in each step. Two variants are distinguished:
+
+- In **Mealy machines** (after George H. Mealy, 1927–2010) the output depends on the current state **and** on the symbol read. So the output belongs to the edge.
+- In **Moore machines** (after Edward F. Moore, 1925–2003) the output depends **only on the state**. Each state has a fixed output symbol, no matter via which edge it is reached.
+
+Both are used, for example, in the design of hardware circuits (such as adders or control units). The two models are equally powerful: every Moore machine can be transformed into a Mealy machine and vice versa.
+
+<Box typ="definition" titel="Mealy machine">
+A **Mealy machine** is a tuple $A = (K, \Sigma, \Gamma, \delta, \gamma, q_0)$ with
+
+- a finite set of states $K$,
+- an input alphabet $\Sigma$,
+- an output alphabet $\Gamma$,
+- a total transition function $\delta : K \times \Sigma \to K$,
+- an output function $\gamma : K \times \Sigma \to \Gamma$: if $\gamma(q, a) = B$, the symbol $B$ is output on the transition $\delta(q, a)$,
+- a start state $q_0 \in K$.
+
+There are no final states, because the automaton is not meant to accept but to translate. In the state diagram the edges are labelled $a/B$: input $a$, output $B$.
+
+<Einfach>
+A Mealy machine is a translator: for each symbol it reads, it immediately writes down a symbol. What it writes depends on the mood (state) it is in and on what it reads.
+</Einfach>
+</Box>
+
+At the beginning the input $w \in \SigmaStar$ is on the input tape, the output tape is empty. If the automaton is in state $q_i$, reads $a$, and $\delta(q_i, a) = q_j$ and $\gamma(q_i, a) = B$, then it moves to $q_j$ and appends $B$ to the output. Processing ends when the whole input has been read.
+
+<Box typ="beispiel" titel="Mealy machine: detecting changes">
+The following Mealy machine outputs a $1$ for each input symbol that differs from the previous symbol, otherwise a $0$. $0011101$ becomes $0010011$.
+
+<Automat zustaende="s@60,110 s; p0|last 0@240,40; p1|last 1@240,180" kanten="s >0/0> p0; s >1/0> p1; p0 >0/0> p0 | loop=rechts; p0 >1/1> p1; p1 >1/0> p1 | loop=rechts; p1 >0/1> p0" />
+</Box>
+
+<Box typ="definition" titel="Moore machine">
+A **Moore machine** is a tuple $A = (K, \Sigma, \Gamma, \delta, \gamma, q_0)$ as for the Mealy machine, but with an output function $\gamma : K \to \Gamma$. If $\gamma(q) = B$, the symbol $B$ is output on every transition **into** the state $q$. In the diagram the output is written into the state.
+
+<Einfach>
+In a Moore machine the output “sticks” to the state: each state has a sign, and whenever the automaton enters a state, it copies what is on the sign.
+</Einfach>
+</Box>
+
+<Box typ="beispiel" titel="Moore machine: parity">
+This Moore machine outputs after each symbol read whether an even ($e$) or odd ($o$) number of ones has been read so far. $1101$ becomes $oeeo$.
+
+<Automat zustaende="g|even / e@80,90 s; u|odd / o@300,90" kanten="g >0> g | loop=oben; g >1> u; u >1> g; u >0> u | loop=oben" />
+</Box>
+
+<Wozu titel="What do I need this for? Tools that are guaranteed to finish">
+Decidability sounds theoretical but has tangible consequences: because equivalence of regular languages is decidable, tools can automatically check whether an optimised circuit still does the same as the original one, whether two firewall rule sets let the same packets through, or whether a rewritten regular expression still accepts the same inputs. For context-free languages this is no longer possible in general, and for programs even less so. You will meet Mealy and Moore machines in digital engineering as sequential circuits and in software engineering as state diagrams in UML.
+</Wozu>

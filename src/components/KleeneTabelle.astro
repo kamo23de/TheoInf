@@ -5,18 +5,20 @@
  * Die Reihenfolge der Zustände in `zustaende` legt die Nummerierung q_1 … q_n fest.
  * Die Ausdrücke werden mit einfachen Regeln vereinfacht (∅ + x = x, εx = x, (ε + x)* = x*, …).
  */
+import { spracheVon as __sv, uebersetzer as __ue } from '../lib/i18n';
+const tx = __ue(__sv(Astro));
 import { parse, svg } from '../lib/automat';
 interface Props { zustaende: string; kanten: string; titel?: string }
-const { zustaende, kanten, titel = 'Vom Automaten zum Ausdruck: Stufe für Stufe' } = Astro.props;
-const html = svg(parse(zustaende, kanten), { beschriftung: 'Automat' });
+const { zustaende, kanten, titel = tx('Vom Automaten zum Ausdruck: Stufe für Stufe', 'From automaton to expression: stage by stage') } = Astro.props;
+const html = svg(parse(zustaende, kanten), { beschriftung: tx('Automat', 'Automaton') });
 ---
 <ti-kleene class="ti-card ti-algo ti-kleene" data-zu={zustaende} data-ka={kanten}>
   <p style="margin-top:0"><strong>{titel}</strong></p>
   <figure class="ti-figure" set:html={html} />
   <div class="ti-row">
-    <button class="ti-btn" data-zurueck>Von vorn</button>
-    <button class="ti-btn primary" data-weiter>Nächste Stufe</button>
-    <button class="ti-btn" data-alles>Alles auf einmal</button>
+    <button class="ti-btn" data-zurueck>{tx('Von vorn', 'Restart')}</button>
+    <button class="ti-btn primary" data-weiter>{tx('Nächste Stufe', 'Next stage')}</button>
+    <button class="ti-btn" data-alles>{tx('Alles auf einmal', 'All at once')}</button>
     <span class="ti-schritt" data-zaehler></span>
   </div>
   <p data-info aria-live="polite"></p>
@@ -32,6 +34,7 @@ const html = svg(parse(zustaende, kanten), { beschriftung: 'Automat' });
 </style>
 
 <script>
+  import { tl } from '../lib/i18n';
   import { parse, maschine, akzeptiert } from '../lib/automat';
   import { kleeneTabellen, zeigeR } from '../lib/kleene';
   import { parseRegex, zuMaschine } from '../lib/regex';
@@ -68,12 +71,15 @@ const html = svg(parse(zustaende, kanten), { beschriftung: 'Automat' });
       klassen[Z[wi]] = (klassen[Z[wi]] ?? '') + ' aktiv';
       klassen[Z[wj]] = (klassen[Z[wj]] ?? '') + ' ziel';
       markiere(this.querySelector('figure')!, { zustaende: klassen });
-      this.q('[data-zaehler]').textContent = `Stufe k = ${k} von ${n}`;
-      const erlaubt = k === 0 ? 'keine' : Z.slice(0, k).join(', ');
+      this.q('[data-zaehler]').textContent = tl(`Stufe k = ${k} von ${n}`, `Stage k = ${k} of ${n}`);
+      const erlaubt = k === 0 ? tl('keine', 'none') : Z.slice(0, k).join(', ');
       this.q('[data-info]').innerHTML = k === 0
-        ? 'Stufe 0: Unterwegs sind <strong>keine</strong> Zwischenzustände erlaubt. In r<sub>i,j</sub><sup>0</sup> stehen also nur die Zeichen der direkten Pfeile von q<sub>i</sub> nach q<sub>j</sub>, auf der Diagonalen zusätzlich ε (stehen bleiben). Kein Pfeil heißt ∅.'
+        ? tl('Stufe 0: Unterwegs sind <strong>keine</strong> Zwischenzustände erlaubt. In r<sub>i,j</sub><sup>0</sup> stehen also nur die Zeichen der direkten Pfeile von q<sub>i</sub> nach q<sub>j</sub>, auf der Diagonalen zusätzlich ε (stehen bleiben). Kein Pfeil heißt ∅.',
+          'Stage 0: <strong>no</strong> intermediate states are allowed on the way. So r<sub>i,j</sub><sup>0</sup> only contains the symbols of the direct arrows from q<sub>i</sub> to q<sub>j</sub>, plus ε on the diagonal (staying put). No arrow means ∅.')
+        : tl('de', 'en') === 'en'
+        ? `Stage ${k}: now the path may additionally pass through <strong>${Z[k - 1]}</strong> (allowed: ${erlaubt}, highlighted). Every entry is computed by the formula r<sub>i,j</sub><sup>${k}</sup> = r<sub>i,j</sub><sup>${k - 1}</sup> + r<sub>i,${k}</sub><sup>${k - 1}</sup> (r<sub>${k},${k}</sub><sup>${k - 1}</sup>)* r<sub>${k},j</sub><sup>${k - 1}</sup>: either do not use ${Z[k - 1]} at all, or go there, loop there any number of times and continue. Changed entries are marked. Click an entry to see the calculation.`
         : `Stufe ${k}: Jetzt darf der Weg zusätzlich durch <strong>${Z[k - 1]}</strong> laufen (erlaubt: ${erlaubt}, hervorgehoben). Jeder Eintrag wird nach der Formel r<sub>i,j</sub><sup>${k}</sup> = r<sub>i,j</sub><sup>${k - 1}</sup> + r<sub>i,${k}</sub><sup>${k - 1}</sup> (r<sub>${k},${k}</sub><sup>${k - 1}</sup>)* r<sub>${k},j</sub><sup>${k - 1}</sup> berechnet: entweder ${Z[k - 1]} gar nicht benutzen, oder hinlaufen, dort beliebig oft kreisen und weiterlaufen. Geänderte Einträge sind markiert. Klicke einen Eintrag an, um die Rechnung zu sehen.`;
-      const kopf = `<tr><th>von \\ nach</th>${Z.map((q) => `<th>${q}</th>`).join('')}</tr>`;
+      const kopf = `<tr><th>${tl('von \\ nach', 'from \\ to')}</th>${Z.map((q) => `<th>${q}</th>`).join('')}</tr>`;
       const zeilen = Z.map((p, i) => `<tr><th>${p}</th>${Z.map((_, j) => {
         const t = zeigeR(T[i][j]);
         const neu = k > 0 && t !== zeigeR(stufen[k - 1][i][j]);
@@ -87,7 +93,7 @@ const html = svg(parse(zustaende, kanten), { beschriftung: 'Automat' });
         const s = (x: Parameters<typeof zeigeR>[0]) => `(${zeigeR(x)})`;
         f.innerHTML = `<p>${r(wi, wj, k)} = ${r(wi, wj, m)} + ${r(wi, m, m)} (${r(m, m, m)})* ${r(m, wj, m)}<br>` +
           `= ${s(V[wi][wj])} + ${s(V[wi][m])} ${s(V[m][m])}* ${s(V[m][wj])}<br>= ${zeigeR(T[wi][wj])}</p>` +
-          '<p class="ti-muted" style="font-family:inherit">Vereinfacht mit Regeln wie ∅ + x = x, ∅x = ∅, εx = x, (ε + x)* = x* und x + x* = x*.</p>';
+          `<p class="ti-muted" style="font-family:inherit">${tl('Vereinfacht mit Regeln wie ∅ + x = x, ∅x = ∅, εx = x, (ε + x)* = x* und x + x* = x*.', 'Simplified with rules such as ∅ + x = x, ∅x = ∅, εx = x, (ε + x)* = x* and x + x* = x*.')}</p>`;
       }
       const erg = this.q('[data-ergebnis]');
       if (k < n) { erg.innerHTML = ''; return; }
@@ -100,10 +106,10 @@ const html = svg(parse(zustaende, kanten), { beschriftung: 'Automat' });
         const woerter = (l: number): string[] => (l === 0 ? [''] : woerter(l - 1).flatMap((w) => this.m.alphabet.map((c) => w + c)));
         let max = 0; while (max < 10 && this.m.alphabet.length ** (max + 1) < 3000) max++;
         const fehler = Array.from({ length: max + 1 }, (_, l) => woerter(l)).flat().find((w) => akzeptiert(this.m, w) !== akzeptiert(rm, w));
-        probe = fehler === undefined ? `<span class="ti-ok">Probe ✓</span> Ausdruck und Automat stimmen für alle Wörter bis zur Länge ${max} überein.` : `<span class="ti-bad">Probe ✗</span> Unterschied beim Wort ${fehler || 'ε'}.`;
+        probe = fehler === undefined ? tl(`<span class="ti-ok">Probe ✓</span> Ausdruck und Automat stimmen für alle Wörter bis zur Länge ${max} überein.`, `<span class="ti-ok">Check ✓</span> Expression and automaton agree on all words up to length ${max}.`) : tl(`<span class="ti-bad">Probe ✗</span> Unterschied beim Wort ${fehler || 'ε'}.`, `<span class="ti-bad">Check ✗</span> Difference at the word ${fehler || 'ε'}.`);
       } catch { /* Probe ist nur eine Zugabe */ }
-      erg.innerHTML = `<p style="font-family:inherit"><strong>Ergebnis:</strong> Startzustand ${Z[start[0]]}, Endzustände ${final.map((i) => Z[i]).join(', ') || 'keine'}. ` +
-        `Also ist L(A) = ${teile.join(' ∪ ') || '∅'}:</p><p><strong>${text}</strong></p><p style="font-family:inherit">${probe}</p>`;
+      erg.innerHTML = tl(`<p style="font-family:inherit"><strong>Ergebnis:</strong> Startzustand ${Z[start[0]]}, Endzustände ${final.map((i) => Z[i]).join(', ') || 'keine'}. Also ist`, `<p style="font-family:inherit"><strong>Result:</strong> start state ${Z[start[0]]}, accepting states ${final.map((i) => Z[i]).join(', ') || 'none'}. So`) +
+        ` L(A) = ${teile.join(' ∪ ') || '∅'}:</p><p><strong>${text}</strong></p><p style="font-family:inherit">${probe}</p>`;
     }
   }
   customElements.define('ti-kleene', TiKleene);
