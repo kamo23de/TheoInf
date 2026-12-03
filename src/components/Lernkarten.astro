@@ -8,51 +8,56 @@
  * Lernstand und Sitzungsverlauf werden nur lokal im Browser gespeichert.
  */
 import { getEntry } from 'astro:content';
+import { spracheVon, uebersetzer, link } from '../lib/i18n';
 
 interface Props { deck: string }
 const { deck } = Astro.props;
-const decks = import.meta.glob('../data/lernkarten/*.json', { eager: true, import: 'default' });
-const data = decks[`../data/lernkarten/${deck}.json`] as
+const sprache = spracheVon(Astro);
+const tx = uebersetzer(sprache);
+// Englische Decks liegen in src/data/lernkarten/en/<deck>.json; fehlt eins, wird das deutsche genommen.
+const decks = import.meta.glob(['../data/lernkarten/*.json', '../data/lernkarten/en/*.json'], { eager: true, import: 'default' });
+const data = (sprache === 'en' ? decks[`../data/lernkarten/en/${deck}.json`] : undefined) ?? decks[`../data/lernkarten/${deck}.json`] as
   | { titel: string; karten: { frage: string; antwort: string; abschnitt?: string }[] }
   | undefined;
 if (!data) throw new Error(`Lernkarten-Deck "${deck}" nicht gefunden.`);
 
 // Abschnittstitel und Links für die Auswertung
-const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const abschnitte: Record<string, { titel: string; url: string }> = {};
 for (const k of data.karten) {
   if (!k.abschnitt || abschnitte[k.abschnitt]) continue;
   const pfad = k.abschnitt === 'index' ? `skript/${deck}` : `skript/${deck}/${k.abschnitt}`;
   const eintrag = await getEntry('docs', pfad);
   if (!eintrag) throw new Error(`Lernkarten "${deck}": Skriptabschnitt "${k.abschnitt}" nicht gefunden.`);
-  abschnitte[k.abschnitt] = { titel: eintrag.data.title, url: `${base}/${pfad}/` };
+  // Titel der englischen Fassung, sofern es sie schon gibt
+  const uebersetzt = sprache === 'en' ? await getEntry('docs', `en/${pfad}`) : undefined;
+  abschnitte[k.abschnitt] = { titel: (uebersetzt ?? eintrag).data.title, url: link(`${pfad}/`, sprache) };
 }
 ---
-<ti-lernkarten class="ti-card ti-lk" data-deck={deck} data-karten={JSON.stringify(data.karten)} data-abschnitte={JSON.stringify(abschnitte)}>
+<ti-lernkarten class="ti-card ti-lk" data-deck={deck} data-sprache={sprache} data-karten={JSON.stringify(data.karten)} data-abschnitte={JSON.stringify(abschnitte)}>
   <!-- Start -->
   <div data-ansicht="start">
-    <p class="ti-lk-titel">Lernstand</p>
+    <p class="ti-lk-titel">{tx('Lernstand', 'Your progress')}</p>
     <div class="ti-lk-balken" data-stand-balken aria-hidden="true"></div>
     <p class="ti-muted" data-stand-text></p>
     <p class="ti-muted" data-letzte hidden></p>
     <fieldset class="ti-lk-wahl">
-      <legend>Welche Karten?</legend>
-      <label><input type="radio" name="auswahl" value="alle" checked /> Alle Karten <span data-anz="alle"></span></label>
-      <label><input type="radio" name="auswahl" value="unsicher" /> Noch nicht sicher <span data-anz="unsicher"></span></label>
-      <label><input type="radio" name="auswahl" value="nicht" /> Nur „nicht gewusst“ und neue <span data-anz="nicht"></span></label>
+      <legend>{tx('Welche Karten?', 'Which cards?')}</legend>
+      <label><input type="radio" name="auswahl" value="alle" checked /> {tx('Alle Karten', 'All cards')} <span data-anz="alle"></span></label>
+      <label><input type="radio" name="auswahl" value="unsicher" /> {tx('Noch nicht sicher', 'Not yet sure')} <span data-anz="unsicher"></span></label>
+      <label><input type="radio" name="auswahl" value="nicht" /> {tx('Nur „nicht gewusst“ und neue', 'Only “didn’t know” and new')} <span data-anz="nicht"></span></label>
     </fieldset>
-    <label class="ti-lk-anzahl">Wie viele?
+    <label class="ti-lk-anzahl">{tx('Wie viele?', 'How many?')}
       <select data-anzahl>
-        <option value="10">10 Karten</option>
-        <option value="20" selected>20 Karten</option>
-        <option value="0">alle ausgewählten</option>
+        <option value="10">{tx('10 Karten', '10 cards')}</option>
+        <option value="20" selected>{tx('20 Karten', '20 cards')}</option>
+        <option value="0">{tx('alle ausgewählten', 'all selected')}</option>
       </select>
     </label>
     <div class="ti-row">
-      <button class="ti-btn primary" data-start>Sitzung starten</button>
-      <button class="ti-btn" data-reset style="margin-left: auto">Lernstand zurücksetzen</button>
+      <button class="ti-btn primary" data-start>{tx('Sitzung starten', 'Start session')}</button>
+      <button class="ti-btn" data-reset style="margin-left: auto">{tx('Lernstand zurücksetzen', 'Reset progress')}</button>
     </div>
-    <p class="ti-muted" style="margin-top: 0.75rem">So geht es: Überlege dir zu jeder Frage deine Antwort, möglichst laut oder schriftlich wie in der mündlichen Prüfung. Dann deckst du die Antwort auf und bewertest dich selbst. Am Ende siehst du, wo du stehst.</p>
+    <p class="ti-muted" style="margin-top: 0.75rem">{tx('So geht es: Überlege dir zu jeder Frage deine Antwort, möglichst laut oder schriftlich wie in der mündlichen Prüfung. Dann deckst du die Antwort auf und bewertest dich selbst. Am Ende siehst du, wo du stehst.', 'How it works: think of your answer to each question, ideally out loud or in writing as in the oral exam. Then reveal the answer and rate yourself. At the end you see where you stand.')}</p>
   </div>
 
   <!-- Karte -->
@@ -62,24 +67,24 @@ for (const k of data.karten) {
     <div data-front style="font-size: 1.15rem"></div>
     <div data-back hidden style="margin-top: 1rem; border-top: 1px solid var(--sl-color-gray-5); padding-top: 1rem"></div>
     <div class="ti-row" data-zeile-flip>
-      <button class="ti-btn primary" data-flip>Antwort zeigen</button>
+      <button class="ti-btn primary" data-flip>{tx('Antwort zeigen', 'Show answer')}</button>
     </div>
     <div data-zeile-bewertung hidden>
-      <p class="ti-muted" style="margin-top: 1rem">Wie gut wusstest du die Antwort?</p>
+      <p class="ti-muted" style="margin-top: 1rem">{tx('Wie gut wusstest du die Antwort?', 'How well did you know the answer?')}</p>
       <div class="ti-row" style="margin-top: 0.5rem">
-        <button class="ti-btn ti-lk-b2" data-bewertung="2" title="Taste 1">✓ Gewusst</button>
-        <button class="ti-btn ti-lk-b1" data-bewertung="1" title="Taste 2">◐ Teilweise</button>
-        <button class="ti-btn ti-lk-b0" data-bewertung="0" title="Taste 3">✗ Nicht gewusst</button>
+        <button class="ti-btn ti-lk-b2" data-bewertung="2" title={tx('Taste 1', 'Key 1')}>{tx('✓ Gewusst', '✓ Knew it')}</button>
+        <button class="ti-btn ti-lk-b1" data-bewertung="1" title={tx('Taste 2', 'Key 2')}>{tx('◐ Teilweise', '◐ Partly')}</button>
+        <button class="ti-btn ti-lk-b0" data-bewertung="0" title={tx('Taste 3', 'Key 3')}>{tx('✗ Nicht gewusst', '✗ Didn’t know')}</button>
       </div>
     </div>
     <div class="ti-row">
-      <button class="ti-btn" data-beenden style="margin-left: auto">Sitzung beenden und auswerten</button>
+      <button class="ti-btn" data-beenden style="margin-left: auto">{tx('Sitzung beenden und auswerten', 'End session and evaluate')}</button>
     </div>
   </div>
 
   <!-- Auswertung -->
   <div data-ansicht="auswertung" hidden>
-    <p class="ti-lk-titel">Auswertung deiner Sitzung</p>
+    <p class="ti-lk-titel">{tx('Auswertung deiner Sitzung', 'Evaluation of your session')}</p>
     <p class="ti-lk-quote"><strong data-quote></strong> <span class="ti-muted" data-quote-text></span></p>
     <div class="ti-lk-balken" data-sitzung-balken aria-hidden="true"></div>
     <p class="ti-muted" data-sitzung-text></p>
@@ -87,8 +92,8 @@ for (const k of data.karten) {
     <div data-themen></div>
     <div data-listen></div>
     <div class="ti-row">
-      <button class="ti-btn primary" data-wiederholen>Schwache Karten wiederholen</button>
-      <button class="ti-btn" data-neu>Zur Kartenauswahl</button>
+      <button class="ti-btn primary" data-wiederholen>{tx('Schwache Karten wiederholen', 'Repeat weak cards')}</button>
+      <button class="ti-btn" data-neu>{tx('Zur Kartenauswahl', 'Back to card selection')}</button>
     </div>
   </div>
 </ti-lernkarten>
@@ -124,12 +129,14 @@ for (const k of data.karten) {
   import renderMathInElement from 'katex/contrib/auto-render';
   import { katexMacros } from '../katex-macros.mjs';
   import { meldeErgebnis } from '../lib/fortschritt';
+  import { spracheImBrowser, uebersetzer } from '../lib/i18n';
+  const EN = spracheImBrowser() === 'en';
+  const tx = uebersetzer(spracheImBrowser());
 
   type Karte = { frage: string; antwort: string; abschnitt?: string };
   type Bewertung = 0 | 1 | 2;
   type Stand = { karten: Record<string, { b: Bewertung; t: number }>; sitzungen: { t: number; n: number; quote: number }[] };
 
-  const NAME: Record<Bewertung, string> = { 2: 'gewusst', 1: 'teilweise', 0: 'nicht gewusst' };
 
   function mathe(el: HTMLElement) {
     renderMathInElement(el, { macros: { ...katexMacros }, throwOnError: false, delimiters: [{ left: '$$', right: '$$', display: true }, { left: '$', right: '$', display: false }] });
@@ -169,11 +176,12 @@ for (const k of data.karten) {
       this.karten = JSON.parse(this.dataset.karten ?? '[]');
       this.abschnitte = JSON.parse(this.dataset.abschnitte ?? '{}');
       this.ids = this.karten.map((k) => kartenId(k.frage));
-      this.key = `ti-lernkarten-v2-${this.dataset.deck}`;
+      // Englischer Lernstand getrennt, sonst mischen sich die Sitzungsverläufe
+      this.key = `ti-lernkarten-v2-${this.dataset.sprache === 'en' ? 'en-' : ''}${this.dataset.deck}`;
       this.laden();
       this.q('[data-start]').addEventListener('click', () => this.starten());
       this.q('[data-reset]').addEventListener('click', () => {
-        if (!confirm('Lernstand und Sitzungsverlauf für dieses Kapitel löschen?')) return;
+        if (!confirm(tx('Lernstand und Sitzungsverlauf für dieses Kapitel löschen?', 'Delete progress and session history for this chapter?'))) return;
         this.stand = { karten: {}, sitzungen: [] }; this.speichern(); this.startansicht();
       });
       this.q('[data-flip]').addEventListener('click', () => this.aufdecken());
@@ -231,12 +239,14 @@ for (const k of data.karten) {
       this.karten.forEach((_, i) => { const b = this.letzte(i); if (b === undefined) z.neu++; else z[b]++; });
       this.balken(this.q('[data-stand-balken]'), [['f2', z[2] / n], ['f1', z[1] / n], ['f0', z[0] / n]]);
       this.q('[data-stand-text]').textContent = z.neu === n
-        ? `${n} Karten, noch keine bewertet.`
-        : `Zuletzt: ${z[2]} gewusst, ${z[1]} teilweise, ${z[0]} nicht gewusst, ${z.neu} noch nicht bewertet (von ${n}).`;
+        ? tx(`${n} Karten, noch keine bewertet.`, `${n} cards, none rated yet.`)
+        : tx(`Zuletzt: ${z[2]} gewusst, ${z[1]} teilweise, ${z[0]} nicht gewusst, ${z.neu} noch nicht bewertet (von ${n}).`,
+          `Last time: ${z[2]} knew, ${z[1]} partly, ${z[0]} didn’t know, ${z.neu} not rated yet (of ${n}).`);
       const l = this.stand.sitzungen.at(-1);
       const letzteEl = this.q('[data-letzte]');
       letzteEl.hidden = !l;
-      if (l) letzteEl.textContent = `Letzte Sitzung am ${new Date(l.t).toLocaleDateString('de-DE')}: ${l.n} Karten, ${prozent(l.quote)} sicher.`;
+      if (l) letzteEl.textContent = tx(`Letzte Sitzung am ${new Date(l.t).toLocaleDateString('de-DE')}: ${l.n} Karten, ${prozent(l.quote)} sicher.`,
+        `Last session on ${new Date(l.t).toLocaleDateString('en-GB')}: ${l.n} cards, ${prozent(l.quote)} sure.`);
       for (const art of ['alle', 'unsicher', 'nicht']) this.q(`[data-anz="${art}"]`).textContent = `(${this.auswahl(art).length})`;
       // nicht auf eine leere Auswahl stehen bleiben
       const gewaehlt = this.querySelector<HTMLInputElement>('input[type="radio"]:checked');
@@ -246,7 +256,7 @@ for (const k of data.karten) {
     starten() {
       const art = this.querySelector<HTMLInputElement>('input[type="radio"]:checked')?.value ?? 'alle';
       let liste = mischen(this.auswahl(art));
-      if (liste.length === 0) { this.q('[data-stand-text]').textContent = 'In dieser Auswahl sind keine Karten. Wähle „Alle Karten“.'; return; }
+      if (liste.length === 0) { this.q('[data-stand-text]').textContent = tx('In dieser Auswahl sind keine Karten. Wähle „Alle Karten“.', 'There are no cards in this selection. Choose “All cards”.'); return; }
       const anzahl = Number((this.q('[data-anzahl]') as HTMLSelectElement).value);
       if (anzahl > 0) liste = liste.slice(0, anzahl);
       this.sitzung(liste);
@@ -266,7 +276,7 @@ for (const k of data.karten) {
       const i = this.queue[0];
       const k = this.karten[i];
       const nr = this.gesamt - this.queue.length + 1;
-      this.q('[data-pos]').textContent = `Karte ${nr} von ${this.gesamt}`;
+      this.q('[data-pos]').textContent = tx(`Karte ${nr} von ${this.gesamt}`, `Card ${nr} of ${this.gesamt}`);
       this.q('[data-fortschritt]').style.width = `${((nr - 1) / this.gesamt) * 100}%`;
       const front = this.q('[data-front]');
       const back = this.q('[data-back]');
@@ -319,27 +329,36 @@ for (const k of data.karten) {
       this.speichern();
 
       this.q('[data-quote]').textContent = prozent(quote);
-      let qt = `sicher (gewusst zählt voll, teilweise halb)`;
+      let qt = tx(`sicher (gewusst zählt voll, teilweise halb)`, `sure (“knew it” counts fully, “partly” half)`);
       if (vorher) {
         const d = Math.round((quote - vorher.quote) * 100);
-        qt += d > 0 ? `, ${d} Punkte mehr als in der letzten Sitzung` : d < 0 ? `, ${-d} Punkte weniger als in der letzten Sitzung` : ', genauso viel wie in der letzten Sitzung';
+        qt += EN
+          ? (d > 0 ? `, ${d} points more than last session` : d < 0 ? `, ${-d} points fewer than last session` : ', the same as last session')
+          : (d > 0 ? `, ${d} Punkte mehr als in der letzten Sitzung` : d < 0 ? `, ${-d} Punkte weniger als in der letzten Sitzung` : ', genauso viel wie in der letzten Sitzung');
       }
       this.q('[data-quote-text]').textContent = qt + '.';
       this.balken(this.q('[data-sitzung-balken]'), [['f2', z[2] / n], ['f1', z[1] / n], ['f0', z[0] / n]]);
       const min = Math.max(1, Math.round((Date.now() - this.beginn) / 60000));
       const offen = this.gesamt - n;
-      this.q('[data-sitzung-text]').textContent =
-        `${n} ${n === 1 ? 'Karte' : 'Karten'} beantwortet in etwa ${min} min: ${z[2]} gewusst, ${z[1]} teilweise, ${z[0]} nicht gewusst.` +
-        (offen > 0 ? ` ${offen} ${offen === 1 ? 'Karte' : 'Karten'} der Sitzung hast du übersprungen.` : '');
+      this.q('[data-sitzung-text]').textContent = EN
+        ? `${n} ${n === 1 ? 'card' : 'cards'} answered in about ${min} min: ${z[2]} knew, ${z[1]} partly, ${z[0]} didn’t know.` +
+          (offen > 0 ? ` You skipped ${offen} ${offen === 1 ? 'card' : 'cards'} of the session.` : '')
+        : `${n} ${n === 1 ? 'Karte' : 'Karten'} beantwortet in etwa ${min} min: ${z[2]} gewusst, ${z[1]} teilweise, ${z[0]} nicht gewusst.` +
+          (offen > 0 ? ` ${offen} ${offen === 1 ? 'Karte' : 'Karten'} der Sitzung hast du übersprungen.` : '');
 
       // Gesamturteil
       let urteil: string;
-      if (quote >= 0.9) urteil = 'Sehr sicher. Diesen Stoff beherrschst du. Wiederhole die Karten in ein paar Tagen noch einmal, damit es so bleibt, und probiere dich an den Übungsaufgaben und der Prüfungssimulation.';
-      else if (quote >= 0.7) urteil = 'Gute Grundlage. Das meiste sitzt. Nimm dir die wenigen unsicheren Karten unten noch einmal vor, am besten mit dem passenden Skriptabschnitt daneben.';
-      else if (quote >= 0.4) urteil = 'Teilweise sicher. Ein Teil sitzt, bei anderem fehlt noch der Überblick. Lies die schwächsten Abschnitte unten im Skript nach und wiederhole danach nur die schwachen Karten.';
-      else urteil = 'Hier fehlt noch einiges, und das ist am Anfang völlig normal. Arbeite die Abschnitte unten der Reihe nach im Skript durch, schau die Lernvideos dazu und starte dann eine neue Sitzung.';
-      if (n >= 4 && z[1] / n >= 0.3) urteil += ' Viele Antworten waren nur teilweise da. Formuliere deine Antwort vor dem Aufdecken vollständig, laut oder schriftlich, so wie in der mündlichen Prüfung.';
-      if (n < 5) urteil += ' Mit wenigen Karten ist die Auswertung nur ein grober Eindruck.';
+      if (quote >= 0.9) urteil = tx('Sehr sicher. Diesen Stoff beherrschst du. Wiederhole die Karten in ein paar Tagen noch einmal, damit es so bleibt, und probiere dich an den Übungsaufgaben und der Prüfungssimulation.',
+        'Very sure. You have mastered this material. Repeat the cards in a few days so it stays that way, and try the exercises and the oral exam practice.');
+      else if (quote >= 0.7) urteil = tx('Gute Grundlage. Das meiste sitzt. Nimm dir die wenigen unsicheren Karten unten noch einmal vor, am besten mit dem passenden Skriptabschnitt daneben.',
+        'Good foundation. Most of it sticks. Go over the few uncertain cards below again, ideally with the matching section of the notes next to you.');
+      else if (quote >= 0.4) urteil = tx('Teilweise sicher. Ein Teil sitzt, bei anderem fehlt noch der Überblick. Lies die schwächsten Abschnitte unten im Skript nach und wiederhole danach nur die schwachen Karten.',
+        'Partly sure. Some of it sticks, for the rest you still lack the overview. Reread the weakest sections below in the notes and then repeat only the weak cards.');
+      else urteil = tx('Hier fehlt noch einiges, und das ist am Anfang völlig normal. Arbeite die Abschnitte unten der Reihe nach im Skript durch, schau die Lernvideos dazu und starte dann eine neue Sitzung.',
+        'Quite a bit is still missing here, and that is completely normal at the beginning. Work through the sections below in the notes one by one, watch the videos and then start a new session.');
+      if (n >= 4 && z[1] / n >= 0.3) urteil += tx(' Viele Antworten waren nur teilweise da. Formuliere deine Antwort vor dem Aufdecken vollständig, laut oder schriftlich, so wie in der mündlichen Prüfung.',
+        ' Many answers were only partly there. Formulate your complete answer before revealing, out loud or in writing, just as in the oral exam.');
+      if (n < 5) urteil += tx(' Mit wenigen Karten ist die Auswertung nur ein grober Eindruck.', ' With only a few cards the evaluation is just a rough impression.');
       this.q('[data-urteil]').textContent = urteil;
 
       // nach Skriptabschnitten
@@ -354,10 +373,10 @@ for (const k of data.karten) {
         proAbschnitt.set(a, s);
       }
       if (proAbschnitt.size > 1) {
-        themen.append(el('p', 'Nach Skriptabschnitten', 'ti-lk-titel'));
+        themen.append(el('p', tx('Nach Skriptabschnitten', 'By section of the notes'), 'ti-lk-titel'));
         const t = el('table');
         const kopf = el('tr');
-        kopf.append(el('th', 'Abschnitt'), el('th', 'Karten', 'zahl'), el('th', 'sicher', 'zahl'));
+        kopf.append(el('th', tx('Abschnitt', 'Section')), el('th', tx('Karten', 'Cards'), 'zahl'), el('th', tx('sicher', 'sure'), 'zahl'));
         t.append(el('thead'), el('tbody'));
         t.tHead!.append(kopf);
         const sortiert = [...proAbschnitt].sort((a, b) => a[1].p / a[1].n - b[1].p / b[1].n);
@@ -376,10 +395,10 @@ for (const k of data.karten) {
         const schwach = sortiert.filter(([, s]) => s.p / s.n < 0.75).slice(0, 3);
         if (schwach.length) {
           const p = el('p');
-          p.append(`Zum Nachlesen empfohlen: `);
+          p.append(tx('Zum Nachlesen empfohlen: ', 'Recommended for rereading: '));
           schwach.forEach(([a], k) => {
             const link = el('a', this.abschnitte[a].titel); link.href = this.abschnitte[a].url;
-            if (k > 0) p.append(k === schwach.length - 1 ? ' und ' : ', ');
+            if (k > 0) p.append(k === schwach.length - 1 ? tx(' und ', ' and ') : ', ');
             p.append(link);
           });
           p.append('.');
@@ -393,7 +412,7 @@ for (const k of data.karten) {
       for (const b of [0, 1] as Bewertung[]) {
         const liste = this.ergebnis.filter((e) => e.b === b);
         if (!liste.length) continue;
-        listen.append(el('p', `${b === 0 ? 'Nicht gewusst' : 'Teilweise gewusst'} (${liste.length})`, 'ti-lk-titel'));
+        listen.append(el('p', `${b === 0 ? tx('Nicht gewusst', 'Didn’t know') : tx('Teilweise gewusst', 'Partly knew')} (${liste.length})`, 'ti-lk-titel'));
         for (const e of liste) {
           const d = el('details');
           const s = el('summary', this.karten[e.i].frage);
@@ -406,7 +425,7 @@ for (const k of data.karten) {
       const schwachAnz = z[0] + z[1];
       const w = this.q('[data-wiederholen]') as HTMLButtonElement;
       w.hidden = schwachAnz === 0;
-      w.textContent = `${schwachAnz} schwache ${schwachAnz === 1 ? 'Karte' : 'Karten'} wiederholen`;
+      w.textContent = EN ? `Repeat ${schwachAnz} weak ${schwachAnz === 1 ? 'card' : 'cards'}` : `${schwachAnz} schwache ${schwachAnz === 1 ? 'Karte' : 'Karten'} wiederholen`;
       this.zeige('auswertung');
       this.q('[data-quote]').scrollIntoView({ block: 'nearest' });
       (schwachAnz ? w : this.q('[data-neu]')).focus({ preventScroll: true });

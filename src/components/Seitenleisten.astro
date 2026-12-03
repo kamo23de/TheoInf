@@ -5,6 +5,8 @@
  * data-has-sidebar / data-has-toc am <html> entfernt werden – dann rechnet Starlight das Layout selbst ohne die Leiste.
  * Auf dem Handy bleibt das Menü (☰) immer erreichbar; dort schaltet nur der rechte Knopf die „Auf dieser Seite“-Leiste.
  */
+import { oberflaecheVon, uebersetzer } from '../lib/i18n';
+const tx = uebersetzer(oberflaecheVon(Astro));
 ---
 <script is:inline>
   (function () {
@@ -20,13 +22,13 @@
 </script>
 <div class="ti-leisten not-content">
   <button type="button" class="ti-leiste-btn" data-ti-leiste="links" aria-pressed="true"
-    title="Navigationsleiste links aus-/einblenden" aria-label="Navigationsleiste links aus- oder einblenden">
+    title={tx('Navigationsleiste links aus-/einblenden', 'Show/hide navigation on the left')} aria-label={tx('Navigationsleiste links aus- oder einblenden', 'Show or hide navigation on the left')}>
     <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8">
       <rect x="3" y="4" width="18" height="16" rx="2" /><path d="M9 4v16" /><path class="ti-leiste-fuell" d="M3.9 5h4.2v14H3.9z" fill="currentColor" stroke="none" />
     </svg>
   </button>
   <button type="button" class="ti-leiste-btn" data-ti-leiste="rechts" aria-pressed="true"
-    title="Abschnittsnavigation rechts aus-/einblenden" aria-label="Abschnittsnavigation rechts aus- oder einblenden">
+    title={tx('Abschnittsnavigation rechts aus-/einblenden', 'Show/hide “On this page” on the right')} aria-label={tx('Abschnittsnavigation rechts aus- oder einblenden', 'Show or hide “On this page” on the right')}>
     <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8">
       <rect x="3" y="4" width="18" height="16" rx="2" /><path d="M15 4v16" /><path class="ti-leiste-fuell" d="M15.9 5h4.2v14h-4.2z" fill="currentColor" stroke="none" />
     </svg>
@@ -58,6 +60,8 @@
 </style>
 
 <script>
+  import { oberflaecheImBrowser, uebersetzer } from '../lib/i18n';
+  const tx = uebersetzer(oberflaecheImBrowser());
   const SCHLUESSEL = 'ti-leisten-v1';
   const h = document.documentElement;
   const breit = matchMedia('(min-width: 50rem)');
@@ -97,7 +101,7 @@
     b.type = 'button';
     b.className = 'ti-leiste-mobil';
     b.dataset.tiLeiste = 'rechts';
-    b.innerHTML = '<span class="ti-schalter" aria-hidden="true"></span><span>Leiste „Auf dieser Seite“ anzeigen</span>';
+    b.innerHTML = '<span class="ti-schalter" aria-hidden="true"></span><span>' + tx('Leiste „Auf dieser Seite“ anzeigen', 'Show “On this page” panel') + '</span>';
     mobil.after(b);
   }
 

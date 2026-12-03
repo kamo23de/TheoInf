@@ -5,51 +5,69 @@
  * Neue interaktive Elemente zählen automatisch mit, wenn sie class="ti-card" (oder "ti-algo") haben.
  * Bausteine, die Antworten prüfen oder Selbstbewertungen erfassen, rufen zusätzlich meldeErgebnis() auf.
  */
+import { oberflaecheVon, uebersetzer } from '../lib/i18n';
+const tx = uebersetzer(oberflaecheVon(Astro));
 ---
 <details class="ti-fs not-content" data-ti-fortschritt>
-  <summary aria-label="Lernfortschritt dieser Sitzung anzeigen">
-    <span class="ti-fs-wort">Diese Sitzung</span>
-    <span class="ti-fs-ring" data-ring="lern" title="Lernfortschritt"><span data-zahl="lern">0</span></span>
-    <span class="ti-fs-ring tief" data-ring="tief" title="Vertieftes Lernen"><span data-zahl="tief">0</span></span>
+  <summary aria-label={tx('Lernfortschritt dieser Sitzung anzeigen', 'Show learning progress of this session')}>
+    <span class="ti-fs-wort">{tx('Diese Sitzung', 'This session')}</span>
+    <span class="ti-fs-ring" data-ring="lern" title={tx('Lernfortschritt', 'Learning progress')}><span data-zahl="lern">0</span></span>
+    <span class="ti-fs-ring tief" data-ring="tief" title={tx('Vertieftes Lernen', 'Deeper learning')}><span data-zahl="tief">0</span></span>
   </summary>
-  <div class="ti-fs-panel" role="dialog" aria-label="Lernfortschritt dieser Sitzung">
-    <p class="ti-fs-titel">Dein Lernfortschritt in dieser Sitzung</p>
-    <p class="ti-fs-hinweis">
-      <strong>Gilt nur für die aktuelle Sitzung</strong> (diesen Browser-Tab<span data-seit></span>).
-      Der Stand bleibt nur in deinem Browser, wird nicht übertragen und ist weg, sobald du den Tab schließt.
-      Er sagt nichts über deine Note aus.
-    </p>
+  <div class="ti-fs-panel" role="dialog" aria-label={tx('Lernfortschritt dieser Sitzung', 'Learning progress of this session')}>
+    <p class="ti-fs-titel">{tx('Dein Lernfortschritt in dieser Sitzung', 'Your learning progress in this session')}</p>
+    {tx(
+      <p class="ti-fs-hinweis">
+        <strong>Gilt nur für die aktuelle Sitzung</strong> (diesen Browser-Tab<span data-seit></span>).
+        Der Stand bleibt nur in deinem Browser, wird nicht übertragen und ist weg, sobald du den Tab schließt.
+        Er sagt nichts über deine Note aus.
+      </p>,
+      <p class="ti-fs-hinweis">
+        <strong>Only applies to the current session</strong> (this browser tab<span data-seit></span>).
+        It stays in your browser only, is never sent anywhere and is gone as soon as you close the tab.
+        It says nothing about your grade.
+      </p>
+    )}
 
     <div class="ti-fs-wert">
-      <div class="ti-fs-kopf"><span>📖 Lernfortschritt</span><strong><span data-zahl="lern">0</span> %</strong></div>
+      <div class="ti-fs-kopf"><span>📖 {tx('Lernfortschritt', 'Learning progress')}</span><strong><span data-zahl="lern">0</span> %</strong></div>
       <div class="ti-fs-balken"><i data-balken="lern"></i></div>
       <p class="ti-fs-stufe" data-stufe="lern"></p>
       <ul>
-        <li>Seiten geöffnet: <b data-n="geoeffnet">0</b>, davon bis zum Ende gelesen: <b data-n="durch">0</b></li>
-        <li>Übungen mit Bewertung: <b data-n="uebungen">0</b><span data-quote></span></li>
+        <li>{tx('Seiten geöffnet', 'Pages opened')}: <b data-n="geoeffnet">0</b>, {tx('davon bis zum Ende gelesen', 'read to the end')}: <b data-n="durch">0</b></li>
+        <li>{tx('Übungen mit Bewertung', 'Exercises with a score')}: <b data-n="uebungen">0</b><span data-quote></span></li>
       </ul>
     </div>
 
     <div class="ti-fs-wert">
-      <div class="ti-fs-kopf"><span>🔬 Vertieftes Lernen</span><strong><span data-zahl="tief">0</span> %</strong></div>
+      <div class="ti-fs-kopf"><span>🔬 {tx('Vertieftes Lernen', 'Deeper learning')}</span><strong><span data-zahl="tief">0</span> %</strong></div>
       <div class="ti-fs-balken tief"><i data-balken="tief"></i></div>
       <p class="ti-fs-stufe" data-stufe="tief"></p>
       <ul>
-        <li>Übungen bearbeitet: <b data-n="uebungen">0</b></li>
-        <li>Beweise aufgeklappt: <b data-n="beweise">0</b></li>
-        <li>Interaktive Elemente benutzt: <b data-n="elemente">0</b> (<span data-n="aktionen">0</span> Aktionen)</li>
-        <li>Erklärungen und Videos aufgeklappt: <b data-n="aufgeklappt">0</b></li>
+        <li>{tx('Übungen bearbeitet', 'Exercises worked on')}: <b data-n="uebungen">0</b></li>
+        <li>{tx('Beweise aufgeklappt', 'Proofs opened')}: <b data-n="beweise">0</b></li>
+        <li>{tx('Interaktive Elemente benutzt', 'Interactive elements used')}: <b data-n="elemente">0</b> (<span data-n="aktionen">0</span> {tx('Aktionen', 'actions')})</li>
+        <li>{tx('Erklärungen und Videos aufgeklappt', 'Explanations and videos opened')}: <b data-n="aufgeklappt">0</b></li>
       </ul>
     </div>
 
     <details class="ti-fs-wie">
-      <summary>Wie wird gezählt?</summary>
-      <p><b>Lernfortschritt:</b> Jede geöffnete Seite zählt, eine Seite, die du bis zum Ende gelesen hast, zählt dreifach. Dazu kommen deine Übungsergebnisse: Lösungsprüfungen, Lernkarten, Selbsttests, Kreuzworträtsel und Prüfungssimulation. Je besser das Ergebnis, desto mehr zählt es.</p>
-      <p><b>Vertieftes Lernen:</b> Steigt umso schneller, je mehr Übungen du bearbeitest, je mehr Beweise du aufklappst und je mehr du mit Simulatoren und Animationen ausprobierst.</p>
-      <p>Beide Werte steigen anfangs schnell und nähern sich dann langsam 100 % an.</p>
+      <summary>{tx('Wie wird gezählt?', 'How is it counted?')}</summary>
+      {tx(
+        <Fragment>
+          <p><b>Lernfortschritt:</b> Jede geöffnete Seite zählt, eine Seite, die du bis zum Ende gelesen hast, zählt dreifach. Dazu kommen deine Übungsergebnisse: Lösungsprüfungen, Lernkarten, Selbsttests, Kreuzworträtsel und Prüfungssimulation. Je besser das Ergebnis, desto mehr zählt es.</p>
+          <p><b>Vertieftes Lernen:</b> Steigt umso schneller, je mehr Übungen du bearbeitest, je mehr Beweise du aufklappst und je mehr du mit Simulatoren und Animationen ausprobierst.</p>
+          <p>Beide Werte steigen anfangs schnell und nähern sich dann langsam 100 % an.</p>
+        </Fragment>,
+        <Fragment>
+          <p><b>Learning progress:</b> Every page you open counts, a page you have read to the end counts three times. Your exercise results are added: solution checks, flashcards, self-tests, crosswords and oral exam practice. The better the result, the more it counts.</p>
+          <p><b>Deeper learning:</b> Rises faster the more exercises you work on, the more proofs you open and the more you experiment with simulators and animations.</p>
+          <p>Both values rise quickly at first and then slowly approach 100 %.</p>
+        </Fragment>
+      )}
     </details>
 
-    <button class="ti-btn" type="button" data-neu>Neue Sitzung beginnen (auf 0 setzen)</button>
+    <button class="ti-btn" type="button" data-neu>{tx('Neue Sitzung beginnen (auf 0 setzen)', 'Start a new session (reset to 0)')}</button>
   </div>
 </details>
 
@@ -88,6 +106,9 @@
 
 <script>
   import { aendere, auswertung, lese, stufe, zuruecksetzen, EREIGNIS } from '../lib/fortschritt';
+  import { oberflaecheImBrowser, uebersetzer } from '../lib/i18n';
+  const sprache = oberflaecheImBrowser();
+  const tx = uebersetzer(sprache);
 
   const pfad = location.pathname.replace(/\/?$/, '/');
 
@@ -102,16 +123,17 @@
         const b = box.querySelector<HTMLElement>(`[data-balken="${art}"]`);
         if (b) b.style.width = `${a[art]}%`;
         const st = box.querySelector(`[data-stufe="${art}"]`);
-        if (st) st.textContent = `Bewertung: ${stufe(a[art])}`;
+        if (st) st.textContent = `${tx('Bewertung', 'Rating')}: ${stufe(a[art], sprache)}`;
       }
       const n: Record<string, number> = a as never;
       box.querySelectorAll<HTMLElement>('[data-n]').forEach((e) => (e.textContent = String(n[e.dataset.n!])));
       const q = box.querySelector('[data-quote]');
-      if (q) q.textContent = a.uebungen ? `, Ergebnis im Schnitt ${Math.round(a.quote * 100)} %` : '';
+      if (q) q.textContent = a.uebungen ? `, ${tx('Ergebnis im Schnitt', 'average result')} ${Math.round(a.quote * 100)} %` : '';
       const seit = box.querySelector('[data-seit]');
-      if (seit) seit.textContent = `, seit ${new Date(s.start).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })} Uhr`;
+      if (seit) seit.textContent = tx(`, seit ${new Date(s.start).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })} Uhr`,
+        `, since ${new Date(s.start).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}`);
       const sum = box.querySelector('summary');
-      sum?.setAttribute('title', `Diese Sitzung: Lernfortschritt ${a.lern} %, vertieftes Lernen ${a.tief} %`);
+      sum?.setAttribute('title', tx(`Diese Sitzung: Lernfortschritt ${a.lern} %, vertieftes Lernen ${a.tief} %`, `This session: learning progress ${a.lern} %, deeper learning ${a.tief} %`));
     }
   }
   window.addEventListener(EREIGNIS, zeigen);
@@ -119,7 +141,7 @@
 
   document.querySelectorAll<HTMLDetailsElement>('[data-ti-fortschritt]').forEach((d) => {
     d.querySelector('[data-neu]')?.addEventListener('click', () => {
-      if (confirm('Den Fortschritt dieser Sitzung auf 0 setzen?')) zuruecksetzen();
+      if (confirm(tx('Den Fortschritt dieser Sitzung auf 0 setzen?', 'Reset the progress of this session to 0?'))) zuruecksetzen();
     });
     document.addEventListener('click', (e) => { if (d.open && !d.contains(e.target as Node)) d.open = false; });
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && d.open) { d.open = false; d.querySelector('summary')?.focus(); } });

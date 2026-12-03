@@ -1,0 +1,35 @@
+---
+title: Overview
+description: Exercises for all chapters.
+sidebar:
+  order: 0
+---
+
+import Abgabe from '../../../../components/Abgabe.astro';
+
+Exercises for the chapters:
+
+- [Chapter 2 – Foundations](kapitel-2/)
+- [Chapter 3 – Formal languages](kapitel-3/) (German only so far)
+- [Chapter 4 – Finite automata](kapitel-4/) (German only so far)
+- [Chapter 5 – Context-free languages](kapitel-5/) (German only so far)
+- [Chapter 6 – Turing machines](kapitel-6/) (German only so far)
+- [Chapter 7 – Context-sensitive and type-0 languages](kapitel-7/) (German only so far)
+- [Chapter 8 – Computability](kapitel-8/) (German only so far)
+
+:::caution[Model solutions]
+Model solutions are not published here. For many exercises, however, you can **enter your proposed solution and have it checked**: grammars, automata, decompositions or counterexamples. The page then does the calculation itself and shows you specifically what is wrong, for example “Your grammar generates abba, but that does not belong to the language”. No model solution is hidden in the background. The automatic check cannot assess proofs and justifications.
+:::
+
+## Sample exercise
+
+Construct a DFA over $\Sigma = \{a, b\}$ that accepts exactly the words ending in $ab$. Then test your automaton with the words $ab$, $aab$, $abb$ and $\varepsilon$.
+
+<details>
+<summary>Hint</summary>
+
+Use the states to remember which ending of the word read so far is relevant for the suffix $ab$. Three states are enough.
+
+</details>
+
+<Abgabe aufgabe="DEA-endet-ab" />

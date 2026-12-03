@@ -1,0 +1,91 @@
+---
+title: Chapter 2 – Foundations
+description: Exercises on sets, relations, induction, formal languages and reduction.
+sidebar:
+  order: 2
+---
+
+import Abgabe from '../../../../components/Abgabe.astro';
+
+The difficulty is marked with stars: ★ easy, ★★ medium, ★★★ challenging. The exercises come from the lecture notes; model solutions are not published here.
+
+:::tip[How to proceed]
+Write down your solution completely, as if you were explaining it in the exam. For induction proofs: make base case, induction hypothesis and induction step visible. For set equalities: show both inclusions. Help with the techniques can be found in the section [Proof techniques](../../skript/grundlagen/beweistechniken/).
+:::
+
+Some exercises have a field **Check your solution** below them. There you can enter your result and get immediate feedback, for example a counterexample. The check does the calculation itself and knows no model solution. It does not check proofs and justifications.
+
+### Exercise C2_1A1 ★
+
+Show by induction on the size of $M$: if $M$ is a finite set, then
+
+$$ \abs{2^M} = 2^{\abs{M}}. $$
+
+### Exercise C2_1A2 ★★
+
+A binary tree is a tree in which a (parent) vertex may have at most two children. Show by mathematical induction that the number of leaves in a binary tree of height $n$ is at most $2^n$.
+
+### Exercise C2_1A3 ★★
+
+Let $u$ and $v$ be words over an alphabet $\Sigma$. Show that:
+
+$$ \abs{uv} = \abs{u} + \abs{v} $$
+
+*Hint:* First think of a recursive definition of the length of a word and then prove the claim by induction.
+
+### Exercise C2_1A4 ★
+
+Show that the relation
+
+$$ S_1 \sim S_2 \gdw \abs{S_1} = \abs{S_2} $$
+
+defines an equivalence relation.
+
+### Exercise C2_1A5 ★
+
+On the set $\N$ we define the relation
+
+$$ x \equiv_3 y \gdw (x \bmod 3) = (y \bmod 3). $$
+
+1. Show: $\equiv_3$ is an equivalence relation.
+2. Which partitioning results for the set $\{2,4,5,6,9,23,24,25,31,32,36,37\}$ by means of this relation?
+
+<Abgabe aufgabe="C2_1A5" />
+
+### Exercise C2_1A6 ★
+
+Let $L = \{011, 01, 11, 100\}$ over the alphabet $\Sigma = \{0,1\}$. For which of the following words $w \in \SigmaStar$ does $w \in L^*$ hold?
+
+1. $w = 01111001101100$
+2. $w = 01101101100$
+3. $w = 0111110001011$
+4. $w = 1000111001110$
+
+<Abgabe aufgabe="C2_1A6" />
+
+### Exercise C2_1A7 ★★
+
+Let $L, L_1, L_2$ be languages over the alphabet $\Sigma = \{0,1\}$. Show:
+
+1. $L \circ (L_1 \cup L_2) = (L \circ L_1) \cup (L \circ L_2)$
+2. $L \circ (L_1 \cap L_2) \subseteq (L \circ L_1) \cap (L \circ L_2)$
+
+Give an example of languages for which the reverse inclusion in 2. does not hold.
+
+<Abgabe aufgabe="C2_1A7" />
+
+### Exercise C2_6A1 ★
+
+Suppose there is an algorithm B for solving linear equations of the form
+
+$$ ax + b = 0. $$
+
+Use reduction to develop an algorithm for solving linear equations of the form
+
+$$ cx + d = nx + m, $$
+
+where $c, d, n$ and $m$ are given numbers and $x$ is the unknown. Sketch the reduction as a diagram.
+
+:::note[On exercises C2_1A3, C2_1A6 and C2_1A7]
+They use words, concatenation and $L^*$. These notions are introduced in chapter 3 (formal languages). Save these exercises until then.
+:::

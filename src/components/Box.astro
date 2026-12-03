@@ -10,11 +10,16 @@ interface Props {
   titel?: string;
   video?: string;
 }
+import { spracheVon, uebersetzer } from '../lib/i18n';
 const { typ, titel, video } = Astro.props;
-const namen = {
+const tx = uebersetzer(spracheVon(Astro));
+const namen = tx({
   definition: 'Definition', satz: 'Satz', lemma: 'Lemma', beispiel: 'Beispiel',
   bemerkung: 'Bemerkung', algorithmus: 'Algorithmus', vereinbarung: 'Vereinbarung',
-};
+}, {
+  definition: 'Definition', satz: 'Theorem', lemma: 'Lemma', beispiel: 'Example',
+  bemerkung: 'Remark', algorithmus: 'Algorithm', vereinbarung: 'Convention',
+});
 ---
 <section class={`ti-box ti-box-${typ}`}>
   <header class="ti-box-head" data-feedback={`${namen[typ]}${titel ? ` (${titel})` : ''}`}>
@@ -24,11 +29,11 @@ const namen = {
     <slot />
     {video && (
       <details class="ti-box-video">
-        <summary>▶ Lernvideo dazu</summary>
+        <summary>{tx('▶ Lernvideo dazu', '▶ Video for this (German)')}</summary>
         <div class="ti-video">
           <iframe
             src={`https://www.youtube-nocookie.com/embed/${video}`}
-            title={`Lernvideo: ${namen[typ]}${titel ? ' ' + titel : ''}`}
+            title={`${tx('Lernvideo', 'Video')}: ${namen[typ]}${titel ? ' ' + titel : ''}`}
             loading="lazy"
             allow="accelerometer; encrypted-media; gyroscope; picture-in-picture"
             allowfullscreen></iframe>

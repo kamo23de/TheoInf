@@ -8,7 +8,9 @@ interface Props {
   title: string;
   start?: number; // Startzeit in Sekunden
 }
+import { spracheVon } from '../lib/i18n';
 const { id, title, start } = Astro.props;
+const en = spracheVon(Astro) === 'en';
 const src = `https://www.youtube-nocookie.com/embed/${id}${start ? `?start=${start}` : ''}`;
 ---
 <figure>
@@ -20,5 +22,5 @@ const src = `https://www.youtube-nocookie.com/embed/${id}${start ? `?start=${sta
       allow="accelerometer; encrypted-media; gyroscope; picture-in-picture"
       allowfullscreen></iframe>
   </div>
-  <figcaption class="ti-muted">Video: {title}</figcaption>
+  <figcaption class="ti-muted">{en ? 'Video (German)' : 'Video'}: {title}</figcaption>
 </figure>

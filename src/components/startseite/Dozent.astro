@@ -2,24 +2,26 @@
 // Hinweis auf den Lehrenden (Angaben von der Hochschulseite, Foto auf Karstens Wunsch)
 import { Image } from 'astro:assets';
 import portrait from '../../assets/startseite/portrait-morisse.jpg';
+import { spracheVon, uebersetzer } from '../../lib/i18n';
+const tx = uebersetzer(spracheVon(Astro));
 ---
 <section class="dozent not-content" aria-labelledby="dozent-titel">
   <div class="text">
-    <p class="vorspann">Zur Vorlesung</p>
+    <p class="vorspann">{tx('Zur Vorlesung', 'About the course')}</p>
     <h2 id="dozent-titel">Prof. Dr. Karsten Morisse</h2>
-    <p class="haus">Hochschule Osnabrück</p>
+    <p class="haus">{tx('Hochschule Osnabrück', 'Osnabrück University of Applied Sciences')}</p>
     <p>
-      Diese Lernumgebung begleitet die Vorlesung Theoretische Informatik. Skript, Videos und
-      Aufgaben stammen aus der Lehrveranstaltung von Prof. Dr. Karsten Morisse.
+      {tx('Diese Lernumgebung begleitet die Vorlesung Theoretische Informatik. Skript, Videos und Aufgaben stammen aus der Lehrveranstaltung von Prof. Dr. Karsten Morisse.',
+        'This learning environment accompanies the lecture Theoretical Computer Science. Lecture notes, videos and exercises come from the course taught by Prof. Dr. Karsten Morisse. The videos are in German.')}
     </p>
     <a class="link" href="https://www.hs-osnabrueck.de/prof-dr-karsten-morisse/" rel="noopener">
-      Zur Seite an der Hochschule Osnabrück <span aria-hidden="true">↗</span>
+      {tx('Zur Seite an der Hochschule Osnabrück', 'Profile page at Osnabrück University (German)')} <span aria-hidden="true">↗</span>
     </a>
   </div>
   <div class="foto">
     <Image
       src={portrait}
-      alt="Porträt von Prof. Dr. Karsten Morisse"
+      alt={tx('Porträt von Prof. Dr. Karsten Morisse', 'Portrait of Prof. Dr. Karsten Morisse')}
       widths={[240, 480]}
       sizes="(max-width: 40rem) 9rem, 12rem"
       format="webp"

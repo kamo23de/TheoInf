@@ -1,0 +1,244 @@
+---
+title: Proof techniques
+description: Direct and indirect proof, contradiction, mathematical and structural induction, diagonalisation and reduction.
+sidebar:
+  order: 6
+---
+
+import Box from '../../../../../components/Box.astro';
+import Beweis from '../../../../../components/Beweis.astro';
+import Wozu from '../../../../../components/Wozu.astro';
+import Diagonalisierung from '../../../../../components/Diagonalisierung.astro';
+import ReduktionBild from '../../../../../components/ReduktionBild.astro';
+import Einfach from '../../../../../components/Einfach.astro';
+
+A central concern of mathematics and theoretical computer science is sound reasoning. Usually this means: you formulate a conjecture and establish it formally in a proof. Starting from a statement $A$ known to be true, you show the validity of a statement $B$ step by step, in symbols
+
+$$ A \Longrightarrow B. $$
+
+This approach is essentially the *soul* of mathematics. Three basic elements work together:
+
+- **Definition:** it describes the notions and objects under consideration. The basic requirement is *precision*: it must be unambiguously clear what belongs to the object and what does not.
+- **Theorem:** a statement of some importance that has been proven valid. Less important statements or auxiliary considerations are called a **lemma**.
+- **Proof:** a convincing sequence of logical arguments and conclusions at whose end the validity of the statement stands. It must be clean and precise, must leave no room for interpretation and must be beyond any doubt.
+
+There is no standard procedure that always works, and finding a proof is not always easy. For Fermat's Last Theorem ($a^n + b^n = c^n$ has no solution in positive integers for $n > 2$) it took more than 350 years until Andrew Wiles found a proof in 1994. But there are a number of proven techniques.
+
+:::note[Going deeper]
+A very nice introduction to logic and to writing proofs is D. Grieser: *Exploring Mathematics. Problem-Solving and Proof* (Springer, 2018). Freely available online and more detailed: the [Book of Proof](https://www.people.vcu.edu/~rhammack/BookOfProof/), chapters 4 to 10.
+:::
+
+## Direct proof
+
+One shows $A \Rightarrow B$ via a chain of valid implications
+
+$$ A \Longrightarrow A_1 \Longrightarrow A_2 \Longrightarrow \cdots \Longrightarrow A_n \Longrightarrow B. $$
+
+<Box typ="beispiel" titel="De Morgan's law" video="bS_e6DEpAUw">
+For arbitrary sets $A$ and $B$, $\overline{A \cup B} = \overline{A} \cap \overline{B}$.
+</Box>
+
+<Beweis>
+The equality of two sets is typically shown by proving that each is a subset of the other: take an arbitrary element of one set and show that it also lies in the other.
+
+**“⊆”:** Let $x \in \overline{A \cup B}$.
+- Then $x \notin A \cup B$ (definition of the complement).
+- So $x \notin A$ and $x \notin B$ (definition of the union).
+- So $x \in \overline{A}$ and $x \in \overline{B}$,
+- hence $x \in \overline{A} \cap \overline{B}$.
+
+**“⊇”:** Let $x \in \overline{A} \cap \overline{B}$.
+- Then $x \in \overline{A}$ and $x \in \overline{B}$,
+- so $x \notin A$ and $x \notin B$,
+- hence $x \notin A \cup B$, i.e. $x \in \overline{A \cup B}$.
+</Beweis>
+
+So here we proved directly twice, once for each direction.
+
+## Indirect proof and proof by contradiction
+
+In an **indirect proof** (proof by contraposition) one also shows $A \Rightarrow B$, but via a detour: one shows that the opposite $\neg B$ implies the opposite $\neg A$ ($\neg B \Rightarrow \neg A$). But since $A$ is true, $B$ must be true.
+
+In the closely related **proof by contradiction** one assumes $A$ and additionally $\neg B$ and derives a logical contradiction from this. This technique is useful when the statement “$B$ is false” has a handier form than “$B$ is true”.
+
+<Box typ="beispiel" titel="Indirect proof" video="i1qtaMmudC8">
+The number $\sqrt{2}$ is irrational.
+</Box>
+
+<Beweis>
+Suppose $\sqrt{2}$ were rational. Then there are integers $p, q$ with $\sqrt{2} = \frac{p}{q}$, and by cancelling completely we may assume that $p$ and $q$ are coprime. Squaring and multiplying by $q^2$ gives $2q^2 = p^2$. So $p^2$ is even. Since the square of an odd number is odd, $p$ is even as well, so $p = 2p_1$ for some number $p_1$. Then $2q^2 = (2p_1)^2 = 4p_1^2$, so $q^2 = 2p_1^2$. Thus $q^2$ and, as before, $q$ are even too. So $p$ and $q$ are both even, contradicting coprimality. The assumption was false, and $\sqrt{2} \notin \Q$.
+</Beweis>
+
+## Mathematical induction
+
+Mathematical induction is used when a statement is to be shown for every $n \in \N$. An induction proof has three parts:
+
+1. **Base case:** one shows the claim for the smallest number for which it is supposed to hold, typically $n = 1$.
+2. **Induction hypothesis:** one assumes the statement holds for some $n \in \N$. There is nothing to show here.
+3. **Induction step:** one shows that validity for $n$ implies validity for $n+1$.
+
+Base case and induction step together give the statement for all $n$, like a row of dominoes: the first one falls, and every falling domino knocks over the next.
+
+<Box typ="beispiel" titel="Sum formula" video="qbkCMbXvuqU">
+For every $n \in \N$,
+
+$$ \sum_{i=1}^n i = 1 + 2 + \cdots + n = \frac{n(n+1)}{2}. $$
+</Box>
+
+<Beweis>
+**Base case ($n = 1$):** $\sum_{i=1}^1 i = 1 = \frac{1 \cdot 2}{2}$.
+
+**Induction hypothesis:** for some $n \in \N$, $\sum_{i=1}^n i = \frac{n(n+1)}{2}$.
+
+**Induction step:**
+$$ \sum_{i=1}^{n+1} i = \sum_{i=1}^{n} i + (n+1) = \frac{n(n+1)}{2} + (n+1) = \frac{(n+1)(n+2)}{2} = \frac{(n+1)((n+1)+1)}{2}. $$
+</Beweis>
+
+<Box typ="beispiel" titel="Induction with a different starting value">
+For every $n \in \N$ with $n \geq 5$, $n^2 < 2^n$.
+</Box>
+
+<Beweis>
+Induction on $n$, here the base case is $n = 5$.
+
+**Base case ($n = 5$):** $5^2 = 25 < 32 = 2^5$.
+
+**Induction hypothesis:** for some $n \geq 5$, $n^2 < 2^n$.
+
+**Induction step:**
+$$ (n+1)^2 = n^2 + 2n + 1 < n^2 + 2n + n = n^2 + 3n < n^2 + n \cdot n = 2n^2 < 2 \cdot 2^n = 2^{n+1}. $$
+</Beweis>
+
+## Structural induction
+
+<span id="strukturelle-induktion" aria-hidden="true"></span>
+
+
+In **structural induction**, the induction does not run over the natural numbers but over a recursively built structure, such as a tree. As in mathematical induction, one first shows the claim for the base cases (base case). In the induction step one then uses the construction rules to show that it also holds for the structures built from them.
+
+<Wozu>
+In the proof of **Kleene's theorem** (chapter 4), the induction runs over the recursive structure of regular expressions: the base cases are $\emptyset$, $\varepsilon$ and single symbols, the construction rules are union, concatenation and star.
+</Wozu>
+
+## Diagonalisation
+
+<span id="diagonalisierung" aria-hidden="true"></span>
+
+
+The **diagonalisation method** goes back to Georg Cantor. It is also called the *second diagonal argument*. The first one was already used to prove the [countability of ℚ](../abbildungen/#countability). The second one shows the uncountability of the real numbers and is embedded in an indirect proof.
+
+### Try it yourself
+
+<Diagonalisierung />
+
+<Box typ="satz" video="43grR48BGtQ">
+The set $[0,1] \subset \R$ (the closed interval between 0 and 1) is not countable.
+
+<Einfach>
+Even the small piece of the number line between 0 and 1 contains “too many” numbers to number them all. Every list you write down misses at least one number. The proof with the diagonal trick shows this: from the list itself one builds a number that differs from every row in at least one place.
+</Einfach>
+</Box>
+
+<Beweis>
+Suppose $[0,1]$ were countable. Every element can be written as a decimal fraction $0.a_1 a_2 a_3 \ldots$ So we can write the elements one below the other, where $a_j^i$ is the $j$-th digit of the $i$-th number:
+
+$$
+\begin{array}{lllll}
+0.a_1^1 & a_2^1 & a_3^1 & a_4^1 & \ldots \\
+0.a_1^2 & a_2^2 & a_3^2 & a_4^2 & \ldots \\
+0.a_1^3 & a_2^3 & a_3^3 & a_4^3 & \ldots \\
+\ldots & & & &
+\end{array}
+$$
+
+Every number $x \in [0,1]$ would have to appear in this scheme as one of the rows. Now construct a number $z$ that differs from every row: as the first digit take $a_1^1$ but change it, for instance by adding 1. As the second digit take $a_2^2$ and change it in the same way, and so on: in the $n$-th row take the $n$-th digit $a_n^n$, i.e. exactly the entries on the main diagonal (hence the name), and change it. The number $z$ obtained in this way differs from every number in the enumeration and is therefore missing. So the assumption was false: $[0,1]$ is not countable.
+</Beweis>
+
+<Box typ="satz">
+If $M$ is a countably infinite set, the power set $2^M$ is uncountable.
+
+<Einfach>
+The natural numbers can be numbered, but the set of **all their subsets** can no longer be numbered. Going to the power set makes an infinite set genuinely bigger once more. Exactly this argument will later show: there are more problems than programs, so there must be problems that no program can solve.
+</Einfach>
+</Box>
+
+<Beweis>
+Let $M = \{m_1, m_2, m_3, \ldots\}$. Every element $t \in 2^M$ can be represented as an infinite 0-1 sequence: position $i$ holds a 1 if and only if $m_i \in t$. The set $\{m_2, m_4, m_5\}$, for example, is represented by $0101100\ldots$ Conversely, every 0-1 sequence describes an element of $2^M$.
+
+Suppose $2^M$ were countable. Then the elements could be written one below the other as $t_1, t_2, t_3, \ldots$ in a table:
+
+$$
+\begin{array}{lcccccl}
+t_1 & \mathbf{1} & 0 & 0 & 0 & 0 & \ldots \\
+t_2 & 1 & \mathbf{1} & 0 & 0 & 0 & \ldots \\
+t_3 & 1 & 1 & \mathbf{0} & 1 & 0 & \ldots \\
+t_4 & 1 & 1 & 0 & \mathbf{0} & 1 & \ldots \\
+\ldots
+\end{array}
+$$
+
+Now invert the entries on the main diagonal. $1100\ldots$ becomes $0011\ldots$ This sequence represents an element of $2^M$. Where is it in the table? Not in row 1, since it differs at position 1. Not in row 2, since it differs at position 2. And so on for every row. So it does not occur, contradicting the assumption.
+</Beweis>
+
+<Wozu titel="This is the trick behind the halting problem">
+The proof that the **halting problem** is undecidable (chapter 8) is exactly such a diagonalisation: imagine a table in which row $i$ and column $j$ say whether program $i$ halts on input $j$, and then construct a program that behaves “the other way round” on the diagonal. If you have understood this chapter, you have already half understood the halting problem.
+</Wozu>
+
+## Reduction
+
+<span id="reduktion" aria-hidden="true"></span>
+
+
+The principle of **reduction** is based on the idea of not solving problems from scratch but cleverly using solution methods for other problems. This introduces a relation “easier than or equally hard” with respect to algorithmic solvability. For two problems $U_1$ and $U_2$ one writes
+
+$$ U_1 \leq_{\text{Alg}} U_2 $$
+
+(*$U_1$ is easier than or as hard as $U_2$*) if the algorithmic solvability of $U_2$ implies that of $U_1$. Then it can be that:
+
+- $U_1$ and $U_2$ are both algorithmically solvable,
+- $U_1$ is solvable and $U_2$ is not,
+- $U_1$ and $U_2$ are both unsolvable.
+
+What is **ruled out** is: $U_2$ is solvable but $U_1$ is not.
+
+<Box typ="beispiel" titel="Quadratic equations (after Hromkovič)">
+We are looking for a method to solve general quadratic equations
+
+$$ ax^2 + bx + c = 0. \qquad (1) $$
+
+Instead of designing a new method, we use the well-known p-q formula for normalised equations
+
+$$ x^2 + px + q = 0, \qquad (2) $$
+
+which for $\left(\frac{p}{2}\right)^2 - q \geq 0$ gives the solutions
+
+$$ x_{1,2} = -\frac{p}{2} \pm \sqrt{\left(\frac{p}{2}\right)^2 - q} $$
+
+(otherwise there is no real solution). Multiplying (1) by $\frac{1}{a}$ gives the normalised equation
+
+$$ x^2 + \frac{b}{a}x + \frac{c}{a} = 0, $$
+
+to which the p-q formula can be applied. We have **reduced** (1) to (2):
+
+<ReduktionBild />
+
+Algorithm C consists of two parts: A transforms the inputs $a, b, c$ into the inputs $p, q$, and B applies the known formula. The output of B is directly the output of C. You don't even need to know how B works in detail. B is used as a **black box**. This is an important principle of reduction.
+</Box>
+
+Both problems are therefore algorithmically equally hard. The reduction was particularly simple because only the input parameters had to be converted. It can also be somewhat more involved:
+
+<Box typ="beispiel" titel="Area of an equilateral triangle (after Hromkovič)">
+Given an equilateral triangle with side length $m$. Let $U_{\text{Fl}}$ be the problem of computing its area and $U_\Delta$ the problem of computing a missing side length in a right-angled triangle. Then
+
+$$ U_{\text{Fl}} \leq_{\text{Alg}} U_\Delta. $$
+
+The area is $\frac{m}{2} \cdot h$ with the height $h$. The height divides the triangle into two right-angled triangles with hypotenuse $m$ and leg $\frac{m}{2}$. The missing leg $h$ is provided by an algorithm $B_\Delta$ for $U_\Delta$ (by Pythagoras, $c^2 = a^2 + b^2$). So the algorithm for $U_{\text{Fl}}$ prepares the inputs for $B_\Delta$ (A), calls $B_\Delta$ and computes the area from its result (C). Here too, one does not need to know how $B_\Delta$ works.
+</Box>
+
+These examples show how reduction turns solution methods for certain problems into solution methods for further problems. From the point of view of proof, this is a direct proof.
+
+<Wozu>
+In chapter 8, reduction is used **the other way round**, as an indirect proof: if a problem $U_2$ were solvable, then so would be the halting problem $U_1$. But since the halting problem is unsolvable, $U_2$ cannot be solvable either. This is how the undecidability of many further problems is shown. In chapter 9, proving **NP-completeness** follows the same pattern.
+</Wozu>
+
+**Next:** [Exercises for chapter 2](../../../uebungen/kapitel-2/)

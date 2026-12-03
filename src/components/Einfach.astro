@@ -7,9 +7,11 @@
  *   </Einfach>
  * Regel: Jede Definition, jeder Satz, jedes Lemma und jede Vereinbarung bekommt eine solche Erklärung.
  */
+import { spracheVon } from '../lib/i18n';
+const en = spracheVon(Astro) === 'en';
 ---
 <details class="ti-einfach">
-  <summary>Einfach erklärt</summary>
+  <summary>{en ? 'Explained simply' : 'Einfach erklärt'}</summary>
   <slot />
 </details>
 

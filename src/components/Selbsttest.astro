@@ -5,11 +5,14 @@
  * Verwendung: <Selbsttest name="grundlagen" />
  */
 interface Props { name: string }
+import { spracheVon, sprachPraefix } from '../lib/i18n';
 const { name } = Astro.props;
-const alle = import.meta.glob('../data/selbsttest/*.json', { eager: true, import: 'default' });
-const data = alle[`../data/selbsttest/${name}.json`] as { fragen: unknown[] } | undefined;
+const sprache = spracheVon(Astro);
+// Englische Fassung in src/data/selbsttest/en/<name>.json, sonst die deutsche
+const alle = import.meta.glob(['../data/selbsttest/*.json', '../data/selbsttest/en/*.json'], { eager: true, import: 'default' });
+const data = ((sprache === 'en' ? alle[`../data/selbsttest/en/${name}.json`] : undefined) ?? alle[`../data/selbsttest/${name}.json`]) as { fragen: unknown[] } | undefined;
 if (!data) throw new Error(`Selbsttest "${name}" nicht gefunden.`);
-const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const base = import.meta.env.BASE_URL.replace(/\/$/, '') + sprachPraefix(sprache);
 ---
 <ti-selbsttest class="ti-card" data-fragen={JSON.stringify(data.fragen)} data-base={base}>
   <div data-inhalt></div>
@@ -20,6 +23,8 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
   import renderMathInElement from 'katex/contrib/auto-render';
   import { katexMacros } from '../katex-macros.mjs';
   import { meldeErgebnis } from '../lib/fortschritt';
+  import { spracheImBrowser, uebersetzer } from '../lib/i18n';
+  const tx = uebersetzer(spracheImBrowser());
   type Frage = { frage: string; optionen: string[]; richtig: number; erklaerung: string; abschnitt?: { titel: string; link: string } };
 
   class TiSelbsttest extends HTMLElement {
@@ -69,7 +74,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
         else if (k === j) b.classList.add('ti-falsch');
       });
       const fb = fs.querySelector('[data-fb]') as HTMLElement;
-      fb.innerHTML = `<span class="${ok ? 'ti-ok' : 'ti-bad'}">${ok ? '✓ Richtig.' : '✗ Nicht ganz.'}</span> ${f.erklaerung}`;
+      fb.innerHTML = `<span class="${ok ? 'ti-ok' : 'ti-bad'}">${ok ? tx('✓ Richtig.', '✓ Correct.') : tx('✗ Nicht ganz.', '✗ Not quite.')}</span> ${f.erklaerung}`;
       this.mathe(fb);
       if (this.antworten.every((a) => a !== null)) this.auswerten();
     }
@@ -79,10 +84,10 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
       const n = this.fragen.length - falsch.length;
       const el = this.querySelector('[data-auswertung]') as HTMLElement;
       const abschnitte = [...new Map(falsch.filter((f) => f.abschnitt).map((f) => [f.abschnitt!.link, f.abschnitt!])).values()];
-      el.innerHTML = `<p><strong>${n} von ${this.fragen.length} richtig.</strong> ${
+      el.innerHTML = `<p><strong>${tx(`${n} von ${this.fragen.length} richtig.`, `${n} of ${this.fragen.length} correct.`)}</strong> ${
         falsch.length === 0
-          ? 'Sehr gut, du bist startklar. Das Grundlagenkapitel kannst du bei Bedarf zum Nachschlagen nutzen.'
-          : 'Schau dir vor dem Start diese Abschnitte an:'
+          ? tx('Sehr gut, du bist startklar. Das Grundlagenkapitel kannst du bei Bedarf zum Nachschlagen nutzen.', 'Very good, you are ready to go. Use the foundations chapter for reference when needed.')
+          : tx('Schau dir vor dem Start diese Abschnitte an:', 'Have a look at these sections before you start:')
       }</p>` + (abschnitte.length ? `<ul>${abschnitte.map((a) => `<li><a href="${base}${a.link}">${a.titel}</a></li>`).join('')}</ul>` : '');
     }
   }

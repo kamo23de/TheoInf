@@ -1,0 +1,28 @@
+{
+  "titel": "Chapter 2: Foundations",
+  "karten": [
+    {"frage": "When is $M \\subseteq N$, and when is $M \\subset N$?", "antwort": "$M \\subseteq N$: every element of $M$ also lies in $N$ (equality allowed). $M \\subset N$: additionally $M \\neq N$ (proper subset).", "abschnitt": "mengen"},
+    {"frage": "Define the difference $M \\setminus N$.", "antwort": "$M \\setminus N = \\{x \\mid x \\in M \\text{ and } x \\notin N\\}$", "abschnitt": "mengen"},
+    {"frage": "What is the power set $\\P(M)$, and how large is it for finite $M$?", "antwort": "The set of all subsets of $M$. We have $\\abs{\\P(M)} = 2^{\\abs{M}}$.", "abschnitt": "mengen"},
+    {"frage": "What is the Cartesian product $M_1 \\times M_2$? Is it commutative?", "antwort": "The set of all ordered pairs $(m_1, m_2)$ with $m_1 \\in M_1$, $m_2 \\in M_2$. Not commutative: in general $M \\times N \\neq N \\times M$.", "abschnitt": "mengen"},
+    {"frage": "Which three conditions does a partition $M_1, \\dots, M_n$ of $M$ satisfy?", "antwort": "Pairwise disjoint, the union is $M$, no subset is empty.", "abschnitt": "mengen"},
+    {"frage": "What is a relation on $M$?", "antwort": "A subset $R \\subseteq M \\times M$. One writes $x \\sim_R y$ for $(x,y) \\in R$.", "abschnitt": "relationen"},
+    {"frage": "When is a relation called transitive?", "antwort": "If $x \\sim y$ and $y \\sim z$ always imply $x \\sim z$.", "abschnitt": "relationen"},
+    {"frage": "What is the difference between antisymmetric and asymmetric?", "antwort": "Antisymmetric: $x \\sim y$ and $y \\sim x$ imply $x = y$. Asymmetric: $x \\sim y$ implies $y \\not\\sim x$ (hence also $x \\not\\sim x$).", "abschnitt": "relationen"},
+    {"frage": "What is an equivalence relation?", "antwort": "A reflexive, symmetric and transitive relation.", "abschnitt": "relationen"},
+    {"frage": "What is an order, and what is a linear order?", "antwort": "Order: reflexive, antisymmetric, transitive. Linear order: additionally connex (any two elements are comparable).", "abschnitt": "relationen"},
+    {"frage": "What is the equivalence class $[a]_\\sim$, and what is the index of $\\sim$?", "antwort": "$[a]_\\sim = \\{b \\in M \\mid a \\sim b\\}$. The index is the number of equivalence classes $\\abs{M/_\\sim}$.", "abschnitt": "relationen"},
+    {"frage": "When is $\\approx$ a refinement of $\\sim$? What follows for the index?", "antwort": "If $x \\approx y \\Rightarrow x \\sim y$ for all $x,y$. Then $\\abs{M/_\\approx} \\geq \\abs{M/_\\sim}$.", "abschnitt": "relationen"},
+    {"frage": "What is a right congruence?", "antwort": "An equivalence relation with $a \\sim b \\Rightarrow a \\circ c \\sim b \\circ c$ for all $a, b, c$.", "abschnitt": "relationen"},
+    {"frage": "When is a mapping injective, surjective, bijective?", "antwort": "Injective: $f(a_1) = f(a_2) \\Rightarrow a_1 = a_2$. Surjective: every $b$ is hit. Bijective: both.", "abschnitt": "abbildungen"},
+    {"frage": "When is a set called countable?", "antwort": "If it is finite or there is a surjective mapping $f: \\N \\to M$.", "abschnitt": "abbildungen"},
+    {"frage": "Name two countable and two uncountable sets.", "antwort": "Countable: $\\Z$, $\\Q$ (also $\\Sigma^*$). Uncountable: $\\R$, $[0,1]$, $2^{\\N}$.", "abschnitt": "abbildungen"},
+    {"frage": "What does $a \\equiv b \\bmod m$ mean?", "antwort": "$m$ divides $a - b$, i.e. $a$ and $b$ leave the same remainder when divided by $m$.", "abschnitt": "algebra-zahlentheorie"},
+    {"frage": "How many residue classes modulo $m$ are there?", "antwort": "Exactly $m$: $[0]_m, [1]_m, \\dots, [m-1]_m$.", "abschnitt": "algebra-zahlentheorie"},
+    {"frage": "What is a tree?", "antwort": "A directed graph without cycles with a root $v_0$ such that there is exactly one path from $v_0$ to every vertex.", "abschnitt": "graphen"},
+    {"frage": "What is the height of a tree?", "antwort": "The maximum depth of a vertex, i.e. the largest number of edges from the root to a vertex.", "abschnitt": "graphen"},
+    {"frage": "Which parts does a proof by mathematical induction consist of?", "antwort": "Base case, induction hypothesis, induction step ($n \\to n+1$).", "abschnitt": "beweistechniken"},
+    {"frage": "What is the idea of diagonalisation?", "antwort": "Assume all objects are in a list, and use the diagonal to construct an object that differs from every list entry. Contradiction.", "abschnitt": "abbildungen"},
+    {"frage": "What does $U_1 \\leq_{\\text{Alg}} U_2$ mean, and which situation is then ruled out?", "antwort": "If $U_2$ is algorithmically solvable, then so is $U_1$. Ruled out: $U_2$ solvable, $U_1$ unsolvable.", "abschnitt": "beweistechniken"}
+  ]
+}
