@@ -1,0 +1,220 @@
+---
+title: Deterministic finite automata
+description: Definition of the DFA, extended transition function δ*, state diagram, accepted language and first constructions.
+sidebar:
+  label: Deterministic automata (DFA)
+  order: 2
+---
+
+import Box from '../../../../../components/Box.astro';
+import Beweis from '../../../../../components/Beweis.astro';
+import Wozu from '../../../../../components/Wozu.astro';
+import Einfach from '../../../../../components/Einfach.astro';
+import Automat from '../../../../../components/Automat.astro';
+
+Finite automata are the simplest automaton concept of this course. They have exactly **one memory cell**, in which a state is stored. They have no more memory than that.
+
+<Box typ="definition" titel="Finite automaton" video="Tn4FZLBRfRY">
+A **finite automaton** (**DFA**) is described by a tuple $\deaAut{A}$, where
+
+- $K$ is a finite set of states,
+- $\Sigma$ is a finite alphabet (whose symbols make up the input words),
+- $\delta : K \times \Sigma \to K$ is the (total) transition function,
+- $s_0 \in K$ is the start state,
+- $F \subseteq K$ is the set of accepting (final) states.
+
+<Einfach>
+A DFA is a machine with a pointer to exactly one state. It reads the word symbol by symbol, and for every combination of current state and symbol read, a table ($\delta$) contains exactly one next state. At the end you only check: is the pointer on an accepting state? Then the word is accepted. “Deterministic” means: there is never a choice, the run is always unique.
+</Einfach>
+</Box>
+
+A finite automaton gets a word $w \in \SigmaStar$ as input and processes it with the transition function $\delta$. If $\delta(q, a) = q'$, the automaton reads the symbol $a$ in state $q$ and moves to state $q'$. To consider several steps at once, we extend $\delta$ to $\delta^* : K \times \SigmaStar \to K$, inductively over $\SigmaStar$:
+
+$$
+\begin{array}{ccl}
+\delta^*(q, \epsilon) & := & q \\
+\delta^*(q, wa) & := & \delta(\delta^*(q, w), a)
+\end{array}
+$$
+
+When it is clear what is meant, one simply writes $\delta$ instead of $\delta^*$.
+
+<Box typ="beispiel" titel="A first DFA" video="udDUl76BDtQ">
+Consider the automaton $A = (\{q_0, q_1, q_2\}, \{a, b\}, \delta, q_0, \{q_0\})$ with
+
+$$
+\begin{array}{lll}
+\delta(q_0, a) = q_1 & \delta(q_1, a) = q_0 & \delta(q_2, a) = q_2 \\
+\delta(q_0, b) = q_2 & \delta(q_1, b) = q_2 & \delta(q_2, b) = q_2
+\end{array}
+$$
+
+To see the idea of $\delta^*$, we compute $\delta^*(q_0, aab)$:
+
+$$
+\begin{array}{ccl}
+\delta^*(q_0, aab) & = & \delta(\delta^*(q_0, aa), b) \\
+& = & \delta(\delta(\delta^*(q_0, a), a), b) \\
+& = & \delta(\delta(\delta(\delta^*(q_0, \epsilon), a), a), b) \\
+& = & \delta(\delta(\delta(q_0, a), a), b) \\
+& = & \delta(\delta(q_1, a), b) \\
+& = & \delta(q_0, b) \\
+& = & q_2
+\end{array}
+$$
+
+[Try it in the ToolBox TI](http://toolboxti.hs-osnabrueck.de/machine/finitestatemachine/definition/(q0,q1,q2)(a,b)((q0,a,q1),(q0,b,q2),(q1,a,q0),(q1,b,q2),(q2,a,q2),(q2,b,q2)),(q0),(q0))
+</Box>
+
+So $\delta^*$ formalises exactly the idea of how a finite automaton works: the word is read from left to right, letter by letter, and with every symbol the state changes according to $\delta$. $\delta^*(q, w) = p$ means: if the automaton reads the word $w$ in state $q$, it is in state $p$ afterwards.
+
+<Box typ="definition" titel="Automaton as a state diagram" video="2EK6sFrFoQI">
+Finite automata can be represented very intuitively as a **state diagram**, i.e. as a graph of nodes and edges.
+
+- The states of the automaton form the nodes of the graph.
+- The edges represent the transition function: if $\delta(q, a) = q'$, there is an edge labelled $a$ from $q$ to $q'$.
+- The start state is marked with a small arrow, accepting states with a double circle.
+
+For an automaton $A$ we denote the graph constructed in this way by $G(A)$.
+
+<Einfach>
+Instead of a table you draw the automaton as a map: every state is a circle, every transition a labelled arrow. Processing a word then means following the arrows with the matching letters from the start circle. If you end up in a double circle, the word is accepted.
+</Einfach>
+</Box>
+
+The automaton from the example looks like this as a graph:
+
+<Automat
+  zustaende="q0@70,60 s e; q1@250,60; q2@160,180"
+  kanten="q0 >a> q1; q1 >a> q0; q0 >b> q2; q1 >b> q2; q2 >a, b> q2"
+  beschriftung="The automaton A from the example as the graph G(A)"
+/>
+
+Here you also see a typical **error state** (also trap state or dead state): $q_2$ is not accepting, and once you are there you never get out again, because no edge leaves $q_2$.
+
+Once a word has been read completely, the automaton is either in an accepting state or not. If $\delta^*(s_0, w) \in F$, it has **accepted** the word, otherwise not.
+
+<Box typ="definition" titel="Accepted language" video="hyAqRI1DWAM">
+The **language accepted** by a deterministic finite automaton $A$ is
+
+$$
+L(A) := \{w \in \SigmaStar \mid \delta^*(s_0, w) \in F\}.
+$$
+
+The set of languages accepted by finite automata
+
+$$
+\RAT := \{L \mid \exists \text{ DFA } A \text{ with } L = L(A)\}
+$$
+
+is called the set of **rational languages**.
+
+<Einfach>
+$L(A)$ is the collection of all words for which the automaton ends on an accepting state. A language is called **rational** if there is some DFA that accepts exactly its words. That is a seal of quality: for this language a machine with finite memory is enough.
+</Einfach>
+</Box>
+
+So a word is **not** accepted if the automaton halts in a non-accepting state:
+
+$$
+\overline{L(A)} = \{w \in \SigmaStar \mid \delta^*(s_0, w) \notin F\}.
+$$
+
+Try it yourself: the simulator shows step by step how the automaton processes the word $aab$. The current state is highlighted in colour. Enter other words too, such as $aaaa$ or $ab$.
+
+<Automat
+  zustaende="q0@70,60 s e; q1@250,60; q2@160,180"
+  kanten="q0 >a> q1; q1 >a> q0; q0 >b> q2; q1 >b> q2; q2 >a, b> q2"
+  simulieren wort="aab"
+  beschriftung="Processing by a DFA: after every symbol read, exactly one state is active."
+/>
+
+The state diagram is much more intuitive than the often unwieldy transition function. The following theorem connects the two views.
+
+<Box typ="satz" titel="Graph of a DFA">
+Let $\deaAut{A}$ be a DFA and $G(A)$ its graph. Then for all $q_i, q_j \in K$ and $w \in \Sigma^+$:
+
+$\delta^*(q_i, w) = q_j$ if and only if there is a path labelled $w$ from $q_i$ to $q_j$ in $G(A)$.
+
+<Einfach>
+Calculating with $\delta^*$ and following arrows in the picture are exactly the same thing. So you can always rely on the picture.
+</Einfach>
+</Box>
+
+<Beweis>
+**“⇒”:** Let $\delta^*(q_i, w) = q_j$. We show the existence of a path by induction on $\abs{w}$.
+
+- For $\abs{w} = 1$ the existence follows directly from the construction of the graph.
+- Let the claim hold for all $v$ with $\abs{v} \le n$. Let $w = va$ with $\abs{w} = n + 1$ and $\delta^*(q_i, v) = q_k$. By the induction hypothesis there is a path labelled $v$ from $q_i$ to $q_k$. Since $\delta^*(q_i, w) = q_j$, we have $\delta(q_k, a) = q_j$, so there is an edge labelled $a$ from $q_k$ to $q_j$. Together this gives a path from $q_i$ to $q_j$ labelled $w = va$.
+
+**“⇐”:** Let there be a path labelled $w$ from $q_i$ to $q_j$. Induction on the length of the path:
+
+- For $\abs{w} = 1$ the path consists of one edge, and by construction $\delta(q_i, w) = q_j$.
+- Let the claim hold for paths of length $\le n$. Let $w = va$ and let $q_k$ be the node after the subpath $v$. By the induction hypothesis $\delta^*(q_i, v) = q_k$, and there is an edge labelled $a$ from $q_k$ to $q_j$. So
+  $$
+  \delta^*(q_i, w) = \delta(\delta^*(q_i, v), a) = \delta(q_k, a) = q_j.
+  $$
+</Beweis>
+
+<Box typ="lemma" titel="Acceptance and paths in the graph">
+For a word $w \in \SigmaStar$, $w \in L(A)$ if and only if there is a path labelled $w$ in $G(A)$ from the start node to an accepting node.
+
+<Einfach>
+A word is accepted exactly when you can “walk” it in the picture from the start arrow to a double circle.
+</Einfach>
+</Box>
+
+## Constructing automata
+
+<span id="automaten-konstruieren" aria-hidden="true"></span>
+
+How easy it can be to build an automaton for a particular requirement is shown by the following examples.
+
+<Box typ="beispiel" titel="Constructing an automaton: prefix ab" video="hE1szP3tThM">
+We want a DFA that accepts all words over $\Sigma = \{a, b\}$ that start with $ab$:
+
+$$
+L = \{abv \mid v \in \SigmaStar\}.
+$$
+
+The relevant information is in the first two symbols. If they are $ab$, the word is accepted, whatever follows. Otherwise not. For this the automaton gets an **error state** $q_3$: it is entered as soon as it is clear that the word cannot be accepted, i.e. if the first symbol is not an $a$ or the second is not a $b$.
+
+<Automat
+  zustaende="q0@60,80 s; q1@190,80; q2@320,80 e; q3@190,200"
+  kanten="q0 >a> q1; q1 >b> q2; q2 >a, b> q2; q0 >b> q3; q1 >a> q3; q3 >a, b> q3"
+  simulieren wort="abba"
+/>
+
+[Try it in the ToolBox TI](http://toolboxti.hs-osnabrueck.de/machine/finitestatemachine/definition/(q0,q1,q2,q3)(a,b)((q0,a,q1),(q0,b,q3),(q1,a,q3),(q1,b,q2),(q2,a,q2),(q2,b,q2),(q3,a,q3),(q3,b,q3)),(q0),(q2))
+</Box>
+
+Here the decision was made in the first two symbols. In the next example it depends on the first **and** the last symbol.
+
+<Box typ="beispiel" titel="Constructing an automaton: awa" video="d_6bBljtx40">
+Is $L = \{awa \mid w \in \{a, b\}^*\}$ rational? For this we need a DFA $A$ with $L = L(A)$. It has to check whether a word starts with $a$ and ends with $a$. The difficulty: an automaton cannot look ahead. It never knows how many symbols are still to come.
+
+The idea: after the first $a$, it moves to an accepting state with every further $a$ and stays there as long as $a$'s come. If it reads a $b$, it leaves the accepting state again. So it is in an accepting state exactly when the word read so far satisfies the condition.
+
+<Automat
+  zustaende="q0@60,80 s; q1@200,80; q2@340,80 e; q3@60,200"
+  kanten="q0 >a> q1; q1 >b> q1; q1 >a> q2; q2 >a> q2; q2 >b> q1; q0 >b> q3; q3 >a, b> q3"
+  simulieren wort="abba"
+/>
+
+[Try it in the ToolBox TI](http://toolboxti.hs-osnabrueck.de/machine/finitestatemachine/definition/(q0,q1,q2,q3)(a,b)((q0,a,q1),(q0,b,q3),(q1,a,q2),(q1,b,q1),(q2,a,q2),(q2,b,q1),(q3,a,q3),(q3,b,q3)),(q0),(q2))
+</Box>
+
+<Box typ="beispiel" titel="More automata">
+1. The automaton from the first example accepts the language $L = \{a^{2n} \mid n \in \No\}$.
+2. The following automaton $A'$ accepts $L(A') = \{w \in \{a, b\}^* \mid \exists n \in \No : \#_a(w) = 2n\}$, i.e. all words with an even number of $a$'s:
+
+<Automat zustaende="q0@60,70 s e; q1@220,70" kanten="q0 >a> q1; q1 >a> q0; q0 >b> q0 | loop=unten; q1 >b> q1 | loop=unten" beschriftung="DFA for the language with an even number of a" />
+
+3. The language $L = \{w \in \{0, 1\}^* \mid w \text{ contains exactly two ones}\}$ is accepted by this automaton:
+
+<Automat zustaende="q0@60,90 s; q1@190,90; q2@320,90 e; q3@320,210" kanten="q0 >0> q0; q0 >1> q1; q1 >0> q1; q1 >1> q2; q2 >0> q2; q2 >1> q3; q3 >0, 1> q3 | loop=unten" beschriftung="DFA for the words with exactly two ones" />
+</Box>
+
+<Wozu titel="Why do I need this? Recognising patterns without memory">
+The “trick” in the examples is the core of every automaton construction: **every state stands for a summary of what has been read so far.** “An even number of $a$'s so far”, “the last symbol was an $a$”, “already seen two ones”. This is exactly how you think when programming a parser, a protocol or the flow of a game. In the exercises ([Exercises C4_1A4](../../../uebungen/kapitel-4/#aufgabe-c4_1a4-), [C4_1A10](../../../uebungen/kapitel-4/#aufgabe-c4_1a10-)) you will find such summaries yourself.
+</Wozu>

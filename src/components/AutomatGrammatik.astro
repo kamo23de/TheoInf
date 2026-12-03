@@ -5,21 +5,23 @@
  *   <AutomatGrammatik regeln="S → abaS | aab | ε" wort="abaaab" />                          Grammatik → Automat
  * Variablen sind Großbuchstaben (optional mit Ziffern), Terminale alle anderen Zeichen. ε auch als eps.
  */
+import { spracheVon as __sv, uebersetzer as __ue } from '../lib/i18n';
+const tx = __ue(__sv(Astro));
 import { parse, svg } from '../lib/automat';
 interface Props { zustaende?: string; kanten?: string; regeln?: string; titel?: string; wort?: string }
 const { zustaende, kanten = '', regeln, wort = '' } = Astro.props;
 const zurGrammatik = !regeln;
-const titel = Astro.props.titel ?? (zurGrammatik ? 'Vom Automaten zur Grammatik: Pfeil für Pfeil' : 'Von der Grammatik zum Automaten: Regel für Regel');
-const html = zurGrammatik ? svg(parse(zustaende!, kanten), { beschriftung: 'Automat' }) : '';
+const titel = Astro.props.titel ?? (zurGrammatik ? tx('Vom Automaten zur Grammatik: Pfeil für Pfeil', 'From automaton to grammar: arrow by arrow') : tx('Von der Grammatik zum Automaten: Regel für Regel', 'From grammar to automaton: rule by rule'));
+const html = zurGrammatik ? svg(parse(zustaende!, kanten), { beschriftung: tx('Automat', 'Automaton') }) : '';
 ---
 <ti-automatgrammatik class="ti-card ti-algo ti-ag" data-zu={zustaende} data-ka={kanten} data-regeln={regeln} data-wort={wort}>
   <p style="margin-top:0"><strong>{titel}</strong></p>
   {zurGrammatik && <figure class="ti-figure" data-bild set:html={html} />}
   {!zurGrammatik && <p class="ti-ag-regeln" data-quelle></p>}
   <div class="ti-row">
-    <button class="ti-btn" data-zurueck>Von vorn</button>
-    <button class="ti-btn primary" data-weiter>Nächster Schritt</button>
-    <button class="ti-btn" data-alles>Alles auf einmal</button>
+    <button class="ti-btn" data-zurueck>{tx('Von vorn', 'Restart')}</button>
+    <button class="ti-btn primary" data-weiter>{tx('Nächster Schritt', 'Next step')}</button>
+    <button class="ti-btn" data-alles>{tx('Alles auf einmal', 'All at once')}</button>
     <span class="ti-schritt" data-zaehler></span>
   </div>
   <p data-info aria-live="polite"></p>
@@ -27,7 +29,7 @@ const html = zurGrammatik ? svg(parse(zustaende!, kanten), { beschriftung: 'Auto
   {!zurGrammatik && <figure class="ti-figure" data-bild></figure>}
   {!zurGrammatik && (
     <div class="ti-row" data-test hidden>
-      <label>Wort testen: <input type="text" data-wort spellcheck="false" autocomplete="off" /></label>
+      <label>{tx('Wort testen:', 'Test word:')} <input type="text" data-wort spellcheck="false" autocomplete="off" /></label>
       <span data-urteil aria-live="polite"></span>
     </div>
   )}
@@ -42,6 +44,7 @@ const html = zurGrammatik ? svg(parse(zustaende!, kanten), { beschriftung: 'Auto
 </style>
 
 <script>
+  import { tl } from '../lib/i18n';
   import { parse, maschine, akzeptiert, svg, teile } from '../lib/automat';
   import { markiere } from '../lib/markierung';
 
@@ -76,13 +79,13 @@ const html = zurGrammatik ? svg(parse(zustaende!, kanten), { beschriftung: 'Auto
         const z: Record<string, string> = {};
         if (akt) { z[akt.r.links] = 'aktiv'; if (akt.r.variable) z[akt.r.variable] = (z[akt.r.variable] ?? '') + ' ziel'; }
         markiere(this.q('[data-bild]'), { zustaende: akt ? z : {}, aktiv: akt?.kante ? [akt.kante] : [] });
-        this.q('[data-zaehler]').textContent = `Schritt ${this.n} von ${this.anzahl}`;
+        this.q('[data-zaehler]').textContent = tl(`Schritt ${this.n} von ${this.anzahl}`, `Step ${this.n} of ${this.anzahl}`);
         const txt = (r: Regel) => `${sub(r.links)} ${pfeil} ${r.terminale || (r.variable ? '' : 'ε')}${r.variable ? sub(r.variable) : ''}`;
         const info = this.q('[data-info]');
-        if (!akt) info.innerHTML = `Start: Jeder Zustand wird zu einer Variablen, der Startzustand <code>${start}</code> zur Startvariablen. Jetzt wird jeder Pfeil zu einer Regel.`;
-        else if (akt.kante) info.innerHTML = `Pfeil von <code>${akt.r.links}</code> mit <code>${akt.r.terminale || 'ε'}</code> nach <code>${akt.r.variable}</code> wird zur Regel <strong>${txt(akt.r)}</strong>: „Schreibe ${akt.r.terminale || 'nichts'} und mach in ${sub(akt.r.variable!)} weiter.“`;
-        else info.innerHTML = `<code>${akt.r.links}</code> ist ein Endzustand. Hier darf das Wort aufhören, also kommt die Regel <strong>${txt(akt.r)}</strong> dazu.`;
-        if (fertig) info.innerHTML += ` <strong>Fertig:</strong> Die Grammatik ist rechtslinear (rechts steht höchstens eine Variable, und zwar ganz am Ende) und erzeugt genau die Wörter, die der Automat akzeptiert.`;
+        if (!akt) info.innerHTML = tl(`Start: Jeder Zustand wird zu einer Variablen, der Startzustand <code>${start}</code> zur Startvariablen. Jetzt wird jeder Pfeil zu einer Regel.`, `Start: every state becomes a variable, the start state <code>${start}</code> the start variable. Now every arrow becomes a rule.`);
+        else if (akt.kante) info.innerHTML = tl(`Pfeil von <code>${akt.r.links}</code> mit <code>${akt.r.terminale || 'ε'}</code> nach <code>${akt.r.variable}</code> wird zur Regel <strong>${txt(akt.r)}</strong>: „Schreibe ${akt.r.terminale || 'nichts'} und mach in ${sub(akt.r.variable!)} weiter.“`, `The arrow from <code>${akt.r.links}</code> with <code>${akt.r.terminale || 'ε'}</code> to <code>${akt.r.variable}</code> becomes the rule <strong>${txt(akt.r)}</strong>: “write ${akt.r.terminale || 'nothing'} and continue in ${sub(akt.r.variable!)}.”`);
+        else info.innerHTML = tl(`<code>${akt.r.links}</code> ist ein Endzustand. Hier darf das Wort aufhören, also kommt die Regel <strong>${txt(akt.r)}</strong> dazu.`, `<code>${akt.r.links}</code> is an accepting state. The word may end here, so the rule <strong>${txt(akt.r)}</strong> is added.`);
+        if (fertig) info.innerHTML += tl(` <strong>Fertig:</strong> Die Grammatik ist rechtslinear (rechts steht höchstens eine Variable, und zwar ganz am Ende) und erzeugt genau die Wörter, die der Automat akzeptiert.`, ` <strong>Done:</strong> the grammar is right-linear (the right-hand side contains at most one variable, at the very end) and generates exactly the words the automaton accepts.`);
         // Regeln nach linker Seite gruppieren, in der Reihenfolge der Zustände
         const zeilen = m.zustaende.map((p) => {
           const teileP = regeln.map((x, i) => ({ x, i })).filter(({ x }) => x.r.links === p);
@@ -93,7 +96,7 @@ const html = zurGrammatik ? svg(parse(zustaende!, kanten), { beschriftung: 'Auto
           }).join(' | ');
           return `<div>${p === start ? '<strong>' : ''}${sub(p)}${p === start ? '</strong>' : ''} ${pfeil} ${rechts}</div>`;
         }).join('');
-        this.q('[data-ausgabe]').innerHTML = zeilen + `<p class="ti-muted" style="font-family:inherit">Startvariable: ${sub(start)}</p>`;
+        this.q('[data-ausgabe]').innerHTML = zeilen + `<p class="ti-muted" style="font-family:inherit">${tl('Startvariable', 'Start variable')}: ${sub(start)}</p>`;
       };
     }
 
@@ -104,12 +107,12 @@ const html = zurGrammatik ? svg(parse(zustaende!, kanten), { beschriftung: 'Auto
       let fehler = '';
       for (const zeile of this.dataset.regeln!.split(/[;\n]/).map((s) => s.trim()).filter(Boolean)) {
         const [l, r] = zeile.split(/→|->/).map((s) => s?.trim());
-        if (!l || r === undefined) { fehler = `Regel nicht lesbar: ${zeile}`; continue; }
+        if (!l || r === undefined) { fehler = tl(`Regel nicht lesbar: ${zeile}`, `Cannot read rule: ${zeile}`); continue; }
         if (!vars.includes(l)) vars.push(l);
         for (const alt of r.split('|').map((s) => s.trim())) {
           const toks = alt.replace(/eps|ε/g, '').match(/[A-Z][0-9']*|[^A-Z\s]/g) ?? [];
           const vi = toks.findIndex((t) => /^[A-Z]/.test(t));
-          if (vi >= 0 && vi !== toks.length - 1) fehler = `${l} → ${alt} ist nicht rechtslinear.`;
+          if (vi >= 0 && vi !== toks.length - 1) fehler = tl(`${l} → ${alt} ist nicht rechtslinear.`, `${l} → ${alt} is not right-linear.`);
           const variable = vi >= 0 ? toks[vi] : null;
           if (variable && !vars.includes(variable)) vars.push(variable);
           regeln.push({ links: l, terminale: toks.filter((t) => !/^[A-Z]/.test(t)).join(''), variable });
@@ -136,21 +139,21 @@ const html = zurGrammatik ? svg(parse(zustaende!, kanten), { beschriftung: 'Auto
       const teste = () => {
         const m = maschine(parse(zu, kantenBis(this.anzahl).replace(/ \| neu/g, '')));
         const w = wortFeld.value.replace(/\s|ε/g, '');
-        this.q('[data-urteil]').innerHTML = akzeptiert(m, w) ? `<span class="ti-ok">${w || 'ε'} wird akzeptiert ✓</span>` : `<span class="ti-bad">${w || 'ε'} wird abgelehnt ✗</span>`;
+        this.q('[data-urteil]').innerHTML = akzeptiert(m, w) ? `<span class="ti-ok">${w || 'ε'} ${tl('wird akzeptiert', 'is accepted')} ✓</span>` : `<span class="ti-bad">${w || 'ε'} ${tl('wird abgelehnt', 'is rejected')} ✗</span>`;
       };
       wortFeld.addEventListener('input', teste);
       this.zeigeSchritt = () => {
         const fertig = this.n >= this.anzahl;
         const akt = this.n > 0 ? regeln[this.n - 1] : null;
-        this.q('[data-zaehler]').textContent = `Schritt ${this.n} von ${this.anzahl}`;
+        this.q('[data-zaehler]').textContent = tl(`Schritt ${this.n} von ${this.anzahl}`, `Step ${this.n} of ${this.anzahl}`);
         quelle.innerHTML = regeln.map((r, i) => `<span class="r ${i === this.n - 1 ? 'jetzt' : ''}">${r.links} ${pfeil} ${r.terminale}${r.variable ?? ''}${!r.terminale && !r.variable ? 'ε' : ''}</span>`).join(' ');
         const info = this.q('[data-info]');
         if (fehler) { info.innerHTML = `<span class="ti-bad">${fehler}</span>`; return; }
-        if (!akt) info.innerHTML = `Start: Jede Variable wird ein Zustand, die Startvariable <code>${vars[0]}</code> der Startzustand. Dazu kommt ein neuer Endzustand q<sub>stop</sub>. Jetzt wird jede Regel zu einem Pfeil.`;
-        else if (akt.variable) info.innerHTML = `Regel <strong>${akt.links} → ${akt.terminale}${akt.variable}</strong> wird zum Pfeil von ${akt.links} nach ${akt.variable}, beschriftet mit <code>${akt.terminale || 'ε'}</code>.` + (akt.terminale.length > 1 ? ' Ein Wort auf einem Pfeil ist erlaubt (Wortkante), man kann es später in Einzelschritte zerlegen.' : '');
-        else info.innerHTML = `Regel <strong>${akt.links} → ${akt.terminale || 'ε'}</strong> beendet die Ableitung. Sie wird zum Pfeil von ${akt.links} nach q<sub>stop</sub>, beschriftet mit <code>${akt.terminale || 'ε'}</code>.`;
-        if (fertig) info.innerHTML += ' <strong>Fertig:</strong> Ein Wort wird genau dann akzeptiert, wenn es eine Ableitung dafür gibt.';
-        this.q('[data-bild]').innerHTML = svg(parse(zu, kantenBis(this.n)), { beschriftung: 'konstruierter Automat' }) + '<figcaption>Konstruierter Automat (neue Pfeile orange)</figcaption>';
+        if (!akt) info.innerHTML = tl(`Start: Jede Variable wird ein Zustand, die Startvariable <code>${vars[0]}</code> der Startzustand. Dazu kommt ein neuer Endzustand q<sub>stop</sub>. Jetzt wird jede Regel zu einem Pfeil.`, `Start: every variable becomes a state, the start variable <code>${vars[0]}</code> the start state. A new accepting state q<sub>stop</sub> is added. Now every rule becomes an arrow.`);
+        else if (akt.variable) info.innerHTML = tl(`Regel <strong>${akt.links} → ${akt.terminale}${akt.variable}</strong> wird zum Pfeil von ${akt.links} nach ${akt.variable}, beschriftet mit <code>${akt.terminale || 'ε'}</code>.`, `The rule <strong>${akt.links} → ${akt.terminale}${akt.variable}</strong> becomes the arrow from ${akt.links} to ${akt.variable}, labelled <code>${akt.terminale || 'ε'}</code>.`) + (akt.terminale.length > 1 ? tl(' Ein Wort auf einem Pfeil ist erlaubt (Wortkante), man kann es später in Einzelschritte zerlegen.', ' A word on an arrow is allowed (word edge); it can later be split into single steps.') : '');
+        else info.innerHTML = tl(`Regel <strong>${akt.links} → ${akt.terminale || 'ε'}</strong> beendet die Ableitung. Sie wird zum Pfeil von ${akt.links} nach q<sub>stop</sub>, beschriftet mit <code>${akt.terminale || 'ε'}</code>.`, `The rule <strong>${akt.links} → ${akt.terminale || 'ε'}</strong> ends the derivation. It becomes the arrow from ${akt.links} to q<sub>stop</sub>, labelled <code>${akt.terminale || 'ε'}</code>.`);
+        if (fertig) info.innerHTML += tl(' <strong>Fertig:</strong> Ein Wort wird genau dann akzeptiert, wenn es eine Ableitung dafür gibt.', ' <strong>Done:</strong> a word is accepted if and only if it has a derivation.');
+        this.q('[data-bild]').innerHTML = svg(parse(zu, kantenBis(this.n)), { beschriftung: tl('konstruierter Automat', 'constructed automaton') }) + `<figcaption>${tl('Konstruierter Automat (neue Pfeile orange)', 'Constructed automaton (new arrows orange)')}</figcaption>`;
         (this.q('[data-test]')).hidden = !fertig;
         if (fertig) teste();
       };

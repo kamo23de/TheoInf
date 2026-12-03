@@ -6,12 +6,14 @@
  * Fehlende Übergänge führen in einen Fangzustand ⊥. Es werden nur erreichbare Paare erzeugt.
  * Bei symdiff wird das Ergebnis als Äquivalenztest gedeutet (Gegenbeispiel oder „äquivalent“).
  */
+import { spracheVon as __sv, uebersetzer as __ue } from '../lib/i18n';
+const tx = __ue(__sv(Astro));
 import { parse, svg } from '../lib/automat';
 interface Props { z1: string; k1: string; z2: string; k2: string; op?: string; titel?: string; name1?: string; name2?: string }
-const { z1, k1, z2, k2, op = 'schnitt', titel = 'Produktautomat Schritt für Schritt', name1 = 'A₁', name2 = 'A₂' } = Astro.props;
+const { z1, k1, z2, k2, op = 'schnitt', titel = tx('Produktautomat Schritt für Schritt', 'Product automaton step by step'), name1 = 'A₁', name2 = 'A₂' } = Astro.props;
 const bild1 = svg(parse(z1, k1), { beschriftung: name1 });
 const bild2 = svg(parse(z2, k2), { beschriftung: name2 });
-const OPS: [string, string][] = [['schnitt', 'L₁ ∩ L₂'], ['vereinigung', 'L₁ ∪ L₂'], ['differenz', 'L₁ − L₂'], ['symdiff', 'L₁ △ L₂ (Äquivalenztest)']];
+const OPS: [string, string][] = [['schnitt', 'L₁ ∩ L₂'], ['vereinigung', 'L₁ ∪ L₂'], ['differenz', 'L₁ − L₂'], ['symdiff', tx('L₁ △ L₂ (Äquivalenztest)', 'L₁ △ L₂ (equivalence test)')]];
 ---
 <ti-produkt class="ti-card ti-algo" data-z1={z1} data-k1={k1} data-z2={z2} data-k2={k2} data-op={op} data-n1={name1} data-n2={name2}>
   <p style="margin-top:0"><strong>{titel}</strong></p>
@@ -20,13 +22,13 @@ const OPS: [string, string][] = [['schnitt', 'L₁ ∩ L₂'], ['vereinigung', '
     <figure class="ti-figure" data-a2><Fragment set:html={bild2} /><figcaption>{name2}</figcaption></figure>
   </div>
   <div class="ti-row" role="group" aria-label="Operation">
-    <span>Gesucht:</span>
+    <span>{tx('Gesucht:', 'Wanted:')}</span>
     {OPS.map(([id, t]) => <button class="ti-btn" data-wahl={id}>{t}</button>)}
   </div>
   <div class="ti-row">
-    <button class="ti-btn" data-zurueck>Von vorn</button>
-    <button class="ti-btn primary" data-weiter>Nächster Schritt</button>
-    <button class="ti-btn" data-alles>Alles auf einmal</button>
+    <button class="ti-btn" data-zurueck>{tx('Von vorn', 'Restart')}</button>
+    <button class="ti-btn primary" data-weiter>{tx('Nächster Schritt', 'Next step')}</button>
+    <button class="ti-btn" data-alles>{tx('Alles auf einmal', 'All at once')}</button>
     <span class="ti-schritt" data-zaehler></span>
   </div>
   <p data-info aria-live="polite"></p>
@@ -35,16 +37,17 @@ const OPS: [string, string][] = [['schnitt', 'L₁ ∩ L₂'], ['vereinigung', '
 </ti-produkt>
 
 <script>
+  import { tl } from '../lib/i18n';
   import { parse, maschine, svg } from '../lib/automat';
   import { markiere } from '../lib/markierung';
 
   type M = ReturnType<typeof maschine>;
   const FANG = '⊥';
   const OPTEXT: Record<string, { zeichen: string; regel: string }> = {
-    schnitt: { zeichen: '∩', regel: 'beide Komponenten final sind' },
-    vereinigung: { zeichen: '∪', regel: 'mindestens eine Komponente final ist' },
-    differenz: { zeichen: '−', regel: 'die erste Komponente final ist, die zweite nicht' },
-    symdiff: { zeichen: '△', regel: 'genau eine Komponente final ist' },
+    schnitt: { zeichen: '∩', regel: tl('beide Komponenten final sind', 'both components are accepting') },
+    vereinigung: { zeichen: '∪', regel: tl('mindestens eine Komponente final ist', 'at least one component is accepting') },
+    differenz: { zeichen: '−', regel: tl('die erste Komponente final ist, die zweite nicht', 'the first component is accepting and the second is not') },
+    symdiff: { zeichen: '△', regel: tl('genau eine Komponente final ist', 'exactly one component is accepting') },
   };
   interface Schritt { paar: [string, string]; ziele: Record<string, [string, string]>; neu: string[] }
 
@@ -106,16 +109,16 @@ const OPS: [string, string][] = [['schnitt', 'L₁ ∩ L₂'], ['vereinigung', '
         }
         markiere(this.q(sel), { zustaende: z, aktiv: kanten });
       }
-      this.q('[data-zaehler]').textContent = `Schritt ${Math.min(this.n + (fertig ? 0 : 1), this.schritte.length)} von ${this.schritte.length}`;
+      this.q('[data-zaehler]').textContent = `${tl('Schritt', 'Step')} ${Math.min(this.n + (fertig ? 0 : 1), this.schritte.length)} ${tl('von', 'of')} ${this.schritte.length}`;
       const info = this.q('[data-info]');
       const bearbeitet = this.schritte.slice(0, fertig ? this.n : this.n + 1);
       if (aktuell) {
         const p = aktuell.paar;
-        const teil = this.alpha.map((a) => `mit <code>${a}</code>: ${n1} geht nach <code>${aktuell.ziele[a][0]}</code>, ${n2} nach <code>${aktuell.ziele[a][1]}</code>`).join('; ');
-        info.innerHTML = (this.n === 0 ? `Start: Beide Automaten beginnen in ihrem Startzustand, der Produktautomat also im Paar <code>${this.nm(p)}</code>. ` : `Nächstes Paar aus der Warteschlange: <code>${this.nm(p)}</code>. `) +
-          `Beide Automaten lesen gleichzeitig dasselbe Zeichen: ${teil}.` +
-          (aktuell.neu.length ? ` Neu entdeckt: ${aktuell.neu.map((x) => `<code>${x}</code>`).join(', ')}.` : ' Keine neuen Paare.') +
-          (this.alpha.some((a) => aktuell.ziele[a].includes('⊥')) ? ' (⊥ ist ein Fangzustand für fehlende Übergänge.)' : '');
+        const teil = this.alpha.map((a) => tl(`mit <code>${a}</code>: ${n1} geht nach <code>${aktuell.ziele[a][0]}</code>, ${n2} nach <code>${aktuell.ziele[a][1]}</code>`, `with <code>${a}</code>: ${n1} goes to <code>${aktuell.ziele[a][0]}</code>, ${n2} to <code>${aktuell.ziele[a][1]}</code>`)).join('; ');
+        info.innerHTML = (this.n === 0 ? tl(`Start: Beide Automaten beginnen in ihrem Startzustand, der Produktautomat also im Paar <code>${this.nm(p)}</code>. `, `Start: both automata begin in their start state, so the product automaton begins in the pair <code>${this.nm(p)}</code>. `) : tl(`Nächstes Paar aus der Warteschlange: <code>${this.nm(p)}</code>. `, `Next pair from the queue: <code>${this.nm(p)}</code>. `)) +
+          tl(`Beide Automaten lesen gleichzeitig dasselbe Zeichen: ${teil}.`, `Both automata read the same symbol at the same time: ${teil}.`) +
+          (aktuell.neu.length ? tl(` Neu entdeckt: ${aktuell.neu.map((x) => `<code>${x}</code>`).join(', ')}.`, ` Newly discovered: ${aktuell.neu.map((x) => `<code>${x}</code>`).join(', ')}.`) : tl(' Keine neuen Paare.', ' No new pairs.')) +
+          (this.alpha.some((a) => aktuell.ziele[a].includes('⊥')) ? tl(' (⊥ ist ein Fangzustand für fehlende Übergänge.)', ' (⊥ is a trap state for missing transitions.)') : '');
       } else {
         const finale = this.schritte.filter((x) => this.fin(x.paar));
         const anzahl = this.schritte.length, alle = this.m1.zustaende.length * this.m2.zustaende.length;
@@ -123,19 +126,20 @@ const OPS: [string, string][] = [['schnitt', 'L₁ ∩ L₂'], ['vereinigung', '
         const bsp = finale.length ? this.w(this.wort.get(this.nm(finale[0].paar))!) : '';
         if (this.op === 'symdiff') {
           fazit = finale.length
-            ? `<strong>Nicht äquivalent.</strong> Das Paar <code>${this.nm(finale[0].paar)}</code> ist erreichbar mit dem Wort <code>${bsp}</code>. Dort ist genau einer der beiden Automaten in einem Endzustand: ${n1} ${this.m1.final.has(finale[0].paar[0]) ? 'akzeptiert' : 'lehnt ab'}, ${n2} ${this.m2.final.has(finale[0].paar[1]) ? 'akzeptiert' : 'lehnt ab'}. Das ist ein Gegenbeispiel.`
-            : '<strong>Äquivalent.</strong> Kein erreichbares Paar hat genau eine finale Komponente. Es gibt also kein Wort, bei dem sich die beiden Automaten uneinig sind: L₁ = L₂.';
+            ? tl(`<strong>Nicht äquivalent.</strong> Das Paar <code>${this.nm(finale[0].paar)}</code> ist erreichbar mit dem Wort <code>${bsp}</code>. Dort ist genau einer der beiden Automaten in einem Endzustand: ${n1} ${this.m1.final.has(finale[0].paar[0]) ? 'akzeptiert' : 'lehnt ab'}, ${n2} ${this.m2.final.has(finale[0].paar[1]) ? 'akzeptiert' : 'lehnt ab'}. Das ist ein Gegenbeispiel.`,
+              `<strong>Not equivalent.</strong> The pair <code>${this.nm(finale[0].paar)}</code> is reachable with the word <code>${bsp}</code>. There exactly one of the two automata is in an accepting state: ${n1} ${this.m1.final.has(finale[0].paar[0]) ? 'accepts' : 'rejects'}, ${n2} ${this.m2.final.has(finale[0].paar[1]) ? 'accepts' : 'rejects'}. That is a counterexample.`)
+            : tl('<strong>Äquivalent.</strong> Kein erreichbares Paar hat genau eine finale Komponente. Es gibt also kein Wort, bei dem sich die beiden Automaten uneinig sind: L₁ = L₂.', '<strong>Equivalent.</strong> No reachable pair has exactly one accepting component. So there is no word on which the two automata disagree: L₁ = L₂.');
         } else {
           fazit = finale.length
-            ? `Die Sprache L₁ ${opt.zeichen} L₂ ist nicht leer, das kürzeste Wort darin ist <code>${bsp}</code>.`
-            : `Kein Endzustand ist erreichbar: L₁ ${opt.zeichen} L₂ = ∅.`;
+            ? tl(`Die Sprache L₁ ${opt.zeichen} L₂ ist nicht leer, das kürzeste Wort darin ist <code>${bsp}</code>.`, `The language L₁ ${opt.zeichen} L₂ is not empty, its shortest word is <code>${bsp}</code>.`)
+            : tl(`Kein Endzustand ist erreichbar: L₁ ${opt.zeichen} L₂ = ∅.`, `No accepting state is reachable: L₁ ${opt.zeichen} L₂ = ∅.`);
         }
-        info.innerHTML = `Fertig: Die Warteschlange ist leer. Der Produktautomat hat ${anzahl} erreichbare Paare (von ${alle} möglichen). ` +
-          `Final sind die Paare, bei denen ${opt.regel} (fett). ${fazit}`;
+        info.innerHTML = tl(`Fertig: Die Warteschlange ist leer. Der Produktautomat hat ${anzahl} erreichbare Paare (von ${alle} möglichen). Final sind die Paare, bei denen ${opt.regel} (fett). `,
+          `Done: the queue is empty. The product automaton has ${anzahl} reachable pairs (out of ${alle} possible). Accepting are the pairs in which ${opt.regel} (bold). `) + fazit;
       }
-      const kopf = `<tr><th>Paar</th>${this.alpha.map((a) => `<th>${a}</th>`).join('')}<th>final für ${opt.zeichen}?</th></tr>`;
+      const kopf = `<tr><th>${tl('Paar', 'Pair')}</th>${this.alpha.map((a) => `<th>${a}</th>`).join('')}<th>${tl('final für', 'accepting for')} ${opt.zeichen}?</th></tr>`;
       const zeilen = bearbeitet.map((x, i) => `<tr class="${!fertig && i === bearbeitet.length - 1 ? 'neu-zeile' : ''}"><td class="${this.fin(x.paar) ? 'final' : ''}">${i === 0 ? '→ ' : ''}${this.nm(x.paar)}</td>` +
-        this.alpha.map((a) => `<td class="${this.fin(x.ziele[a]) ? 'final' : ''}">${this.nm(x.ziele[a])}</td>`).join('') + `<td>${this.fin(x.paar) ? 'ja' : 'nein'}</td></tr>`).join('');
+        this.alpha.map((a) => `<td class="${this.fin(x.ziele[a]) ? 'final' : ''}">${this.nm(x.ziele[a])}</td>`).join('') + `<td>${this.fin(x.paar) ? tl('ja', 'yes') : tl('nein', 'no')}</td></tr>`).join('');
       this.q('[data-tabelle]').innerHTML = `<table>${kopf}${zeilen}</table>`;
       const erg = this.q('[data-ergebnis]');
       if (!fertig) { erg.innerHTML = ''; return; }
@@ -149,7 +153,7 @@ const OPS: [string, string][] = [['schnitt', 'L₁ ∩ L₂'], ['vereinigung', '
       const gruppen = new Map<string, string[]>();
       this.schritte.forEach((x) => this.alpha.forEach((a) => { const k = `${id(this.nm(x.paar))} ${id(this.nm(x.ziele[a]))}`; gruppen.set(k, [...(gruppen.get(k) ?? []), a]); }));
       const ka = [...gruppen].map(([k, as]) => { const [v, n] = k.split(' '); return `${v} >${as.join(',')}> ${n}`; }).join('; ');
-      erg.innerHTML = svg(parse(zu, ka), { beschriftung: `Produktautomat für L₁ ${opt.zeichen} L₂` }) + `<figcaption>Produktautomat für L₁ ${opt.zeichen} L₂ (nur erreichbare Paare; Spalte = Zustand von ${n2}, Zeile = Zustand von ${n1})</figcaption>`;
+      erg.innerHTML = svg(parse(zu, ka), { beschriftung: `${tl('Produktautomat für', 'Product automaton for')} L₁ ${opt.zeichen} L₂` }) + `<figcaption>${tl(`Produktautomat für L₁ ${opt.zeichen} L₂ (nur erreichbare Paare; Spalte = Zustand von ${n2}, Zeile = Zustand von ${n1})`, `Product automaton for L₁ ${opt.zeichen} L₂ (reachable pairs only; column = state of ${n2}, row = state of ${n1})`)}</figcaption>`;
       // das erste (kürzeste) erreichbare finale Paar hervorheben
       const erstes = this.schritte.find((x) => this.fin(x.paar));
       markiere(erg, { zustaende: erstes ? { [id(this.nm(erstes.paar))]: 'ziel' } : {} });

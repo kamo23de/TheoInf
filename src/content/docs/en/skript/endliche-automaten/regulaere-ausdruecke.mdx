@@ -1,0 +1,338 @@
+---
+title: Regular expressions
+description: Regular expressions as the third description of the type-3 languages. Definition, precedence, Kleene's theorem (RAT = REG) and homomorphisms.
+sidebar:
+  order: 8
+---
+
+import Box from '../../../../../components/Box.astro';
+import Beweis from '../../../../../components/Beweis.astro';
+import Wozu from '../../../../../components/Wozu.astro';
+import Einfach from '../../../../../components/Einfach.astro';
+import Automat from '../../../../../components/Automat.astro';
+import RegexTester from '../../../../../components/RegexTester.astro';
+import RegexAutomat from '../../../../../components/RegexAutomat.astro';
+import KleeneTabelle from '../../../../../components/KleeneTabelle.astro';
+
+Besides grammars there is another formalism for describing languages: **regular expressions**. They turn out to be exactly as powerful as right-linear grammars, but the description of a language is much shorter and more compact. In addition, they are easy for machines to process.
+
+Regular expressions can become very complex and thus hard for humans to read. Nevertheless they are built from a few elementary building blocks: symbols of an alphabet $\Sigma$, parentheses and the operators $+$, $\circ$ and $*$.
+
+- $(x + y)$: word $x$ **or** word $y$,
+- $(x \circ y)$: word $x$ **followed by** word $y$ (the [concatenation](../../formale-sprachen/woerter-sprachen/)). We usually omit the operator $\circ$ when it is clear what is meant.
+- $(x)^*$: word $x$ repeated **zero or more times**.
+
+For example, the expression
+
+$$
+\underbrace{(A + \ldots + Z)}_{\text{first symbol}}\ \underbrace{(A + \ldots + Z + 0 + \ldots + 9)^*}_{\text{remaining symbols}}
+$$
+
+describes the permitted variable names of a programming language: the first symbol is a letter, followed by any combination of letters and digits.
+
+The main difficulty with regular expressions is that different notations have developed, all of which are based on the same idea.
+
+## Definition
+
+<Box typ="definition" titel="Regular expression" video="VyeKD03S7-g">
+Let $\Sigma$ be an alphabet. The set $Reg_\Sigma$ of regular expressions over $\Sigma$ is defined inductively:
+
+- $a \in Reg_\Sigma$ for all $a \in \Sigma$: every symbol from $\Sigma$ is a regular expression,
+- $\epsilon \in Reg_\Sigma$: the empty word is a regular expression,
+- $\varnothing \in Reg_\Sigma$: the empty set is a regular expression,
+- $(x + y) \in Reg_\Sigma$ for all $x, y \in Reg_\Sigma$,
+- $(xy) \in Reg_\Sigma$ for all $x, y \in Reg_\Sigma$,
+- $(x)^* \in Reg_\Sigma$ for all $x \in Reg_\Sigma$.
+
+An element $x \in Reg_\Sigma$ is called a **regular expression**.
+
+<Einfach>
+A regular expression is a construction kit with three basic bricks (a symbol, the empty word, the empty set) and three connection rules (or, then, any number of times). Everything that can be assembled with these rules is a regular expression. There is nothing more.
+</Einfach>
+</Box>
+
+Every regular expression over $\Sigma$ describes a language over $\Sigma$. The following function $L$ assigns to each regular expression its language.
+
+<Box typ="definition" titel="The language of a regular expression" video="2B9nzrmpHXs">
+The map $L : Reg_\Sigma \to 2^{\SigmaStar}$ is defined inductively:
+
+$$
+\begin{array}{rcl}
+L(a) & := & \{a\} \\
+L(\epsilon) & := & \{\epsilon\} \\
+L(\varnothing) & := & \{\} \\
+L(r + s) & := & L(r) \cup L(s) \\
+L(rs) & := & L(r) \circ L(s) \\
+L((r)) & := & L(r) \\
+L(r^*) & := & (L(r))^*
+\end{array}
+$$
+
+For $r \in Reg_\Sigma$, $L(r)$ is called the **regular language** belonging to $r$.
+
+<Einfach>
+The expression is just a blueprint, i.e. a string. $L(r)$ is what the blueprint describes: the set of all words matching the pattern. The $+$ becomes union, writing one after the other becomes concatenation, the star becomes the Kleene star.
+</Einfach>
+</Box>
+
+<Box typ="vereinbarung" titel="Identifying expression and language">
+Caution! Formally one must distinguish between the regular expression and the language defined by it. An expression $a + (b + c)^*$ is, first of all, a word. $L(a + (b + c)^*)$, on the other hand, is a language, i.e. a set of words. For simplicity we nevertheless usually identify a regular expression $r$ with its language $L(r)$.
+
+<Einfach>
+Strictly speaking you must distinguish between the recipe and the cake. But since every recipe describes exactly one cake, we usually just say “the language $(a+b)^*$” instead of “the language $L((a+b)^*)$”.
+</Einfach>
+</Box>
+
+<Box typ="beispiel" titel="Dates and IP addresses" video="NL_u0jnSSkk">
+Let $\Sigma = \{0, 1, \ldots, 9, .\}$.
+
+- A regular expression for a date with two-digit day, month and year:
+  $$(01 + \ldots + 31).(01 + \ldots + 12).(0 + \ldots + 9)(0 + \ldots + 9)$$
+  Here $0 + \ldots + 9$ abbreviates the expression $0 + 1 + 2 + 3 + 4 + 5 + 6 + 7 + 8 + 9$.
+- The valid IP addresses in the range $192.168.x.x$ are described by the expression $192.168.r.r$ with
+  $$r = \underbrace{((0+1)(0+\ldots+9)(0+\ldots+9))}_{000\ldots 199} + \underbrace{(2(0+\ldots+4)(0+\ldots+9))}_{200\ldots 249} + \underbrace{(25(0+\ldots+5))}_{250\ldots 255}$$
+</Box>
+
+<Box typ="definition" titel="The class REG">
+By $\mathcal{REG}_\Sigma$ we denote the class of all languages over $\Sigma$ that can be described by regular expressions:
+
+$$\mathcal{REG}_\Sigma := L(Reg_\Sigma)$$
+
+By $\mathcal{REG}$ we denote the class of all languages describable by regular expressions:
+
+$$\mathcal{REG} := \bigcup_\Sigma \mathcal{REG}_\Sigma$$
+
+<Einfach>
+$\mathcal{REG}$ is the collection of all languages for which you can write down a regular expression, no matter over which alphabet.
+</Einfach>
+</Box>
+
+<Box typ="vereinbarung" titel="Precedence" video="NL_u0jnSSkk">
+Parentheses may be omitted. The following applies:
+
+- $*$ binds more strongly than concatenation $\circ$,
+- $\circ$ binds more strongly than $+$.
+
+<Einfach>
+Like “multiplication before addition” in mathematics: first the star, then writing one after the other, finally the or. So $a + bc^*$ means $a + (b(c^*))$ and not, say, $((a + b)c)^*$.
+</Einfach>
+</Box>
+
+<Box typ="beispiel" titel="Examples of regular expressions">
+1. $L(010) = L(0)L(1)L(0) = \{0\}\{1\}\{0\} = \{010\}$.
+2. $L(0 + 10) = L(0) \cup L(10) = \{0\} \cup \{10\} = \{0, 10\}$.
+3. $L(0(1 + 0)) = L(0) \circ L(1 + 0) = \{0\} \circ \{1, 0\} = \{01, 00\}$.
+4. $L((0 + 1)^*) = L(0 + 1)^* = (L(0) \cup L(1))^* = (\{0\} \cup \{1\})^* = \{0, 1\}^*$.
+5. $L(0(0 + 1)^*) = L(0)L(0 + 1)^* = \{0\}\{0, 1\}^* = \{0w \mid w \in \SigmaStar\}$.
+6. $r = (a + b)^*(a + bb)$ describes $L(r) = \{a, bb, aa, abb, ba, bbb, \ldots\}$. The first part stands for any string of $a$ and $b$, the second part for $a$ or $bb$. So $L(r)$ is the language of all words over $\{a, b\}$ ending in $a$ or $bb$.
+7. $r = (aa)^*(bb)^*b$ describes all words with an even number of $a$ followed by an odd number of $b$: $L(r) = \{a^{2n}b^{2m+1} \mid n, m \ge 0\}$.
+8. We are looking for an expression for $\{w \in \{0,1\}^* \mid w \text{ contains at least two consecutive zeros}\}$. Every word must contain $00$; the subwords before and after are arbitrary. An arbitrary word is described by $(0 + 1)^*$, so altogether
+   $$r = (0 + 1)^*00(0 + 1)^*$$
+</Box>
+
+Try the examples yourself. The tester also shows you how an expression is parenthesised according to the precedence rules.
+
+<RegexTester ausdruck="(a+b)*(a+bb)" woerter="abb ba bab ε" />
+
+## From regular expression to automaton
+
+<span id="vom-regulären-ausdruck-zum-automaten" aria-hidden="true"></span>
+
+We now establish a connection between regular expressions and finite automata. In Kleene's theorem we show that for every regular expression $r$ there is an automaton $A_r$ with $L(r) = L(A_r)$, and conversely for every automaton $A$ a regular expression $r_A$ with $L(A) = L(r_A)$. The first direction is easy with the tools we already know.
+
+<Box typ="beispiel" titel="Automaton from a regular expression" video="EM5ExWWTQAs">
+Let $r = (ab + aab)^*$. We construct an automaton $A_r$ step by step.
+
+**Step 1:** Because of the $+$, $ab + aab$ describes the word $ab$ **or** the word $aab$. Each of the two words can be accepted by an automaton:
+
+<Automat zustaende="z1|@50,60 s; z2|@150,60; z3|@250,60 e" kanten="z1 >a> z2; z2 >b> z3" beschriftung="Automaton for ab" />
+
+<Automat zustaende="z1|@50,60 s; z2|@150,60; z3|@250,60; z4|@350,60 e" kanten="z1 >a> z2; z2 >a> z3; z3 >b> z4" beschriftung="Automaton for aab" />
+
+**Step 2:** The combination by $+$ can also be represented in one automaton. The two start states are merged into a new start state:
+
+<Automat zustaende="s|@50,110 s neu; o1|@170,50; o2|@290,50 e; u1|@170,170; u2|@290,170; u3|@410,170 e" kanten="s >a> o1; o1 >b> o2; s >a> u1; u1 >a> u2; u2 >b> u3" beschriftung="Automaton for ab + aab" />
+
+**Step 3:** The operator $*$ means “any number of occurrences”, including none. Therefore the start state additionally becomes final. Any number of repetitions is achieved by leading an $\epsilon$-edge from each final state back to the start state:
+
+<Automat zustaende="s|@50,110 s e neu; o1|@170,50; o2|@290,50 e; u1|@170,170; u2|@290,170; u3|@410,170 e" kanten="s >a> o1; o1 >b> o2; s >a> u1; u1 >a> u2; u2 >b> u3; o2 >ε> s | bend=0.5 neu; u3 >ε> s | bend=-0.5 neu" beschriftung="Automaton for (ab + aab)*" simulieren wort="abaab" />
+</Box>
+
+This is generalised by the following theorem of Kleene (after Stephen Cole Kleene, 1909–1994).
+
+## Kleene's theorem
+
+<span id="satz-von-kleene" aria-hidden="true"></span>
+
+<Box typ="satz" titel="Kleene's main theorem" video="5vHEBUVpvII">
+$\RAT = \mathcal{REG}$.
+
+<Einfach>
+Everything a finite automaton can recognise can be written down as a regular expression, and vice versa. Automaton and expression are just two notations for the same thing.
+</Einfach>
+</Box>
+
+<Beweis>
+**“⊇”:** For every language $L(r)$ of a regular expression $r$ there is a finite automaton $A$ with $L(r) = L(A)$. The proof is a **structural induction** over the structure of regular expressions.
+
+- *Base case:* the following automata accept the languages $\varnothing$, $\{\epsilon\}$ and $\{a\}$.
+
+<Automat zustaende="a|@40,50 s; ta|∅@40,110 text; b|@170,50 s e; tb|{ε}@170,110 text; c1|@290,50 s; c2|@390,50 e; tc|{a}@340,110 text" kanten="c1 >a> c2" beschriftung="Base case of the structural induction in Kleene's theorem" />
+
+- *Induction step:* let $r$ and $s$ be regular expressions, and by the induction hypothesis let $A$ and $B$ be nondeterministic finite automata, where $A$ accepts the language $L(r)$ and $B$ the language $L(s)$. The [closure](../abschlusseigenschaften/) of the rational languages under union, concatenation and Kleene star yields that $L(r + s)$, $L(rs)$ and $L(r^*)$ are rational as well.
+
+**“⊆”:** For every language accepted by a finite automaton $A$ there is a regular expression $x$ with $L(x) = L(A)$. Let $\deaAut{A}$ with $K = \{q_1, \ldots, q_n\}$ and $s_0 = q_1$.
+
+$L(A)$ consists of the words $w$ for which there is a path in $A$ from the start state $q_1$ to a state $q_f \in F$. The idea: step by step we restrict which intermediate states a path may use. The shortest path from $q_1$ to $q_f$ uses no intermediate states at all, the next may use $q_1$ as intermediate state, the next $q_1$ and $q_2$ and so on. For this we define
+
+$$
+R_{i,j}^k := \{w \in \SigmaStar \mid \delta^*(q_i, w) = q_j \text{ and for all prefixes } u \text{ with } \epsilon \ne u \ne w \text{ we have } \delta^*(q_i, u) \in \{q_1, \ldots, q_k\}\}
+$$
+
+So $R_{i,j}^k$ is the set of words that lead the automaton from $q_i$ to $q_j$ and in between only visit states with an index of **at most** $k$. $q_i$ and $q_j$ themselves need not be in $\{q_1, \ldots, q_k\}$. For example, $R_{1,5}^3$ is the set of words that lead the automaton from $q_1$ to $q_5$ and only visit $q_1, q_2, q_3$ on the way.
+
+Obviously
+
+$$L(A) = \bigcup_{q_f \in F} R_{1,f}^n$$
+
+So it suffices to show that all sets $R_{1,f}^n$ lie in $\mathcal{REG}_\Sigma$. If they are described by regular expressions $r_{1,f_1}^n, \ldots, r_{1,f_m}^n$, then $L(A) = L(r_{1,f_1}^n + \cdots + r_{1,f_m}^n)$. We show $R_{i,j}^k \in \mathcal{REG}_\Sigma$ for all $i, j \le n$ by induction on $k$.
+
+- *Base case $k = 0$:*
+  $$
+  R_{i,j}^0 = \begin{cases} \{a \in \Sigma \mid \delta(q_i, a) = q_j\} & \text{if } i \ne j \\ \{\epsilon\} \cup \{a \in \Sigma \mid \delta(q_i, a) = q_j\} & \text{if } i = j \end{cases}
+  $$
+  These sets are obviously in $\mathcal{REG}_\Sigma$: the finite set $\{a_{i_1}, \ldots, a_{i_t}\}$ is described by $a_{i_1} + \ldots + a_{i_t}$, the empty set by $\varnothing$ and $\epsilon$ by $\epsilon$.
+- *Induction step $k \to k+1$:* by the induction hypothesis let $R_{i,j}^k \in \mathcal{REG}_\Sigma$ for all $i, j \le n$. A path that may use $q_{k+1}$ as an intermediate state either does not use it at all, or it first runs to $q_{k+1}$, then circles from $q_{k+1}$ to $q_{k+1}$ any number of times and finally runs to $q_j$:
+  $$
+  R_{i,j}^{k+1} = R_{i,j}^k \cup R_{i,k+1}^k \left(R_{k+1,k+1}^k\right)^* R_{k+1,j}^k
+  $$
+  On the right there are only sets of level $k$, combined with union, concatenation and Kleene star. So $R_{i,j}^{k+1} \in \mathcal{REG}_\Sigma$ as well.
+</Beweis>
+
+The direction “⊇” is a blueprint: you decompose the expression into its components, build a mini-automaton for each symbol and assemble them with the constructions for [union, concatenation and star](../abschlusseigenschaften/), from the inside out. Enter your own expression and watch the automaton grow.
+
+<RegexAutomat ausdruck="(ab + aab)*" wort="abaab" />
+
+Kleene's theorem justifies that “rational language” and “regular language” mean the same thing. All languages of the class $\L_3$ are both rational and regular:
+
+$$\L_3 = \mathcal{REG} = \RAT$$
+
+<Box typ="beispiel" titel="Kleene's theorem: from automaton to expression" video="QS7OLZZlPI8">
+Let $A$ be the following automaton.
+
+<Automat zustaende="q1@60,170 s; q2@170,50 e; q3@280,170" kanten="q1 >a> q1 | loop=unten; q1 >b> q2; q2 >a> q2; q2 >b> q3; q3 >a> q3 | loop=unten; q3 >b> q1" />
+
+Since $q_2$ is the only final state, $L(A) = R_{1,2}^3$. Using the recursion formula from the proof, this set is reduced step by step to sets for which regular expressions can be given directly:
+
+$$
+R_{1,2}^3 = R_{1,2}^2 \cup R_{1,3}^2 \left(R_{3,3}^2\right)^* R_{3,2}^2
+$$
+
+The sets on the right-hand side are again replaced according to the same formula:
+
+$$
+\begin{array}{rcl}
+R_{1,2}^2 & = & R_{1,2}^1 \cup R_{1,2}^1 (R_{2,2}^1)^* R_{2,2}^1 \\
+R_{1,3}^2 & = & R_{1,3}^1 \cup R_{1,2}^1 (R_{2,2}^1)^* R_{2,3}^1 \\
+R_{3,3}^2 & = & R_{3,3}^1 \cup R_{3,2}^1 (R_{2,2}^1)^* R_{2,3}^1 \\
+R_{3,2}^2 & = & R_{3,2}^1 \cup R_{3,2}^1 (R_{2,2}^1)^* R_{2,2}^1
+\end{array}
+$$
+
+This continues until you arrive at $k = 0$:
+
+$$
+\begin{array}{lll}
+R_{1,1}^0 = \{a\} \cup \{\epsilon\} & R_{1,2}^0 = \{b\} & R_{1,3}^0 = \varnothing \\
+R_{2,1}^0 = \varnothing & R_{2,2}^0 = \{a\} \cup \{\epsilon\} & R_{2,3}^0 = \{b\} \\
+R_{3,1}^0 = \{b\} & R_{3,2}^0 = \varnothing & R_{3,3}^0 = \{a\} \cup \{\epsilon\}
+\end{array}
+$$
+
+Altogether we get
+
+$$
+\begin{array}{rcl}
+R_{1,2}^3 & = & (a^*ba^*) + (a^*ba^*b)\big((a + \epsilon) + ba^*ba^*b\big)^*(ba^*ba^*) \\
+& = & \{w \in \{a, b\}^* \mid \#_b(w) = 3k + 1 \text{ for some } k \in \N_0\}
+\end{array}
+$$
+
+The method often yields unnecessarily long expressions. The same language is also described by the shorter expression $a^*b(a + ba^*ba^*b)^*$. Check it in the tester below.
+
+[Try it in the ToolBox TI](http://toolboxti.hs-osnabrueck.de/machine/finitestatemachine/definition/(q1,q2,q3)(a,b)((q1,a,q1),(q1,b,q2),(q2,a,q2),(q2,b,q3),(q3,a,q3),(q3,b,q1)),(q1),(q2))
+</Box>
+
+<RegexTester titel="Two expressions, one language?" ausdruck="a*b(a + ba*ba*b)*" woerter="b bab abbbab bb" />
+
+The whole calculation for all pairs $i, j$ at once: the table shows the expressions $r_{i,j}^k$ for the sets $R_{i,j}^k$, level by level. At each level the path may use one more state as an intermediate stop. The expressions are simplified right away; otherwise they would become huge.
+
+<KleeneTabelle zustaende="q1@60,170 s; q2@170,50 e; q3@280,170" kanten="q1 >a> q1 | loop=unten; q1 >b> q2; q2 >a> q2; q2 >b> q3; q3 >a> q3 | loop=unten; q3 >b> q1" />
+
+:::tip[Think about it]
+Why may $R_{i,i}^0$ contain the empty word in the base case, but $R_{i,j}^0$ with $i \ne j$ may not?
+:::
+
+## Regular expressions and homomorphisms
+
+<span id="reguläre-ausdrücke-und-homomorphismen" aria-hidden="true"></span>
+
+That $\mathcal{REG}$ is closed under [homomorphisms](../abschlusseigenschaften/#abschluss-unter-homomorphismen) already follows from Kleene's theorem and the closure of $\RAT$. But a homomorphism can also be applied directly to a regular expression: if $L = L(r)$, you obtain $h(L)$ by applying $h$ to every single alphabet symbol in $r$.
+
+<Box typ="satz" titel="Regular languages and homomorphisms">
+Let $L = L(r)$ for a regular expression $r \in Reg_\Sigma$ and $h$ a homomorphism. Then
+
+$$L(h(r)) = h(L) = h(L(r))$$
+
+and in particular $h(L)$ is a regular language.
+
+<Einfach>
+Instead of first translating all words of the language, you simply translate the letters in the expression. If you replace every $a$ in the blueprint by $h(a)$, the new blueprint describes exactly the translated language.
+</Einfach>
+</Box>
+
+<Beweis>
+If $r$ is a regular expression over $\Sigma$, then $h(r)$ is the expression obtained by substituting $h(a)$ for each symbol $a \in \Sigma$ in $r$. By structural induction we show for every subexpression $s$ of $r$: $L(h(s)) = h(L(s))$.
+
+- *Base case:*
+  - For $r = \epsilon$ or $r = \varnothing$ we have $h(r) = r$, so $L(h(r)) = L(r)$. $L(r)$ contains no word or only $\epsilon$, so $h(L(r)) = L(r)$ as well and hence $L(h(r)) = h(L(r))$.
+  - For $r = a$ with $a \in \Sigma$ we have $L(r) = \{a\}$ and $h(L(r)) = \{h(a)\}$. The expression $h(r)$ stands for the string $h(a)$, so $L(h(r)) = \{h(a)\}$.
+- *Induction step:*
+  - $r = s \circ t$: we have $h(r) = h(s) \circ h(t)$ and thus $L(h(r)) = L(h(s)) \circ L(h(t))$. Since the homomorphic image of a language arises by applying $h$ to every word, also $h(L(r)) = h(L(s) \circ L(t)) = h(L(s)) \circ h(L(t))$. By the induction hypothesis $L(h(s)) = h(L(s))$ and $L(h(t)) = h(L(t))$, so $L(h(r)) = h(L(r))$.
+  - $r = s + t$: likewise, with $\cup$ instead of $\circ$: $L(h(r)) = L(h(s)) \cup L(h(t)) = h(L(s)) \cup h(L(t)) = h(L(r))$.
+  - $r = s^*$: follows from the case of concatenation, since $h$ is applied symbol by symbol and $h(w_1 \cdots w_k) = h(w_1) \cdots h(w_k)$.
+</Beweis>
+
+<Box typ="beispiel" titel="Homomorphism on an expression">
+Let $\Sigma = \{a, b\}$, $\Gamma = \{b, c, d\}$ and $h : \SigmaStar \to \Gamma^*$ with $h(a) = dbcc$ and $h(b) = bdc$. For $L = L(r)$ with $r = (a + b^*)(aa)^*$ we get
+
+$$r_1 = h(r) = (dbcc + (bdc)^*)(dbccdbcc)^*$$
+
+and $h(L) = L(r_1)$.
+</Box>
+
+## Regular expressions in practice
+
+<span id="reguläre-ausdrücke-in-der-praxis" aria-hidden="true"></span>
+
+The notation is not entirely uniform. Frequently you find:
+
+- $|$ instead of $+$, i.e. $(0|1|2)$ instead of $(0 + 1 + 2)$,
+- $[0123456789]$ or shorter $[0-9]$ instead of $0 + 1 + \ldots + 9$,
+- a dot $.$ for any symbol of the alphabet (the dot itself then does not belong to the alphabet),
+- $a^+$ instead of $aa^*$, i.e. “at least one $a$”,
+- $a?$ instead of $(\epsilon + a)$, i.e. “no or one $a$”.
+
+In practice a regular expression usually does not describe the complete input but a **pattern** searched for in a text. $(0 + 1)^*111$, for instance, matches any string over $\{0, 1\}$ ending in $111$. A leading `^` requires the pattern to be at the beginning, a trailing `$` at the end.
+
+A well-known example is the UNIX command `grep` (*global regular expression print*):
+
+```sh
+grep [options] regexp [files]
+```
+
+It searches the given files for strings matched by the regular expression `regexp`. Further information on regular expressions can be found in Friedl (*Mastering Regular Expressions*) and Goyvaerts/Levithan (*Regular Expressions Cookbook*).
+
+<Wozu titel="What do I need this for? Patterns everywhere">
+You encounter regular expressions all the time: when searching and replacing in an editor, when validating form inputs (e-mail, postcode, IBAN), in `grep`, in log analyses and in every compiler whose scanner recognises the keywords, identifiers and numbers of a program. Tools like `lex` translate the expressions into automata exactly as Kleene's theorem describes. And since you now know that a finite automaton is behind it, you also know what regular expressions **cannot** do: for example, check whether the parentheses in an expression are correctly nested. Why this is so is shown by the [pumping lemma](../pumping-lemma/).
+</Wozu>

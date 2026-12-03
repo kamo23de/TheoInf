@@ -4,6 +4,7 @@
  *     (Abschluss unter Vereinigung, Konkatenation und Kleene-Stern), Baustein für Baustein.
  *  2. kleeneTabellen(): Automat → regulärer Ausdruck über die Mengen R_{i,j}^k, mit Vereinfachung.
  */
+import { tl } from './i18n';
 import type { Ast } from './regex';
 import type { Maschine } from './automat';
 
@@ -53,19 +54,19 @@ export function bausteine(ast: Ast): BSchritt[] {
         const s = neu(), f = neu();
         neuZ = [s, f]; neuK = [{ von: s, nach: f, w: a.c }];
         b = { zustaende: [{ id: s, x: 0, y: 0 }, { id: f, x: 1, y: 0 }], kanten: neuK, start: [s], final: [f], breite: 2, hoehe: 1 };
-        text = `Induktionsanfang: Für das Zeichen <code>${a.c}</code> reichen zwei Zustände und ein Pfeil.`;
+        text = tl(`Induktionsanfang: Für das Zeichen <code>${a.c}</code> reichen zwei Zustände und ein Pfeil.`, `Base case: for the symbol <code>${a.c}</code> two states and one arrow suffice.`);
         break;
       }
       case 'eps': {
         const s = neu(); neuZ = [s];
         b = { zustaende: [{ id: s, x: 0, y: 0 }], kanten: [], start: [s], final: [s], breite: 1, hoehe: 1 };
-        text = 'Induktionsanfang: Für ε genügt ein Zustand, der zugleich Start und Ziel ist.';
+        text = tl('Induktionsanfang: Für ε genügt ein Zustand, der zugleich Start und Ziel ist.', 'Base case: for ε one state suffices that is both start and accepting state.');
         break;
       }
       case 'leer': {
         const s = neu(); neuZ = [s];
         b = { zustaende: [{ id: s, x: 0, y: 0 }], kanten: [], start: [s], final: [], breite: 1, hoehe: 1 };
-        text = 'Induktionsanfang: Für ∅ ein Startzustand ohne Endzustand. Dieser Automat akzeptiert nichts.';
+        text = tl('Induktionsanfang: Für ∅ ein Startzustand ohne Endzustand. Dieser Automat akzeptiert nichts.', 'Base case: for ∅ a start state without an accepting state. This automaton accepts nothing.');
         break;
       }
       case 'oder': {
@@ -78,7 +79,7 @@ export function bausteine(ast: Ast): BSchritt[] {
           kanten: [...A.kanten, ...B.kanten, ...neuK], start: [s], final: [...A.final, ...B.final],
           breite: 1 + Math.max(A.breite, B.breite), hoehe: h,
         };
-        text = `Vereinigung <code>${kurz(a.l)}</code> + <code>${kurz(a.r)}</code>: Beide Automaten nebeneinander legen. Ein neuer Startzustand springt per ε in einen der beiden alten Startzustände. Die Endzustände bleiben, wie sie sind.`;
+        text = tl(`Vereinigung <code>${kurz(a.l)}</code> + <code>${kurz(a.r)}</code>: Beide Automaten nebeneinander legen. Ein neuer Startzustand springt per ε in einen der beiden alten Startzustände. Die Endzustände bleiben, wie sie sind.`, `Union <code>${kurz(a.l)}</code> + <code>${kurz(a.r)}</code>: put both automata side by side. A new start state jumps via ε into one of the two old start states. The accepting states stay as they are.`);
         break;
       }
       case 'folge': {
@@ -89,7 +90,7 @@ export function bausteine(ast: Ast): BSchritt[] {
           zustaende: [...verschiebe(A, 0, (h - A.hoehe) / 2), ...verschiebe(B, A.breite, (h - B.hoehe) / 2)],
           kanten: [...A.kanten, ...B.kanten, ...neuK], start: A.start, final: B.final, breite: A.breite + B.breite, hoehe: h,
         };
-        text = `Konkatenation <code>${kurz(a.l)}</code> · <code>${kurz(a.r)}</code>: Die Automaten hintereinander hängen. Von den Endzuständen des ersten führt eine ε-Kante zum Start des zweiten. Die alten Endzustände des ersten sind danach <strong>nicht mehr</strong> final.`;
+        text = tl(`Konkatenation <code>${kurz(a.l)}</code> · <code>${kurz(a.r)}</code>: Die Automaten hintereinander hängen. Von den Endzuständen des ersten führt eine ε-Kante zum Start des zweiten. Die alten Endzustände des ersten sind danach <strong>nicht mehr</strong> final.`, `Concatenation <code>${kurz(a.l)}</code> · <code>${kurz(a.r)}</code>: chain the automata. From the accepting states of the first an ε-edge leads to the start of the second. The old accepting states of the first are then <strong>no longer</strong> accepting.`);
         break;
       }
       case 'stern': case 'plus': {
@@ -104,15 +105,15 @@ export function bausteine(ast: Ast): BSchritt[] {
         }
         b = { zustaende: zus, kanten: [...A.kanten, ...neuK], start, final, breite: A.breite, hoehe };
         text = a.t === 'stern'
-          ? `Kleene-Stern <code>${kurz(a)}</code>: Von jedem Endzustand eine ε-Kante zurück zum Start, so kann man beliebig oft wiederholen. Für „keinmal“ kommt ein neuer Zustand dazu, der zugleich Start und Ziel ist (er akzeptiert ε).`
-          : `<code>${kurz(a)}</code> (mindestens einmal): Von jedem Endzustand eine ε-Kante zurück zum Start.`;
+          ? tl(`Kleene-Stern <code>${kurz(a)}</code>: Von jedem Endzustand eine ε-Kante zurück zum Start, so kann man beliebig oft wiederholen. Für „keinmal“ kommt ein neuer Zustand dazu, der zugleich Start und Ziel ist (er akzeptiert ε).`, `Kleene star <code>${kurz(a)}</code>: from every accepting state an ε-edge back to the start, so you can repeat as often as you like. For “zero times” a new state is added that is both start and accepting (it accepts ε).`)
+          : tl(`<code>${kurz(a)}</code> (mindestens einmal): Von jedem Endzustand eine ε-Kante zurück zum Start.`, `<code>${kurz(a)}</code> (at least once): from every accepting state an ε-edge back to the start.`);
         break;
       }
       case 'opt': {
         const A = baue(a.x);
         const e = neu(); neuZ = [e];
         b = { zustaende: [...A.zustaende, { id: e, x: 0, y: A.hoehe }], kanten: A.kanten, start: [...A.start, e], final: [...A.final, e], breite: A.breite, hoehe: A.hoehe + 1 };
-        text = `<code>${kurz(a)}</code> (höchstens einmal): wie <code>${kurz(a.x)}</code> + ε, also ein zusätzlicher Zustand, der Start und Ziel ist.`;
+        text = tl(`<code>${kurz(a)}</code> (höchstens einmal): wie <code>${kurz(a.x)}</code> + ε, also ein zusätzlicher Zustand, der Start und Ziel ist.`, `<code>${kurz(a)}</code> (at most once): like <code>${kurz(a.x)}</code> + ε, i.e. an additional state that is both start and accepting.`);
         break;
       }
     }

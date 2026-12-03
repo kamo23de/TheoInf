@@ -1,0 +1,253 @@
+{
+  "fragen": [
+    {
+      "thema": "Finite automata",
+      "frage": "Which models and concepts are there for describing the language class $\\L_3$?",
+      "nachfragen": [
+        "How are the descriptions related? Which theorems connect them?",
+        "Which description is particularly practical for what?",
+        "How can one show that DFAs recognise exactly the regular languages?"
+      ],
+      "stichpunkte": [
+        "DFA, NFA (also with $\\epsilon$-edges), right-linear grammars (type 3), regular expressions",
+        "Rabin & Scott: NFA → DFA; $\\RAT = \\L_3$: automaton ↔ right-linear grammar; Kleene: $\\RAT = \\mathcal{REG}$",
+        "Automaton for checking (word problem), grammar for generating, regular expression for writing down compactly"
+      ]
+    },
+    {
+      "thema": "Finite automata",
+      "frage": "What is a finite automaton? Explain the definition of a DFA and the accepted language.",
+      "nachfragen": [
+        "What is $\\delta^*$ and how is it defined?",
+        "What does the state diagram look like, and how is it related to $\\delta$?",
+        "Can a DFA get stuck?"
+      ],
+      "stichpunkte": [
+        "$A = (K, \\Sigma, \\delta, s_0, F)$, $\\delta : K \\times \\Sigma \\to K$ total",
+        "$\\delta^*(q, \\epsilon) = q$, $\\delta^*(q, wa) = \\delta(\\delta^*(q, w), a)$",
+        "$L(A) = \\{w \\mid \\delta^*(s_0, w) \\in F\\}$; graph: nodes = states, edges = transitions, $w \\in L(A)$ iff there is a path from $s_0$ to $F$ labelled $w$",
+        "No, $\\delta$ is total"
+      ]
+    },
+    {
+      "thema": "Nondeterminism",
+      "frage": "What is an NFA? How is the accepted language defined, and why is the concept introduced at all?",
+      "nachfragen": [
+        "How is nondeterminism described formally?",
+        "Can an NFA do more than a DFA?",
+        "Give an example where an NFA is much smaller than every DFA."
+      ],
+      "stichpunkte": [
+        "$A = (K, \\Sigma, \\Delta, I, F)$, transition relation $\\Delta \\subseteq (K \\times \\Sigma) \\times K$, several start states possible",
+        "$w \\in L(A)$ if there is at least one accepting path",
+        "Advantage: often much simpler and smaller to construct (e.g. “$n$-th-to-last symbol is 1”: $n + 1$ instead of $2^n$ states)",
+        "Not more powerful: theorem of Rabin & Scott"
+      ]
+    },
+    {
+      "thema": "Subset construction",
+      "frage": "What is the idea behind converting an NFA into a DFA?",
+      "nachfragen": [
+        "What are the states of the DFA, what is the start state, what are the final states?",
+        "At most how many states can the DFA have? Is that bad?",
+        "How do you deal with $\\epsilon$-edges?"
+      ],
+      "stichpunkte": [
+        "The DFA remembers the set of all states the NFA could be in",
+        "$K' \\subseteq 2^K$, $s_0' = I$ (or its $\\epsilon$-closure), $\\delta'(M, a) = \\bigcup_{q \\in M} \\Delta(q, a)$, final: $M \\cap F \\ne \\varnothing$",
+        "At most $2^{\\abs{K}}$ states; in practice construct only reachable sets (queue)",
+        "With the $\\epsilon$-closure $E(q)$ after each step"
+      ]
+    },
+    {
+      "thema": "Regular expressions",
+      "frage": "What is a regular expression, and by which basic operations is it defined?",
+      "nachfragen": [
+        "Which operations cause infinite languages to exist?",
+        "Give an example of a regular expression with a finite and one with an infinite language.",
+        "What does Kleene's theorem say, and roughly how does the proof go?"
+      ],
+      "stichpunkte": [
+        "Inductively: $\\varnothing$, $\\epsilon$, $a \\in \\Sigma$; with $r, s$ also $r + s$, $rs$, $r^*$; precedence $* > \\circ > +$",
+        "Only the Kleene star generates infinitely many words, e.g. $ab + ba$ (finite) and $(ab)^*$ (infinite)",
+        "Kleene: $\\RAT = \\mathcal{REG}$; “⊇” by structural induction and closure properties, “⊆” via the sets $R_{i,j}^k$"
+      ]
+    },
+    {
+      "thema": "Pumping lemma",
+      "frage": "What is the statement of the pumping lemma, and what can be shown with it? Sketch the proof idea.",
+      "nachfragen": [
+        "Can the pumping lemma be used to show that a language is regular?",
+        "Show that $\\{a^nb^n \\mid n \\in \\N\\}$ is not regular.",
+        "Which automaton model recognises $\\{a^nb^n \\mid n \\in \\N\\}$, and how does it proceed?"
+      ],
+      "stichpunkte": [
+        "$L$ infinite, regular ⇒ $\\exists n\\ \\forall w \\in L, \\abs{w} \\ge n\\ \\exists x, y, z$: $w = xyz$, $1 \\le \\abs{y} < n$, $\\forall m : xy^mz \\in L$",
+        "Proof idea: long word ⇒ some state visited twice ⇒ cycle that can be traversed any number of times",
+        "Only a necessary condition, used for a proof by contradiction",
+        "$a^nb^n$: $y$ lies in the $a$-block (variant $\\abs{xy} \\le n$), $xy^2z = a^{n+j}b^n \\notin L$",
+        "Pushdown automaton: counts the $a$ on the stack and removes one symbol for each $b$"
+      ]
+    },
+    {
+      "thema": "Closure properties",
+      "frage": "Show that the regular languages are closed under intersection and concatenation.",
+      "nachfragen": [
+        "Is the complement of a regular language regular again? How do you show this formally?",
+        "Why must the automaton for the complement be deterministic and complete?",
+        "How can one show that the regular languages are properly contained in the context-free languages?"
+      ],
+      "stichpunkte": [
+        "Intersection: product automaton with pairs of states, $F = F_1 \\times F_2$",
+        "Concatenation: $\\epsilon$-edges from the final states of $A_1$ to the start of $A_2$",
+        "Complement: take a complete DFA, replace $F$ by $K \\setminus F$",
+        "Proper inclusion: $\\L_3 \\subseteq \\L_2$ (right-linear is context-free) and $\\{a^nb^n\\} \\in \\L_2 \\setminus \\L_3$ (pumping lemma)"
+      ]
+    },
+    {
+      "thema": "Myhill–Nerode",
+      "frage": "What does the Myhill–Nerode theorem say, and what can it be used for?",
+      "nachfragen": [
+        "How is the relation $\\sim_L$ defined?",
+        "What is the standard automaton $M_L$?",
+        "What is the advantage over the pumping lemma?"
+      ],
+      "stichpunkte": [
+        "$v \\sim_L w \\iff \\forall x : (vx \\in L \\Leftrightarrow wx \\in L)$, right congruence",
+        "$L$ rational ⇔ $\\sim_L$ has finite index",
+        "$M_L$: classes as states, $\\delta([w], a) = [wa]$, minimal",
+        "Necessary and sufficient: shows regularity and non-regularity (e.g. $a^i \\not\\sim_L a^j$ for $a^nb^n$)"
+      ]
+    },
+    {
+      "thema": "Minimisation",
+      "frage": "When is an automaton minimal, and what is the idea behind minimising a finite automaton?",
+      "nachfragen": [
+        "When are two states equivalent?",
+        "Is the minimal automaton unique?",
+        "Which problem can be decided with the help of the minimal automaton?",
+        "Why does the algorithm terminate?"
+      ],
+      "stichpunkte": [
+        "Minimal: no equivalent automaton with fewer states; for reachable automata equivalent to reduced and to isomorphic to $M_L$",
+        "$q \\sim q' \\iff \\forall w : \\delta^*(q, w) \\in F \\Leftrightarrow \\delta^*(q', w) \\in F$",
+        "Algorithm: remove unreachable states, start with $\\{F, K - F\\}$, refine classes until stable (partitioning lemma, at most $\\abs{K} - 2$ steps)",
+        "Unique up to isomorphism ⇒ equivalence problem decidable"
+      ]
+    },
+    {
+      "thema": "Decidability",
+      "frage": "What is meant by the word problem, and how can it be decided for regular languages?",
+      "nachfragen": [
+        "Which further questions about regular languages are decidable?",
+        "How do you decide whether $L(A) = \\varnothing$? And whether $L(A)$ is infinite?",
+        "How do you check whether two automata accept the same language?"
+      ],
+      "stichpunkte": [
+        "Word problem: does $w \\in L$ hold? For regular $L$: run a DFA on $w$, it halts after $\\abs{w}$ steps",
+        "Emptiness: is a final state reachable? Finiteness: a cycle in the trim automaton?",
+        "Equivalence: check the symmetric difference for emptiness via a product automaton, or compare the minimal automata"
+      ]
+    },
+    {
+      "thema": "ε-edges",
+      "frage": "What is an $\\epsilon$-edge in an NFA, and what is meant by the $\\epsilon$-closure of a state?",
+      "nachfragen": [
+        "Why are $\\epsilon$-edges practical in constructions?",
+        "How do you get rid of the $\\epsilon$-edges again?",
+        "When is a state called reachable, and why does that matter?"
+      ],
+      "stichpunkte": [
+        "$\\epsilon$-edge: change of state without reading an input symbol",
+        "$\\epsilon$-closure $E(q)$: all states reachable from $q$ only via $\\epsilon$-edges, including $q$ itself",
+        "Practical when putting automata together (concatenation, union, Kleene star) and when converting regular expressions",
+        "Removal: subset construction with $E(\\cdot)$ after each step, start state $E(s_0)$; no greater power",
+        "Reachable: path from the start state to $q$ in the state graph; unreachable states do not change $L(A)$ and are removed first during minimisation"
+      ]
+    },
+    {
+      "thema": "Right-linear grammars",
+      "frage": "What is a right-linear grammar, and why do right-linear grammars generate exactly the languages accepted by finite automata?",
+      "nachfragen": [
+        "What does a typical rule look like? How do you recognise that a grammar is not right-linear?",
+        "How do you construct a right-linear grammar from a DFA, and how does it work the other way round?",
+        "Which language does $S \\to aS \\mid bS \\mid \\epsilon$ generate? And $S \\to aA$, $A \\to bS \\mid \\epsilon$?",
+        "Can a right-linear grammar generate the palindromes over $\\{a, b\\}$?",
+        "How do you solve the word problem for a right-linear grammar?"
+      ],
+      "stichpunkte": [
+        "Every rule $A \\to Q$ with $Q \\in T^* \\cup T^+V$: at most one variable, and it is at the very right",
+        "Whether a grammar is right-linear can be seen from the rules; whether a language is regular is a different question (there could be another, right-linear grammar)",
+        "DFA → grammar: one variable per state, $q \\to a\\,q'$ for $\\delta(q, a) = q'$, $q \\to \\epsilon$ for $q \\in F$",
+        "Grammar → automaton: variables as states, rules as transitions, intermediate states for longer terminal strings; yields an NFA",
+        "$S \\to aS \\mid bS \\mid \\epsilon$ generates $\\{a, b\\}^*$; the second grammar generates $a(ba)^*$",
+        "Palindromes: no, the language is not regular (pumping lemma or Myhill–Nerode)",
+        "Word problem: construct an automaton, determinise if necessary and run it on $w$"
+      ]
+    },
+    {
+      "thema": "Regular expressions",
+      "frage": "How are regular expressions and finite automata related? How do you get from one to the other?",
+      "nachfragen": [
+        "How do you build an automaton for a regular expression?",
+        "How do you obtain a regular expression from a DFA?",
+        "How do you check whether two regular expressions describe the same language?",
+        "Can regular expressions count nested parentheses correctly?"
+      ],
+      "stichpunkte": [
+        "Kleene's theorem: both models describe exactly the regular languages",
+        "Expression → automaton: structural induction; automata for $\\varnothing$, $\\epsilon$, $a$ and constructions for $+$, concatenation and $^*$ (e.g. with $\\epsilon$-edges)",
+        "Automaton → expression: build the sets $R_{i,j}^k$ (paths using only intermediate states up to $k$) step by step, or eliminate states",
+        "Equality: convert both into DFAs, minimise and check for isomorphism, or test the symmetric difference for emptiness",
+        "Counting parentheses: no, correctly parenthesised expressions are not regular; an unbounded counter would be needed"
+      ]
+    },
+    {
+      "thema": "Regular expressions",
+      "frage": "Which language does the regular expression $(ab + ba)^*$ describe? And which does $\\epsilon + a(a + b)^*$ describe?",
+      "nachfragen": [
+        "How do concatenation, union and Kleene star differ?",
+        "Give a regular expression for all binary words of even length.",
+        "And for all words over $\\{0, 1\\}$ ending in $1$?",
+        "Is $(a + b)^*abb(a + b)^*$ a regular expression? Which language does it describe?"
+      ],
+      "stichpunkte": [
+        "$(ab + ba)^*$: all words that can be split into blocks $ab$ and $ba$, including $\\epsilon$",
+        "$\\epsilon + a(a + b)^*$: the empty word and all words over $\\{a, b\\}$ beginning with $a$",
+        "Concatenation joins words, union leaves the choice, star allows any number of repetitions (including zero)",
+        "Even length: $((0 + 1)(0 + 1))^*$; ending in $1$: $(0 + 1)^*1$",
+        "$(a + b)^*abb(a + b)^*$ is built from the basic building blocks, so it is regular: all words containing the subword $abb$"
+      ]
+    },
+    {
+      "thema": "Finite automata",
+      "frage": "How do you construct a DFA that accepts exactly the words over $\\{a, b\\}$ ending in $ab$?",
+      "nachfragen": [
+        "What does each state remember?",
+        "And a DFA for all binary words that do not contain the subword $101$?",
+        "Which languages can an automaton with only one state accept?",
+        "How do you show by simulation that a word is not accepted?"
+      ],
+      "stichpunkte": [
+        "Three states: “no relevant beginning”, “last $a$”, “last $ab$” (final); the states remember the longest matching suffix",
+        "Without $101$: build an automaton for “contains $101$” (trap state after $101$) and swap the final states",
+        "One state (complete DFA): accepts $\\Sigma^*$ if it is final, otherwise $\\varnothing$; for an incomplete automaton $\\Gamma^*$ for the symbols $\\Gamma$ with a loop",
+        "Simulation: compute $\\delta^*(s_0, w)$ symbol by symbol; if you do not end in a final state (for an NFA: on no path), $w$ is rejected"
+      ]
+    },
+    {
+      "thema": "Finite automata",
+      "frage": "How are finite automata used to model technical systems, for example a vending machine?",
+      "nachfragen": [
+        "What are the states, what are the input symbols, what are the final states?",
+        "How is an automaton represented graphically?",
+        "What is minimisation used for in practice?"
+      ],
+      "stichpunkte": [
+        "States: what the system has to remember (e.g. amount inserted so far); inputs: events (coin, button); final states: desired situations (output possible)",
+        "State diagram: nodes = states, labelled edges = transitions, arrow into the start state, double circle for final states",
+        "Minimisation: smallest equivalent automaton; fewer states mean less hardware or simpler code; at the same time two models can be compared"
+      ]
+    }
+  ]
+}

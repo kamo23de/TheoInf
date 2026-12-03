@@ -1,0 +1,44 @@
+---
+title: Automaton workshop
+description: Enter your own automata, simulate them, convert them into a DFA, minimise them or generate them from a regular expression. Plus regex tester and pumping game.
+sidebar:
+  order: 13
+---
+
+import Werkstatt from '../../../../../components/Werkstatt.astro';
+import RegexTester from '../../../../../components/RegexTester.astro';
+import PumpingSpiel from '../../../../../components/PumpingSpiel.astro';
+
+The best way to understand automata is to build some yourself. Here you can try out all the automata from the chapter and your solutions to the exercises.
+
+## Building and transforming automata
+
+<span id="automaten-bauen-und-umformen" aria-hidden="true"></span>
+
+<Werkstatt />
+
+:::tip[Ideas to try out]
+- Load the **NFA “words ending in ab”** and convert it into a DFA. Compare the result with the [subset construction](../potenzmengenkonstruktion/) in the script.
+- Load the **DFA for (ab + ba)\*** with 6 states and minimise it. Which states are merged? Compare with the example on the page [minimisation](../minimierung/).
+- Load **“third-to-last symbol is b”** and convert it. How many states does the DFA have, and why can it not be minimised further?
+- Enter two different regular expressions for the same language, say $(a + b)^*$ and $(a^*b^*)^*$, and generate the minimal DFA for each. Since the minimal automaton is unique, both results must be the same up to names.
+- Build an automaton for your solution to an exercise and use the word list to check whether it accepts exactly the desired words.
+:::
+
+The [ToolBox TI](http://toolboxti.hs-osnabrueck.de/) of Osnabrück University of Applied Sciences (German) and [FLACI](https://flaci.com/) offer even more possibilities. There you can also draw automata graphically. The examples on the script pages link directly into the ToolBox TI.
+
+## Testing regular expressions
+
+<span id="reguläre-ausdrücke-testen" aria-hidden="true"></span>
+
+The notation is the one from the script: $+$ for “or”, writing one after the other for concatenation and $*$ for the star (see [regular expressions](../regulaere-ausdruecke/)).
+
+<RegexTester ausdruck="(0+1)*00(0+1)*" woerter="1001 0101 00 ε" />
+
+## The pumping game
+
+<span id="das-pumping-spiel" aria-hidden="true"></span>
+
+Here you can practise showing with the [pumping lemma](../pumping-lemma/) that a language is not regular. After your move, open the list of all decompositions: a proof only succeeds if **every** decomposition can be pumped out of the language.
+
+<PumpingSpiel />

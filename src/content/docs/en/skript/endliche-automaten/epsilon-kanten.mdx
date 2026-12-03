@@ -1,0 +1,185 @@
+---
+title: Automata with ε-edges
+description: ε-NFA with word and ε-edges, their equivalence with NFA, the ε-closure and the subset construction with ε-closure.
+sidebar:
+  label: Automata with ε-edges
+  order: 5
+---
+
+import Box from '../../../../../components/Box.astro';
+import Beweis from '../../../../../components/Beweis.astro';
+import Wozu from '../../../../../components/Wozu.astro';
+import Einfach from '../../../../../components/Einfach.astro';
+import Automat from '../../../../../components/Automat.astro';
+import Potenzmengen from '../../../../../components/Potenzmengen.astro';
+
+Nondeterministic automata were introduced to simplify constructions. A further simplification is obtained if the automaton may also change its state **without reading a symbol** and edges may be labelled with **whole words**. This is the automaton with $\epsilon$-edges ($\epsilon$-NFA): an NFA whose edges may be labelled with the empty word $\epsilon$ or with words.
+
+<Box typ="definition" titel="Automaton with ε-edges" video="rn6HzxMK304">
+An **automaton with $\epsilon$-edges** ($\epsilon$-NFA) is a tuple $\ndeaAut$ with
+
+- $K$ a finite set of states,
+- $\Sigma$ a finite alphabet,
+- $\Delta \subseteq (K \times \SigmaStar) \times K$ a transition relation,
+- $I \subseteq K$ a set of start states,
+- $F \subseteq K$ the set of final states.
+
+<Einfach>
+The only difference to the NFA lies in $\SigmaStar$ instead of $\Sigma$: an arrow may now carry a whole word (the automaton reads it in one go) or nothing at all, i.e. $\epsilon$. The automaton may take an $\epsilon$-arrow “for free” at any time, without consuming a letter, like a shortcut through a door without a ticket.
+</Einfach>
+</Box>
+
+Again we extend the transition relation to whole words, $\DeltaStar \subseteq (K \times \SigmaStar) \times K$:
+
+$$
+\begin{array}{lcl}
+(q, \epsilon)\,\DeltaStar\, q' & \Longleftrightarrow & q' = q \text{ or } ((q, \epsilon), q') \in \Delta \\
+(q, w_1 w_2)\,\DeltaStar\, q' & \Longleftrightarrow & \exists q'' \in K : ((q, w_1), q'') \in (\Delta \cup \DeltaStar) \text{ and } ((q'', w_2), q') \in (\Delta \cup \DeltaStar)
+\end{array}
+$$
+
+So a word can be processed in two ways: in one step of $\Delta$ or in several steps of $\DeltaStar$.
+
+<Box typ="definition" titel="Accepted language with ε-edges" video="AeD-Mv_AoKs">
+Completely analogous to the NFA, the language accepted by an $\epsilon$-NFA $\ndeaAut$ is
+
+$$
+L(A) := \{w \in \SigmaStar \mid \exists s_0 \in I, \exists q \in F : (s_0, w)\,\DeltaStar\, q\}.
+$$
+
+<Einfach>
+As with the NFA: a word is accepted if there is some path from the start to a goal that, taken together, spells exactly this word. $\epsilon$-arrows contribute nothing to the word.
+</Einfach>
+</Box>
+
+With these possibilities it is very easy to build automata for languages composed of several parts.
+
+<Box typ="beispiel" titel="Using an ε-NFA" video="Nj7RKELYvss">
+We are looking for an automaton for
+
+$$
+L = \{aba\}^*\{b\}\{b\}^* \cup \{aba\}^*\{a\} \cup \{ba\}.
+$$
+
+It is built from three parts: $q_1, q_2$ process $\{aba\}^*\{b\}\{b\}^*$, $q_3, q_4$ process $\{aba\}^*\{a\}$, and $q_5, q_6$ process $\{ba\}$. The three parts are embedded via $\epsilon$-edges between a common start state $q_0$ and a common final state $q_7$.
+
+<Automat
+  zustaende="q0@50,160 s; q1@190,40; q2@340,40; q3@190,160; q4@340,160; q5@190,280; q6@340,280; q7@480,160 e"
+  kanten="q0 >eps> q1; q0 >eps> q3; q0 >eps> q5; q1 >aba> q1; q1 >b> q2; q2 >b> q2; q2 >eps> q7; q3 >aba> q3; q3 >a> q4; q4 >eps> q7; q5 >ba> q6; q6 >eps> q7"
+  simulieren wort="ababb"
+/>
+
+Of course it could be done more compactly; for example, $q_1$ and $q_3$ could be merged. To show the purpose of the $\epsilon$-edges we do without that. In the simulator you can see that four states are active right at the beginning: $q_0$ and everything reachable via $\epsilon$.
+</Box>
+
+Again the question of power arises: can automata with $\epsilon$-edges do more than NFAs? No, both concepts are equally powerful. So $\epsilon$-NFAs, too, only serve convenience.
+
+<Box typ="satz" titel="ε-NFA as powerful as NFA">
+For every automaton with $\epsilon$-edges $A$ there is a nondeterministic finite automaton $A'$ with $L(A) = L(A')$.
+
+<Einfach>
+$\epsilon$-arrows and word arrows are just shortcuts. They can always be replaced by ordinary one-letter arrows: words are split into single steps with intermediate states, and an $\epsilon$-arrow is “skipped” by extending the arrows before it directly to the state behind it.
+</Einfach>
+</Box>
+
+<Beweis>
+The edges of $A$ are transformed into ordinary edges. $A'$ contains the states of $A$.
+
+- **Single letters** remain: for every transition $(q_1, a)\,\Delta_A\, q_2$ with $a \in \Sigma$ we define $(q_1, a)\,\Delta_{A'}\, q_2$.
+- **Word edges** are split: every transition $(q_1, w)\,\Delta_A\, q_2$ with $w = a_1 \ldots a_n$, $n \ge 2$, is replaced by new states $p_{(w,1)}, \ldots, p_{(w,n-1)}$ and the transitions $(q_1, a_1)\,\Delta_{A'}\, p_{(w,1)}$, $(p_{(w,i)}, a_{i+1})\,\Delta_{A'}\, p_{(w,i+1)}$ for all $i < n - 1$ and $(p_{(w,n-1)}, a_n)\,\Delta_{A'}\, q_2$.
+- **$\epsilon$-edges** are bridged: if an $a$-edge leads from $q_0$ to $q_1$ and an $\epsilon$-edge from $q_1$ to $q_2$, the $\epsilon$-edge is replaced by a direct $a$-edge from $q_0$ to $q_2$. Formally: for every transition $(q_1, \epsilon)\,\Delta_A\, q_2$ and every transition $(q_0, a)\,\Delta_{A'}\, q_1$ we also define $(q_0, a)\,\Delta_{A'}\, q_2$.
+- **Special case start state:** if $q_0$ is a start state and $(q_0, \epsilon)\,\Delta_A\, q_1$, we add $q_1$ to the start states and delete the $\epsilon$-edge. If $q_0$ has no outgoing edges afterwards, it can be dropped.
+
+Start and final states: $F_{A'} := F_A$ and $I_{A'} := I_A \cup \{q \in K_A \mid \exists s \in I_A : (s, \epsilon)\,\Delta_A\, q\}$. For the automaton defined in this way, $L(A) = L(A')$.
+</Beweis>
+
+<Box typ="beispiel" titel="Applying the construction" video="sFHGl-ciB7A">
+Applying the construction to the automaton from the last example yields the following automaton $A'$. The states newly inserted by splitting the word edges are coloured. Since state names do not matter, they carry names showing their origin (top for the loop at $q_1$, middle for the one at $q_3$). $q_0$ has been dropped; instead $q_1$, $q_3$ and $q_5$ are start states.
+
+<Automat
+  zustaende="q1@100,110 s; pA1|p_{aba,1}@40,20 neu; pA2|p_{aba,2}@170,20 neu; q2@290,110; q3@100,280 s; pB1|p_{aba,1}@40,190 neu; pB2|p_{aba,2}@170,190 neu; q4@290,280; q5@100,390 s; pba|p_{ba,1}@290,390 neu; q6@460,390; q7@460,200 e"
+  kanten="q1 >a> pA1; pA1 >b> pA2; pA2 >a> q1; q1 >b> q2; q1 >b> q7; q2 >b> q2; q2 >b> q7; q3 >a> pB1; pB1 >b> pB2; pB2 >a> q3; q3 >a> q4; q3 >a> q7; q5 >b> pba; pba >a> q6; pba >a> q7"
+  simulieren wort="ababb"
+/>
+
+$q_4$ and $q_6$ are now no longer co-reachable and could be dropped as well; they contribute nothing to the language. We have $L(A) = L(A')$.
+</Box>
+
+## The ε-closure
+
+<span id="die-ε-hülle" aria-hidden="true"></span>
+
+For an automaton with $\epsilon$-edges one can consider the **$\epsilon$-closure** of each state: the set of all states reachable from $q$ with the empty word, i.e. via a path consisting only of $\epsilon$-edges. The construction in the proof above follows exactly this idea.
+
+<Box typ="definition" titel="ε-closure">
+Let $\ndeaAut$ be an automaton with $\epsilon$-edges. For $q \in K$ let
+
+$$
+\ehull{q} := \{q' \in K \mid q' \in \DeltaStar(q, \epsilon)\}
+$$
+
+be the **$\epsilon$-closure** of $q$. For sets of states we agree
+
+$$
+\ehull{q_1, \ldots, q_n} := \bigcup_{i=1}^{n} \ehull{q_i}.
+$$
+
+<Einfach>
+The $\epsilon$-closure of $q$ consists of all places you can get to from $q$ without reading a letter, i.e. only via $\epsilon$-arrows. $q$ itself always belongs to it (zero steps).
+</Einfach>
+</Box>
+
+<Box typ="beispiel" titel="ε-closure">
+For this automaton
+
+- $\ehull{q_0} = \{q_0, q_1, q_2\}$,
+- $\ehull{q_1} = \{q_1, q_2\}$,
+- $\ehull{q_2} = \{q_2\}$.
+
+<Automat zustaende="q0@60,80 s; q1@200,80; q2@340,80 e" kanten="q0 >a> q0; q0 >eps> q1; q1 >b> q1; q1 >eps> q2; q2 >c> q2" simulieren wort="aabcc" />
+</Box>
+
+With the $\epsilon$-closure it is particularly easy to construct a DFA from an $\epsilon$-NFA. The subset construction changes only slightly.
+
+<Box typ="satz" titel="Subset construction with ε-closure">
+Let $\ndeaAut$ be an automaton with $\epsilon$-edges. For the automaton $A' = (K', \Sigma, \delta, s'_0, F')$ with
+
+- $K' := 2^K$,
+- $\delta : 2^K \times \Sigma \to 2^K$ with $\delta(M, a) = \ehull{\bigcup_{q \in M} \Delta(q, a)}$ for $M \subseteq K$,
+- $s'_0 := \ehull{I}$,
+- $F' := \{M \subseteq K \mid M \cap F \neq \emptyset\}$
+
+we have $L(A) = L(A')$.
+
+<Einfach>
+Like the normal subset construction, except that after each step (and already at the start) you also “take along” all $\epsilon$-arrows: wherever you can get for free, you are.
+</Einfach>
+</Box>
+
+Compared with the [subset construction](../potenzmengenkonstruktion/) only two things change: all states reachable via $\epsilon$-transitions are added to the successor states, and the new start state is the $\epsilon$-closure of the old start states.
+
+<Box typ="beispiel" titel="Construction ε-NFA → DFA">
+The automaton from the last example accepts $L = \{a^i b^j c^k \mid i, j, k \in \No\}$. The formally constructed DFA would have $2^3 = 8$ states; only four are needed. The start state is $\ehull{q_0} = \{q_0, q_1, q_2\}$.
+
+| State | $a$ | $b$ | $c$ |
+|---|---|---|---|
+| $\{q_0, q_1, q_2\}$ | $\{q_0, q_1, q_2\}$ | $\{q_1, q_2\}$ | $\{q_2\}$ |
+| $\{q_1, q_2\}$ | $\{\}$ | $\{q_1, q_2\}$ | $\{q_2\}$ |
+| $\{q_2\}$ | $\{\}$ | $\{\}$ | $\{q_2\}$ |
+| $\{\}$ | $\{\}$ | $\{\}$ | $\{\}$ |
+
+With $Q_{0-2} = \{q_0, q_1, q_2\}$, $Q_{1-2} = \{q_1, q_2\}$, $Q_2 = \{q_2\}$ and the trap state $Q_\emptyset = \{\}$ we get:
+
+<Automat
+  zustaende="A|Q_{0-2}@60,70 s e; B|Q_{1-2}@210,70 e; C|Q_2@360,70 e; D|Q_∅@210,200"
+  kanten="A >a> A; A >b> B; A >c> C | bend=-0.3; B >b> B; B >c> C; B >a> D; C >c> C; C >a, b> D; D >a, b, c> D | loop=unten"
+/>
+
+To follow it step by step:
+
+<Potenzmengen zustaende="q0@60,80 s; q1@200,80; q2@340,80 e" kanten="q0 >a> q0; q0 >eps> q1; q1 >b> q1; q1 >eps> q2; q2 >c> q2" titel="Subset construction with ε-closure" />
+</Box>
+
+<Wozu titel="What do I need this for? A construction kit for automata">
+$\epsilon$-edges are the glue used to put automata together: two partial automata in parallel (union), one after the other (concatenation) or in a loop (Kleene star). This is exactly how the [closure properties](../abschlusseigenschaften/) are proved in the next section, and exactly how a regex tool translates a [regular expression](../regulaere-ausdruecke/) into an automaton. The $\epsilon$-closure then makes sure that an efficient DFA results.
+</Wozu>

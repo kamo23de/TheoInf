@@ -1,0 +1,345 @@
+---
+title: Nerode relation and the Myhill–Nerode theorem
+description: How many states does an automaton need at least? The relations ∼_L and ≈_A, the Myhill–Nerode theorem and the standard automaton M_L.
+sidebar:
+  label: Myhill–Nerode theorem
+  order: 10
+---
+
+import Box from '../../../../../components/Box.astro';
+import Beweis from '../../../../../components/Beweis.astro';
+import Wozu from '../../../../../components/Wozu.astro';
+import Einfach from '../../../../../components/Einfach.astro';
+import Automat from '../../../../../components/Automat.astro';
+import YouTube from '../../../../../components/YouTube.astro';
+
+## State minimisation: motivation
+
+<span id="zustandsminimierung-motivation" aria-hidden="true"></span>
+
+Finite automata are not powerful models of computation, but useful basic tools for computers and algorithms. When using them, it helps if their complexity is as low as possible. The complexity of an automaton is expressed by the **number of its states**. So the goal is to construct automata with a minimal number of states.
+
+<YouTube id="ItbIgxDsdes" title="State minimisation: motivation" />
+
+<Automat zustaende="q1@60,60 s e; q2@190,60; q3@320,60 e; q8@450,60 grau; q4@60,190; q5@190,190; q6@320,190; q7@450,190 e grau" kanten="q1 >a> q2; q1 >b> q4; q2 >b> q3; q2 >a> q5; q3 >a> q2; q3 >b> q6; q4 >a> q1; q4 >b> q5; q5 >a,b> q5 | loop=unten; q6 >a> q3; q6 >b> q5; q7 >a> q6 | grau; q7 >b> q8 | grau; q8 >a> q7 | grau; q8 >b> q3 | grau" beschriftung="Automaton for L = (ab + ba)*. The grey states q₇ and q₈ are not reachable." simulieren wort="abba" />
+
+The simplest optimisation is to pass to the [reachable sub-automaton](../ndea/#erreichbare-zustände-und-teilautomaten) $A^{reach}$. Unreachable states obviously contribute nothing to the language and can be removed. In the automaton above these are $q_7$ and $q_8$. The reachable states are easily determined in polynomial time.
+
+Now consider $q_4$ and $q_6$. These two states are equal in the sense that from both of them **exactly the same words** lead into an accepting state. So the automaton loses nothing if they are merged. Such states are called equivalent. For small examples a sharp look is often enough, for larger automata it no longer is. We therefore want an **algorithm** that is guaranteed to yield the minimal automaton: an automaton for the same language for which there is no automaton with fewer states. For this we first need a few notions. The algorithm itself can be found on the page [minimisation](../minimierung/).
+
+## The relations ∼_L and ≈_A
+
+<span id="die-relationen-_l-und-_a" aria-hidden="true"></span>
+
+<Box typ="definition" titel="Nerode relation ∼_L" video="nrQqYvW09cM">
+For $L \subseteq \SigmaStar$ the relation $\sim_L \subseteq \SigmaStar \times \SigmaStar$ is defined by
+
+$$\forall v, w \in \SigmaStar : v \sim_L w \iff \forall x \in \SigmaStar : (vx \in L \Leftrightarrow wx \in L)$$
+
+So two words $v$ and $w$ are equivalent with respect to $\sim_L$ if for every appended word $x$ either both words $vx$ and $wx$ are in $L$ or neither is.
+
+<Einfach>
+Two word beginnings are equivalent if, for the future, it makes no difference which one you have read: every continuation either leads into the language for both or for neither. If you only want to know whether the whole word ends up in $L$, you only need to remember the class of the past, not the exact word.
+</Einfach>
+</Box>
+
+The relation $\sim_L$ relates words to a **language**, not to an automaton. It is called the Nerode relation (after Anil Nerode) and provides a powerful tool for characterising rational languages. Unlike the [pumping lemma](../pumping-lemma/) it is a **necessary and sufficient** criterion. So you can use it to show both that a language is rational and that it is not. This is the content of the Myhill–Nerode theorem further below.
+
+<Box typ="lemma" titel="Properties of ∼_L">
+$\sim_L$ is an equivalence relation and closed under concatenation from the right. So $\sim_L$ is a [right congruence](../../grundlagen/relationen/).
+
+<Einfach>
+$\sim_L$ behaves like a proper “is equivalent to”: every word is equivalent to itself, you can swap sides and form chains. And if two words are equivalent, they remain so when you append the same thing to both.
+</Einfach>
+</Box>
+
+<Beweis>
+Let $t, v, w \in \SigmaStar$.
+
+- *Reflexivity:* for all $x$, $vx \in L \Leftrightarrow vx \in L$, so $v \sim_L v$.
+- *Symmetry:* $v \sim_L w \iff \forall x : (vx \in L \Leftrightarrow wx \in L) \iff \forall x : (wx \in L \Leftrightarrow vx \in L) \iff w \sim_L v$.
+- *Transitivity:* from $t \sim_L v$ and $v \sim_L w$ it follows for all $x$: $tx \in L \Leftrightarrow vx \in L \Leftrightarrow wx \in L$, so $t \sim_L w$.
+- *Right congruence:*
+$$
+\begin{array}{rcl}
+t \sim_L v & \iff & \forall x \in \SigmaStar : (tx \in L \Leftrightarrow vx \in L) \\
+& \Longrightarrow & \forall y \in \SigmaStar, \forall x \in \SigmaStar : (t(yx) \in L \Leftrightarrow v(yx) \in L) \\
+& \iff & \forall y \in \SigmaStar, \forall x \in \SigmaStar : ((ty)x \in L \Leftrightarrow (vy)x \in L) \\
+& \iff & \forall y \in \SigmaStar : ty \sim_L vy
+\end{array}
+$$
+</Beweis>
+
+<Box typ="bemerkung" titel="Equivalence classes of ∼_L">
+Since $\sim_L$ is an equivalence relation, every word $w \in \SigmaStar$ has the equivalence class
+
+$$\classL{w} := \{v \in \SigmaStar \mid w \sim_L v\}$$
+
+Two words $v, w$ lie in the same class if $\forall x \in \SigmaStar : vx \in L \Leftrightarrow wx \in L$.
+</Box>
+
+<Box typ="beispiel" titel="Equivalence classes: number of a modulo 3" video="hBurZIGGUAY">
+Let $L = \{w \in \{a, b\}^* \mid \#_a(w) \equiv 1 \bmod 3\}$. Whether a word belongs to $L$ depends only on the number of $a$. $\sim_L$ has exactly three equivalence classes:
+
+1. $\classL{\epsilon} = \{w \in \{a, b\}^* \mid \#_a(w) \equiv 0 \bmod 3\}$
+2. $\classL{a} = \{w \in \{a, b\}^* \mid \#_a(w) \equiv 1 \bmod 3\}$
+3. $\classL{aa} = \{w \in \{a, b\}^* \mid \#_a(w) \equiv 2 \bmod 3\}$
+
+A word with 2 occurrences of $a$, for example, is equivalent to a word with 5 occurrences of $a$: both still need a continuation in which $a$ occurs exactly $2 \bmod 3$ times to land in $L$. So
+
+$$aaa \sim_L b \qquad a \sim_L a^4 \qquad a^5 \sim_L baaba^3$$
+</Box>
+
+<Box typ="beispiel" titel="Equivalence classes of (ab + ba)*" video="GS7csnFsDxA">
+Let $\Sigma = \{a, b\}$ and $L = (ab + ba)^*$. The relation $\sim_L$ partitions $\SigmaStar$ into four equivalence classes:
+
+1. $\classL{\epsilon} = L$. For all $v \in L$ (including $v = \epsilon$), $vx \in L$ if and only if $x \in L$.
+2. $\classL{a} = La$. To turn $a$ into a word from $L$ by appending $x$, we need $x \in bL$. The same holds for all words from $La$.
+3. $\classL{b} = Lb$. Here we need $x \in aL$.
+4. $\classL{aa} = L(aa + bb)\SigmaStar$. These words can no longer be completed to any word from $L$.
+
+There are no further classes. The four classes form a partition of $\SigmaStar$.
+</Box>
+
+<Box typ="beispiel" titel="Equivalence classes: second-to-last symbol 0">
+Let $\Sigma = \{0, 1\}$ and $L_{2_l} = \{u0a \mid u \in \SigmaStar, a \in \Sigma\}$ the language of words whose second-to-last symbol is a $0$. $\sim_{L_{2_l}}$ partitions $\SigmaStar$ into four classes. In each case the last two symbols are decisive:
+
+1. $[11] = \{\epsilon, 1, 11, 011, 111, \ldots\}$: these words are not in $L_{2_l}$, and they are not in it after appending a single symbol either.
+2. $[01] = \{01, 001, 101, 0001, \ldots\}$: these words are in $L_{2_l}$ (distinguishable from $[11]$ with $x = \epsilon$).
+3. $[10] = \{0, 10, 110, 0010, \ldots\}$: these words are not in $L_{2_l}$, but appending exactly one arbitrary symbol brings them in. This is the case neither for $[11]$ nor for $[01]$.
+4. $[00] = \{00, 000, 100, 0000, \ldots\}$: these words are in $L_{2_l}$ and get in again after appending one symbol.
+</Box>
+
+<Box typ="definition" titel="Relation ≈_A" video="k7G3l2Yupb4">
+Let $\deaAut{A}$ be a DFA. Two words $v, w \in \SigmaStar$ are called equivalent with respect to $A$, written $v \approx_A w$, if there is a state $q \in K$ with
+
+$$\delta^*(s_0, v) = q = \delta^*(s_0, w)$$
+
+So both words lead the automaton from the start state into the same state.
+
+<Einfach>
+$\approx_A$ does not ask about the language but about the concrete automaton: two words are equivalent if the automaton is in the same state afterwards. How it got there, it has forgotten.
+</Einfach>
+</Box>
+
+$\approx_A$ expresses that it does not matter **how** you got into a state. All that matters is how it continues from there. What has been read so far no longer plays any role for the further acceptance behaviour.
+
+<Box typ="lemma" titel="≈_A is an equivalence relation and right congruence">
+For a DFA $\deaAut{A}$, $\approx_A$ is an equivalence relation and a right congruence.
+</Box>
+
+<Beweis>
+Let $t, v, w, x \in \SigmaStar$.
+
+- *Reflexivity:* trivial.
+- *Symmetry:* $v \approx_A w \iff \delta^*(s_0, v) = \delta^*(s_0, w) \iff \delta^*(s_0, w) = \delta^*(s_0, v) \iff w \approx_A v$.
+- *Transitivity:* from $\delta^*(s_0, t) = \delta^*(s_0, v)$ and $\delta^*(s_0, v) = \delta^*(s_0, w)$ it follows that $\delta^*(s_0, t) = \delta^*(s_0, w)$, so $t \approx_A w$.
+- *Right congruence:*
+$$
+\begin{array}{rcl}
+v \approx_A w & \Longrightarrow & \delta^*(s_0, v) = \delta^*(s_0, w) \\
+& \Longrightarrow & \delta^*(\delta^*(s_0, v), x) = \delta^*(\delta^*(s_0, w), x) \\
+& \iff & \delta^*(s_0, vx) = \delta^*(s_0, wx) \\
+& \iff & vx \approx_A wx
+\end{array}
+$$
+</Beweis>
+
+<Box typ="bemerkung" titel="Equivalence classes are states" video="JBNW01zkP4E">
+The equivalence classes of $\approx_A$ can be identified with the states of the automaton (reachable from the start state). To each class $[w]_{\approx_A}$ belongs the state $q = \delta^*(s_0, w)$ that the automaton reaches after reading $w$. So the class of $q$ contains all words leading into $q$:
+
+$$E_q := \{w \in \SigmaStar \mid \delta^*(s_0, w) = q\} \quad \text{for } q \in K$$
+
+The language $L(A)$ is the union of the classes $E_q$ with $q \in F$.
+
+<Einfach>
+Every state is a drawer. In the drawer $E_q$ lie all words after which the automaton is in $q$. The language consists of the contents of the drawers of the final states.
+</Einfach>
+</Box>
+
+<Box typ="lemma" titel="The index of ≈_A is finite">
+For a finite automaton $\deaAut{A}$ the index of $\approx_A$ is always finite, i.e. there are only finitely many equivalence classes.
+</Box>
+
+<Beweis>
+For every equivalence class $[w]$ there is a state $q \in K$ with $[w] = \{v \in \SigmaStar \mid \delta^*(s_0, v) = \delta^*(s_0, w) = q\}$. So there are at most $\abs{K}$ classes, and $K$ is finite.
+</Beweis>
+
+<Box typ="beispiel" titel="Equivalence classes of ≈_A" video="AAYL7mne1Gw">
+For the automaton above (without the grey states) with $L = L(A) = (ab + ba)^*$ we get the following classes with respect to $\approx_A$:
+
+1. $E_{q_1} = (ba)^*$
+2. $E_{q_2} = La$
+3. $E_{q_3} = (ba)^*abL$
+4. $E_{q_4} = (ba)^*b$
+5. $E_{q_5} = L(aa + bb)\SigmaStar$
+6. $E_{q_6} = (ba)^*abLb$
+
+These classes form a partition of $\SigmaStar$. Since $q_1$ and $q_3$ are the final states, $L = E_{q_1} \cup E_{q_3}$.
+</Box>
+
+The two relations $\sim$ (with respect to a language) and $\approx$ (with respect to an automaton) are closely related:
+
+<Box typ="satz" titel="≈_A is a refinement of ∼_L(A)" video="7LIFAwp870Q">
+Let $\deaAut{A}$ be a DFA. The relation $\approx_A$ is a [refinement](../../grundlagen/relationen/) of $\sim_{L(A)}$, i.e. for all $v, w \in \SigmaStar$
+
+$$v \approx_A w \Longrightarrow v \sim_{L(A)} w$$
+
+<Einfach>
+If two words bring the automaton into the same state, it cannot tell them apart in the future either. Then they are certainly equivalent with respect to the language. The converse does not hold: a wasteful automaton may send equivalent words into different states.
+</Einfach>
+</Box>
+
+<Beweis>
+For $x \in \SigmaStar$ let $q(x) = \delta^*(s_0, x)$ be the state after reading $x$. For $x, z \in \SigmaStar$ we then have $xz \in L(A) \iff \delta^*(q(x), z) \in F$. From $v \approx_A w$ it follows that $q(v) = q(w)$ and hence $vz \in L(A) \iff wz \in L(A)$ for all $z \in \SigmaStar$. This is exactly $v \sim_{L(A)} w$.
+</Beweis>
+
+<Box typ="lemma" titel="Finite index of ∼_L" video="mhWStl04wEM">
+For a rational language $L$, $\sim_L$ always has finite index.
+</Box>
+
+<Beweis>
+If $L$ is rational, there is a DFA $A$ with $L = L(A)$. By the second-to-last lemma, $\approx_A$ has finite index. By the theorem above, $\approx_A$ is a refinement of $\sim_L$. A coarser relation has at most as many classes as its refinement, so $\sim_L$ has finite index as well.
+</Beweis>
+
+So every class with respect to $\approx_A$ lies entirely within a class with respect to $\sim_{L(A)}$, and every class with respect to $\sim_{L(A)}$ is the union of one or more classes with respect to $\approx_A$.
+
+<Box typ="beispiel" titel="≈_A as a refinement of ∼_L(A)">
+The classes $E_{q_1}, \ldots, E_{q_6}$ from the example above refine the classes of $\sim_{L(A)}$:
+
+1. $\classL{\epsilon} = L = E_{q_1} \cup E_{q_3}$
+2. $\classL{a} = La = E_{q_2}$
+3. $\classL{b} = Lb = E_{q_4} \cup E_{q_6}$
+4. $\classL{aa} = L(aa + bb)\SigmaStar = E_{q_5}$
+
+Here you can also see which states can be merged: $q_1$ with $q_3$ and $q_4$ with $q_6$.
+</Box>
+
+<Box typ="lemma" titel="∼_L(A) has minimal index">
+Let $A$ be a DFA and $A' = (K, \Sigma, \delta, s_0, F)$ another DFA with $L(A) = L(A')$. Then
+
+$$\abs{K} \ge \abs{\SigmaStar/_{\sim_{L(A)}}}$$
+
+So the index of $\sim_{L(A)}$ is a lower bound for the number of states of every automaton accepting $L(A)$.
+
+<Einfach>
+An automaton needs at least one state of its own for every class of $\sim_L$. Fewer is impossible, no matter how cleverly you build it.
+</Einfach>
+</Box>
+
+<Beweis>
+By the theorem on refinement, $\approx_{A'}$ is a refinement of $\sim_{L(A)}$. $\approx_{A'}$ has at most $\abs{K}$ classes, $\sim_{L(A)}$ at most as many as $\approx_{A'}$.
+</Beweis>
+
+The question now is: is there an automaton with **exactly** as many states as $\sim_{L}$ has classes? That would then be a minimal automaton for $L$.
+
+## Myhill–Nerode theorem
+
+<span id="satz-von-myhill-nerode" aria-hidden="true"></span>
+
+Since $\SigmaStar$ is infinite, a language may also have infinitely many classes. The Myhill–Nerode theorem summarises the results so far.
+
+<Box typ="satz" titel="Myhill–Nerode" video="ICM2Lsw513E">
+Let $L \subseteq \SigmaStar$ be a language. The following statements are equivalent:
+
+1. $L$ is rational.
+2. $\sim_L$ has finite index.
+
+<Einfach>
+A language is regular if and only if you only need to remember finitely many different “situations” while reading. Each situation becomes a state, and there is your automaton. If you have to remember infinitely many situations (say: how many $a$ have I read?), there is no finite automaton.
+</Einfach>
+</Box>
+
+<Beweis>
+The proof is constructive: it builds a concrete automaton, the **standard automaton** $M_L$.
+
+**(1) ⇒ (2):** If $L$ is rational, $\sim_L$ has finite index by the lemma above.
+
+**(2) ⇒ (1):** Let $\sim_L$ have finite index. We use the equivalence classes as states and define $\deaAut{M_L}$ by
+
+- $K := \{\classL{w} \mid w \in \SigmaStar\}$ (finite by assumption),
+- $s_0 := \classL{\epsilon}$,
+- $F := \{\classL{w} \mid w \in L\}$,
+- $\delta(\classL{w}, a) := \classL{wa}$ for all $a \in \Sigma$.
+
+*$\delta$ is well defined:* the result must not depend on which representative of a class you choose. So we must show for all $a \in \Sigma$: $\classL{v} = \classL{w} \Rightarrow \delta(\classL{v}, a) = \delta(\classL{w}, a)$.
+
+$$
+\classL{v} = \classL{w} \iff v \sim_L w \Longrightarrow va \sim_L wa \text{ (right congruence)} \Longrightarrow \classL{va} = \classL{wa}
+$$
+
+So $\delta(\classL{v}, a) = \classL{va} = \classL{wa} = \delta(\classL{w}, a)$.
+
+*$M_L$ accepts $L$:* first one shows by induction on $x$ that $\delta^*(\classL{v}, x) = \classL{vx}$ for all $v, x \in \SigmaStar$.
+
+- *Base case $x = \epsilon$:* $\delta^*(\classL{v}, \epsilon) = \classL{v} = \classL{v\epsilon}$.
+- *Induction step $x = wa$:*
+$$
+\delta^*(\classL{v}, wa) = \delta(\delta^*(\classL{v}, w), a) = \delta(\classL{vw}, a) = \classL{vwa}
+$$
+
+Hence
+
+$$
+\begin{array}{rcl}
+L(M_L) & = & \{w \in \SigmaStar \mid \delta^*(s_0, w) \in F\} \\
+& = & \{w \in \SigmaStar \mid \classL{w} \in F\} \\
+& = & \bigcup_{v \in L} \{w \in \SigmaStar \mid \classL{w} = \classL{v}\} \\
+& = & \bigcup_{v \in L} \classL{v} = L
+\end{array}
+$$
+
+The last equality holds because $L$ is a union of classes: with $v \in L$ and $w \sim_L v$ we also have $w \in L$ (with $x = \epsilon$).
+</Beweis>
+
+<Box typ="definition" titel="Standard automaton M_L">
+For $L \subseteq \SigmaStar$ the standard automaton $M_L = (K, \Sigma, \delta, s_0, F)$ is defined by
+
+- $K := \{\classL{w} \mid w \in \SigmaStar\}$,
+- $s_0 := \classL{\epsilon}$,
+- $F := \{\classL{w} \mid w \in L\}$,
+- $\delta(\classL{w}, a) := \classL{wa}$.
+
+<Einfach>
+The standard automaton is the “ideal” automaton of a language: it has exactly one state for each class of equivalent word beginnings, no more and no fewer.
+</Einfach>
+</Box>
+
+Caution: the definition does not require $L$ to be rational. If $L$ is rational, $M_L$ is a finite automaton. If $L$ is not rational, the set of states $K$ is infinite.
+
+The Myhill–Nerode theorem thus provides a criterion with which you can show both that a language is rational and that it is not.
+
+<Box typ="beispiel" titel="Standard automaton for (ab + ba)*">
+For $L = (ab + ba)^*$ the construction from the proof gives this automaton with the four classes from above as states:
+
+<Automat zustaende="e|[ε]@60,60 s e; a|[a]@230,60; b|[b]@60,190; aa|[aa]@230,190" kanten="e >a> a; a >b> e; e >b> b; b >a> e; a >a> aa; b >b> aa; aa >a,b> aa | loop=rechts" simulieren wort="abba" />
+</Box>
+
+<Box typ="beispiel" titel="Standard automaton for #a(w) ≡ 1 mod 3">
+For $L = \{w \in \{a, b\}^* \mid \#_a(w) \equiv 1 \bmod 3\}$ from the example above, the construction gives this automaton:
+
+<Automat zustaende="e|[ε]@60,180 s; a|[a]@180,60 e; aa|[aa]@300,180" kanten="e >b> e | loop=unten; e >a> a; a >b> a; a >a> aa; aa >b> aa | loop=unten; aa >a> e" simulieren wort="abaaba" />
+</Box>
+
+<Box typ="beispiel" titel="Not rational by Myhill–Nerode" video="ICM2Lsw513E">
+To show that a language is **not** rational, you show that $\sim_L$ has infinite index.
+
+Let $L_{ab} = \{a^nb^n \mid n \ge 0\}$. $\sim_{L_{ab}}$ has infinitely many classes, since any two words $a^i$ and $a^j$ with $i \ne j$ lie in different classes:
+
+$$
+\begin{array}{rcll}
+\classL{\epsilon} & \ne & \classL{a}, & \text{since } \epsilon\underline{ab} \in L, \text{ but } a\underline{ab} \notin L \\
+\classL{a} & \ne & \classL{aa}, & \text{since } a\underline{b} \in L, \text{ but } aa\underline{b} \notin L \\
+\classL{aa} & \ne & \classL{aaa}, & \text{since } aa\underline{bb} \in L, \text{ but } aaa\underline{bb} \notin L \\
+\classL{a^i} & \ne & \classL{a^j}, & \text{since } a^i\underline{b^i} \in L, \text{ but } a^j\underline{b^i} \notin L
+\end{array}
+$$
+</Box>
+
+:::tip[Think about it]
+Show with Myhill–Nerode that $L = \{ww^R \mid w \in \{a, b\}^*\}$ (palindromes of even length) is not rational. Which infinitely many words lie pairwise in different classes?
+:::
+
+<Wozu titel="What do I need this for? The memory of an automaton">
+The Myhill–Nerode theorem says exactly what a finite automaton must “keep in mind”: the class of the word read so far, nothing else. This is a very practical way of thinking when designing automata, parsers and protocols. Ask yourself: what information about the input so far do I need for the decision? Each such piece of information is a state. In addition, the theorem provides the basis for [minimisation](../minimierung/): the standard automaton is the smallest possible one, and every automaton can be transformed into it by merging equivalent states.
+</Wozu>

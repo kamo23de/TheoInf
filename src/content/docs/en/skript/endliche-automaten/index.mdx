@@ -1,0 +1,63 @@
+---
+title: 4 Finite automata and regular languages
+description: Finite automata, nondeterminism, regular expressions, pumping lemma and minimisation – the simplest machine model and its languages.
+sidebar:
+  label: Overview
+  order: 0
+---
+
+import { LinkCard, CardGrid } from '@astrojs/starlight/components';
+import Wozu from '../../../../../components/Wozu.astro';
+import Selbsttest from '../../../../../components/Selbsttest.astro';
+
+In the last chapter we **generated** languages with grammars. Now we turn the perspective around: we build machines that **check** for a given word whether it belongs to the language. The simplest such model is the **finite automaton**. It reads a word symbol by symbol, remembers only its current state and answers yes or no at the end.
+
+Finite automata are found in vending machines, traffic light controllers and lifts, in the scanners of compilers, in search functions with regular expressions and in network protocols. They recognise exactly the type-3 languages of the [Chomsky hierarchy](../formale-sprachen/chomsky-hierarchie/).
+
+<Wozu titel="What this chapter is about">
+- How does a **finite automaton** work, and what changes if it may **guess** (nondeterminism, ε-edges)? Surprise: nothing about its power.
+- Automata, right-linear grammars and **regular expressions** describe exactly the same languages. So you may always choose the most convenient form.
+- Where are the **limits**? With the **pumping lemma** and the **Myhill–Nerode** theorem you show that a language is not regular.
+- How do you find the **smallest** automaton for a language? And which questions about automata can a computer **answer automatically**?
+</Wozu>
+
+## Test first, then read
+
+<span id="erst-testen-dann-lesen" aria-hidden="true"></span>
+
+Eight short questions across the whole chapter. If you know everything for sure, jump straight to the [workshop](werkstatt/); otherwise the links lead to the matching section.
+
+<Selbsttest name="endliche-automaten" />
+
+## The sections
+
+<span id="die-abschnitte" aria-hidden="true"></span>
+
+<CardGrid>
+  <LinkCard title="Introductory example: vending machine" description="States, inputs, transitions: the idea of an automaton in an everyday example" href="getraenkeautomat/" />
+  <LinkCard title="Deterministic finite automata" description="DFA, extended transition function δ*, state diagram, accepted language – with simulator" href="dea/" />
+  <LinkCard title="Nondeterministic automata" description="NFA, Δ*, deterministic and complete, reachable states, why nondeterminism helps" href="ndea/" />
+  <LinkCard title="Theorem of Rabin & Scott" description="Subset construction: every NFA becomes a DFA – step by step to click through" href="potenzmengenkonstruktion/" />
+  <LinkCard title="Automata with ε-edges" description="ε-NFA, ε-closure and the subset construction with ε-closure" href="epsilon-kanten/" />
+  <LinkCard title="Rational languages and ℒ₃" description="Finite automata and right-linear grammars describe the same languages" href="rationale-sprachen/" />
+  <LinkCard title="Closure properties" description="Complement, union, intersection, concatenation, star, product automaton, homomorphisms" href="abschlusseigenschaften/" />
+  <LinkCard title="Regular expressions" description="Definition, precedence, Kleene's theorem, homomorphisms, practice – with regex tester" href="regulaere-ausdruecke/" />
+  <LinkCard title="Pumping lemma" description="Limits of ℒ₃, pumping lemma, recipe for proofs and the pumping game" href="pumping-lemma/" />
+  <LinkCard title="Myhill–Nerode theorem" description="Nerode relation ∼_L, relation ≈_A, standard automaton M_L" href="myhill-nerode/" />
+  <LinkCard title="Minimisation" description="State equivalence, automaton morphisms, partitioning lemma and the minimisation algorithm to click through" href="minimierung/" />
+  <LinkCard title="Decidable problems" description="Emptiness, finiteness, equivalence, word problem; outlook on Mealy and Moore machines" href="entscheidbarkeit/" />
+  <LinkCard title="Automaton workshop" description="Enter your own automata, simulate, convert, minimise, generate them from regular expressions" href="werkstatt/" />
+</CardGrid>
+
+For practice: [Exercises for chapter 4](../../uebungen/kapitel-4/), [Flashcards chapter 4](../../lernkarten/endliche-automaten/) and exam questions in the [exam simulation](../../pruefung/).
+
+## Good sources for further reading
+
+<span id="gute-quellen-zum-nachlesen" aria-hidden="true"></span>
+
+- **[ToolBox TI](http://toolboxti.hs-osnabrueck.de/)** of Osnabrück University of Applied Sciences: define, simulate and convert automata and grammars (German). Many examples in the script link directly there.
+- **[FLACI](https://flaci.com/)**: interactive learning environment with a graphical automaton editor, subset construction and minimisation.
+- **J. E. Hopcroft, R. Motwani, J. D. Ullman: Introduction to Automata Theory, Languages, and Computation** (Pearson): the classic, with detailed chapters on finite automata, regular expressions and minimisation.
+- **B. Hollas: Grundkurs Theoretische Informatik** (Springer, German): compact and readable, with an alternative version of the pumping lemma.
+- **J. E. F. Friedl: Mastering Regular Expressions** and **J. Goyvaerts, S. Levithan: Regular Expressions Cookbook** (O'Reilly): for regular expressions in practice, in programming languages and tools.
+- **M. Sipser: Introduction to the Theory of Computation** (Cengage), the standard English textbook for this course.

@@ -4,18 +4,20 @@
  *   <Minimierung zustaende="q1@60,60 s e; …" kanten="q1 >a> q2; …" />
  * Der Automat muss deterministisch und vollständig sein. Nicht erreichbare Zustände werden zuerst entfernt.
  */
+import { spracheVon as __sv, uebersetzer as __ue } from '../lib/i18n';
+const tx = __ue(__sv(Astro));
 import { parse, svg } from '../lib/automat';
 interface Props { zustaende: string; kanten: string; titel?: string }
-const { zustaende, kanten, titel = 'Minimierung Schritt für Schritt' } = Astro.props;
-const html = svg(parse(zustaende, kanten), { beschriftung: 'Ausgangsautomat (DEA)' });
+const { zustaende, kanten, titel = tx('Minimierung Schritt für Schritt', 'Minimisation step by step') } = Astro.props;
+const html = svg(parse(zustaende, kanten), { beschriftung: tx('Ausgangsautomat (DEA)', 'Initial automaton (DFA)') });
 ---
 <ti-minimierung class="ti-card ti-min" data-zu={zustaende} data-ka={kanten}>
   <p class="ti-min-titel"><strong>{titel}</strong></p>
   <figure class="ti-figure" set:html={html} />
   <div class="ti-row">
-    <button class="ti-btn" data-zurueck>Von vorn</button>
-    <button class="ti-btn primary" data-weiter>Nächster Schritt</button>
-    <button class="ti-btn" data-alles>Alles auf einmal</button>
+    <button class="ti-btn" data-zurueck>{tx('Von vorn', 'Restart')}</button>
+    <button class="ti-btn primary" data-weiter>{tx('Nächster Schritt', 'Next step')}</button>
+    <button class="ti-btn" data-alles>{tx('Alles auf einmal', 'All at once')}</button>
   </div>
   <p data-info aria-live="polite"></p>
   <div class="ti-min-tab" data-tabelle></div>
@@ -32,6 +34,7 @@ const html = svg(parse(zustaende, kanten), { beschriftung: 'Ausgangsautomat (DEA
 </style>
 
 <script>
+  import { tl } from '../lib/i18n';
   import { parse, maschine, minimiere, svg, layout } from '../lib/automat';
 
   class TiMinimierung extends HTMLElement {
@@ -57,8 +60,8 @@ const html = svg(parse(zustaende, kanten), { beschriftung: 'Ausgangsautomat (DEA
       bild.innerHTML = '';
       if (this.n === 0) {
         tab.innerHTML = '';
-        info.innerHTML = (weg.length ? `Zuerst werden die nicht erreichbaren Zustände ${weg.join(', ')} entfernt. ` : 'Alle Zustände sind erreichbar. ') +
-          `Dann beginnt die Verfeinerung mit E<sub>0</sub>: finale und nicht-finale Zustände.`;
+        info.innerHTML = (weg.length ? tl(`Zuerst werden die nicht erreichbaren Zustände ${weg.join(', ')} entfernt. `, `First the unreachable states ${weg.join(', ')} are removed. `) : tl('Alle Zustände sind erreichbar. ', 'All states are reachable. ')) +
+          tl(`Dann beginnt die Verfeinerung mit E<sub>0</sub>: finale und nicht-finale Zustände.`, `Then the refinement starts with E<sub>0</sub>: accepting and non-accepting states.`);
         return;
       }
       const i = Math.min(this.n, runden.length) - 1;
@@ -71,10 +74,10 @@ const html = svg(parse(zustaende, kanten), { beschriftung: 'Ausgangsautomat (DEA
       tab.innerHTML = `<table>${kopf1}</tr>${kopf2}</tr>${zeilen.join('')}</table>`;
       const liste = klassen.map((k, j) => `${nm(j)} = {${k.join(', ')}}`).join(', ');
       if (!fertig) {
-        info.innerHTML = `Partition E<sub>${i}</sub>: ${liste}. In der Tabelle steht für jeden Zustand und jedes Zeichen die Klasse, in die der Übergang führt. Zustände mit verschiedenen Spalten werden im nächsten Schritt getrennt.`;
+        info.innerHTML = tl(`Partition E<sub>${i}</sub>: ${liste}. In der Tabelle steht für jeden Zustand und jedes Zeichen die Klasse, in die der Übergang führt. Zustände mit verschiedenen Spalten werden im nächsten Schritt getrennt.`, `Partition E<sub>${i}</sub>: ${liste}. For every state and every symbol the table shows the class the transition leads to. States with different columns are separated in the next step.`);
         return;
       }
-      info.innerHTML = `Fertig: Alle Spalten innerhalb jeder Klasse sind gleich, E<sub>${i}</sub> verfeinert sich nicht mehr. ${liste}. Der Minimalautomat hat ${klassen.length} Zustände (vorher ${this.m.zustaende.length}). Klassen mit Endzustand sind fett.`;
+      info.innerHTML = tl(`Fertig: Alle Spalten innerhalb jeder Klasse sind gleich, E<sub>${i}</sub> verfeinert sich nicht mehr. ${liste}. Der Minimalautomat hat ${klassen.length} Zustände (vorher ${this.m.zustaende.length}). Klassen mit Endzustand sind fett.`, `Done: all columns within each class are equal, E<sub>${i}</sub> is not refined any more. ${liste}. The minimal automaton has ${klassen.length} states (before: ${this.m.zustaende.length}). Classes with an accepting state are bold.`);
       const ids = klassen.map((_, j) => `E${i}.${j + 1}`);
       const start = klassen.findIndex((k) => k.includes(this.m.start[0]));
       const kanten: [string, string][] = [];
@@ -82,7 +85,7 @@ const html = svg(parse(zustaende, kanten), { beschriftung: 'Ausgangsautomat (DEA
       const pos = layout(ids, kanten, ids[start], 150, 90);
       const zu = ids.map((id, j) => `Z${j}|${id.replace(/^E(\d+)\.(\d+)$/, 'E_{$1.$2}')}@${pos[id][0]},${pos[id][1]}${j === start ? ' s' : ''}${fin(j) ? ' e' : ''}`).join('; ');
       const ka = klassen.flatMap((k, j) => alpha.map((a) => `Z${j} >${a}> Z${tabelle[k[0]][a]}`)).join('; ');
-      bild.innerHTML = svg(parse(zu, ka), { beschriftung: 'Minimalautomat' }) + '<figcaption>Minimalautomat (automatisch angeordnet)</figcaption>';
+      bild.innerHTML = svg(parse(zu, ka), { beschriftung: tl('Minimalautomat', 'Minimal automaton') }) + `<figcaption>${tl('Minimalautomat (automatisch angeordnet)', 'Minimal automaton (laid out automatically)')}</figcaption>`;
     }
   }
   customElements.define('ti-minimierung', TiMinimierung);

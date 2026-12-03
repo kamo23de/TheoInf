@@ -1,0 +1,107 @@
+---
+title: Introductory example – a drinks machine
+description: A drinks machine as a state diagram and as a table, and what an automaton has to do with a language.
+sidebar:
+  label: A drinks machine
+  order: 1
+---
+
+import Box from '../../../../../components/Box.astro';
+import Wozu from '../../../../../components/Wozu.astro';
+import Automat from '../../../../../components/Automat.astro';
+import YouTube from '../../../../../components/YouTube.astro';
+
+While grammars **generate** languages, automata can **check** whether an input word belongs to a certain language. Computer science knows very different automaton models. They differ mainly in their input and output facilities and in the size of the memory available to them.
+
+This chapter is about the simplest model, the **finite automaton**, first deterministic, then nondeterministic. We will see that the finite automaton is the counterpart of the right-linear grammar: for every right-linear grammar $G$ there is a finite automaton $A$ with $L(G) = L(A)$ and vice versa (see [Rational languages and ℒ₃](../rationale-sprachen/)). In the following chapters we will see this connection between grammar and automaton for the other levels of the Chomsky hierarchy too.
+
+## A drinks machine
+
+<span id="ein-getränkeautomat" aria-hidden="true"></span>
+
+A simple drinks machine offers three drinks (water, apple juice, orange juice), all costing €1.50. It accepts 50 ct and €1 coins, but gives no change.
+
+Such a scenario can be modelled very nicely as a finite automaton. The automaton receives a sequence of inputs. As soon as at least €1.50 has been inserted in total, it offers the choice of drinks, accepts the choice and dispenses the drink. The state diagram shows how it processes the inputs.
+
+<YouTube id="ACwROThs8Vo" title="Introductory example: drinks machine" />
+
+<Automat
+  zustaende="start|start@200,40 s r=26; q50|q_50@100,140; q100|q_100@300,140; q150|q_150@200,240; qW|q_W@90,350; qA|q_A@200,350; qO|q_O@310,350; qE|q_E@200,460 e"
+  kanten="start >50> q50; start >100> q100; q50 >50> q100; q50 >100> q150; q100 >50, 100> q150; q150 >P_1> qW; q150 >P_2> qA; q150 >P_3> qO; qW >b> qE; qA >b> qE; qO >b> qE"
+  beschriftung="State diagram of the drinks machine"
+/>
+
+The **states** are drawn as circles. A **transition** from one state to another describes an action of the user; the action is written on the edge. At the beginning the automaton is in the state *start*. On input of 50 ct it goes into state $q_{50}$. With this state it **remembers** that 50 ct have been inserted. With further coins it moves to $q_{100}$ or $q_{150}$.
+
+So the label 50 on the edge from $q_{50}$ to $q_{100}$ means: a 50 ct coin is inserted, afterwards there are 100 ct in total in the machine. Once $q_{150}$ is reached, enough money has been inserted, and the user chooses a drink with $P_1$, $P_2$ or $P_3$ and confirms with $b$.
+
+The state transitions in the diagram are the **program** of the automaton. This program is also called the **transition function** and can just as well be written as a table: in which state does which input lead to which next state?
+
+| State | 50 | 100 | $P_1$ | $P_2$ | $P_3$ | $b$ |
+|---|---|---|---|---|---|---|
+| start | $q_{50}$ | $q_{100}$ | | | | |
+| $q_{50}$ | $q_{100}$ | $q_{150}$ | | | | |
+| $q_{100}$ | $q_{150}$ | $q_{150}$ | | | | |
+| $q_{150}$ | | | $q_W$ | $q_A$ | $q_O$ | |
+| $q_W$ | | | | | | $q_E$ |
+| $q_A$ | | | | | | $q_E$ |
+| $q_O$ | | | | | | $q_E$ |
+
+## Automata recognise languages
+
+<span id="automaten-erkennen-sprachen" aria-hidden="true"></span>
+
+In general, automata are used to **recognise languages**. The “language” of the drinks machine consists of the user's inputs: inserting coins, choosing, confirming. The automaton reacts to every input with a change of state.
+
+Among the states there are **accepting states** (also final states), drawn as double circles in the diagram. An accepting state indicates that the input was valid. For the drinks machine this is $q_E$. An input sequence that leads there is $(50, 100, P_1, b)$: first enough coins, then a choice, then the confirmation.
+
+Abstractly, you can picture an automaton like this: the input is written on an **input tape** and is read exactly once from left to right. Depending on the current state and the symbol read, the automaton moves to the next state.
+
+<figure class="ti-figure">
+  <svg viewBox="0 0 520 250" width="520" role="img" aria-label="Abstract model of a deterministic finite automaton">
+    <text x="20" y="26" font-size="15" fill="currentColor">Input</text>
+    {['a','a','b','b','a','a','b','b','b','a','a'].map((c, i) => (
+      <g>
+        <rect x={90 + i * 34} y="8" width="34" height="30" fill={i === 4 ? 'var(--sl-color-accent-low)' : 'none'} stroke={i === 4 ? 'var(--sl-color-accent)' : 'currentColor'} stroke-width={i === 4 ? 3 : 1.3} />
+        <text x={107 + i * 34} y="29" text-anchor="middle" font-size="16" font-style="italic" fill="currentColor">{c}</text>
+      </g>
+    ))}
+    <path d="M 243 40 L 243 98" stroke="currentColor" stroke-width="1.6" marker-end="url(#abstr-pfeil)" />
+    <text x="252" y="76" font-size="13" fill="currentColor">Read head</text>
+    <rect x="150" y="100" width="190" height="60" rx="8" fill="none" stroke="currentColor" stroke-width="1.5" />
+    <text x="245" y="124" text-anchor="middle" font-size="14" fill="currentColor">Transition function</text>
+    <text x="245" y="146" text-anchor="middle" font-size="15" font-style="italic" fill="currentColor">δ(q<tspan font-size="10" dy="3">l</tspan><tspan dy="-3">, a)</tspan></text>
+    <path d="M 342 130 L 384 130" stroke="currentColor" stroke-width="1.6" marker-start="url(#abstr-pfeil)" marker-end="url(#abstr-pfeil)" />
+    <rect x="386" y="70" width="124" height="170" rx="8" fill="none" stroke="currentColor" stroke-width="1.5" />
+    <text x="448" y="62" text-anchor="middle" font-size="13" fill="currentColor">State memory</text>
+    <text x="448" y="92" text-anchor="middle" font-size="12" fill="currentColor">accepting</text>
+    <text x="448" y="114" text-anchor="middle" font-size="14" font-style="italic" fill="currentColor">q₁, …, q<tspan font-size="10" dy="3">k</tspan></text>
+    <rect x="420" y="124" width="56" height="24" rx="5" fill="var(--sl-color-accent-low)" stroke="var(--sl-color-accent)" stroke-width="2" />
+    <text x="448" y="141" text-anchor="middle" font-size="14" font-style="italic" fill="currentColor">q<tspan font-size="10" dy="3">l</tspan></text>
+    <line x1="392" y1="158" x2="504" y2="158" stroke="currentColor" stroke-dasharray="4 3" />
+    <text x="448" y="180" text-anchor="middle" font-size="12" fill="currentColor">not accepting</text>
+    <text x="448" y="204" text-anchor="middle" font-size="14" font-style="italic" fill="currentColor">q<tspan font-size="10" dy="3">k+1</tspan><tspan dy="-3">, …, q</tspan><tspan font-size="10" dy="3">n</tspan></text>
+    <defs>
+      <marker id="abstr-pfeil" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="currentColor" /></marker>
+    </defs>
+  </svg>
+  <figcaption>Abstract model of a deterministic finite automaton: the current state here is q<sub>l</sub>, the fifth symbol is being read.</figcaption>
+</figure>
+
+If an automaton **accepts** an input word $w$, then $w$ belongs to the language accepted by the automaton. If the processing does not end in an accepting state, the input is invalid. The drinks machine accepts exactly these 15 inputs:
+
+$(50, 100, P_i, b)$, $(50, 50, 50, P_i, b)$, $(100, 50, P_i, b)$, $(100, 100, P_i, b)$, $(50, 50, 100, P_i, b)$, each for $i = 1, 2, 3$.
+
+“Finite” means: the automaton has **finitely many states**. The accepted language therefore need not be finite. We will see shortly that finite automata can also accept infinitely many words.
+
+<Wozu titel="Why do I need this?">
+State machines are found in lifts, traffic lights, coffee machines, network protocols (TCP), characters in computer games and in every compiler: the **scanner** (lexer), which splits source code into keywords, numbers and identifiers, is a finite automaton. If you can design automata, you can model such processes cleanly and verifiably instead of rebuilding them with nested if statements.
+</Wozu>
+
+The set of all languages accepted by finite automata is the class of **rational** or **regular languages**. Typical questions in this chapter are:
+
+- Given a word $w$: is it accepted by an automaton $A$?
+- Given a grammar $G$: find an automaton $A$ that accepts $L(G)$.
+- Given a language $L$: find an automaton $A$ that accepts $L$.
+
+Sometimes this requires a bit of puzzling, sometimes the solution practically jumps out at you. Do not let the formal notation put you off: with state diagrams, automata become very intuitive.

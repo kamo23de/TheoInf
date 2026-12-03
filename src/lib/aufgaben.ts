@@ -11,7 +11,7 @@ import { konkat, type DeaSpec, type GrammatikSpec, type Meldung, zeigeSprache } 
 import { lbaFall, standardFall, type RechnungSpec, type TmFall, type TmSpec } from './abgabe-tm';
 import { tl } from './i18n';
 
-export type Aufgabe =
+export type Aufgabe = (
   | { art: 'grammatik'; aufforderung: string; spec: GrammatikSpec; ableitung?: { wort: string; aufforderung: string } }
   | { art: 'dea'; aufforderung: string; spec: DeaSpec }
   | { art: 'pda'; aufforderung: string; spec: DeaSpec }
@@ -22,7 +22,8 @@ export type Aufgabe =
   | { art: 'tm'; aufforderung: string; spec: TmSpec }
   | { art: 'rechnung'; aufforderung: string; spec: RechnungSpec }
   | { art: 'goedelg'; aufforderung: string; regeln: string }
-  | { art: 'pcp'; aufforderung: string; steine: string };
+  | { art: 'pcp'; aufforderung: string; steine: string })
+  & { /** englische Aufforderung, falls nicht in AUFFORDERUNG_EN (aufgaben-en.ts) */ aufforderungEn?: string };
 
 export type KreuzwortSprachen = Record<string, { regeln?: string; gehoert?: (w: string) => boolean }>;
 
@@ -64,12 +65,13 @@ function warumKeinAusdruck(w: string): string {
 // --- Kapitel 4: Sprachen direkt aus der Aufgabenstellung ---
 const binMod = (w: string, k: number) => [...w].reduce((r, c) => (2 * r + Number(c)) % k, 0);
 const ab = ['a', 'b'], abc = ['a', 'b', 'c'], bits = ['0', '1'];
-const dea = (alphabet: string[], gehoert: (w: string) => boolean, grund: (w: string, soll: boolean) => string, bisLaenge: number, teil = ''): Aufgabe => ({
+const dea = (alphabet: string[], gehoert: (w: string) => boolean, grund: (w: string, soll: boolean) => string, bisLaenge: number, teil = '', teilEn = ''): Aufgabe => ({
   art: 'dea',
   aufforderung: `${teil}Gib deinen vollständigen DEA ein: „Start: …“, „Ende: …“ und pro Übergang eine Zeile „Zustand Zeichen Folgezustand“. Er wird mit allen Wörtern über {${alphabet.join(', ')}} bis zur Länge ${bisLaenge} verglichen.`,
+  aufforderungEn: `${teilEn}Enter your complete DFA: “Start: …”, “End: …” and one line “state symbol next-state” per transition. It is compared with all words over {${alphabet.join(', ')}} up to length ${bisLaenge}.`,
   spec: { alphabet, gehoert, grund, bisLaenge },
 });
-const regex = (r: RegExp, text: string) => (w: string, soll: boolean) => `«${w || 'ε'}» ${soll ? 'liegt in' : 'liegt nicht in'} ${text}`;
+const regex = (r: RegExp, text: string) => (w: string, soll: boolean) => tl(`«${w || 'ε'}» ${soll ? 'liegt in' : 'liegt nicht in'} ${text}`, `«${w || 'ε'}» ${soll ? 'is in' : 'is not in'} ${text}`);
 const rev = (w: string) => [...w].reverse().join('');
 const r3A3 = /^(ab*c|(ab)*c)$/, r3A4 = /^a(ab)*ba*b*$/, r3A5 = /^(b|ab)*aa(abb|b)*$/, r3A6 = /^[01]*101$/;
 
@@ -91,16 +93,18 @@ const formA4 = (w: string) => {
   if (m[2].length || y.length) return x.length === y.length + z.length;
   return (x.length + z.length) % 2 === 0; // nur a's: aᵐ aᵖ mit m = p
 };
-const gram = (alphabet: string[], gehoert: (w: string) => boolean, grund: (w: string) => string, bisLaenge: number, teil = ''): Aufgabe => ({
+const gram = (alphabet: string[], gehoert: (w: string) => boolean, grund: (w: string) => string, bisLaenge: number, teil = '', teilEn = ''): Aufgabe => ({
   art: 'grammatik',
   aufforderung: `${teil}Gib deine Grammatik ein. Sie wird mit allen Wörtern über {${alphabet.join(', ')}} bis zur Länge ${bisLaenge} verglichen.`,
+  aufforderungEn: `${teilEn}Enter your grammar. It is compared with all words over {${alphabet.join(', ')}} up to length ${bisLaenge}.`,
   spec: { alphabet, gehoert, grund, bisLaenge },
 });
 const rechtslinear = (a: Aufgabe): Aufgabe =>
   a.art === 'grammatik' ? { ...a, spec: { ...a.spec, zielTyp: { stufe: 3, text: tl('Gesucht ist eine rechtslineare Grammatik (Typ 3). Deine Grammatik ist noch nicht rechtslinear.', 'A right-linear grammar (type 3) is required. Your grammar is not right-linear yet.') } } } : a;
-const pda = (alphabet: string[], gehoert: (w: string) => boolean, grund: (w: string, soll: boolean) => string, bisLaenge: number, teil = ''): Aufgabe => ({
+const pda = (alphabet: string[], gehoert: (w: string) => boolean, grund: (w: string, soll: boolean) => string, bisLaenge: number, teil = '', teilEn = ''): Aufgabe => ({
   art: 'pda',
   aufforderung: `${teil}Gib deinen Kellerautomaten ein. Er wird mit allen Wörtern über {${alphabet.join(', ')}} bis zur Länge ${bisLaenge} getestet.`,
+  aufforderungEn: `${teilEn}Enter your pushdown automaton. It is tested with all words over {${alphabet.join(', ')}} up to length ${bisLaenge}.`,
   spec: { alphabet, gehoert, grund, bisLaenge },
 });
 
@@ -214,37 +218,37 @@ export const AUFGABEN: Record<string, Aufgabe> = {
 
   // ------------------------------------------------------------------ Kapitel 4
   C4_1A1: dea(bits, (w) => w.length === 5 && anzahl(w, '1') % 2 === 0,
-    (w, soll) => (w.length !== 5 ? `«${w || 'ε'}» hat nicht 5 Bit` : soll ? `«${w}» ist ein Codewort (gerade viele Einsen)` : `«${w}» hat ungerade viele Einsen`), 7,
-    'Teil 1, für die 5-Bit-Codewörter aus der Tabelle. '),
+    (w, soll) => (w.length !== 5 ? tl(`«${w || 'ε'}» hat nicht 5 Bit`, `«${w || 'ε'}» does not have 5 bits`) : soll ? tl(`«${w}» ist ein Codewort (gerade viele Einsen)`, `«${w}» is a code word (even number of ones)`) : tl(`«${w}» hat ungerade viele Einsen`, `«${w}» has an odd number of ones`)), 7,
+    'Teil 1, für die 5-Bit-Codewörter aus der Tabelle. ', 'Part 1, for the 5-bit code words from the table. '),
   C4_1A8: dea(bits, (w) => anzahl(w, '0') % 2 === 0 && anzahl(w, '1') % 2 === 0,
-    (w) => `«${w || 'ε'}» enthält ${anzahl(w, '0')} Nullen und ${anzahl(w, '1')} Einsen`, 8),
+    (w) => tl(`«${w || 'ε'}» enthält ${anzahl(w, '0')} Nullen und ${anzahl(w, '1')} Einsen`, `«${w || 'ε'}» contains ${anzahl(w, '0')} zeros and ${anzahl(w, '1')} ones`), 8),
   C4_1A10_A2: dea(bits, (w) => w.length > 0 && binMod(w, 2) === 0,
-    (w) => (w === '' ? 'ε gehört nicht zu {0,1}⁺' : `bin(${w}) mod 2 = ${binMod(w, 2)}`), 8, 'Teil 1, Automat A₂. '),
+    (w) => (w === '' ? tl('ε gehört nicht zu {0,1}⁺', 'ε does not belong to {0,1}⁺') : `bin(${w}) mod 2 = ${binMod(w, 2)}`), 8, 'Teil 1, Automat A₂. ', 'Part 1, automaton A₂. '),
   C4_1A10_A4: dea(bits, (w) => w.length > 0 && binMod(w, 4) === 0,
-    (w) => (w === '' ? 'ε gehört nicht zu {0,1}⁺' : `bin(${w}) mod 4 = ${binMod(w, 4)}`), 8, 'Teil 2, Automat A₄. '),
+    (w) => (w === '' ? tl('ε gehört nicht zu {0,1}⁺', 'ε does not belong to {0,1}⁺') : `bin(${w}) mod 4 = ${binMod(w, 4)}`), 8, 'Teil 2, Automat A₄. ', 'Part 2, automaton A₄. '),
   C4_1A10a: dea(bits, (w) => w.length > 0 && binMod(w, 5) === 0,
-    (w) => (w === '' ? 'ε gehört nicht zu {0,1}⁺' : `bin(${w}) mod 5 = ${binMod(w, 5)}`), 9),
-  C4_1A51_1: dea(ab, (w) => w.length % 3 === 1, (w) => `|${w || 'ε'}| = ${w.length}, und ${w.length} mod 3 = ${w.length % 3}`, 8, 'Teil 1, Sprache L₁. '),
+    (w) => (w === '' ? tl('ε gehört nicht zu {0,1}⁺', 'ε does not belong to {0,1}⁺') : `bin(${w}) mod 5 = ${binMod(w, 5)}`), 9),
+  C4_1A51_1: dea(ab, (w) => w.length % 3 === 1, (w) => tl(`|${w || 'ε'}| = ${w.length}, und ${w.length} mod 3 = ${w.length % 3}`, `|${w || 'ε'}| = ${w.length}, and ${w.length} mod 3 = ${w.length % 3}`), 8, 'Teil 1, Sprache L₁. ', 'Part 1, language L₁. '),
   C4_1A51_2: dea(ab, (w) => anzahl(w, 'a') % 2 === 0 && anzahl(w, 'b') % 2 === 0,
-    (w) => `«${w || 'ε'}» enthält ${anzahl(w, 'a')}-mal a und ${anzahl(w, 'b')}-mal b`, 8, 'Teil 2, Sprache L₂. '),
+    (w) => tl(`«${w || 'ε'}» enthält ${anzahl(w, 'a')}-mal a und ${anzahl(w, 'b')}-mal b`, `«${w || 'ε'}» contains ${anzahl(w, 'a')} a's and ${anzahl(w, 'b')} b's`), 8, 'Teil 2, Sprache L₂. ', 'Part 2, language L₂. '),
   C4_1A51_3: dea(ab, (w) => anzahl(w, 'a') % 2 === 0 && anzahl(w, 'b') % 3 === 0,
-    (w) => `«${w || 'ε'}» enthält ${anzahl(w, 'a')}-mal a und ${anzahl(w, 'b')}-mal b`, 8, 'Teil 3, Sprache L₃. '),
+    (w) => tl(`«${w || 'ε'}» enthält ${anzahl(w, 'a')}-mal a und ${anzahl(w, 'b')}-mal b`, `«${w || 'ε'}» contains ${anzahl(w, 'a')} a's and ${anzahl(w, 'b')} b's`), 8, 'Teil 3, Sprache L₃. ', 'Part 3, language L₃. '),
   C4_1A52: dea(abc, (w) => anzahl(w, 'a') % 2 === 0 && anzahl(w, 'b') % 3 === 0 && anzahl(w, 'c') % 2 === 0,
-    (w) => `«${w || 'ε'}» enthält ${anzahl(w, 'a')}-mal a, ${anzahl(w, 'b')}-mal b und ${anzahl(w, 'c')}-mal c`, 6),
-  C4_3A3: dea(abc, (w) => r3A3.test(w), regex(r3A3, 'L((ab*c) + ((ab)*c))'), 7, 'Zweiter Teil, der deterministische Automat. '),
-  C4_3A4_1: dea(ab, (w) => r3A4.test(w), regex(r3A4, 'L(α)'), 8, 'Teil 1, DEA M für α = a(ab)*ba*b*. '),
-  C4_3A4_4: dea(ab, (w) => !r3A4.test(w), (w, soll) => `«${w || 'ε'}» ${soll ? 'liegt nicht in' : 'liegt in'} L(α), also ${soll ? 'im' : 'nicht im'} Komplement`, 8, 'Teil 4, Automat für das Komplement. '),
-  C4_3A5_1: dea(ab, (w) => r3A5.test(w), regex(r3A5, 'L(α)'), 8, 'Teil 1, DEA A für α = (b + ab)*aa(abb + b)*. '),
-  C4_3A5_2: dea(ab, (w) => w === '' || r3A5.test(w), (w, soll) => (w === '' ? 'ε soll jetzt dazugehören' : regex(r3A5, 'L(α)')(w, soll)), 8, 'Teil 2, DEA A′ mit zusätzlich ε. '),
-  C4_3A5_3: dea(ab, (w) => r3A5.test(rev(w)), (w, soll) => `das Spiegelwort «${rev(w) || 'ε'}» ${soll ? 'liegt in' : 'liegt nicht in'} L(α)`, 8, 'Teil 3, DEA für L(α)ᴿ. '),
-  C4_3A6_1: dea(bits, (w) => r3A6.test(w), (w, soll) => `«${w || 'ε'}» endet ${soll ? '' : 'nicht '}auf 101`, 9, 'Teil 1, als DEA. '),
-  C4_3A6_2: dea(bits, (w) => !r3A6.test(w), (w, soll) => `«${w || 'ε'}» endet ${soll ? 'nicht ' : ''}auf 101`, 9, 'Teil 2, als DEA für das Komplement. '),
+    (w) => tl(`«${w || 'ε'}» enthält ${anzahl(w, 'a')}-mal a, ${anzahl(w, 'b')}-mal b und ${anzahl(w, 'c')}-mal c`, `«${w || 'ε'}» contains ${anzahl(w, 'a')} a's, ${anzahl(w, 'b')} b's and ${anzahl(w, 'c')} c's`), 6),
+  C4_3A3: dea(abc, (w) => r3A3.test(w), regex(r3A3, 'L((ab*c) + ((ab)*c))'), 7, 'Zweiter Teil, der deterministische Automat. ', 'Second part, the deterministic automaton. '),
+  C4_3A4_1: dea(ab, (w) => r3A4.test(w), regex(r3A4, 'L(α)'), 8, 'Teil 1, DEA M für α = a(ab)*ba*b*. ', 'Part 1, DFA M for α = a(ab)*ba*b*. '),
+  C4_3A4_4: dea(ab, (w) => !r3A4.test(w), (w, soll) => tl(`«${w || 'ε'}» ${soll ? 'liegt nicht in' : 'liegt in'} L(α), also ${soll ? 'im' : 'nicht im'} Komplement`, `«${w || 'ε'}» ${soll ? 'is not in' : 'is in'} L(α), so ${soll ? 'it is' : 'it is not'} in the complement`), 8, 'Teil 4, Automat für das Komplement. ', 'Part 4, automaton for the complement. '),
+  C4_3A5_1: dea(ab, (w) => r3A5.test(w), regex(r3A5, 'L(α)'), 8, 'Teil 1, DEA A für α = (b + ab)*aa(abb + b)*. ', 'Part 1, DFA A for α = (b + ab)*aa(abb + b)*. '),
+  C4_3A5_2: dea(ab, (w) => w === '' || r3A5.test(w), (w, soll) => (w === '' ? tl('ε soll jetzt dazugehören', 'ε should now belong to it') : regex(r3A5, 'L(α)')(w, soll)), 8, 'Teil 2, DEA A′ mit zusätzlich ε. ', 'Part 2, DFA A′ additionally with ε. '),
+  C4_3A5_3: dea(ab, (w) => r3A5.test(rev(w)), (w, soll) => tl(`das Spiegelwort «${rev(w) || 'ε'}» ${soll ? 'liegt in' : 'liegt nicht in'} L(α)`, `the reversed word «${rev(w) || 'ε'}» ${soll ? 'is in' : 'is not in'} L(α)`), 8, 'Teil 3, DEA für L(α)ᴿ. ', 'Part 3, DFA for L(α)ᴿ. '),
+  C4_3A6_1: dea(bits, (w) => r3A6.test(w), (w, soll) => tl(`«${w || 'ε'}» endet ${soll ? '' : 'nicht '}auf 101`, `«${w || 'ε'}» ${soll ? 'ends' : 'does not end'} in 101`), 9, 'Teil 1, als DEA. ', 'Part 1, as a DFA. '),
+  C4_3A6_2: dea(bits, (w) => !r3A6.test(w), (w, soll) => tl(`«${w || 'ε'}» endet ${soll ? 'nicht ' : ''}auf 101`, `«${w || 'ε'}» ${soll ? 'does not end' : 'ends'} in 101`), 9, 'Teil 2, als DEA für das Komplement. ', 'Part 2, as a DFA for the complement. '),
   // Kurzaufgaben zum Prüfungsdialog (P4_…)
-  P4_1_1: dea(bits, (w) => !w.includes('101'), (w, soll) => `«${w || 'ε'}» enthält ${soll ? 'nicht ' : ''}das Teilwort 101`, 9, 'Teil 1, Sprache L₁. '),
-  P4_1_2: dea(bits, (w) => w.endsWith('1'), (w, soll) => `«${w || 'ε'}» endet ${soll ? '' : 'nicht '}auf 1`, 8, 'Teil 2, Sprache L₂. '),
-  P4_4_1: rechtslinear(gram(ab, (w) => /^a*b$/.test(w), (w) => `«${w || 'ε'}» hat nicht die Form aⁿb`, 8, 'Teil 1. ')),
-  P4_4_2: rechtslinear(gram(abc, (w) => w.endsWith('abc'), (w) => `«${w || 'ε'}» endet nicht auf abc`, 6, 'Teil 2. ')),
-  C4_6A6_1: dea(bits, (w) => /^0[01]*0$/.test(w), (w, soll) => (soll ? `«${w}» beginnt und endet mit 0 und ist mindestens 2 lang` : `«${w || 'ε'}» hat nicht die Form 0w0`), 8, 'Teil 1. '),
+  P4_1_1: dea(bits, (w) => !w.includes('101'), (w, soll) => tl(`«${w || 'ε'}» enthält ${soll ? 'nicht ' : ''}das Teilwort 101`, `«${w || 'ε'}» ${soll ? 'does not contain' : 'contains'} the subword 101`), 9, 'Teil 1, Sprache L₁. ', 'Part 1, language L₁. '),
+  P4_1_2: dea(bits, (w) => w.endsWith('1'), (w, soll) => tl(`«${w || 'ε'}» endet ${soll ? '' : 'nicht '}auf 1`, `«${w || 'ε'}» ${soll ? 'ends' : 'does not end'} in 1`), 8, 'Teil 2, Sprache L₂. ', 'Part 2, language L₂. '),
+  P4_4_1: rechtslinear(gram(ab, (w) => /^a*b$/.test(w), (w) => tl(`«${w || 'ε'}» hat nicht die Form aⁿb`, `«${w || 'ε'}» does not have the form aⁿb`), 8, 'Teil 1. ', 'Part 1. ')),
+  P4_4_2: rechtslinear(gram(abc, (w) => w.endsWith('abc'), (w) => tl(`«${w || 'ε'}» endet nicht auf abc`, `«${w || 'ε'}» does not end in abc`), 6, 'Teil 2. ', 'Part 2. ')),
+  C4_6A6_1: dea(bits, (w) => /^0[01]*0$/.test(w), (w, soll) => (soll ? tl(`«${w}» beginnt und endet mit 0 und ist mindestens 2 lang`, `«${w}» begins and ends with 0 and has length at least 2`) : tl(`«${w || 'ε'}» hat nicht die Form 0w0`, `«${w || 'ε'}» does not have the form 0w0`)), 8, 'Teil 1. ', 'Part 1. '),
   // ------------------------------------------------------------------ Übersicht (Beispielaufgabe)
   'DEA-endet-ab': {
     art: 'dea',
