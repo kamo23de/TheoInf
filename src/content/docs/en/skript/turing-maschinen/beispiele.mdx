@@ -1,0 +1,290 @@
+---
+title: Some examples
+description: Turing machines for monus and multiplication in unary representation, for powers of two, for the word repetition wcw and for aⁱbʲcᵏ with i·j = k. All machines except multiplication run in the simulator.
+sidebar:
+  label: Examples
+  order: 5
+---
+
+import Box from '../../../../../components/Box.astro';
+import Einfach from '../../../../../components/Einfach.astro';
+import Wozu from '../../../../../components/Wozu.astro';
+import YouTube from '../../../../../components/YouTube.astro';
+import Turingmaschine from '../../../../../components/Turingmaschine.astro';
+import Flussdiagramm from '../../../../../components/Flussdiagramm.astro';
+
+In this section we construct Turing machines for concrete tasks: two machines **compute** a function, three **accept** a language. For a given language $L$ one must build a machine that finds out for an input word $w$ whether $w \in L$. For a function the machine must write the function value for the input onto the tape.
+
+<Wozu>
+Building Turing machines is programming with very few instructions. The tricks that occur here come up again and again: **marking** symbols (ticking them off), **remembering** a place with an auxiliary symbol, running back and forth and **counting** along the way. Once you have seen these patterns, it is easier to believe that Turing machines really can compute everything a computer can.
+</Wozu>
+
+## Subtraction: monus
+
+<span id="subtraktion-monus" aria-hidden="true"></span>
+
+<Box typ="beispiel" titel="TM for subtraction">
+Subtraction is not defined everywhere on $\No$, because the difference of two numbers can be negative. Instead we consider the modified subtraction
+
+$$
+monus(n, m) = \begin{cases} n - m & \text{if } n \ge m \\ 0 & \text{otherwise} \end{cases}
+$$
+
+The following flowchart computes $monus$ in unary representation. The symbol $a$ serves as a **marker**, $L_a$ and $R_a$ are the search machines for $a$ (see [flowcharts](../flussdiagramme/#suchen-kopieren-verschieben)).
+
+The machine first turns the initial configuration $s, \#|^n\#|^m\underline{\#}$ into $q, \underline{a}|^n a|^m\#$. The two $a$s mark the beginning of the two numbers. Then, in a loop, it removes the **last** stroke of both numbers (overwrites it with $\#$) until one of the numbers has reached zero. Finally it deletes the $a$s again, positions the head correctly and halts with $h, \#|^{monus(n,m)}\underline{\#}$.
+
+<Einfach>
+As with crossing off tally marks on two beer mats: one stroke is always removed from both numbers at the same time. If the second number is empty first, the rest of the first remains, and that is $n - m$. If the first is empty first, the rest of the second is deleted too, and the result is $0$.
+</Einfach>
+</Box>
+
+<Flussdiagramm titel="monus as a flowchart" eingabe="|||||#||" fluss={`A: L_# a L_# a R_a R @20,40
+B: R_# L # L_a L_!# @250,40
+C: # @450,40
+D: L # L_a # R @150,120
+E: R_a # R @350,120
+F: # @480,120
+G: L_a # R @350,200
+A -|-> B
+B -|-> C
+C -> A bogen=-45 zu=4
+A -#-> D von=5
+D -|-> D zu=4
+B -a-> E von=4
+E -|-> F
+F -> E bogen=-35 zu=2
+E -#-> G von=2`} />
+
+Also try $n < m$ (e.g. `||#|||`) and $n = 0$ or $m = 0$. With “single steps” you see how the search machines $L_a$ and $R_a$ run cell by cell.
+
+## Multiplication
+
+<span id="multiplikation" aria-hidden="true"></span>
+
+<Box typ="beispiel" titel="TM for multiplication">
+The following flowchart computes the multiplication $f(n, m) = n \cdot m$ of two natural numbers (including $0$) in unary representation. The machine first checks whether one of the two arguments is zero. Then it halts with an empty tape. Otherwise it appends the second number as many times as the first one says. So $n - 1$ further copies of the number $m$ must be written onto the tape (loop ①). Afterwards it pushes the copies together into a single number (②, ③). As with monus, the symbol $a$ is a marker; `Copy` is the [copying machine](../flussdiagramme/#suchen-kopieren-verschieben).
+
+<Einfach>
+Multiplying is repeated adding: $2 \cdot 3 = 3 + 3$. For this the machine always removes one stroke from the first number and each time appends a copy of the second number. At the end there are many copies with gaps on the tape, which still have to be pushed together.
+</Einfach>
+</Box>
+
+<div style="text-align:center">
+<Flussdiagramm statisch beschriftung="Multiplication: loop 1 makes the copies, 2 and 3 push them together" fluss={`A: a L_# L @20,30
+B: # @190,30
+C: L @260,30
+D: a R_a # Copy a L_a # @360,30 "①"
+E: a R_a # @260,110 "②"
+F: L_!| @400,110
+G: | R_# L # @520,110 "③"
+H: # R_# @400,180
+I: R a @20,110
+J: R @57,200
+K: # @160,200
+M: # L_a # @230,290
+A -|-> B
+B -> C
+C -|-> D
+D -> C bogen=-40
+C -#-> E
+E -> F
+F -#-> G
+G -> F bogen=-40
+F -a-> H
+A -#-> I
+I -> J
+J -|-> K
+K -> J bogen=35
+J -a-> M`} />
+</div>
+
+The tape contents for the input $2 \cdot 3$. As with addition, the states cannot be seen in the flowchart, so only the tape content is shown here:
+
+$$
+\begin{array}{lll}
+& \#||\#|||\underline{\#} & \text{initial configuration} \\[3pt]
+\vdash^* & \#||\underline{\#}|||a & \text{write } a \text{, run left up to } \# \\[3pt]
+\vdash^* & \#|\underline{\#}\#|||a & \text{one step left, overwrite } | \text{ with } \# \\[3pt]
+& \multicolumn{2}{l}{\text{loop ①: here the copies are made}} \\[3pt]
+\vdash^* & \#\underline{a}\#\#|||a & \text{to the left, overwrite with } a \\[3pt]
+\vdash^* & \#a\#\#|||\underline{\#} & \text{right up to } a \text{, overwrite with } \# \\[3pt]
+\vdash^* & \#a\#\#|||\#|||\underline{\#} & \texttt{Copy}\text{: append the second number} \\[3pt]
+\vdash^* & \#\underline{a}\#\#|||\#|||a & \text{write } a \text{, left up to } a \\[3pt]
+\vdash^* & \underline{\#}\#\#\#|||\#|||a & \text{overwrite with } \# \text{, to the left} \\[3pt]
+& \multicolumn{2}{l}{\text{enough copies, continue at ②}} \\[3pt]
+\vdash^* & a\#\#\#|||\#|||\underline{\#} & \text{write } a \text{, right up to } a \text{, overwrite with } \# \\[3pt]
+& \multicolumn{2}{l}{\text{loop ③: push the copies together into one number}} \\[3pt]
+\vdash^* & a\#\#\#||||||\underline{\#}\# & \text{fill the gap, delete the last stroke} \\[3pt]
+\vdash^* & \underline{a}||||||\#\ldots & \text{also shift to the left along the way} \\[3pt]
+\vdash^* & h, \#||||||\underline{\#} & \text{overwrite } a \text{ with } \# \text{, right up to } \#
+\end{array}
+$$
+
+:::note[Correction to the lecture notes]
+In the lecture notes the head is on the $a$ after “$a\,R_a\,\#$”. According to the flowchart, however, the $a$ is just being overwritten with $\#$, so the head is on that $\#$.
+:::
+
+## Powers of two
+
+<span id="zweierpotenzen" aria-hidden="true"></span>
+
+<Box typ="beispiel" titel="TM for powers of two">
+We want a Turing machine $M_1$ that accepts the language of powers of two:
+
+$$
+L_{2^n} = \{ a^{2^n} \mid n \ge 0 \}
+$$
+
+The machine works according to the following idea:
+
+1. Run through the tape several times and **halve** the number of $a$s in each pass.
+2. If exactly one $a$ is left on the tape in a pass, accept: go into the halting state (this happens in state $q_1$).
+3. If the number of $a$s is odd and greater than $1$, reject the input: the machine gets stuck (in state $q_3$).
+4. Run back to the start of the input and repeat.
+
+Halving is done by overwriting **every second** $a$ with $x$ and simply skipping any $x$ read later. Whether the number is even or odd is remembered by the machine in its states. If the number is odd and greater than $1$, it cannot be a power of two: powers of two contain only the factor $2$ in their prime factorisation, and every pass takes out one factor $2$.
+
+<Einfach>
+Divide by 2 as long as possible. If you arrive at $1$, it was a power of two ($16 \to 8 \to 4 \to 2 \to 1$). If an odd number greater than $1$ remains along the way, it was not ($12 \to 6 \to 3$). The machine “divides” by ticking off every second $a$.
+</Einfach>
+</Box>
+
+Unusually, the machine starts in $q_0, \#\underline{a}a\ldots a\#$, i.e. with the head on the **first** symbol. This is no restriction, because a small machine can bring the standard initial configuration into this form beforehand. The $\#$ to the left of the input indicates the left end on the way back (step 4). As [agreed](../dtm/#fehlende-übergänge), missing transitions mean that the machine gets stuck, i.e. does not halt.
+
+<Turingmaschine titel="Powers of two" wort="aaaa" kopf="erstes" tempo={350} tm={`start: q0
+layout: q4@60,200 q0@60,90 q1@200,90 h@200,20 q6@340,90 q3@480,90 q2@340,200 q5@480,200
+q0 a -> q1 R
+q1 x -> q1 R
+q1 # -> h L
+q1 a -> q6 x
+q6 x -> q2 R
+q2 x -> q2 R
+q2 a -> q3 R
+q3 x -> q3 R
+q3 a -> q5 x
+q5 x -> q2 R
+q2 # -> q4 L
+q4 x -> q4 L
+q4 a -> q4 L
+q4 # -> q0 R`} />
+
+For $aaaa$ the machine needs 28 steps and halts in $h, \#axx\underline{x}\#$. With $aaa$, $aaaaa$ or $aaaaaa$ it gets stuck in $q_3$. If you want to **decide** the input, you still attach clean-up machines that write $\#Y\underline{\#}$ or $\#N\underline{\#}$ onto the tape.
+
+## Word repetition
+
+<span id="wortwiederholung" aria-hidden="true"></span>
+
+<Box typ="beispiel" titel="TM for word repetition" video="v6kT9Sy7DwU">
+We want a Turing machine $M_2$ that accepts the language
+
+$$
+L_{wcw} = \{ w c w \mid w \in \{a, b\}^* \}
+$$
+
+The lecture notes write $\{w\#w\}$. But since $\#$ is the blank and, according to the [definition](../berechenbar/#entscheiden-und-akzeptieren), must not occur in the input alphabet, we use a separate separator $c$ here. As with powers of two, the machine starts with the head on the first symbol.
+
+How it works: the first symbol on the left that has not been ticked off yet is ticked off with $x$. Whether it was an $a$ (upper branch $q_1, q_2, q_3$) or a $b$ (lower branch $q_4, q_5, q_6$) is remembered by the machine in its state. It runs over the $c$ to the first symbol on the right that has not been ticked off yet and checks whether it is the same. Then it ticks it off and runs back ($q_7, q_8$). Once all symbols on the left have been ticked off ($q_0$ reads $c$), $q_9$ checks whether everything on the right has been ticked off as well.
+
+<Einfach>
+This is how you compare two words with one finger: tick off a symbol on the left, over to the matching place on the right, same symbol? Tick it off too. Back, next symbol. If something does not match once, the machine gets stuck and does not accept.
+</Einfach>
+</Box>
+
+<Turingmaschine titel="Word repetition wcw" wort="abcab" kopf="erstes" tempo={300} tm={`start: q0
+layout: q0@50,150 q1@170,50 q2@300,50 q3@430,50 q4@170,250 q5@300,250 q6@430,250 q7@560,150 q8@680,150 q9@190,150 h@320,150
+q0 a -> q1 x
+q1 x -> q2 R
+q2 a -> q2 R
+q2 b -> q2 R
+q2 c -> q3 R
+q3 x -> q3 R
+q3 a -> q7 x
+q0 b -> q4 x
+q4 x -> q5 R
+q5 a -> q5 R
+q5 b -> q5 R
+q5 c -> q6 R
+q6 x -> q6 R
+q6 b -> q7 x
+q7 x -> q7 L
+q7 a -> q7 L
+q7 b -> q7 L
+q7 c -> q8 L
+q8 a -> q8 L
+q8 b -> q8 L
+q8 x -> q0 R
+q0 c -> q9 R
+q9 x -> q9 R
+q9 # -> h #`} />
+
+Try $abcba$ (gets stuck in $q_3$), $abcabb$ (in $q_9$) and $c$ (the empty word twice, accepted).
+
+## The language aⁱbʲcᵏ with i · j = k
+
+<span id="die-sprache-aⁱbʲcᵏ-mit-i--j--k" aria-hidden="true"></span>
+
+<Box typ="beispiel" titel="TM for aⁱbʲcᵏ" video="kRZXF1cG7QU">
+We want a Turing machine $M_3$ that accepts the language
+
+$$
+L = \{ a^i b^j c^k \mid i \cdot j = k \text{ with } i, j, k \ge 1 \}
+$$
+
+The flowchart below works in two phases:
+
+1. **Check the form** (top row): is there anything of the form $a^+b^+c^+$ on the tape at all? If not, it goes to the node “error”.
+2. **Check the multiplication:** for every $a$ (ticked off as $x_a$) all $b$s are run through once. For every $b$ (ticked off as $x_b$) one $c$ is ticked off (as $x_c$). Afterwards the $x_b$ become $b$ again, and it is the next $a$'s turn. Once all $a$s are ticked off, no $c$ may be left.
+
+So that “not accepting” really means “not halting”, “error” is an infinite loop.
+
+<Einfach>
+$i \cdot j = k$ means: every pair of one $a$ and one $b$ has exactly one $c$. The machine goes through all pairs, like two nested loops in a program, and crosses off one $c$ for each pair. If there are $c$s left over at the end or some are missing, the word does not belong to the language.
+</Einfach>
+</Box>
+
+<Flussdiagramm titel="aⁱbʲcᵏ mit i · j = k" eingabe="aabbcccc" fluss={`A: L_# R @20,40
+P1: R @150,40
+P2: R @230,40
+P3: R @310,40
+Z: L_# R @410,40
+N: L_x_a R @380,220
+MA: x_a R_b @560,130
+MB: x_b @720,130
+W: R @820,130
+RS: L @530,220
+MC: x_c L_x_b R @660,220
+RB: b @620,300
+E: R @200,300
+F: R L @20,420 "error: forever"
+A -a-> P1
+A -> F
+P1 -a-> P1
+P1 -b-> P2
+P1 -> F
+P2 -b-> P2
+P2 -c-> P3
+P2 -> F
+P3 -c-> P3
+P3 -#-> Z
+P3 -> F
+Z -> MA
+MA -> MB
+MB -> W
+W -b,x_c-> W
+W -c-> MC
+W -#-> F
+MC -b-> MB bogen=-25
+MC -> RS bogen=35
+RS -x_b-> RB
+RS -a-> N bogen=-30
+RS -x_a-> E bogen=60
+RB -> RS
+N -> MA
+E -b,x_c-> E
+E -c-> F
+F -> F`} />
+
+:::caution[Correction to the lecture notes]
+The machine in the lecture notes ticks off the $b$s as $x_b$ but never resets them. From the second $a$ onwards it therefore finds no more $b$, and for $i \ge 2$ it does not work correctly. Moreover, the “error” exits **halt** there. By the notion of acceptance this would mean: the machine accepts exactly the wrong words. The machine here is newly constructed: the loop of $L$ and $b$ in the middle resets the $x_b$, and “error” runs back and forth forever. Try $aabbccc$ or $abcabc$: the simulator reports that the machine is in a loop.
+:::

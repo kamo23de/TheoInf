@@ -9,6 +9,7 @@
 // Bandzeichen sind einzelne Zeichen oder Namen wie x_a, Y1. Das Blank ist #.
 
 import { symHtml } from './kontextfrei';
+import { tl } from './i18n';
 import { layout as autoLayout } from './automat';
 
 export { symHtml };
@@ -44,15 +45,15 @@ export function lies(text: string): TM {
     m = /^layout\s*:\s*(.*)$/i.exec(z);
     if (m) { for (const t of m[1].split(/\s+/)) { const p = /^(\S+)@(-?\d+),(-?\d+)$/.exec(t); if (p) pos[p[1]] = [+p[2], +p[3]]; } return; }
     const t = zeilenTeile(z);
-    if (!t) throw new Error(`Zeile ${i + 1}: „${z}“ verstehe ich nicht. Erwartet wird etwa „q0 a -> q1 R“ (Zustand, gelesenes Zeichen -> neuer Zustand, L/R oder zu schreibendes Zeichen).`);
+    if (!t) throw new Error(tl(`Zeile ${i + 1}: „${z}“ verstehe ich nicht. Erwartet wird etwa „q0 a -> q1 R“ (Zustand, gelesenes Zeichen -> neuer Zustand, L/R oder zu schreibendes Zeichen).`, `Line ${i + 1}: I do not understand “${z}”. Expected is something like “q0 a -> q1 R” (state, symbol read -> new state, L/R or symbol to write).`));
     const [von, liest, nach, tut] = t;
-    if (von === HALT) throw new Error(`Zeile ${i + 1}: Aus dem Haltezustand h führt kein Übergang heraus.`);
+    if (von === HALT) throw new Error(tl(`Zeile ${i + 1}: Aus dem Haltezustand h führt kein Übergang heraus.`, `Line ${i + 1}: no transition leads out of the halting state h.`));
     merke(von); merke(nach);
     alphabet.add(liest); if (tut !== 'L' && tut !== 'R') alphabet.add(tut);
     delta.push({ von, liest, nach, tut, nr: delta.length + 1 });
   });
   if (!start) start = delta[0]?.von ?? '';
-  if (!start) throw new Error('Es gibt noch keine Übergänge.');
+  if (!start) throw new Error(tl('Es gibt noch keine Übergänge.', 'There are no transitions yet.'));
   if (!zustaende.includes(start)) zustaende.unshift(start);
   const det = !delta.some((d, i) => delta.some((e, j) => j < i && e.von === d.von && e.liest === d.liest));
   // fehlende Positionen automatisch
@@ -254,7 +255,7 @@ export function tmSvg(M: TM, o: { aktiv?: string; kante?: Ueb; beschriftung?: st
   const pad = 12;
   minX -= pad; minY -= pad; maxX += pad; maxY += pad;
   const mk = (n: string, f: string) => `<marker id="${id}${n}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="${f}"/></marker>`;
-  return `<svg viewBox="${minX.toFixed(0)} ${minY.toFixed(0)} ${(maxX - minX).toFixed(0)} ${(maxY - minY).toFixed(0)}" width="${(maxX - minX).toFixed(0)}" style="max-width:100%;height:auto" role="img" aria-label="${esc(o.beschriftung ?? 'Zustandsdiagramm einer Turing-Maschine')}"><defs>${mk('p', 'currentColor')}${mk('n', 'var(--ti-neu, #e8590c)')}</defs>${teile.join('')}${knoten.join('')}${labels.join('')}</svg>`;
+  return `<svg viewBox="${minX.toFixed(0)} ${minY.toFixed(0)} ${(maxX - minX).toFixed(0)} ${(maxY - minY).toFixed(0)}" width="${(maxX - minX).toFixed(0)}" style="max-width:100%;height:auto" role="img" aria-label="${esc(o.beschriftung ?? tl('Zustandsdiagramm einer Turing-Maschine', 'State diagram of a Turing machine'))}"><defs>${mk('p', 'currentColor')}${mk('n', 'var(--ti-neu, #e8590c)')}</defs>${teile.join('')}${knoten.join('')}${labels.join('')}</svg>`;
 }
 
 /* ---------- Gödelisierung (Definition im Skript) ---------- */
@@ -270,7 +271,7 @@ export function goedel(M: TM, index: Record<string, number>, reihenfolge?: strin
   if (qs[0] !== M.start) throw new Error('Der Startzustand muss die Nummer 1 bekommen.');
   const nummer: Record<string, number> = { [HALT]: 0 };
   qs.forEach((q, k) => { nummer[q] = k + 1; });
-  for (const a of M.alphabet) if (index[a] === undefined) throw new Error(`Für das Zeichen „${a}“ fehlt die Nummer j mit ${a} = a_j.`);
+  for (const a of M.alphabet) if (index[a] === undefined) throw new Error(tl(`Für das Zeichen „${a}“ fehlt die Nummer j mit ${a} = a_j.`, `The number j with ${a} = a_j is missing for the symbol “${a}”.`));
   if (index[BLANK] !== 0) throw new Error('Das Blank # muss a₀ sein.');
   const l = Math.max(...M.alphabet.map((a) => index[a]));
   const zeichenZu = new Map(Object.entries(index).map(([a, j]) => [j, a]));
@@ -298,15 +299,15 @@ export const goedelWort = (w: string[], index: Record<string, number>) => w.map(
 /** Gödelwort wieder lesen: liefert die Übergänge δ(q_i, a_j) = (q_t, op) mit op = 'L' | 'R' | j. */
 export function dekodiere(g: string): { i: number; j: number; t: number; op: string }[] {
   const s = g.replace(/\s+/g, '').replace(/A/g, 'α').replace(/B/g, 'β').replace(/r/g, 'ρ').replace(/l/g, 'λ');
-  if (!s.startsWith('αβ')) throw new Error('Ein Gödelwort beginnt mit αβ (Beginn der ersten Zeile).');
-  if (/[^αβρλa|]/.test(s)) throw new Error('Erlaubt sind nur die Zeichen α β ρ λ a | (oder A B r l a |).');
+  if (!s.startsWith('αβ')) throw new Error(tl('Ein Gödelwort beginnt mit αβ (Beginn der ersten Zeile).', 'A Gödel word starts with αβ (start of the first row).'));
+  if (/[^αβρλa|]/.test(s)) throw new Error(tl('Erlaubt sind nur die Zeichen α β ρ λ a | (oder A B r l a |).', 'Only the symbols α β ρ λ a | (or A B r l a |) are allowed.'));
   const out: { i: number; j: number; t: number; op: string }[] = [];
   s.split('α').slice(1).forEach((zeile, k) => {
     if (!zeile.startsWith('β')) throw new Error(`Zeile ${k + 1}: Nach α muss β folgen.`);
     zeile.slice(1).split('β').forEach((e, j) => {
       if (!e) return;
       const m = /^(\|*)(λ|ρ|a(\|+))$/.exec(e);
-      if (!m) throw new Error(`Eintrag E(${k + 1},${j}) „${e}“ hat nicht die Form |^t λ, |^t ρ oder |^t a|^(r+1).`);
+      if (!m) throw new Error(tl(`Eintrag E(${k + 1},${j}) „${e}“ hat nicht die Form |^t λ, |^t ρ oder |^t a|^(r+1).`, `Entry E(${k + 1},${j}) “${e}” does not have the form |^t λ, |^t ρ or |^t a|^(r+1).`));
       out.push({ i: k + 1, j, t: m[1].length, op: m[2] === 'λ' ? 'L' : m[2] === 'ρ' ? 'R' : String(m[3].length - 1) });
     });
   });

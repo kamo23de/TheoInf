@@ -1,0 +1,124 @@
+{
+  "fragen": [
+    {
+      "frage": "What can a standard Turing machine (according to our definition) do in <strong>one</strong> step?",
+      "optionen": [
+        "Write a symbol <em>or</em> move the head by one cell",
+        "Write a symbol <em>and</em> move the head by one cell",
+        "Put the head at an arbitrary place on the tape",
+        "Insert a symbol and shift the rest of the tape"
+      ],
+      "richtig": 0,
+      "erklaerung": "$\\delta(q, a) = (q', b)$ with $b \\in \\Sigma \\cup \\{L, R\\}$: either write or one step to the left or right. The variant that does both in one step is equally powerful; it is used by Hopcroft/Ullman and Sipser.",
+      "abschnitt": {
+        "titel": "Deterministic TM",
+        "link": "/skript/turing-maschinen/dtm/"
+      }
+    },
+    {
+      "frage": "The machine is in the configuration $q, \\underline{a}bb$ and $\\delta(q, a) = (p, L)$. What happens?",
+      "optionen": [
+        "The machine hangs",
+        "The machine halts",
+        "The head stays where it is, the machine goes to $p$",
+        "A new blank is added on the left"
+      ],
+      "richtig": 0,
+      "erklaerung": "The head is on the first cell of the tape bounded on one side. A step to the left is not possible: the machine hangs. But it does not halt, because halting means reaching the state $h$. For the two-way TM this problem would not exist.",
+      "abschnitt": {
+        "titel": "Deterministic TM",
+        "link": "/skript/turing-maschinen/dtm/#konfigurationen"
+      }
+    },
+    {
+      "frage": "A Turing machine halts on every word in $L$ and runs forever on every word outside $L$. What is certain?",
+      "optionen": [
+        "It accepts $L$",
+        "It decides $L$",
+        "$L$ is not decidable",
+        "$\\overline{L}$ is acceptable"
+      ],
+      "richtig": 0,
+      "erklaerung": "This is exactly the definition of “accepting”. Deciding would require that it always halts and outputs $Y$ or $N$. Whether $L$ is decidable is not determined by this one machine: there might be another machine that always halts.",
+      "abschnitt": {
+        "titel": "Computable, decidable, acceptable",
+        "link": "/skript/turing-maschinen/berechenbar/"
+      }
+    },
+    {
+      "frage": "What does the machine $R_\\#$ in a flowchart do if the head is already on a $\\#$?",
+      "optionen": [
+        "It moves at least one step to the right and then searches for the next $\\#$",
+        "Nothing, since there is already a $\\#$ under the head",
+        "It moves left to the previous $\\#$",
+        "It hangs"
+      ],
+      "richtig": 0,
+      "erklaerung": "$R_\\#$ is the loop “$R$, and as long as there is no $\\#$ under the head, $R$ again”. The first step to the right always happens. That is why $R_\\#$ jumps from the end of one word to the next.",
+      "abschnitt": {
+        "titel": "Flowcharts",
+        "link": "/skript/turing-maschinen/flussdiagramme/"
+      }
+    },
+    {
+      "frage": "Which of these extensions makes the Turing machine <strong>faster</strong>, but not more powerful?",
+      "optionen": [
+        "Several tapes",
+        "A transition function that may only move to the right",
+        "A tape that can only be read",
+        "A stack instead of a tape"
+      ],
+      "richtig": 0,
+      "erklaerung": "A $k$-tape TM accepts the same languages as a standard TM, but the simulation costs up to $\\mathcal{O}(t(|w| + t))$ instead of $t$ steps. The other options make the machine weaker (essentially a finite automaton or a pushdown automaton).",
+      "abschnitt": {
+        "titel": "Variants",
+        "link": "/skript/turing-maschinen/varianten/#mehrere-bänder"
+      }
+    },
+    {
+      "frage": "On input $w$ an NTM has one path that halts and many paths that run forever. Does it accept $w$?",
+      "optionen": [
+        "Yes, one halting path is enough",
+        "No, all paths must halt",
+        "Only if more paths halt than run forever",
+        "That depends on which path is chosen first"
+      ],
+      "richtig": 0,
+      "erklaerung": "An NTM accepts $w$ if there is <em>one</em> computation that reaches the halting state. The deterministic simulation finds this path by breadth-first search in the configuration tree.",
+      "abschnitt": {
+        "titel": "Nondeterministic TM",
+        "link": "/skript/turing-maschinen/ntm/"
+      }
+    },
+    {
+      "frage": "Why are states and symbols encoded by strokes in Gödel numbering?",
+      "optionen": [
+        "So that the universal TM can process every machine with a fixed, finite alphabet",
+        "Because Turing machines can only read strokes",
+        "To make the Gödel word as short as possible",
+        "Because the unary representation is faster to process than the binary one"
+      ],
+      "richtig": 0,
+      "erklaerung": "Simulated machines can have arbitrarily many states and symbols. But the universal TM itself has a fixed alphabet. With $\\{\\alpha, \\beta, \\rho, \\lambda, a, |\\}$ every number can be represented. This certainly does not make the Gödel word short.",
+      "abschnitt": {
+        "titel": "Universal TM",
+        "link": "/skript/turing-maschinen/universelle-tm/#gödelisierung"
+      }
+    },
+    {
+      "frage": "Why are there languages that are not accepted by any Turing machine?",
+      "optionen": [
+        "There are only countably many Turing machines, but uncountably many languages",
+        "Some languages are infinite",
+        "Turing machines can only accept context-free languages",
+        "Because the tape of a Turing machine is finite"
+      ],
+      "richtig": 0,
+      "erklaerung": "Every TM has a Gödel number, so there are countably many. By the diagonal argument the power set $2^{\\Sigma^*}$ is uncountable. A TM has no trouble accepting infinite languages such as $a^nb^nc^n$.",
+      "abschnitt": {
+        "titel": "Universal TM",
+        "link": "/skript/turing-maschinen/universelle-tm/#es-gibt-sprachen-die-keine-turing-maschine-akzeptiert"
+      }
+    }
+  ]
+}

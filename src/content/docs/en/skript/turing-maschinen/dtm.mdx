@@ -1,0 +1,278 @@
+---
+title: Deterministic Turing machines
+description: Definition of the Turing machine, how it works, configuration and successor configuration, halting and hanging, computation. Examples in the simulator, including a machine for aⁿbⁿ.
+sidebar:
+  label: Deterministic TM
+  order: 1
+---
+
+import Box from '../../../../../components/Box.astro';
+import Wozu from '../../../../../components/Wozu.astro';
+import Einfach from '../../../../../components/Einfach.astro';
+import Turingmaschine from '../../../../../components/Turingmaschine.astro';
+
+A Turing machine or **standard TM** is a very simple machine model. Its memory is a **tape** of arbitrary length divided into cells. Every cell contains exactly one symbol. Unlike the automata so far, the tape can be **read and written**. For this the machine has a **read/write head**.
+
+In one step the head reads the symbol in its cell. Depending on that symbol and on the current state, it then moves one cell to the left or to the right **or** writes a different symbol into the cell. Unlike a finite automaton, the head may run back and forth as it likes. The tape is **bounded on one side**: on the left it has an end, to the right it continues without limit.
+
+:::note[A human with paper and pencil]
+Turing did not invent his machine in 1936 as a computer (there were none yet), but as a model of a **computing human**. Someone who computes writes symbols on paper, only ever looks at one place, and what they can keep in mind is finite. This becomes: a tape with symbols, a head, finitely many states. Precisely for this reason one believes that the model captures everything that can be “computed” at all (see the [Church–Turing thesis](../universelle-tm/#die-church-turing-these)).
+:::
+
+<Box typ="definition" titel="Turing machine" video="OZh5WSfqhTA">
+A **Turing machine** (TM) is a tuple $M = (K, \Sigma, \delta, s)$, where
+
+- $K$ is a finite set of states with $h \notin K$,
+- $\Sigma$ is an alphabet with $L, R \notin \Sigma$ and $\# \in \Sigma$,
+- $\delta : K \times \Sigma \to (K \cup \{h\}) \times (\Sigma \cup \{L, R\})$ is the transition function and
+- $s \in K$ is the initial state.
+
+<Einfach>
+A Turing machine consists of a program ($\delta$), finitely many states ($K$) and a tape holding symbols from $\Sigma$. $\#$ is the **blank**, the empty cell. For every combination “I am in state $q$ and read $a$” the program says what happens next: a new state and **either** a step to the left ($L$), **or** to the right ($R$), **or** writing a symbol. $h$ is the special **halting state**: whoever gets there is done. That is why $h$ does not belong to $K$ and has no transitions of its own.
+</Einfach>
+</Box>
+
+<figure class="ti-figure">
+<svg viewBox="0 0 600 250" width="600" style="max-width:100%;height:auto" role="img" aria-label="Abstract model of a Turing machine: tape with head, transition function and finite set of states">
+  <text x="30" y="22" font-size="13" fill="currentColor">Input/output tape</text>
+  <g font-family="var(--sl-font-mono)" font-size="16" text-anchor="middle" fill="currentColor">
+    <g stroke="currentColor" fill="none" stroke-width="1.2">
+      <rect x="30" y="32" width="36" height="36"/><rect x="66" y="32" width="36" height="36"/><rect x="102" y="32" width="36" height="36"/><rect x="138" y="32" width="36" height="36"/><rect x="174" y="32" width="36" height="36" fill="var(--sl-color-accent-low)" stroke="var(--sl-color-accent)" stroke-width="2.4"/><rect x="210" y="32" width="36" height="36"/><rect x="246" y="32" width="36" height="36"/><rect x="282" y="32" width="36" height="36"/><rect x="318" y="32" width="36" height="36"/><rect x="354" y="32" width="36" height="36"/><rect x="390" y="32" width="36" height="36"/><rect x="426" y="32" width="36" height="36"/>
+    </g>
+    <path d="M30 30 L30 70" stroke="currentColor" stroke-width="5"/>
+    <text x="48" y="56">#</text><text x="84" y="56">a</text><text x="120" y="56">a</text><text x="156" y="56">b</text><text x="192" y="56">b</text><text x="228" y="56">a</text><text x="264" y="56">a</text><text x="300" y="56">b</text><text x="336" y="56">b</text><text x="372" y="56">a</text><text x="408" y="56">#</text><text x="444" y="56">#</text>
+    <text x="490" y="56">···</text>
+  </g>
+  <text x="36" y="90" font-size="12" fill="currentColor">↑ left end of the tape</text>
+  <path d="M192 120 L192 74" stroke="var(--sl-color-accent)" stroke-width="2.2" marker-end="url(#tmA)"/>
+  <text x="200" y="104" font-size="12.5" fill="var(--sl-color-accent)">read/write head</text>
+  <rect x="110" y="124" width="165" height="62" rx="8" fill="none" stroke="currentColor" stroke-width="1.3"/>
+  <text x="192" y="148" text-anchor="middle" font-size="13.5" fill="currentColor">transition function δ</text>
+  <text x="192" y="170" text-anchor="middle" font-size="14" font-style="italic" fill="currentColor">δ(q, a) = (q′, b)</text>
+  <rect x="330" y="124" width="230" height="62" rx="8" fill="none" stroke="currentColor" stroke-width="1.3"/>
+  <text x="445" y="148" text-anchor="middle" font-size="13.5" fill="currentColor">finite set of states</text>
+  <text x="445" y="171" text-anchor="middle" font-size="14" font-style="italic" fill="currentColor">s, q₁, …, <tspan font-weight="700" fill="var(--sl-color-accent)">q</tspan>, …, qₖ and h</text>
+  <path d="M277 155 L326 155" stroke="currentColor" stroke-width="1.3" marker-end="url(#tmB)" marker-start="url(#tmB)"/>
+  <text x="192" y="212" text-anchor="middle" font-size="12" fill="currentColor">“program”: reads state and symbol,</text>
+  <text x="192" y="228" text-anchor="middle" font-size="12" fill="currentColor">determines new state and tape operation</text>
+  <defs>
+    <marker id="tmA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--sl-color-accent)"/></marker>
+    <marker id="tmB" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker>
+  </defs>
+</svg>
+<figcaption>Abstract model of a Turing machine</figcaption>
+</figure>
+
+The literature contains slightly modified definitions (see [variants](../varianten/)). They differ in the details, but they are all equally powerful. Before describing the operation formally, first intuitively:
+
+<Box typ="bemerkung" titel="How a Turing machine works" video="fi65GNSRbk0">
+The transition function has the form
+
+$$
+\delta : \underbrace{K \times \Sigma}_{\text{state, symbol}} \to \underbrace{(K \cup \{h\}) \times (\Sigma \cup \{L, R\})}_{\text{new state, tape operation}}
+$$
+
+The machine is in a state and reads a symbol. The transition function brings it into a new state and performs an operation on the tape.
+
+<figure class="ti-figure">
+<svg viewBox="0 0 640 120" width="640" style="max-width:100%;height:auto" role="img" aria-label="Three snapshots: state q0 reads a; after δ(q0,a)=(q0,c) the cell contains c; after δ(q0,c)=(q0,R) the head is one cell further right on b">
+  <g font-family="var(--sl-font-mono)" font-size="15" text-anchor="middle" fill="currentColor">
+    <g transform="translate(10,0)">
+      <text x="95" y="16" font-family="var(--sl-font-system)" font-size="12.5">state q₀</text>
+      <g stroke="currentColor" fill="none"><rect x="5" y="26" width="30" height="30"/><rect x="35" y="26" width="30" height="30" fill="var(--sl-color-accent-low)" stroke="var(--sl-color-accent)" stroke-width="2.2"/><rect x="65" y="26" width="30" height="30"/><rect x="95" y="26" width="30" height="30"/><rect x="125" y="26" width="30" height="30"/><rect x="155" y="26" width="30" height="30"/></g>
+      <text x="20" y="46">#</text><text x="50" y="46">a</text><text x="80" y="46">b</text><text x="110" y="46">a</text><text x="140" y="46">a</text><text x="170" y="46">#</text>
+      <path d="M50 84 L50 62" stroke="var(--sl-color-accent)" stroke-width="2" marker-end="url(#awA)"/>
+    </g>
+    <g transform="translate(220,0)">
+      <text x="95" y="16" font-family="var(--sl-font-system)" font-size="12.5">after δ(q₀, a) = (q₀, c)</text>
+      <g stroke="currentColor" fill="none"><rect x="5" y="26" width="30" height="30"/><rect x="35" y="26" width="30" height="30" fill="var(--ti-neu-bg)" stroke="var(--sl-color-accent)" stroke-width="2.2"/><rect x="65" y="26" width="30" height="30"/><rect x="95" y="26" width="30" height="30"/><rect x="125" y="26" width="30" height="30"/><rect x="155" y="26" width="30" height="30"/></g>
+      <text x="20" y="46">#</text><text x="50" y="46" font-weight="700">c</text><text x="80" y="46">b</text><text x="110" y="46">a</text><text x="140" y="46">a</text><text x="170" y="46">#</text>
+      <path d="M50 84 L50 62" stroke="var(--sl-color-accent)" stroke-width="2" marker-end="url(#awA)"/>
+      <text x="95" y="108" font-family="var(--sl-font-system)" font-size="12">symbol overwritten, head stays</text>
+    </g>
+    <g transform="translate(430,0)">
+      <text x="95" y="16" font-family="var(--sl-font-system)" font-size="12.5">after δ(q₀, c) = (q₀, R)</text>
+      <g stroke="currentColor" fill="none"><rect x="5" y="26" width="30" height="30"/><rect x="35" y="26" width="30" height="30"/><rect x="65" y="26" width="30" height="30" fill="var(--sl-color-accent-low)" stroke="var(--sl-color-accent)" stroke-width="2.2"/><rect x="95" y="26" width="30" height="30"/><rect x="125" y="26" width="30" height="30"/><rect x="155" y="26" width="30" height="30"/></g>
+      <text x="20" y="46">#</text><text x="50" y="46">c</text><text x="80" y="46">b</text><text x="110" y="46">a</text><text x="140" y="46">a</text><text x="170" y="46">#</text>
+      <path d="M80 84 L80 62" stroke="var(--sl-color-accent)" stroke-width="2" marker-end="url(#awA)"/>
+      <text x="95" y="108" font-family="var(--sl-font-system)" font-size="12">head one cell to the right</text>
+    </g>
+  </g>
+  <defs><marker id="awA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--sl-color-accent)"/></marker></defs>
+</svg>
+</figure>
+</Box>
+
+## Configurations
+
+<span id="konfigurationen" aria-hidden="true"></span>
+
+To describe the situation of a Turing machine completely, you need the state, the tape contents and the head position. This is a **configuration**. The notion of a **successor configuration** then describes what a single step does.
+
+<Box typ="definition" titel="Configuration of a TM" video="584gNMOJyZo">
+A **configuration** $C$ of a Turing machine $M = (K, \Sigma, \delta, s)$ is a word of the form $C = q, w\underline{a}u$, where
+
+- $q \in K \cup \{h\}$ is the current state,
+- $w \in \Sigma^*$ is the tape content to the left of the head,
+- $a \in \Sigma$ is the symbol under the head (the position is marked by the underline) and
+- $u \in \Sigma^*(\Sigma - \{\#\}) \cup \{\epsilon\}$ is the tape content to the right of the head.
+
+A configuration $C_2$ is called a **successor configuration** of $C_1$, written $C_1 \vdash_M C_2$, if $C_i = q_i, w_i\underline{a_i}u_i$ for $i = 1, 2$ and there is a transition $\delta(q_1, a_1) = (q_2, b)$ with:
+
+- **Case 1:** $b \in \Sigma$. Then $w_1 = w_2$, $u_1 = u_2$ and $a_2 = b$ (the symbol under the head is overwritten).
+- **Case 2:** $b = L$. Then $w_1 = w_2a_2$. For $u_2$: if $a_1 = \#$ and $u_1 = \epsilon$, then $u_2 = \epsilon$, otherwise $u_2 = a_1u_1$ (the head moves one cell to the left).
+- **Case 3:** $b = R$. Then $w_2 = w_1a_1$. If $u_1 = \epsilon$, then $u_2 = \epsilon$ and $a_2 = \#$, otherwise $u_1 = a_2u_2$ (the head moves one cell to the right).
+
+The word $w$ (or the words $w_1, \ldots, w_n$) is called the **input** for $M$ if $M$ starts in the **initial configuration** $C_0 = s, \#w\underline{\#}$ (or $C_0 = s, \#w_1\#w_2\#\ldots\#w_n\underline{\#}$).
+
+<Einfach>
+A configuration is a snapshot of the machine: state, tape and where the head is (underlined). To the right of the head one omits the infinitely many blanks at the end, which is why $u$ must not end with $\#$. The three cases say exactly how the snapshot changes in one step: replace a symbol, head to the left, head to the right (where a new blank appears at the end).
+
+Important for all examples: in the **initial configuration** there is a blank in front of the input, and the head is on the blank **to the right of** the input. Several input words are separated by one blank each.
+</Einfach>
+</Box>
+
+Among all states, the **halting state** $h$ plays a special role: once it is reached, the computation is finished. If, on the other hand, the machine tries to run beyond the left end of the tape, it **hangs** and does not compute any further.
+
+<Box typ="definition" titel="TM: halting, hanging" video="JZifzSYzzzc">
+Let $M$ be a Turing machine.
+
+- $M$ **halts** in $C = q, w\underline{a}u$ if and only if $q = h$.
+- $M$ **hangs** in $C = q, w\underline{a}u$ if and only if $w = \epsilon$ and $\delta(q, a) = (q', L)$ for some $q'$.
+
+<Einfach>
+Halting is the good ending: the machine is in state $h$ and has finished computing. Hanging is a crash: the head is at the very left of the tape, and the program demands a step to the left that does not exist.
+</Einfach>
+</Box>
+
+As with the other automaton models, a computation is a sequence of configurations each of which arises from the previous one by one step.
+
+<Box typ="definition" titel="Computation of a TM">
+Let $M$ be a Turing machine. A **computation** of $M$ of length $n$ is a sequence of configurations $C_0, C_1, \ldots, C_n$ with $C_i \vdash_M C_{i+1}$ for every $i < n$. As an abbreviation one writes
+
+$$
+C_0 \vdash_M^* C_n
+$$
+
+and also calls this a computation from $C_0$ to $C_n$. $\vdash_M^*$ is the reflexive, transitive closure of $\vdash_M$.
+
+- A computation **halts** if the state of the last configuration is the halting state.
+- A computation **hangs** if the machine hangs in the last configuration.
+
+<Einfach>
+A computation is the whole film: snapshot after snapshot, each arising from the previous one by exactly one step. $C_0 \vdash^* C_n$ simply means “you get from $C_0$ to $C_n$ in zero or more steps”. A computation can end well (halt), crash (hang) or never end.
+</Einfach>
+</Box>
+
+## First examples
+
+<span id="erste-beispiele" aria-hidden="true"></span>
+
+<Box typ="beispiel" titel="Every a becomes a b" video="Nmwd2FQA3vI">
+Let $M = (\{q_0, q_1\}, \{a, b, \#\}, \delta, q_0)$ with
+
+| | $\#$ | $a$ | $b$ |
+| --- | --- | --- | --- |
+| $q_0$ | $(q_1, L)$ | $(q_0, a)$ | $(q_0, b)$ |
+| $q_1$ | $(h, \#)$ | $(q_1, b)$ | $(q_1, L)$ |
+
+The machine reads the input once from right to left and turns every $a$ into a $b$. For input $w = abbab$:
+
+$$
+\begin{aligned}
+&q_0, \#abbab\underline{\#} \vdash q_1, \#abba\underline{b} \vdash q_1, \#abb\underline{a}b \vdash q_1, \#abb\underline{b}b \vdash q_1, \#ab\underline{b}bb \\
+\vdash\ &q_1, \#a\underline{b}bbb \vdash q_1, \#\underline{a}bbbb \vdash q_1, \#\underline{b}bbbb \vdash q_1, \underline{\#}bbbbb \vdash h, \underline{\#}bbbbb
+\end{aligned}
+$$
+
+The transitions $\delta(q_0, a)$ and $\delta(q_0, b)$ are never needed. Since $\delta$ is a **function** on all of $K \times \Sigma$, they must be given anyway.
+</Box>
+
+<Turingmaschine titel="Every a becomes a b" wort="abbab" tm={`start: q0
+layout: q0@60,70 q1@240,70 h@420,70
+q0 # -> q1 L
+q0 a -> q0 a
+q0 b -> q0 b
+q1 # -> h #
+q1 a -> q1 b
+q1 b -> q1 L`} />
+
+Also try other inputs. What happens with the empty input (leave the field empty)?
+
+### Missing transitions
+
+<span id="fehlende-übergänge" aria-hidden="true"></span>
+
+For larger machines one does not write down every transition, only those needed for sensible inputs. This is an abbreviation that we allow from now on:
+
+<Box typ="vereinbarung" titel="Missing transitions">
+If $\delta(q, a)$ is not given, then $\delta(q, a) = (q_F, a)$ with an additional **error state** $q_F$ for which $\delta(q_F, x) = (q_F, x)$ for all $x \in \Sigma$. If the machine reaches such a situation, it **gets stuck**: it keeps computing forever without changing anything, and never halts.
+
+<Einfach>
+If the program provides nothing for a situation, the machine marks time forever. This is convenient, because you only need to program the “good” cases. Important: getting stuck is **not** halting. A machine that gets stuck has no result and does not accept its input. The simulator shows this case as “gets stuck”.
+</Einfach>
+</Box>
+
+:::caution[In the lecture notes]
+In the lecture notes, getting stuck is sometimes also called “hanging”. By the definition above, however, a machine only hangs on a left move at the left end of the tape. For accepting and computing the difference does not matter: in both cases the machine does not halt.
+:::
+
+<Box typ="beispiel" titel="Turing machine for Lab" video="C0xwokiWENc">
+Let $\Sigma = \{a, b\}$; we want a Turing machine for $L_{ab} = \{a^nb^n \mid n \ge 1\}$. A simple approach: run back and forth on the tape and in each pass replace one $a$ by $X$ and the matching $b$ by $Y$, respecting the order of course. If all symbols have been replaced at the end, the word belonged to $L_{ab}$.
+
+After one pass, the initial configuration $q_0, \#a\ldots ab\ldots b\underline{\#}$ thus becomes $q_4, \#Xa\ldots a\underline{Y}b\ldots b\#$. The transitions come in four blocks:
+
+- **Block 1** brings the head to the first $a$: $q_0, \#a\ldots ab\ldots b\underline{\#} \vdash^* q_2, \#\underline{a}\ldots ab\ldots b\#$.
+- **Block 2** replaces a pair of $a$ and $b$: the result is $q_4, \#Xa\ldots a\underline{Y}b\ldots b\#$.
+- **Block 3** runs back to the next $a$: $q_2, \#X\underline{a}\ldots aYb\ldots b\#$. Then block 2 continues.
+- **Block 4** applies when there is no $a$ left: it checks that only $Y$s follow, looks for the right end and halts.
+
+| Block 1 | Block 2 | Block 3 | Block 4 |
+| --- | --- | --- | --- |
+| $\delta(q_0, \#) = (q_1, L)$ | $\delta(q_2, a) = (q_2, X)$ | $\delta(q_4, Y) = (q_4, L)$ | $\delta(q_2, Y) = (q_5, R)$ |
+| $\delta(q_1, b) = (q_1, L)$ | $\delta(q_2, X) = (q_3, R)$ | $\delta(q_4, a) = (q_4, L)$ | $\delta(q_5, Y) = (q_5, R)$ |
+| $\delta(q_1, a) = (q_1, L)$ | $\delta(q_3, a) = (q_3, R)$ | $\delta(q_4, X) = (q_2, R)$ | $\delta(q_5, \#) = (h, \#)$ |
+| $\delta(q_1, \#) = (q_2, R)$ | $\delta(q_3, Y) = (q_3, R)$ | | |
+| | $\delta(q_3, b) = (q_4, Y)$ | | |
+
+For the input $aabb$ the machine goes through the configurations
+
+$$
+\begin{aligned}
+&q_0, \#aabb\underline{\#} \vdash q_1, \#aab\underline{b} \vdash q_1, \#aa\underline{b}b \vdash q_1, \#a\underline{a}bb \vdash q_1, \#\underline{a}abb \vdash q_1, \underline{\#}aabb \\
+\vdash\ &q_2, \#\underline{a}abb \vdash q_2, \#\underline{X}abb \vdash q_3, \#X\underline{a}bb \vdash q_3, \#Xa\underline{b}b \vdash q_4, \#Xa\underline{Y}b \vdash q_4, \#X\underline{a}Yb \\
+\vdash\ &q_4, \#\underline{X}aYb \vdash q_2, \#X\underline{a}Yb \vdash q_2, \#X\underline{X}Yb \vdash q_3, \#XX\underline{Y}b \vdash q_3, \#XXY\underline{b} \vdash q_4, \#XXY\underline{Y} \\
+\vdash\ &q_4, \#XX\underline{Y}Y \vdash q_4, \#X\underline{X}YY \vdash q_2, \#XX\underline{Y}Y \vdash q_5, \#XXY\underline{Y} \vdash q_5, \#XXYY\underline{\#} \vdash h, \#XXYY\underline{\#}
+\end{aligned}
+$$
+
+For words $w \notin L_{ab}$ a matching transition is missing at some point. The machine gets stuck and never reaches the halting state.
+</Box>
+
+In the simulator you can follow the computation for $aabb$ or $aaabbb$ step by step. Also try words that are **not** in $L_{ab}$, such as $aab$, $abb$, $ba$ or $abab$, and watch where the machine gets stuck.
+
+<Turingmaschine titel="Turing machine for aⁿbⁿ" wort="aabb" tm={`start: q0
+layout: q0@50,80 q1@190,80 q2@330,80 q3@470,80 q4@610,80 q5@330,240 h@500,240
+q0 # -> q1 L
+q1 b -> q1 L
+q1 a -> q1 L
+q1 # -> q2 R
+q2 a -> q2 X
+q2 X -> q3 R
+q3 a -> q3 R
+q3 Y -> q3 R
+q3 b -> q4 Y
+q4 Y -> q4 L
+q4 a -> q4 L
+q4 X -> q2 R
+q2 Y -> q5 R
+q5 Y -> q5 R
+q5 # -> h #`} />
+
+<Wozu titel="Conventions at a glance">
+- **Blank** $\#$: the empty cell. It also separates several input words.
+- **Start:** $s, \#w\underline{\#}$, the head is to the right of the input. Some examples start with the head on the first symbol for simplicity; this is then stated explicitly.
+- **Halting:** state $h$ reached. This is the only “good” ending.
+- **Hanging:** left move at the left end of the tape. **Getting stuck:** no transition given. In both cases the machine does not halt.
+- **One step** is either a head move or a write operation, never both (unlike the [variant](../varianten/) from some textbooks).
+</Wozu>

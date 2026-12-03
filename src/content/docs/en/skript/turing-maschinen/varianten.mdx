@@ -1,0 +1,293 @@
+---
+title: Variants of Turing machines
+description: Turing machines with a modified transition function, with a two-way infinite tape and with k tapes. None of the variants can do more than the standard TM. Simulators show the folding of the tape and the 2k tracks.
+sidebar:
+  label: Variants
+  order: 6
+---
+
+import Box from '../../../../../components/Box.astro';
+import Wozu from '../../../../../components/Wozu.astro';
+import Einfach from '../../../../../components/Einfach.astro';
+import Beweis from '../../../../../components/Beweis.astro';
+import Turingmaschine from '../../../../../components/Turingmaschine.astro';
+import Flussdiagramm from '../../../../../components/Flussdiagramm.astro';
+
+The Turing machine defined so far is **deterministic** and has a tape that is infinite on **one side**. In this section you get to know some variants:
+
+- Turing machines with a slightly changed transition function,
+- Turing machines with a two-way infinite tape, which cannot hang,
+- Turing machines with several tapes,
+- and in the next section [nondeterministic Turing machines](../ntm/).
+
+We will see: none of these variants can fundamentally compute more than the standard TM.
+
+<Wozu>
+In books and other courses the Turing machine often looks a little different from here. The theorems on this page tell you: **it does not matter.** For the question of what is computable, it makes no difference which variant you take. This is very practical: when constructing machines you may use the most convenient variant (for example several tapes), in proofs the simplest (one tape).
+</Wozu>
+
+## Modified transition function
+
+<span id="modifizierte-übergangsfunktion" aria-hidden="true"></span>
+
+In the [definition](../dtm/) the transition function is
+
+$$
+\delta : K \times \Sigma \to (K \cup \{h\}) \times (\Sigma \cup \{L, R\})
+$$
+
+In the literature, for example in Hopcroft/Ullman or Sipser, the Turing machine is often introduced with
+
+$$
+\delta : K \times \Sigma \to (K \cup \{h\}) \times \Sigma \times \{L, R\}
+$$
+
+This variant **writes and moves** the head in every step. What takes two steps for us, it does in one.
+
+<Box typ="satz" titel="Modified transition function">
+1. For every Turing machine $M$ according to our definition there is a Turing machine $M'$ with the modified transition function that does the same.
+2. Conversely, for every Turing machine with a modified transition function there is a standard TM that does the same.
+
+<Einfach>
+“Write and then move” can be split into two single steps: first write, then move. And “only write, do not move” can be imitated by “write, one step to the right, one back”. So the two models can replay each other, just with a few more steps.
+</Einfach>
+</Box>
+
+<Beweis>
+A transition $\delta'(q, a) = (p, b, R)$ of the modified machine with $q, p \in K$ and $a, b \in \Sigma$ is simulated in the standard TM by two steps: $\delta(q, a) = (p', b)$ and $\delta(p', b) = (p, R)$ with a new state $p'$. Then
+
+$$
+q, \#u\underline{a}cv\# \vdash_{M'} p, \#ub\underline{c}v\# \gdw q, \#u\underline{a}cv\# \vdash_M p', \#u\underline{b}cv\# \vdash_M p, \#ub\underline{c}v\#
+$$
+
+For moves to the left the argument is the same.
+
+Conversely, a transition $\delta(q, a) = (p, b)$ of the standard TM is replaced in the modified TM by
+
+$$
+\delta'(q, a) = (p', b, R) \quad \text{and} \quad \delta'(p', c) = (p, c, L) \text{ for all } c \in \Sigma
+$$
+
+with a new state $p'$. Every step without a head move is thus simulated by two steps in which the head moves there and back once. A transition $\delta(q, a) = (p, R)$ becomes $\delta'(q, a) = (p, a, R)$: the symbol read is simply written back.
+</Beweis>
+
+## Two-way infinite tape
+
+<span id="beidseitig-unbeschränktes-band" aria-hidden="true"></span>
+
+A Turing machine with a **two-way infinite tape** has a tape that is arbitrarily long in **both** directions. To the left and to the right of the input there are arbitrarily many cells available, all of which initially contain the blank $\#$. The machine itself is defined exactly like the standard TM, only the notion of a configuration changes: a configuration still has the form $q, w\underline{a}u$, but now $w$ too contains only the symbols up to the last non-blank to the left of the head.
+
+<figure class="ti-figure">
+<svg viewBox="0 0 560 120" width="560" style="max-width:100%;height:auto" role="img" aria-label="Tape that continues without limit to the left and to the right, with the head on one cell">
+  <g font-family="var(--sl-font-mono)" font-size="16" text-anchor="middle" fill="currentColor">
+    <text x="40" y="56">⋯</text>
+    <g stroke="currentColor" fill="none" stroke-width="1.2">
+      <rect x="64" y="32" width="36" height="36"/><rect x="100" y="32" width="36" height="36"/><rect x="136" y="32" width="36" height="36"/><rect x="172" y="32" width="36" height="36"/><rect x="208" y="32" width="36" height="36"/><rect x="244" y="32" width="36" height="36" fill="var(--sl-color-accent-low)" stroke="var(--sl-color-accent)" stroke-width="2.4"/><rect x="280" y="32" width="36" height="36"/><rect x="316" y="32" width="36" height="36"/><rect x="352" y="32" width="36" height="36"/><rect x="388" y="32" width="36" height="36"/><rect x="424" y="32" width="36" height="36"/><rect x="460" y="32" width="36" height="36"/>
+    </g>
+    <text x="82" y="56">#</text><text x="118" y="56">#</text><text x="154" y="56">a</text><text x="190" y="56">b</text><text x="226" y="56">#</text><text x="262" y="56">b</text><text x="298" y="56">a</text><text x="334" y="56">#</text><text x="370" y="56">#</text><text x="406" y="56">#</text><text x="442" y="56">#</text><text x="478" y="56">#</text>
+    <text x="520" y="56">⋯</text>
+  </g>
+  <path d="M262 100 L262 74" stroke="var(--sl-color-accent)" stroke-width="2" marker-end="url(#zwpfeil)"/>
+  <defs><marker id="zwpfeil" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--sl-color-accent)"/></marker></defs>
+  <text x="280" y="112" font-size="13" fill="currentColor">read/write head</text>
+  <text x="70" y="20" font-size="13" fill="currentColor">no left end</text>
+  <text x="400" y="20" font-size="13" fill="currentColor">no right end</text>
+</svg>
+<figcaption>Turing machine with a two-way infinite tape. Here the configuration is $q, ab\#\underline{b}a$.</figcaption>
+</figure>
+
+<Box typ="definition" titel="Two-way TM" video="OftzYR1Y5Jg">
+For a Turing machine with a two-way infinite tape, a **two-way TM** for short (German: zw-TM), configuration and successor configuration are defined as follows:
+
+A **configuration** $C$ of a two-way TM $M = (K, \Sigma, \delta, s)$ is a word of the form $C = q, w\underline{a}u$, where
+
+- $q \in K \cup \{h\}$ is the current state,
+- $w \in (\Sigma - \{\#\})\Sigma^* \cup \{\varepsilon\}$ is the tape content to the left of the head,
+- $a \in \Sigma$ is the symbol under the head,
+- $u \in \Sigma^*(\Sigma - \{\#\}) \cup \{\varepsilon\}$ is the tape content to the right of the head.
+
+$C_2 = q_2, w_2\underline{a_2}u_2$ is called a **successor configuration** of $C_1 = q_1, w_1\underline{a_1}u_1$, written $C_1 \vdash_M C_2$, if there is a transition $\delta(q_1, a_1) = (q_2, b)$ with:
+
+- **Case 1:** $b \in \Sigma$. Then $w_1 = w_2$, $u_1 = u_2$ and $a_2 = b$.
+- **Case 2:** $b = L$. For $u_2$: if $a_1 = \#$ and $u_1 = \varepsilon$, then $u_2 = \varepsilon$, otherwise $u_2 = a_1u_1$. For $a_2$ and $w_2$: if $w_1 = \varepsilon$, then $w_2 = \varepsilon$ and $a_2 = \#$, otherwise $w_1 = w_2a_2$.
+- **Case 3:** $b = R$. For $w_2$: if $a_1 = \#$ and $w_1 = \varepsilon$, then $w_2 = \varepsilon$, otherwise $w_2 = w_1a_1$. For $a_2$ and $u_2$: if $u_1 = \varepsilon$, then $u_2 = \varepsilon$ and $a_2 = \#$, otherwise $u_1 = a_2u_2$.
+
+The notions [computable, deciding and accepting](../berechenbar/) carry over literally to two-way TMs.
+
+<Einfach>
+The case distinctions look complicated but only say: you do not write down the blanks at the edge. If the head moves left and there is nothing left on the left ($w_1 = \varepsilon$), it simply reads a new $\#$. There is no more **hanging** for the two-way TM, because there is no left end to run beyond.
+</Einfach>
+</Box>
+
+The following machine writes $ab$ **in front of** the input. On the two-way TM this works. Below the tape the simulator shows what the same tape content looks like on a tape with two tracks, as used by the proof below. On a standard TM the same machine would hang, because it runs beyond the left end of the tape.
+
+<Turingmaschine titel="Write ab in front of the input (two-way TM)" wort="ba" zweiseitig spuren tm={`start: q0
+layout: q0@50,80 q1@170,80 q2@290,80 q3@410,80 q4@530,80 q5@410,200 h@250,200
+q0 # -> q1 L
+q1 a -> q1 L
+q1 b -> q1 L
+q1 # -> q2 b
+q2 b -> q3 L
+q3 # -> q4 a
+q4 a -> q5 R
+q5 a -> q5 R
+q5 b -> q5 R
+q5 # -> h #`} />
+
+This extension does not make the Turing machine more powerful:
+
+<Box typ="satz" titel="Two-way TM = TM" video="t9X6i03rSys">
+For every Turing machine $M$ with a two-way infinite tape that computes a function $f$ or accepts a language $L$, there is a standard TM $M'$ that also computes $f$ or accepts $L$.
+
+<Einfach>
+A tape that is infinite in both directions fits onto a tape that is infinite only to the right: you **fold** the left part over at one point and place it as a second track beneath the right part. Every cell then contains two symbols on top of each other. A symbol $\alpha$ marks the fold. If the simulated machine runs to the left across the fold, the standard TM simply continues to the right on the other track.
+</Einfach>
+</Box>
+
+<Beweis>
+Let $w = a_1 \ldots a_n$ be the input for $M = (K, \Sigma, \delta, s)$. At the start the two-way infinite tape looks like this:
+
+$$
+\ldots\#\#\#a_1 \ldots a_n\underline{\#}\#\ldots
+$$
+
+We view the tape as two half-tapes put together. The standard TM $M'$ has to accommodate both on one tape. For this it folds over the part of the tape that begins two cells to the left of $w$ and works on **two tracks**. Its tape alphabet therefore contains the pairs $\Sigma \times \Sigma$ (one symbol on top, one below) and in addition $\Sigma$ and a new symbol $\alpha$.
+
+**Setting up the tracks.** First $M'$ brings the input into the two-track representation and computes
+
+$$
+s, \#a_1 \ldots a_n\underline{\#} \vdash^*_{M'} q, \alpha{\# \atop \#}{\# \atop a_1}{\# \atop a_2}{\cdots \atop \cdots}{\# \atop \underline{a_n}}\#
+$$
+
+The second track is only laid out as far as needed. The symbol $\alpha$ marks the left end of the half-tape and makes sure that $M'$ does not hang. This part can be built with the [shift-right machine](../flussdiagramme/#suchen-kopieren-verschieben).
+
+**Simulation.** $M'$ must remember on which track it is currently working. Its set of states therefore contains $K \times \{1, 2\}$. The state $(q, i)$ means: $M$ is in state $q$, and $M'$ works on track $i$. Track 2 contains the right part of the tape of $M$ in normal order, track 1 the left part backwards. Then:
+
+- If $M$ moves right, $M'$ moves right on track 2 and left on track 1.
+- If $M$ moves left, $M'$ moves left on track 2 and right on track 1.
+- If $M'$ reaches the symbol $\alpha$, it changes the track.
+- If $M'$ reaches a simple $\#$ (the part of the tape that has not yet been split into tracks), it turns it into ${\# \atop \#}$.
+
+**Cleaning up.** If $M$ halts with $h, u\underline{\#}$, then in the simulation $u$ is entirely on track 2, entirely on track 1 (backwards) or folded across the fold. $M'$ then brings the content back onto one track:
+
+- All ${\# \atop \#}$ in the used area become $\#$, ${\# \atop \#}$ to the left of the tape content are deleted.
+- In the third case the tape content is shifted so that it lies entirely on one track.
+- If the content is backwards, it is reversed and brought onto one track.
+- Finally $M'$ runs to the $\alpha$, deletes it and runs to the right of the tape content.
+
+In this way $M'$ reaches the configuration $h, \#u\underline{\#}$. Further details can be found in Erk/Priese. So $M'$ completely simulates the work of the two-way TM $M$. If $M$ does not halt, $M'$ does not halt either.
+</Beweis>
+
+## Several tapes
+
+<span id="mehrere-bänder" aria-hidden="true"></span>
+
+The next extension is a machine with $k$ half-tapes that are read and written independently of each other. For this every tape has its **own** read/write head.
+
+<Box typ="definition" titel="k-tape TM" video="vTHsmwFWsv4">
+A Turing machine $M = (K, \Sigma_1, \ldots, \Sigma_k, \delta, s)$ with $k$ half-tapes with one head each is a Turing machine with the transition function
+
+$$
+\delta : K \times \Sigma_1 \times \ldots \times \Sigma_k \to (K \cup \{h\}) \times (\Sigma_1 \cup \{L, R\}) \times \ldots \times (\Sigma_k \cup \{L, R\})
+$$
+
+For short we write **$k$-TM**.
+
+<Einfach>
+Instead of one tape and one head, the machine has $k$ tapes with their own head each, like $k$ notepads you can look at at the same time. In every step it reads one symbol on **every** tape. Depending on the state and all $k$ symbols it then does something on each tape: write, left or right. The heads move independently of each other.
+</Einfach>
+</Box>
+
+If the heads were coupled, you would only have a 1-tape TM with $k$ tracks. The successor configuration is defined quite analogously to the standard TM, and notions such as **computable** and **decidable** carry over directly as well. The input is on tape 1, all other tapes are initially empty.
+
+<Box typ="vereinbarung" titel="Notation in flowcharts">
+In flowcharts for $k$-tape machines one states which tape a building block refers to. For this one writes a tape number $i \in \{1, \ldots, k\}$ as a superscript:
+
+- $L^{(i)}$ moves one step to the left on tape $i$.
+- $R^{(i)}$ moves one step to the right on tape $i$.
+- $a^{(i)}$ writes the symbol $a \in \Sigma$ on tape $i$. Likewise, an arrow with $a^{(i)}$ refers to the symbol under the head of tape $i$.
+- If a whole machine $M$ works only on tape $i$, one writes $M^{(i)}$.
+- If an arbitrary symbol from tape $i$ is to be written onto tape $j$, one writes
+$$
+M_1 \xrightarrow{\sigma^{(i)}} \sigma^{(j)}\, M_2
+$$
+  The symbol $\sigma$ is read on tape $i$ and written on tape $j$. $M_1$ and $M_2$ are arbitrary machines before and after.
+
+<Einfach>
+The superscript only says “on which tape”. $R^{(2)}$ is “right on tape 2”, $\sigma^{(1)} \to \sigma^{(2)}$ means “read on tape 1 and write the same on tape 2”. In the simulator this is written `R^2` and `σ^2`.
+</Einfach>
+</Box>
+
+<Box typ="beispiel" titel="2-tape TM for copying the input" video="-r6F29N2eto">
+In the section on [flowcharts](../flussdiagramme/#suchen-kopieren-verschieben) we saw a machine that copies the input word $w$ once to its right. With two tapes this is easier. The machine computes
+
+$$
+s, \underbrace{\#w\underline{\#}}_{\text{tape 1}}, \underbrace{\underline{\#}}_{\text{tape 2}} \vdash^*_M h, \#w\#w\underline{\#}, \underline{\#}
+$$
+
+It reads $w$ on tape 1 once from left to right and writes it onto tape 2 along the way. Then it reads the copy on tape 2 from left to right and writes it next to the input on tape 1. Finally it erases tape 2 again.
+
+<Einfach>
+With a second tape the machine no longer has to run back and forth for every symbol: tape 2 is a buffer, like the clipboard for copy and paste. The 1-tape machine needs about $n^2$ steps for a word of length $n$, the 2-tape machine only about $n$.
+</Einfach>
+</Box>
+
+<Flussdiagramm titel="Copying with two tapes" eingabe="abc" spuren fluss={`baender: 2
+A: L_#^1 @20,50
+B: R^1 R^2 @130,50
+C: σ^2 @290,50
+D: L_#^2 @20,150
+E: R^2 R^1 @140,240
+G: σ^1 @320,240
+J: L^2 @260,340
+K: #^2 @400,340
+A -> B
+B -σ^1≠#-> C
+C -> B bogen=-40
+B -#^1-> D
+D -> E
+E -σ^2≠#-> G
+G -> E bogen=-40
+E -#^2-> J
+J -σ^2≠#-> K
+K -> J bogen=40`} />
+
+:::note[Correction to the lecture notes]
+In the lecture notes the head of tape 2 is not back on the first cell at the end, so the final configuration $\underline{\#}$ for tape 2 is not quite right. The machine here moves the head back while erasing and performs exactly the stated computation. Below it you see the same two tapes as **four tracks** on one tape, as in the proof of the following theorem.
+:::
+
+<Box typ="satz" titel="k-tape TM = TM" video="uF94Z7MJoWI">
+For every $k$-tape TM $M$ that computes a function $f$ or accepts a language $L$ there is a standard TM $M'$ that also computes $f$ or accepts $L$. If $M$ halts on input $w$ after $t$ steps, $M'$ needs at most $\bigO(t(|w| + t))$ steps for this.
+
+<Einfach>
+More tapes make a Turing machine faster, but not cleverer. Everything a $k$-tape machine can do, a 1-tape machine can do too. It needs at most **quadratically** many steps for it: $t$ steps become roughly $t^2$ (if $|w|$ is not larger than $t$). For this it lays all tapes on top of each other as tracks and remembers the head positions with arrows in separate tracks.
+</Einfach>
+</Box>
+
+<Beweis>
+$M'$ has to accommodate the content of all $k$ tapes on one tape. As in the proof of [two-way TM = TM](#beidseitig-unbeschränktes-band) it uses tracks for this. But since $M$ has $k$ **independent** heads and $M'$ only one, one takes $2k$ tracks:
+
+- The tracks with **odd** number $2i - 1$ contain the content of tape $i$.
+- The tracks with **even** number $2i$ contain an $\uparrow$ exactly where the head of tape $i$ is, otherwise only blanks.
+
+If $M$ works with the alphabet $\Sigma$ on every tape, $M'$ uses the alphabet
+
+$$
+\Sigma' = \Sigma \cup (\Sigma \times \{\uparrow, \#\})^k \cup \{\alpha, \beta\}
+$$
+
+and works as follows:
+
+**Phase 1: set up the tracks.** The leftmost cell is marked with the special symbol $\alpha$, so $M'$ cannot hang. The cell to the right of the last non-blank is marked with $\beta$. Between $\alpha$ and $\beta$ the $2k$ tracks are created: track 1 holds the input, the other odd-numbered tracks contain only blanks (the empty tapes). The even-numbered tracks get the $\uparrow$ at the initial position of the respective head. This costs $\bigO(|w|)$ steps.
+
+**Phase 2: simulate steps.** $M'$ simulates every step of $M$ with two passes over the tape:
+
+1. From $\beta$ to $\alpha$: $M'$ reads on each track the symbol $a_i$ under the arrow $\uparrow$ ($1 \le i \le k$) and remembers all $k$ symbols in its state. Nothing is written in this pass.
+2. From $\alpha$ to $\beta$: $M'$ executes the transition $\delta_M(q, a_1, \ldots, a_k)$. For every tape the symbol on the corresponding track is changed or the arrow is moved by one cell. If a head runs beyond $\beta$, $\beta$ is moved one cell to the right.
+
+**Phase 3: clean up.** If $M$ halts, $M'$ halts too after cleaning up: the area between $\alpha$ and $\beta$ is rewritten from $2k$ tracks to one track (the content of tape 1), and the head is placed where the head of tape 1 was.
+
+Spelling this out in detail is tedious, but purely routine work.
+
+**Cost.** At the beginning the area between $\alpha$ and $\beta$ is exactly $|w| + 2$ cells long. Since every head of $M$ moves at most one cell per step, the area grows by at most one cell per step. After $t$ steps it is thus at most $|w| + 2 + t$ long. Every simulated step therefore costs $\bigO(|w| + t)$ steps of $M'$, all $t$ steps together $\bigO(t(|w| + t))$. Phase 1 costs $\bigO(|w|)$ and phase 3 $\bigO(|w| + t)$, both are absorbed in this bound (for $t \ge 1$).
+</Beweis>

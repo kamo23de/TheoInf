@@ -1,0 +1,123 @@
+{
+  "fragen": [
+    {
+      "thema": "Turing machine",
+      "frage": "What is a Turing machine? Explain its structure and how it works.",
+      "nachfragen": [
+        "What is a configuration, and what does the initial configuration look like?",
+        "What is the difference between halting and hanging?",
+        "How does the TM differ from a pushdown automaton?"
+      ],
+      "stichpunkte": [
+        "$M = (K, \\Sigma, \\delta, s)$, $\\delta : K \\times \\Sigma \\to (K \\cup \\{h\\}) \\times (\\Sigma \\cup \\{L, R\\})$",
+        "Tape bounded on one side, the head reads and writes and may run back and forth",
+        "Configuration $q, w\\underline{a}u$; start $s, \\#w\\underline{\\#}$",
+        "Halting = $h$ reached; hanging = left move at the left end of the tape"
+      ]
+    },
+    {
+      "thema": "Decidable and acceptable",
+      "frage": "What does it mean that a Turing machine decides or accepts a language? How are the two notions related?",
+      "nachfragen": [
+        "Why is every decidable language acceptable?",
+        "Do you know an acceptable but undecidable language?",
+        "What holds if $L$ and $\\overline{L}$ are both acceptable?"
+      ],
+      "stichpunkte": [
+        "Deciding: always halts, output $\\#Y\\underline{\\#}$ or $\\#N\\underline{\\#}$",
+        "Accepting: halts exactly for $w \\in L$",
+        "Decidable ⊂ acceptable ⊂ all languages, both inclusions proper (halting problem)",
+        "$L$ and $\\overline{L}$ acceptable ⇒ run both machines alternately step by step ⇒ $L$ decidable"
+      ]
+    },
+    {
+      "thema": "Flowcharts",
+      "frage": "How are Turing machines described by flowcharts? Explain the building blocks with an example.",
+      "nachfragen": [
+        "What do $R_\\#$ and $L_{\\overline{\\#}}$ do?",
+        "What does $\\sigma$ on an arrow mean?",
+        "How would you implement the addition of two unary numbers?"
+      ],
+      "stichpunkte": [
+        "Nodes = small machines ($L$, $R$, writing a symbol), executed one after the other",
+        "Labelled arrows = branching on the symbol under the head, backward arrows = loops",
+        "$R_\\#$: right up to the next $\\#$; $\\sigma$: remembered symbol, abbreviation for one branch per symbol",
+        "Addition: fill the gap between the numbers with $|$, delete the last stroke"
+      ]
+    },
+    {
+      "thema": "k-tape TM",
+      "frage": "Why is a $k$-tape Turing machine not more powerful than a standard Turing machine? How can this be proved?",
+      "nachfragen": [
+        "How many tracks are needed, and what for?",
+        "What does the simulation cost in running time?",
+        "Why use several tapes at all, then?"
+      ],
+      "stichpunkte": [
+        "Simulation on one tape with $2k$ tracks: odd tracks = tape contents, even tracks = head mark $\\uparrow$",
+        "End markers $\\alpha$, $\\beta$; two passes per step (read, then execute)",
+        "Cost $\\mathcal{O}(t(|w| + t))$, i.e. at most quadratic",
+        "Several tapes make constructions simpler and faster (e.g. copying in linear time)"
+      ]
+    },
+    {
+      "thema": "Two-way infinite tape",
+      "frage": "How do you simulate a Turing machine with a two-way infinite tape by a standard TM?",
+      "nachfragen": [
+        "Why can the two-way TM not hang?",
+        "What happens when the simulated machine runs across the fold?"
+      ],
+      "stichpunkte": [
+        "Fold the tape to the left of the input, two tracks, mark the fold with $\\alpha$",
+        "States $K \\times \\{1, 2\\}$ remember the current track",
+        "On the folded track $L$ and $R$ are swapped, change of track at $\\alpha$",
+        "At the end bring the result back onto one track"
+      ]
+    },
+    {
+      "thema": "Nondeterministic TM",
+      "frage": "Do deterministic Turing machines recognise the same language class as nondeterministic Turing machines? How can this be shown?",
+      "nachfragen": [
+        "When does an NTM accept a word?",
+        "Why breadth-first and not depth-first search?",
+        "Does this also hold if you pay attention to running time?"
+      ],
+      "stichpunkte": [
+        "Yes. An NTM accepts $w$ if one computation halts",
+        "Configuration tree with branching degree at most $r$",
+        "Deterministic 3-tape TM: input, work tape, path word; path words in shortlex order $1, 2, \\ldots, r, 11, \\ldots$",
+        "Depth-first search could get stuck in an infinite path; running time exponential, whether it can be done faster is the question $P = NP$"
+      ]
+    },
+    {
+      "thema": "Universal TM and Gödel numbering",
+      "frage": "What is a universal Turing machine? How can a Turing machine get the program of another one as input?",
+      "nachfragen": [
+        "How is the Gödel word built?",
+        "Why are states and symbols encoded in unary?",
+        "How does the universal TM work with three tapes?"
+      ],
+      "stichpunkte": [
+        "$U$ gets $g(M)$ and $w$, simulates $M$ on $w$, halts exactly when $M$ halts",
+        "$g(M) = Z_1 \\ldots Z_n$, $Z_i = \\alpha\\beta E_{i,0}\\beta\\ldots$, entries $|^t a|^{r+1}$, $|^t\\rho$, $|^t\\lambda$",
+        "Unary, because $U$ has a fixed finite alphabet",
+        "Tape 1: $g$(tape of $M$), tape 2: $g(M)$, tape 3: state"
+      ]
+    },
+    {
+      "thema": "Limits of Turing machines",
+      "frage": "Are there languages that no Turing machine accepts? Justify your answer.",
+      "nachfragen": [
+        "Why is the set of Turing machines countable?",
+        "Why is the set of all languages uncountable?",
+        "What does the Church–Turing thesis say about this?"
+      ],
+      "stichpunkte": [
+        "Every TM has a Gödel number, so there are countably many TMs and acceptable languages",
+        "$2^{\\Sigma^*}$ is uncountable (diagonalisation)",
+        "The difference is uncountable: almost all languages are not acceptable",
+        "Church–Turing thesis: what no TM can do, no procedure of computation can do"
+      ]
+    }
+  ]
+}

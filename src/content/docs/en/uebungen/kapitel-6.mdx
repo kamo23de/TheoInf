@@ -1,0 +1,228 @@
+---
+title: Chapter 6 – Turing machines
+description: Exercises on Turing machines – construction as a transition table and as a flowchart, sequences of configurations, Gödel numbering, variants, computability, decidability and acceptability.
+sidebar:
+  order: 6
+---
+
+import Abgabe from '../../../../components/Abgabe.astro';
+
+The difficulty is marked with stars: ★ easy, ★★ medium, ★★★ challenging. The exercises come from the lecture notes; model solutions are not published here.
+
+For the construction exercises you can enter your **Turing machine** as a transition table directly below the exercise and have it checked. The check runs it on many small inputs and shows you the first place where something is wrong. It knows no model solution, and “all tests passed” does not replace the proof.
+
+:::tip[How to proceed]
+In the [Turing workshop](../../skript/turing-maschinen/werkstatt/) you can run your machine step by step, as a transition table or as a flowchart. First construct it yourself on paper and use the workshop afterwards for checking. For the check with the tool you have to translate a flowchart into a transition table, which is a good exercise in itself.
+:::
+
+## Construction of Turing machines
+
+<span id="konstruktion-von-turing-maschinen" aria-hidden="true"></span>
+
+### Exercise C6_1A1 ★
+
+<span id="aufgabe-c6_1a1-" aria-hidden="true"></span>
+
+Construct a Turing machine that implements a shift to the left, i.e. that computes
+
+$$
+s, w_1\#\underline{\#}w_2\#w_3 \vdash^* h, w_1\underline{\#}w_2\#\#w_3
+$$
+
+for all $w_1, w_3 \in \Sigma^*$ and $w_2 \in (\Sigma - \{\#\})^*$.
+
+<Abgabe aufgabe="C6_1A1" />
+
+### Exercise C6_1A2 ★
+
+<span id="aufgabe-c6_1a2-" aria-hidden="true"></span>
+
+Construct the three Turing machines $\mathtt{Guess}$, $\mathtt{Mult}$ and $\mathtt{Compare}$ from the example [non-primes](../../skript/turing-maschinen/ntm/#beispiele):
+
+- $\mathtt{Guess}$: $s, \underline{\#} \vdash^*_{\mathtt{Guess}} h, \#|^n\underline{\#}$ for a guessed $n \ge 2$,
+- $\mathtt{Mult}$: $s, \#|^n\#|^m\underline{\#} \vdash^*_{\mathtt{Mult}} h, \#|^{n \cdot m}\underline{\#}$,
+- $\mathtt{Compare}$: $s, \#|^n\#|^m\underline{\#} \vdash^*_{\mathtt{Compare}} h, \#|^n\#|^m\underline{\#} \gdw n = m$.
+
+<Abgabe aufgabe="C6_1A2_mult" />
+
+<Abgabe aufgabe="C6_1A2_compare" />
+
+### Exercise C6_1A7 ★★
+
+<span id="aufgabe-c6_1a7-" aria-hidden="true"></span>
+
+We want a Turing machine $A$ that extends a given input $w \in \{0, 1\}^*$ by its binary complement, i.e. $A$ computes
+
+$$
+s, \#w\underline{\#} \vdash^* h, \#w\overline{w}\underline{\#}
+$$
+
+where $\overline{w}$ is the binary complement of $w$ (every $0$ becomes $1$ and vice versa).
+
+1. Construct $A$ as a standard Turing machine.
+2. Construct $A$ as a 2-tape Turing machine.
+
+<Abgabe aufgabe="C6_1A7" />
+
+### Exercise C6_1A8
+
+<span id="aufgabe-c6_1a8" aria-hidden="true"></span>
+
+Prove that the following function is computable:
+
+$$
+f : \{a, b\}^* \times \{a, b\}^* \to \{a, b\}^*, \quad f(u, v) = v \circ u
+$$
+
+For this, give a Turing machine $M$ as a flowchart that computes $f$.
+
+<Abgabe aufgabe="C6_1A8" />
+
+### Exercise C6_1A4 ★
+
+<span id="aufgabe-c6_1a4-" aria-hidden="true"></span>
+
+Describe a Turing machine that accepts the following language:
+
+$$
+L = \{ |^n \mid \exists p, q \in \N : n = p^2 + q^2 \}
+$$
+
+## Computations and Gödel numbering
+
+<span id="rechnungen-und-gödelisierung" aria-hidden="true"></span>
+
+### Exercise C6_1A12 ★
+
+<span id="aufgabe-c6_1a12-" aria-hidden="true"></span>
+
+Consider the [addition machine as a state diagram](../../skript/turing-maschinen/zustandsdiagramme/). Describe the sequence of configurations when the Turing machine starts processing from the initial configuration
+
+$$
+q_0, \#|||\#||||\underline{\#}
+$$
+
+<Abgabe aufgabe="C6_1A12" />
+
+### Exercise C6_1A3 ★★★
+
+<span id="aufgabe-c6_1a3-" aria-hidden="true"></span>
+
+Let $M$ be the Turing machine defined by the following transition table:
+
+| | $\#$ | $a$ |
+| --- | --- | --- |
+| $q_0$ | $q_0, \#$ | $q_1, L$ |
+| $q_1$ | $h, \#$ | $q_2, \#$ |
+| $q_2$ | $q_0, L$ | $q_2, a$ |
+
+1. Draw a state diagram for the Turing machine.
+2. Determine the Gödel word $g(M)$.
+3. Describe exactly how $M$ works when it is started with the configuration $q_0, \#a^n\underline{a}$.
+
+:::note[Note on Gödel numbering]
+In the [definition of Gödel numbering](../../skript/turing-maschinen/universelle-tm/#gödelisierung) the initial state has number $1$ and the halting state number $0$. Here, however, the initial state is called $q_0$. So for part 2 first renumber the states suitably and state which number each state gets.
+:::
+
+### Exercise C6_1A11 ★★
+
+<span id="aufgabe-c6_1a11-" aria-hidden="true"></span>
+
+Explain why there are only countably many Turing machines.
+
+## Variants
+
+<span id="varianten" aria-hidden="true"></span>
+
+### Exercise C6_1A9
+
+<span id="aufgabe-c6_1a9" aria-hidden="true"></span>
+
+For the following sets (language classes) over an alphabet $\Sigma$
+
+$$
+\begin{aligned}
+\L_{\text{STM}} &= \{ L \subseteq \Sigma^* \mid \text{there is a standard TM } M \text{ that accepts } L \} \\
+\L_{\text{KTM}} &= \{ L \subseteq \Sigma^* \mid \text{there is a } k\text{-tape TM } M \text{ that accepts } L \} \\
+\L_{\text{NTM}} &= \{ L \subseteq \Sigma^* \mid \text{there is a nondeterministic TM } M \text{ that accepts } L \}
+\end{aligned}
+$$
+
+justify:
+
+1. $\L_{\text{STM}} = \L_{\text{KTM}}$
+2. $\L_{\text{STM}} = \L_{\text{NTM}}$
+
+## Computability, decidability, acceptability
+
+<span id="berechenbarkeit-entscheidbarkeit-akzeptierbarkeit" aria-hidden="true"></span>
+
+### Exercise C6_1A5 ★★
+
+<span id="aufgabe-c6_1a5-" aria-hidden="true"></span>
+
+Let $\Sigma$ be a finite alphabet, and let $b : \Sigma^* \to \{\mathtt{true}, \mathtt{false}\}$ and $c, d : \Sigma^* \to \Sigma^*$ be computable functions. Show:
+
+1. The sequential composition `x := c(x); x := d(x)` is computable.
+2. `if b(x) = true then x := c(x) else x := d(x)` is computable.
+3. `while b(x) = true do x := c(x)` is computable.
+4. Discuss these results.
+
+### Exercise C6_1A6
+
+<span id="aufgabe-c6_1a6" aria-hidden="true"></span>
+
+1. Let $L_1, L_2$ be acceptable languages over an alphabet $\Sigma$. Show:
+   1. $L_1 \cup L_2$ is acceptable.
+   2. $L_1 \cap L_2$ is acceptable.
+   3. $L_1 \circ L_2$ (concatenation) is acceptable.
+   4. $L_1^*$ is acceptable.
+2. Now let $L_1, L_2$ even be decidable languages. What can then be said about:
+   1. Is $L_1 \cup L_2$ decidable?
+   2. Is $L_1 \cap L_2$ decidable?
+
+### Exercise C6_1A10
+
+<span id="aufgabe-c6_1a10" aria-hidden="true"></span>
+
+Show: a language $L$ is decidable if and only if both $L$ and $\overline{L}$ are acceptable.
+
+### Exercise C6_1A14 ★
+
+<span id="aufgabe-c6_1a14-" aria-hidden="true"></span>
+
+Let $L$ be an arbitrary language over a finite, nonempty alphabet $\Sigma$. Explain why exactly one of the following three properties must hold for $L$:
+
+1. $L$ and $\overline{L}$ are decidable.
+2. $L$ and $\overline{L}$ are not acceptable (and hence not decidable either).
+3. Exactly one of the two languages $L$ and $\overline{L}$ is acceptable (but not decidable), the other one is not acceptable.
+
+### Exercise C6_1A13 ★
+
+<span id="aufgabe-c6_1a13-" aria-hidden="true"></span>
+
+Besides the Turing machine there are other formal models that describe the notion of *computability*, for example loop programs, while programs, goto programs, primitive recursive functions or register machines. In computer science, however, the Turing machine is regarded as the model of computation that comes closest to the modern computer.
+
+From a formal point of view this view is open to attack: all of today's computers, and presumably all future ones, have only a finite memory, whereas Turing machines have an infinitely long tape. Because of the finite memory, real computers can only take on finitely many states. So are they not basically just finite automata and thus less powerful than Turing machines?
+
+Why are Turing machines nevertheless regarded as the more appropriate model for describing real computers?
+
+*Source: after Hoffmann, Theoretische Informatik, exercise 6.6.*
+
+## Typical exam questions
+
+<span id="typische-prüfungsfragen" aria-hidden="true"></span>
+
+### Exercise C6PF ★
+
+<span id="aufgabe-c6pf-" aria-hidden="true"></span>
+
+1. Why is a $k$-tape Turing machine not more powerful than a standard Turing machine? How can this be proved?
+2. Do deterministic Turing machines recognise the same language class as nondeterministic Turing machines? How can this be shown?
+3. Sketch a Turing machine that checks whether a natural number entered as a binary number is even.
+
+For question 3 you can have a machine checked that **decides** the language of even binary numbers:
+
+<Abgabe aufgabe="C6PF_3" />
+
+Further key questions on this chapter can be found in the [exam simulation](../../pruefung/).

@@ -4,53 +4,58 @@
  * Dekodieren eines Gödelworts und (optional) die universelle TM als 3-Band-Maschine Schritt für Schritt.
  *   <Goedel tm={`…`} zeichen="# = a0, | = a1, a = a3" wort="|a|" utm />
  */
+import { spracheVon as __sv, uebersetzer as __ue } from '../lib/i18n';
+const tx = __ue(__sv(Astro));
 interface Props { tm: string; zeichen: string; wort?: string; utm?: boolean; titel?: string; editierbar?: boolean }
 const { zeichen, wort = '', utm = false, editierbar = true } = Astro.props;
 const text = Astro.props.tm.replace(/^\n+|\s+$/g, '');
-const titel = Astro.props.titel ?? 'Gödelisierung Schritt für Schritt';
+const titel = Astro.props.titel ?? tx('Gödelisierung Schritt für Schritt', 'Gödel numbering step by step');
 ---
 <ti-goedel class="ti-card ti-algo ti-goedel" data-tm={text} data-zeichen={zeichen} data-wort={wort} data-utm={utm ? '1' : ''}>
   <p style="margin-top:0"><strong>{titel}</strong></p>
   {editierbar && (
     <details>
-      <summary>Eigene Maschine kodieren</summary>
+      <summary>{tx('Eigene Maschine kodieren', 'Encode your own machine')}</summary>
       <textarea data-text rows="7" spellcheck="false" aria-label="Turing-Maschine als Text">{text}</textarea>
-      <label>Nummern der Zeichen <input type="text" data-zeichen value={zeichen} size="26" spellcheck="false" /></label>
-      <p class="ti-muted">Übergänge wie im Turing-Simulator (<code>q1 # -&gt; q2 L</code>). Die erste Zeile legt den Startzustand fest, er bekommt die Nummer 1. Das Blank ist immer a₀.</p>
-      <button class="ti-btn" data-laden>Kodieren</button>
+      <label>{tx('Nummern der Zeichen', 'Numbers of the symbols')} <input type="text" data-zeichen value={zeichen} size="26" spellcheck="false" /></label>
+      {tx(false, true)
+        ? <p class="ti-muted">Transitions as in the Turing simulator (<code>q1 # -&gt; q2 L</code>). The first line fixes the initial state, it gets number 1. The blank is always a₀.</p>
+        : <p class="ti-muted">Übergänge wie im Turing-Simulator (<code>q1 # -&gt; q2 L</code>). Die erste Zeile legt den Startzustand fest, er bekommt die Nummer 1. Das Blank ist immer a₀.</p>}
+      <button class="ti-btn" data-laden>{tx('Kodieren', 'Encode')}</button>
       <span data-fehler class="ti-bad" aria-live="polite"></span>
     </details>
   )}
   <div class="ti-scroll"><table class="tt-tab" data-tabelle></table></div>
-  <p class="ti-muted" style="margin-top:.3rem">Fahre über einen Eintrag (oder tippe ihn an), um ihn im Gödelwort zu finden.</p>
+  <p class="ti-muted" style="margin-top:.3rem">{tx('Fahre über einen Eintrag (oder tippe ihn an), um ihn im Gödelwort zu finden.', 'Hover over an entry (or tap it) to find it in the Gödel word.')}</p>
   <p><strong>g(M)</strong> = <span class="tt-goedel" data-wort-g></span></p>
   <p class="ti-muted" data-laenge></p>
   {utm && (
     <div class="tt-utm">
-      <p style="margin-bottom:0"><strong>Die universelle Maschine U simuliert M</strong></p>
+      <p style="margin-bottom:0"><strong>{tx('Die universelle Maschine U simuliert M', 'The universal machine U simulates M')}</strong></p>
       <div class="ti-row">
-        <label>Eingabe w <input type="text" data-utm-wort value={wort} size="8" spellcheck="false" /></label>
-        <button class="ti-btn" data-utm-start>Starten</button>
+        <label>{tx('Eingabe', 'Input')} w <input type="text" data-utm-wort value={wort} size="8" spellcheck="false" /></label>
+        <button class="ti-btn" data-utm-start>{tx('Starten', 'Start')}</button>
       </div>
       <div data-utm-baender class="ti-scroll"></div>
       <div class="ti-row">
-        <button class="ti-btn" data-utm-zurueck>Von vorn</button>
-        <button class="ti-btn primary" data-utm-weiter>Nächster Schritt von M</button>
+        <button class="ti-btn" data-utm-zurueck>{tx('Von vorn', 'Restart')}</button>
+        <button class="ti-btn primary" data-utm-weiter>{tx('Nächster Schritt von M', 'Next step of M')}</button>
         <span class="ti-schritt" data-utm-zaehler></span>
       </div>
       <p data-utm-info aria-live="polite"></p>
     </div>
   )}
   <details>
-    <summary>Gödelwort dekodieren</summary>
-    <p class="ti-muted">Gib ein Gödelwort ein. Statt α β ρ λ darfst du A B r l tippen.</p>
-    <textarea data-dek rows="2" spellcheck="false" aria-label="Gödelwort"></textarea>
-    <button class="ti-btn" data-dek-los>Dekodieren</button>
+    <summary>{tx('Gödelwort dekodieren', 'Decode a Gödel word')}</summary>
+    <p class="ti-muted">{tx('Gib ein Gödelwort ein. Statt α β ρ λ darfst du A B r l tippen.', 'Enter a Gödel word. Instead of α β ρ λ you may type A B r l.')}</p>
+    <textarea data-dek rows="2" spellcheck="false" aria-label={tx('Gödelwort', 'Gödel word')}></textarea>
+    <button class="ti-btn" data-dek-los>{tx('Dekodieren', 'Decode')}</button>
     <div data-dek-aus aria-live="polite"></div>
   </details>
 </ti-goedel>
 
 <script>
+  import { tl } from '../lib/i18n';
   import { lies, goedel, goedelWort, dekodiere, lauf, eingabeZeichen, konfTeile, BLANK, HALT, type TM, type Goedel, type Konf, type Ueb } from '../lib/turing';
 
   const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
@@ -58,7 +63,7 @@ const titel = Astro.props.titel ?? 'Gödelisierung Schritt für Schritt';
     const out: Record<string, number> = {};
     for (const teil of t.split(',')) {
       const m = /^\s*(\S+)\s*=\s*a_?(\d+)\s*$/.exec(teil);
-      if (!m) throw new Error(`„${teil.trim()}“: erwartet wird etwa „| = a1“.`);
+      if (!m) throw new Error(tl(`„${teil.trim()}“: erwartet wird etwa „| = a1“.`, `“${teil.trim()}”: expected is something like “| = a1”.`));
       out[m[1]] = +m[2];
     }
     return out;
@@ -85,10 +90,10 @@ const titel = Astro.props.titel ?? 'Gödelisierung Schritt für Schritt';
       } catch (e) { if (f) f.textContent = (e as Error).message; else throw e; return; }
       const G = this.G, zeichenZu = new Map(Object.entries(this.idx).map(([a, j]) => [j, a]));
       const kopf = `<tr><th></th>${Array.from({ length: G.l + 1 }, (_, j) => `<th>a${sub(j)}${zeichenZu.has(j) ? ` = ${esc(zeichenZu.get(j)!)}` : ''}</th>`).join('')}</tr>`;
-      const rumpf = G.zeilen.map((z) => `<tr><th>q${sub(z.i)}${z.q !== `q${z.i}` ? ` (${esc(z.q)})` : ''}</th>${z.eintraege.map((e) => `<td data-ij="${e.i}-${e.j}" tabindex="0" title="${e.d ? `δ(${e.d.von}, ${e.d.liest}) = (${e.d.nach}, ${e.d.tut})` : 'kein Zeichen von M: ε'}">${e.text ? esc(e.text) : 'ε'}</td>`).join('')}</tr>`).join('');
-      this.q('[data-tabelle]').innerHTML = `<caption class="ti-muted" style="caption-side:top;text-align:left">Einträge E${sub('i,j')} (Zeile q${sub('i')}, Spalte a${sub('j')}); h = q${sub(0)} hat keine Zeile</caption>${kopf}${rumpf}`;
+      const rumpf = G.zeilen.map((z) => `<tr><th>q${sub(z.i)}${z.q !== `q${z.i}` ? ` (${esc(z.q)})` : ''}</th>${z.eintraege.map((e) => `<td data-ij="${e.i}-${e.j}" tabindex="0" title="${e.d ? `δ(${e.d.von}, ${e.d.liest}) = (${e.d.nach}, ${e.d.tut})` : tl('kein Zeichen von M: ε', 'no symbol of M: ε')}">${e.text ? esc(e.text) : 'ε'}</td>`).join('')}</tr>`).join('');
+      this.q('[data-tabelle]').innerHTML = `<caption class="ti-muted" style="caption-side:top;text-align:left">${tl('Einträge', 'Entries')} E${sub('i,j')} (${tl('Zeile', 'row')} q${sub('i')}, ${tl('Spalte', 'column')} a${sub('j')}); h = q${sub(0)} ${tl('hat keine Zeile', 'has no row')}</caption>${kopf}${rumpf}`;
       this.q('[data-wort-g]').innerHTML = G.zeilen.map((z) => `<span data-z class="z${((z.i - 1) % 6) + 1}">α${z.eintraege.map((e) => `β<span data-ij="${e.i}-${e.j}">${esc(e.text)}</span>`).join('')}</span>`).join('');
-      this.q('[data-laenge]').innerHTML = `Farbig unterstrichen: die Zeilen Z${sub(1)} … Z${sub(G.zeilen.length)}, je eine pro Zustand. Länge des Gödelworts: ${G.wort.length} Zeichen.`;
+      this.q('[data-laenge]').innerHTML = tl(`Farbig unterstrichen: die Zeilen Z${sub(1)} … Z${sub(G.zeilen.length)}, je eine pro Zustand. Länge des Gödelworts: ${G.wort.length} Zeichen.`, `Underlined in colour: the rows Z${sub(1)} … Z${sub(G.zeilen.length)}, one per state. Length of the Gödel word: ${G.wort.length} symbols.`);
       const hl = (ij: string | undefined, an: boolean) => this.querySelectorAll(`[data-ij="${ij}"]`).forEach((x) => x.classList.toggle('hl', an));
       this.querySelectorAll('[data-tabelle] td').forEach((td) => {
         const ij = (td as HTMLElement).dataset.ij;
@@ -123,16 +128,16 @@ const titel = Astro.props.titel ?? 'Gödelisierung Schritt für Schritt';
       // Band 2: g(M) mit dem gesuchten Eintrag E(i,j)
       const i = G.nummer[k.q], j = this.idx[t.a];
       const band2 = G.zeilen.map((z) => `α${z.eintraege.map((e) => `β${e.i === i && e.j === j && k.q !== HALT ? `<mark>${esc(e.text) || 'ε'}</mark>` : esc(e.text)}`).join('')}`).join('');
-      const band3 = k.q === HALT ? '(leer: h = q₀)' : '|'.repeat(i);
-      this.q('[data-utm-baender]').innerHTML = `<table class="tt-tab" style="text-align:left"><tr><th>Band 1: g(Band von M)</th><td class="tt-goedel" style="text-align:left">${band1}</td></tr><tr><th>Band 2: g(M)</th><td class="tt-goedel" style="text-align:left">${band2}</td></tr><tr><th>Band 3: g(Zustand)</th><td class="tt-goedel" style="text-align:left">${band3}</td></tr></table>`;
-      this.q('[data-utm-zaehler]').textContent = `Schritt ${this.n} von ${this.konf.length - 1}`;
+      const band3 = k.q === HALT ? tl('(leer: h = q₀)', '(empty: h = q₀)') : '|'.repeat(i);
+      this.q('[data-utm-baender]').innerHTML = `<table class="tt-tab" style="text-align:left"><tr><th>${tl('Band 1: g(Band von M)', 'Tape 1: g(tape of M)')}</th><td class="tt-goedel" style="text-align:left">${band1}</td></tr><tr><th>${tl('Band 2', 'Tape 2')}: g(M)</th><td class="tt-goedel" style="text-align:left">${band2}</td></tr><tr><th>${tl('Band 3: g(Zustand)', 'Tape 3: g(state)')}</th><td class="tt-goedel" style="text-align:left">${band3}</td></tr></table>`;
+      this.q('[data-utm-zaehler]').textContent = tl(`Schritt ${this.n} von ${this.konf.length - 1}`, `Step ${this.n} of ${this.konf.length - 1}`);
       const ende = this.n === this.konf.length - 1;
-      let info = `M ist in q${sub(i)}${k.q !== `q${i}` ? ` (${esc(k.q)})` : ''} und liest ${esc(t.a)} = a${sub(j)}.`;
-      if (k.q === HALT) info = 'Auf Band 3 steht h = q₀ (kein Strich): U hält ebenfalls. Das Ergebnis steht gödelisiert auf Band 1.';
+      let info = tl(`M ist in q${sub(i)}${k.q !== `q${i}` ? ` (${esc(k.q)})` : ''} und liest ${esc(t.a)} = a${sub(j)}.`, `M is in q${sub(i)}${k.q !== `q${i}` ? ` (${esc(k.q)})` : ''} and reads ${esc(t.a)} = a${sub(j)}.`);
+      if (k.q === HALT) info = tl('Auf Band 3 steht h = q₀ (kein Strich): U hält ebenfalls. Das Ergebnis steht gödelisiert auf Band 1.', 'Tape 3 holds h = q₀ (no stroke): U halts as well. The result is on tape 1 in Gödel encoding.');
       else {
         const e = G.zeilen[i - 1]?.eintraege[j];
-        info += e?.text ? ` U sucht auf Band 2 in Zeile Z${sub(i)} den Eintrag E${sub(`${i},${j}`)} = ${esc(e.text)} (markiert) und führt ihn aus: Band 3 bekommt ${e.text.match(/^\|*/)![0].length} Striche, auf Band 1 ${/λ$/.test(e.text) ? 'läuft der Kopf zum vorigen a' : /ρ$/.test(e.text) ? 'läuft der Kopf zum nächsten a' : 'wird das Zeichen ersetzt'}.` : ' Dazu gibt es keinen Eintrag: U bricht ab.';
-        if (ende) info += ' (Die Simulation endet hier.)';
+        info += e?.text ? tl(` U sucht auf Band 2 in Zeile Z${sub(i)} den Eintrag E${sub(`${i},${j}`)} = ${esc(e.text)} (markiert) und führt ihn aus: Band 3 bekommt ${e.text.match(/^\|*/)![0].length} Striche, auf Band 1 ${/λ$/.test(e.text) ? 'läuft der Kopf zum vorigen a' : /ρ$/.test(e.text) ? 'läuft der Kopf zum nächsten a' : 'wird das Zeichen ersetzt'}.`, ` U looks up the entry E${sub(`${i},${j}`)} = ${esc(e.text)} (marked) in row Z${sub(i)} on tape 2 and executes it: tape 3 gets ${e.text.match(/^\|*/)![0].length} strokes, on tape 1 ${/λ$/.test(e.text) ? 'the head runs to the previous a' : /ρ$/.test(e.text) ? 'the head runs to the next a' : 'the symbol is replaced'}.`) : tl(' Dazu gibt es keinen Eintrag: U bricht ab.', ' There is no entry for this: U stops.');
+        if (ende) info += tl(' (Die Simulation endet hier.)', ' (The simulation ends here.)');
       }
       this.q('[data-utm-info]').innerHTML = info;
       (this.q('[data-utm-weiter]') as HTMLButtonElement).disabled = ende;
