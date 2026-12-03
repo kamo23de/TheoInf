@@ -4,6 +4,8 @@
  *   <BlackBox eingaben={['Programm P', 'Eingabe w']} titel="Praktikums-\nChecker" ausgaben={['arbeitet korrekt', 'arbeitet fehlerhaft']} beschriftung="…" />
  * Zeilenumbruch im Titel mit \n. Die erste Ausgabe wird grün, die zweite rot markiert.
  */
+import { spracheVon as __sv, uebersetzer as __ue } from '../lib/i18n';
+const tx = __ue(__sv(Astro));
 interface Props { eingaben: string[]; titel: string; ausgaben: string[]; beschriftung?: string }
 const { eingaben, titel, ausgaben, beschriftung } = Astro.props;
 const W = 480, H = 270;
@@ -14,7 +16,7 @@ const farbe = ['var(--ti-ok)', 'var(--ti-neu)'];
 const zeichen = ['✓', '✗'];
 ---
 <figure class="ti-figure">
-  <svg viewBox={`0 0 ${W} ${H}`} width={W} style="max-width:100%;height:auto" role="img" aria-label={`${eingaben.join(' und ')} gehen in ${titel.replace(/\n/g, '')}, Antworten: ${ausgaben.join(' oder ')}`}>
+  <svg viewBox={`0 0 ${W} ${H}`} width={W} style="max-width:100%;height:auto" role="img" aria-label={tx(`${eingaben.join(' und ')} gehen in ${titel.replace(/\n/g, '')}, Antworten: ${ausgaben.join(' oder ')}`, `${eingaben.join(' and ')} go into ${titel.replace(/\n/g, '')}, answers: ${ausgaben.join(' or ')}`)}>
     <defs><marker id={id} viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="currentColor" /></marker></defs>
     {eingaben.map((e, k) => (
       <g>

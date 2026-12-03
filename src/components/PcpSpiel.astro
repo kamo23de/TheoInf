@@ -4,40 +4,42 @@
  *   <PcpSpiel />                      Beispiele aus dem Skript
  *   <PcpSpiel nur="0,1" />            nur ausgewählte Beispiele
  */
+import { spracheVon as __sv, uebersetzer as __ue } from '../lib/i18n';
+const tx = __ue(__sv(Astro));
 interface Props { nur?: string }
 const BEISPIELE: { name: string; text: string }[] = [
-  { name: 'Einführung', text: 'b/ca, a/ab, ca/a, abc/c' },
-  { name: 'oben immer länger', text: 'abc/ab, ca/a, acc/ba' },
-  { name: 'Beispiel 1', text: '1/101, 10/00, 011/11' },
-  { name: 'Beispiel 2', text: '01/1, 0/000, 01000/01' },
-  { name: 'Beispiel 3', text: '011/100, 11/110, 010/011' },
-  { name: 'Beispiel 4 (24 Steine)', text: '00/1, 0/100, 01/0' },
-  { name: 'Knobelei (66 Steine)', text: '001/0, 01/011, 01/101, 10/001' },
+  { name: tx('Einführung', 'Introduction'), text: 'b/ca, a/ab, ca/a, abc/c' },
+  { name: tx('oben immer länger', 'top always longer'), text: 'abc/ab, ca/a, acc/ba' },
+  { name: tx('Beispiel 1', 'Example 1'), text: '1/101, 10/00, 011/11' },
+  { name: tx('Beispiel 2', 'Example 2'), text: '01/1, 0/000, 01000/01' },
+  { name: tx('Beispiel 3', 'Example 3'), text: '011/100, 11/110, 010/011' },
+  { name: tx('Beispiel 4 (24 Steine)', 'Example 4 (24 tiles)'), text: '00/1, 0/100, 01/0' },
+  { name: tx('Knobelei (66 Steine)', 'Brain teaser (66 tiles)'), text: '001/0, 01/011, 01/101, 10/001' },
 ];
 const { nur } = Astro.props;
 const liste = nur ? nur.split(',').map((s) => BEISPIELE[+s]) : BEISPIELE;
 ---
 <ti-pcp class="ti-card ti-pcp" data-beispiele={JSON.stringify(liste)}>
-  <p style="margin-top:0"><strong>Dominospiel: das Post'sche Korrespondenzproblem</strong></p>
+  <p style="margin-top:0"><strong>{tx("Dominospiel: das Post'sche Korrespondenzproblem", "Domino game: Post's correspondence problem")}</strong></p>
   <div class="ti-row" style="margin-top:0">
-    <label>Steine <select data-wahl>{liste.map((b, i) => <option value={i}>{b.name}</option>)}<option value="eigen">eigene Steine …</option></select></label>
-    <input type="text" data-text size="34" aria-label="Steine, etwa a/ab, b/ca" spellcheck="false" />
-    <button class="ti-btn" data-uebernehmen>Übernehmen</button>
+    <label>{tx('Steine', 'Tiles')} <select data-wahl>{liste.map((b, i) => <option value={i}>{b.name}</option>)}<option value="eigen">{tx('eigene Steine …', 'your own tiles …')}</option></select></label>
+    <input type="text" data-text size="34" aria-label={tx('Steine, etwa a/ab, b/ca', 'Tiles, e.g. a/ab, b/ca')} spellcheck="false" />
+    <button class="ti-btn" data-uebernehmen>{tx('Übernehmen', 'Apply')}</button>
   </div>
-  <p class="ti-muted" style="margin:.25rem 0">Klicke auf einen Stein, um ihn rechts anzulegen. Jeder Stein darf beliebig oft verwendet werden.</p>
+  <p class="ti-muted" style="margin:.25rem 0">{tx('Klicke auf einen Stein, um ihn rechts anzulegen. Jeder Stein darf beliebig oft verwendet werden.', 'Click a tile to add it on the right. Every tile may be used any number of times.')}</p>
   <div class="pc-steine" data-steine></div>
   <p data-fehler class="ti-bad"></p>
   <div class="pc-gelegt" data-gelegt aria-live="polite"></div>
   <div class="pc-vergleich">
-    <div><span class="pc-lbl">oben</span><code data-oben></code></div>
-    <div><span class="pc-lbl">unten</span><code data-unten></code></div>
+    <div><span class="pc-lbl">{tx('oben', 'top')}</span><code data-oben></code></div>
+    <div><span class="pc-lbl">{tx('unten', 'bottom')}</span><code data-unten></code></div>
   </div>
   <p data-status aria-live="polite"></p>
   <div class="ti-row">
-    <button class="ti-btn" data-rueck>Rückgängig</button>
-    <button class="ti-btn" data-leeren>Leeren</button>
-    <label>suchen bis Länge <select data-max>{[10, 20, 30, 40, 70].map((k) => <option value={k} selected={k === 30}>{k}</option>)}</select></label>
-    <button class="ti-btn primary" data-suchen>Lösung suchen</button>
+    <button class="ti-btn" data-rueck>{tx('Rückgängig', 'Undo')}</button>
+    <button class="ti-btn" data-leeren>{tx('Leeren', 'Clear')}</button>
+    <label>{tx('suchen bis Länge', 'search up to length')} <select data-max>{[10, 20, 30, 40, 70].map((k) => <option value={k} selected={k === 30}>{k}</option>)}</select></label>
+    <button class="ti-btn primary" data-suchen>{tx('Lösung suchen', 'Search for a solution')}</button>
   </div>
   <p data-such aria-live="polite"></p>
 </ti-pcp>
@@ -61,6 +63,7 @@ const liste = nur ? nur.split(',').map((s) => BEISPIELE[+s]) : BEISPIELE;
 </style>
 
 <script>
+  import { tl } from '../lib/i18n';
   import { pcpAusText, pcpLege, pcpSuche, pcpText, type Pcp } from '../lib/berechenbarkeit';
   import { meldeErgebnis } from '../lib/fortschritt';
 
@@ -81,19 +84,22 @@ const liste = nur ? nur.split(',').map((s) => BEISPIELE[+s]) : BEISPIELE;
       const status = this.querySelector('[data-status]') as HTMLElement;
       const such = this.querySelector('[data-such]') as HTMLElement;
       const stein = (i: number, tag: 'button' | 'span') =>
-        `<${tag} class="pc-stein"${tag === 'button' ? ` data-stein="${i}" type="button" aria-label="Stein ${i}: oben ${esc(this.p.oben[i - 1])}, unten ${esc(this.p.unten[i - 1])}"` : ''}><sup>${i}</sup><span>${esc(this.p.oben[i - 1])}</span><span>${esc(this.p.unten[i - 1])}</span></${tag}>`;
+        `<${tag} class="pc-stein"${tag === 'button' ? ` data-stein="${i}" type="button" aria-label="${tl(`Stein ${i}: oben ${esc(this.p.oben[i - 1])}, unten ${esc(this.p.unten[i - 1])}`, `Tile ${i}: top ${esc(this.p.oben[i - 1])}, bottom ${esc(this.p.unten[i - 1])}`)}"` : ''}><sup>${i}</sup><span>${esc(this.p.oben[i - 1])}</span><span>${esc(this.p.unten[i - 1])}</span></${tag}>`;
       const markiere = (s: string, ab: number) => ab < 0 ? esc(s) : `${esc(s.slice(0, ab))}<span class="pc-falsch">${esc(s.slice(ab, ab + 1))}</span>${esc(s.slice(ab + 1))}`;
       const zeige = () => {
-        gelegt.innerHTML = this.folge.length ? this.folge.map((i) => stein(i, 'span')).join('') : '<span class="ti-muted">noch keine Steine gelegt</span>';
+        gelegt.innerHTML = this.folge.length ? this.folge.map((i) => stein(i, 'span')).join('') : `<span class="ti-muted">${tl('noch keine Steine gelegt', 'no tiles placed yet')}</span>`;
         const r = pcpLege(this.p, this.folge);
         obenEl.innerHTML = markiere(r.oben, r.fehlerBei) || '&nbsp;';
         untenEl.innerHTML = markiere(r.unten, r.fehlerBei) || '&nbsp;';
         if (!this.folge.length) status.textContent = '';
         else if (r.geloest) {
-          status.innerHTML = `<span class="ti-ok">Gelöst!</span> Indexfolge ${this.folge.join(' ')}: oben und unten steht dasselbe Wort ${esc(r.oben)}.`;
+          status.innerHTML = tl(`<span class="ti-ok">Gelöst!</span> Indexfolge ${this.folge.join(' ')}: oben und unten steht dasselbe Wort ${esc(r.oben)}.`, `<span class="ti-ok">Solved!</span> Index sequence ${this.folge.join(' ')}: top and bottom read the same word ${esc(r.oben)}.`);
           meldeErgebnis('pcp', pcpText(this.p), 1);
-        } else if (!r.passt) status.innerHTML = `<span class="ti-bad">Passt nicht:</span> An Stelle ${r.fehlerBei + 1} steht oben ${esc(r.oben[r.fehlerBei])}, unten ${esc(r.unten[r.fehlerBei])}. Daran ändern weitere Steine nichts mehr.`;
-        else status.innerHTML = `Bisher passt es. ${r.oben.length > r.unten.length ? 'Oben' : 'Unten'} steht noch „${esc((r.oben.length > r.unten.length ? r.oben : r.unten).slice(Math.min(r.oben.length, r.unten.length)))}“ über.`;
+        } else if (!r.passt) status.innerHTML = tl(`<span class="ti-bad">Passt nicht:</span> An Stelle ${r.fehlerBei + 1} steht oben ${esc(r.oben[r.fehlerBei])}, unten ${esc(r.unten[r.fehlerBei])}. Daran ändern weitere Steine nichts mehr.`, `<span class="ti-bad">Does not match:</span> at position ${r.fehlerBei + 1} the top has ${esc(r.oben[r.fehlerBei])}, the bottom ${esc(r.unten[r.fehlerBei])}. Further tiles cannot change that.`);
+        else {
+          const rest = esc((r.oben.length > r.unten.length ? r.oben : r.unten).slice(Math.min(r.oben.length, r.unten.length)));
+          status.innerHTML = tl(`Bisher passt es. ${r.oben.length > r.unten.length ? 'Oben' : 'Unten'} steht noch „${rest}“ über.`, `It matches so far. “${rest}” still sticks out at the ${r.oben.length > r.unten.length ? 'top' : 'bottom'}.`);
+        }
       };
       const laden = (t: string) => {
         try {
@@ -119,13 +125,13 @@ const liste = nur ? nur.split(',').map((s) => BEISPIELE[+s]) : BEISPIELE;
       this.querySelector('[data-leeren]')!.addEventListener('click', () => { this.folge = []; zeige(); });
       this.querySelector('[data-suchen]')!.addEventListener('click', () => {
         const max = Number((this.querySelector('[data-max]') as HTMLSelectElement).value);
-        such.textContent = 'Suche läuft …';
+        such.textContent = tl('Suche läuft …', 'Searching …');
         setTimeout(() => {
           const r = pcpSuche(this.p, max, 300000);
           if (r.status === 'geloest') {
-            such.innerHTML = `Eine kürzeste Lösung hat ${r.loesung!.length} Steine: <code>${r.loesung!.join(' ')}</code> <button class="ti-btn" type="button" data-legen>legen</button>`;
+            such.innerHTML = tl(`Eine kürzeste Lösung hat ${r.loesung!.length} Steine: <code>${r.loesung!.join(' ')}</code> <button class="ti-btn" type="button" data-legen>legen</button>`, `A shortest solution has ${r.loesung!.length} tiles: <code>${r.loesung!.join(' ')}</code> <button class="ti-btn" type="button" data-legen>place</button>`);
             such.querySelector('[data-legen]')!.addEventListener('click', () => { this.folge = [...r.loesung!]; zeige(); });
-          } else such.innerHTML = `<strong>${r.status === 'keine' ? 'Keine Lösung.' : 'Nichts gefunden.'}</strong> ${r.grund}`;
+          } else such.innerHTML = `<strong>${r.status === 'keine' ? tl('Keine Lösung.', 'No solution.') : tl('Nichts gefunden.', 'Nothing found.')}</strong> ${r.grund}`;
         }, 20);
       });
       text.value = beispiele[0].text;

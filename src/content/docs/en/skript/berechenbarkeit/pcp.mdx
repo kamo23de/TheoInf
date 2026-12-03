@@ -1,0 +1,194 @@
+---
+title: Post's correspondence problem
+description: A domino game that is undecidable. Definition and examples of the PCP, a playing field with a solver, why the PCP is acceptable but not decidable, and what follows for context-free grammars.
+sidebar:
+  label: Post's correspondence problem
+  order: 7
+---
+
+import Box from '../../../../../components/Box.astro';
+import Wozu from '../../../../../components/Wozu.astro';
+import Einfach from '../../../../../components/Einfach.astro';
+import Beweis from '../../../../../components/Beweis.astro';
+import PcpSpiel from '../../../../../components/PcpSpiel.astro';
+
+Post's correspondence problem (**PCP** for short) goes back to the American mathematician Emil Leon Post (1946). It looks like a children's game and yet is undecidable. Unlike the halting problem, it does without Turing machines entirely.
+
+<Wozu>
+The PCP is the link between Turing machines and “harmless” questions that do not look like questions about programs at all. Via the PCP one shows, for example, that it cannot be decided whether two context-free grammars generate the same language or whether a grammar is ambiguous. For compiler construction this means: a tool that checks every grammar for ambiguity cannot exist.
+</Wozu>
+
+## A domino game
+
+<span id="ein-dominospiel" aria-hidden="true"></span>
+
+You are given a collection of tiles. Each tile carries a word at the top and a word at the bottom, for example $\pcpstein{a}{ab}$. One collection is
+
+$$
+\left\{ \pcpstein{b}{ca},\ \pcpstein{a}{ab},\ \pcpstein{ca}{a},\ \pcpstein{abc}{c} \right\}
+$$
+
+The task: place tiles side by side (each may be used any number of times) so that **the same word appears at the top and at the bottom**. Here it works with
+
+$$
+\pcpstein{a}{ab}\pcpstein{b}{ca}\pcpstein{ca}{a}\pcpstein{a}{ab}\pcpstein{abc}{c}
+$$
+
+The top reads $a\,b\,ca\,a\,abc$, the bottom $ab\,ca\,a\,ab\,c$. Without the gaps, both are $abcaaabc$. This sequence of tiles is a **solution**.
+
+Not every collection has a solution. With
+
+$$
+\left\{ \pcpstein{abc}{ab},\ \pcpstein{ca}{a},\ \pcpstein{acc}{ba} \right\}
+$$
+
+every tile is longer at the top than at the bottom. Every row of tiles gives a longer word at the top than at the bottom, so a solution is impossible.
+
+Try it yourself. Click the tiles to place them. The solver systematically tries all sequences up to a given length:
+
+<PcpSpiel />
+
+## Definition
+
+<Box typ="definition" titel="Post's correspondence problem">
+Let a finite alphabet $\Sigma$ and two sequences of words of equal length $n$ be given:
+
+$$
+A = w_1, w_2, \ldots, w_n \quad \text{and} \quad B = v_1, v_2, \ldots, v_n \quad \text{with } w_i, v_i \in \Sigma^+.
+$$
+
+We write $(A, B)_n$ for short. The **PCP** is the question whether there is an index sequence $i_1, i_2, \ldots, i_k \in \{1, \ldots, n\}$ with $k \ge 1$ such that
+
+$$
+w_{i_1} w_{i_2} \cdots w_{i_k} = v_{i_1} v_{i_2} \cdots v_{i_k}.
+$$
+
+Such an index sequence is called a **solution** of the PCP. For a non-empty alphabet $\Sigma$,
+
+$$
+PCP_\Sigma := \{ (A, B)_n \mid (A, B)_n \text{ has a solution} \}.
+$$
+
+<Einfach>
+Tile $i$ has $w_i$ at the top and $v_i$ at the bottom. We are looking for an order of tiles (with repetitions) in which you read the same thing at the top and at the bottom. Important: the **same** tiles must lie at the top and bottom in the **same** order.
+</Einfach>
+</Box>
+
+<Box typ="beispiel" titel="PCP with solution 1323">
+Let $A = (w_1, w_2, w_3) = (1, 10, 011)$ and $B = (v_1, v_2, v_3) = (101, 00, 11)$. Then
+
+$$
+w_1 w_3 w_2 w_3 = 1\;011\;10\;011 = 101110011 = 101\;11\;00\;11 = v_1 v_3 v_2 v_3,
+$$
+
+so the index sequence $1323$ is a solution. On the other hand, $w_1 w_2 w_3 = 110011 = v_3 v_2 v_3$ is **not** a solution, because the index sequences at the top ($123$) and at the bottom ($323$) are different.
+</Box>
+
+<Box typ="beispiel" titel="PCP with solution 3221">
+Over $\Sigma = \{0, 1\}$ let $A = (01, 0, 01000)$ and $B = (1, 000, 01)$. For the index sequence $3221$ we have
+
+$$
+w_3 w_2 w_2 w_1 = 01000\;0\;0\;01 = 010000001 = 01\;000\;000\;1 = v_3 v_2 v_2 v_1.
+$$
+</Box>
+
+<Box typ="beispiel" titel="PCP without solution">
+Over $\Sigma = \{0, 1\}$ let $A = (011, 11, 010)$ and $B = (100, 110, 011)$. A solution would have to start with tile 2: with tile 1 the very first symbols differ ($0$ and $1$), with tile 3 the third ($010$ and $011$). After tile 2 the bottom ($110$) has one symbol more than the top ($11$). This lag can never be made up, because on every tile the bottom word is at least as long as the top one. So there is no solution.
+</Box>
+
+<Box typ="beispiel" titel="A long solution">
+Over $\Sigma = \{0, 1\}$ let $A = (00, 0, 01)$ and $B = (1, 100, 0)$. The shortest solution has 24 tiles:
+
+$$
+313331313232322233132322
+$$
+
+Such a solution can hardly be found by hand. The collection $\left\{ \pcpstein{001}{0}, \pcpstein{01}{011}, \pcpstein{01}{101}, \pcpstein{10}{001} \right\}$ is even more stubborn: its shortest solution has 66 tiles. You can select both examples in the playing field above.
+</Box>
+
+## Acceptable but not decidable
+
+<span id="akzeptierbar-aber-nicht-entscheidbar" aria-hidden="true"></span>
+
+If there is a solution, you can find it by trying. If there is none, trying can take forever.
+
+<Box typ="satz" titel="PCP acceptable">
+$PCP_\Sigma$ is acceptable.
+
+<Einfach>
+You try all sequences of tiles in turn: first all with one tile, then all with two, and so on. If there is a solution, you find it at some point and halt. If there is none, you search forever, but that is allowed when accepting.
+</Einfach>
+</Box>
+
+<Beweis>
+The following algorithm halts if and only if a solution exists. It generates the index sequences ordered by length and lexicographically within a length (as in the enumeration of $\Sigma^*$):
+
+```
+solve_pcp(A, B, n)
+  for k = 1, 2, 3, …                       // length of the index sequence
+    for every index sequence i₁ … i_k over {1, …, n}
+      if w_{i₁} … w_{i_k} = v_{i₁} … v_{i_k} then
+        print("solution found"); stop
+```
+
+Every index sequence gets its turn after finitely many steps, because there are only $n^k$ sequences of length $k$. By the Church–Turing thesis, the algorithm can be programmed as a Turing machine.
+</Beweis>
+
+The solver in the playing field is a little smarter: it only remembers which piece **sticks out** at the top or the bottom, and follows each overhang only once. Sometimes there are then only finitely many overhangs, and it can prove that there is no solution. In general, however, it too can only search up to a bound.
+
+<Box typ="satz" titel="Undecidability of the PCP">
+For alphabets $\Sigma$ with $|\Sigma| \ge 2$, $PCP_\Sigma$ is not decidable.
+
+<Einfach>
+You can translate the computation of a Turing machine into domino tiles: the top row always lags one configuration behind the bottom row, and the tiles only allow the next configuration to be copied correctly. The rows can only become equally long if the machine halts. So a procedure for the PCP would solve the halting problem.
+</Einfach>
+</Box>
+
+<Beweis>
+The complete proof is somewhat longer; it can be found in Sipser (section 5.2) or Linz, for example. The idea in two steps:
+
+1. You reduce the halting problem to a variant, the **modified PCP**, in which the solution must start with tile 1. For a Turing machine $M$ and an input $w$ you build tiles whose solutions correspond exactly to the halting computations of $M$ on $w$. Tile 1 has $\#$ at the top and $\#$ plus the start configuration at the bottom. For every transition of $M$ there is a tile that carries the old piece of the configuration at the top and the new piece at the bottom. Copy tiles $\pcpstein{a}{a}$ transfer the rest. Because the bottom row is always one configuration ahead, the top row has to rebuild it piece by piece, i.e. carry out exactly the computation of $M$. Only when $M$ reaches the halting state are there tiles with which the top row can catch up.
+2. You reduce the modified PCP to the PCP by using separator symbols to ensure that every solution has to start with the first tile.
+
+A larger alphabet can be encoded in binary with two symbols, which is why $|\Sigma| \ge 2$ suffices. For $|\Sigma| = 1$, on the other hand, the PCP is decidable: then only the lengths matter.
+</Beweis>
+
+## Consequences for context-free grammars
+
+<span id="folgen-für-kontextfreie-grammatiken" aria-hidden="true"></span>
+
+With the PCP one shows the undecidability of many questions about context-free grammars that have nothing to do with Turing machines.
+
+<Box typ="satz" titel="Undecidable questions about context-free grammars">
+For context-free grammars $G$, $G_1$ and $G_2$ it is not decidable
+
+1. whether $L(G_1) \cap L(G_2) = \emptyset$ (**intersection problem**); likewise whether $L(G_1) \cap L(G_2)$ is context-free,
+2. whether $L(G_1) = L(G_2)$ (**equivalence problem**),
+3. whether $L(G_1) \subseteq L(G_2)$ (**inclusion problem**),
+4. whether $G$ is ambiguous (**ambiguity problem**),
+5. whether $L(G) = \Sigma^*$ (**universality problem**).
+
+<Einfach>
+For context-free languages many things can be decided: whether a word belongs to them (CYK), whether the language is empty or finite. But as soon as you compare **two** grammars or ask about ambiguity, that is the end. The reason: with two grammars you can rebuild the top and the bottom row of a domino game.
+</Einfach>
+</Box>
+
+<Beweis>
+Here only the idea for the intersection and the ambiguity problem; the others can be found in Vossen/Witt or Erk/Priese, for example. For a PCP instance $(A, B)_n$ you take new terminal symbols $1, \ldots, n$ for the tile numbers and the grammars
+
+$$
+G_A: \ S_A \to w_i\, S_A\, i \mid w_i\, i, \qquad G_B: \ S_B \to v_i\, S_B\, i \mid v_i\, i \qquad (1 \le i \le n).
+$$
+
+$G_A$ generates the words $w_{i_1} \cdots w_{i_k}\, i_k \cdots i_1$: the words of the tiles at the front, the tile numbers backwards at the end. $G_B$ does the same with the bottom row. A common word of both languages has the same number sequence and the same word in front of it, so it is exactly a solution of the PCP. Hence
+
+$$
+(A, B)_n \text{ has a solution} \Leftrightarrow L(G_A) \cap L(G_B) \neq \emptyset.
+$$
+
+For ambiguity you take both together, $S \to S_A \mid S_B$. This grammar is ambiguous if and only if a word arises both via $S_A$ and via $S_B$, i.e. again if and only if the PCP has a solution. (Each of the two subgrammars is unambiguous on its own, because the numbers at the end determine the derivation.)
+</Beweis>
+
+:::note[Correction to the lecture notes]
+In the lecture notes the theorem on acceptability is titled “PCP akzeptierba” (typo), and the pseudocode `solve_pcp` uses $k$ both as the length and as a termination flag; the version above is equivalent but clearer. In the theorem on context-free grammars, item 3 (inclusion) is wrongly called “equivalence problem” in the lecture notes, and the “intersection problem” usually means the question $L(G_1) \cap L(G_2) = \emptyset$. The two `\todo` notes about missing proofs have been replaced here by proof ideas.
+:::

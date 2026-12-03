@@ -1,0 +1,139 @@
+{
+  "fragen": [
+    {
+      "thema": "Decidable and acceptable",
+      "frage": "What do the terms “decidable” and “acceptable” mean? How do they differ, and how are they related?",
+      "nachfragen": [
+        "Is every decidable language acceptable? How do you rebuild the machine?",
+        "What holds if L and its complement are acceptable?",
+        "Name an acceptable but not decidable language."
+      ],
+      "stichpunkte": [
+        "Deciding: TM always halts with $Y$ or $N$; accepting: TM halts exactly on $w \\in L$",
+        "decidable ⇒ acceptable (attach an infinite loop to $N$)",
+        "$L$ decidable ⇔ $L$ and $\\overline{L}$ acceptable (simulate alternately)",
+        "Example: halting problem; its complement is not acceptable"
+      ]
+    },
+    {
+      "thema": "Computability",
+      "frage": "What does the term computability mean? What does it mean that a function $f(n)$ is computable, for example $f(n) = n^2 + 4n - 2$?",
+      "nachfragen": [
+        "What do the start and end configuration of the Turing machine look like?",
+        "How are the numbers represented on the tape?",
+        "What happens on inputs for which f is not defined?"
+      ],
+      "stichpunkte": [
+        "There is a TM $M$ with $s, \\#|^n\\underline{\\#} \\vdash_M^* h, \\#|^{f(n)}\\underline{\\#}$",
+        "Unary representation, multiplication and addition as submachines in sequence",
+        "partial functions: $M$ does not halt there",
+        "Church–Turing thesis: intuitively computable = Turing-computable"
+      ]
+    },
+    {
+      "thema": "Church–Turing thesis",
+      "frage": "What does Church's thesis state?",
+      "nachfragen": [
+        "Why can it not be proved?",
+        "Which other models of computation do you know, and how do they relate to the TM?",
+        "What does the thesis say about quantum computers?"
+      ],
+      "stichpunkte": [
+        "Every intuitively computable function is Turing-computable",
+        "“intuitively computable” is not a mathematical notion, so no proof is possible",
+        "register machines, λ-calculus, μ-recursive functions, programming languages: all equally powerful",
+        "Concerns what is computable, not how fast"
+      ]
+    },
+    {
+      "thema": "Halting problem",
+      "frage": "What is the halting problem? What consequence does it have for computer science?",
+      "nachfragen": [
+        "Sketch the proof of undecidability.",
+        "Is the halting problem acceptable?",
+        "What does it mean for compilers, testing tools or virus scanners?"
+      ],
+      "stichpunkte": [
+        "Question: does machine $M$ halt on input $w$? Variants $H_i$, $H_h$, $H_0$",
+        "TRICK or $M_t = M_{H_h} M_0$ on its own Gödel number: both answers contradictory",
+        "acceptable via the universal TM, complement not acceptable",
+        "no tool can detect infinite loops for all programs"
+      ]
+    },
+    {
+      "thema": "Blank-tape halting problem",
+      "frage": "Is the blank-tape halting problem decidable? Justify.",
+      "nachfragen": [
+        "Which reduction do you use?",
+        "What does the function f look like, and why is it computable?",
+        "Why is the constructed machine not executed?"
+      ],
+      "stichpunkte": [
+        "No, undecidable",
+        "$H_h \\le H_0$ with $f(n) = g(A_n M_{H_h})$, $A_n$ writes $n$ on the empty tape",
+        "$A_n M_{H_h}$ halts on the empty tape ⇔ $n \\in H_h$",
+        "$f$ only writes the machine down (Gödel number), which is always possible"
+      ]
+    },
+    {
+      "thema": "Reduction",
+      "frage": "What does the reduction of one language to another mean, and what is it used for?",
+      "nachfragen": [
+        "State the reduction lemma.",
+        "In which direction must you reduce to show undecidability?",
+        "Name a chain of reductions from the lecture."
+      ],
+      "stichpunkte": [
+        "$L_1 \\le L_2$: computable $f$ with $n \\in L_1 \\Leftrightarrow f(n) \\in L_2$",
+        "$L_1$ undecidable and $L_1 \\le L_2$ ⇒ $L_2$ undecidable",
+        "Known to new: $H \\le X$",
+        "$H_h \\le H_0 \\le H_i$, $H_0 \\le H_{\\Sigma^*}$, $H_0 \\le EQ_{TM}$, $H_i \\le REG_{TM}$"
+      ]
+    },
+    {
+      "thema": "Limits of computability",
+      "frage": "Where are the limits of computability?",
+      "nachfragen": [
+        "Why must there be non-computable functions at all?",
+        "What does Rice's theorem say?",
+        "Name an undecidable problem that does not look like a question about Turing machines."
+      ],
+      "stichpunkte": [
+        "Countably many TMs, uncountably many languages",
+        "Halting problem, all non-trivial semantic properties (Rice)",
+        "Post's correspondence problem, equivalence and ambiguity of context-free grammars",
+        "Consequence: no general automatic program verification"
+      ]
+    },
+    {
+      "thema": "Rice's theorem",
+      "frage": "State Rice's theorem and explain its conditions.",
+      "nachfragen": [
+        "Why is “M has more than 5 states” not a counterexample?",
+        "Sketch the proof idea.",
+        "What does the theorem mean for software verification?"
+      ],
+      "stichpunkte": [
+        "Every semantic, non-trivial property of TMs is undecidable",
+        "semantic: depends only on the computed function / accepted language; non-trivial: some have it, some do not",
+        "Proof: $H_0 \\le E$, machine $H$ starts $T$ on the empty tape and then $T_{\\overline{E}}$ on $w$",
+        "The correctness of programs cannot be checked automatically in general"
+      ]
+    },
+    {
+      "thema": "Post's correspondence problem",
+      "frage": "Explain Post's correspondence problem with an example. Is it decidable?",
+      "nachfragen": [
+        "Why is it acceptable?",
+        "How do you show that there is no solution in a simple case?",
+        "What follows for context-free grammars?"
+      ],
+      "stichpunkte": [
+        "Domino tiles $w_i / v_i$, looking for an index sequence with the same word at the top and bottom",
+        "acceptable: try index sequences by length; undecidable for $|\\Sigma| \\ge 2$",
+        "Length or prefix argument, e.g. the top is always longer than the bottom",
+        "Intersection, equivalence, inclusion, ambiguity of context-free grammars undecidable"
+      ]
+    }
+  ]
+}

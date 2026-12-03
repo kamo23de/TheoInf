@@ -4,6 +4,8 @@
  *   <ReduktionSchema titel="Entscheider für Hₕ" eingabe="n" f={['Aₙ', 'M_Hh']} fname="f(n) = g(Aₙ M_Hh)" pfeile={['f(n)']} ziel="Entscheider für H₀" beschriftung="…" />
  * Zeilenumbrüche im Ziel mit \n.
  */
+import { spracheVon as __sv, uebersetzer as __ue } from '../lib/i18n';
+const tx = __ue(__sv(Astro));
 interface Props { titel: string; eingabe: string; f: string[]; fname?: string; pfeile: string[]; ziel: string; beschriftung?: string }
 import SvgText from './SvgText.astro';
 const { titel, eingabe, f, fname = 'f', pfeile, ziel, beschriftung } = Astro.props;
@@ -15,7 +17,7 @@ const id = 'rs' + Math.random().toString(36).slice(2, 7);
 const zielZeilen = ziel.split('\n');
 ---
 <figure class="ti-figure">
-  <svg viewBox={`0 0 ${W} ${H}`} width={W} style="max-width:100%;height:auto" role="img" aria-label={`${titel}: ${eingabe} wird mit ${fname} umgeformt und an ${ziel.replace(/\n/g, ' ')} übergeben`}>
+  <svg viewBox={`0 0 ${W} ${H}`} width={W} style="max-width:100%;height:auto" role="img" aria-label={tx(`${titel}: ${eingabe} wird mit ${fname} umgeformt und an ${ziel.replace(/\n/g, ' ')} übergeben`, `${titel}: ${eingabe} is transformed with ${fname} and passed to ${ziel.replace(/\n/g, ' ')}`)}>
     <defs>
       <marker id={id} viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="currentColor" /></marker>
     </defs>

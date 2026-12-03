@@ -1,0 +1,135 @@
+---
+title: Rice's theorem
+description: Every non-trivial property of the function computed by a Turing machine is undecidable. Proof by reduction of the blank-tape halting problem, examples, limits of the theorem and a quiz.
+sidebar:
+  label: Rice's theorem
+  order: 6
+---
+
+import Box from '../../../../../components/Box.astro';
+import Wozu from '../../../../../components/Wozu.astro';
+import Einfach from '../../../../../components/Einfach.astro';
+import Beweis from '../../../../../components/Beweis.astro';
+import RiceQuiz from '../../../../../components/RiceQuiz.astro';
+
+The halting problem shows: no procedure correctly predicts, for all Turing machines $M_i$ and all inputs $w_j$, whether $M_i$ halts on $w_j$. But halting is only **one** property of a program. With many others we are just as helpless. Rice's theorem, published in 1953 by Henry Gordon Rice, says how many there are: practically all that concern **behaviour**.
+
+<Wozu>
+Rice's theorem is the answer to the question “Can't one build a tool that automatically checks whether my program …?” If the “…” depends only on what the program **does** (which outputs it delivers, whether it ever outputs 42, whether it sorts), and some programs have the property and others do not, then the answer is: not for all programs. With the theorem you can classify such questions in seconds, without building a reduction of your own every time.
+</Wozu>
+
+## Which properties are meant?
+
+<span id="welche-eigenschaften-sind-gemeint" aria-hidden="true"></span>
+
+<Box typ="definition" titel="Semantic, non-trivial property">
+Let $E$ be a property that a Turing machine may or may not have.
+
+- $E$ is called **semantic** if it depends only on the computed function (for accepting machines: only on the accepted language). If two machines compute the same function, either both have $E$ or neither does.
+- $E$ is called **non-trivial** if there is at least one Turing machine **with** and at least one **without** the property $E$.
+
+<Einfach>
+**Semantic** means: it is about **what** the program does, not **how** it is written. “Outputs double the input on every input” is semantic; “has 7 states” is not, because the same behaviour can be programmed with 7 or with 70 states. **Non-trivial** means: the answer is not the same for all programs.
+</Einfach>
+</Box>
+
+Examples of semantic, non-trivial properties:
+
+- The machine computes a constant function.
+- All outputs of the machine are at least $n$ symbols long.
+- The machine computes a total function (halts on every input).
+
+## The proof idea
+
+<span id="die-beweisidee" aria-hidden="true"></span>
+
+Suppose there is a decision procedure for a semantic, non-trivial property $E$. Let $T_u$ be a Turing machine that halts on no input. It computes the **nowhere defined** function.
+
+**Case 1: $T_u$ has the property $E$.** Since $E$ is non-trivial, there is a machine $T_{\overline{E}}$ **without** the property $E$. For an arbitrary Turing machine $T$ we build a machine $H$ with input $w$:
+
+<figure class="ti-figure">
+<svg viewBox="0 0 420 330" width="420" style="max-width:100%;height:auto" role="img" aria-label="Machine H: it starts T with an empty tape; if T halts, it applies T with E-bar to the input w">
+  <defs><marker id="rice-p" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="currentColor" /></marker></defs>
+  <rect x="20" y="40" width="380" height="250" rx="12" fill="none" stroke="var(--sl-color-accent)" stroke-width="2" />
+  <text x="388" y="282" text-anchor="end" font-size="16" font-style="italic" font-weight="700" fill="var(--sl-color-accent-high)">H</text>
+  <text x="90" y="24" text-anchor="middle" font-size="16" font-style="italic" fill="currentColor">w</text>
+  <text x="270" y="24" text-anchor="middle" font-size="13" fill="currentColor">built into the program: T</text>
+  <rect x="200" y="75" width="140" height="50" rx="10" fill="var(--sl-color-gray-6)" stroke="currentColor" stroke-width="1.5" />
+  <text x="270" y="105" text-anchor="middle" font-size="15" fill="currentColor"><tspan font-style="italic">T</tspan> on empty tape</text>
+  <line x1="270" y1="30" x2="270" y2="73" stroke="currentColor" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#rice-p)" />
+  <line x1="270" y1="125" x2="270" y2="188" stroke="currentColor" stroke-width="1.5" marker-end="url(#rice-p)" />
+  <text x="280" y="160" font-size="13" fill="currentColor">if <tspan font-style="italic">T</tspan> halts</text>
+  <rect x="200" y="190" width="140" height="50" rx="10" fill="var(--ti-neu-bg)" stroke="var(--ti-neu)" stroke-width="1.5" />
+  <text x="270" y="220" text-anchor="middle" font-size="15" fill="currentColor"><tspan font-style="italic">T</tspan><tspan baseline-shift="sub" font-size="11">Ē</tspan> on <tspan font-style="italic">w</tspan></text>
+  <path d="M 90 30 L 90 215 L 198 215" fill="none" stroke="currentColor" stroke-width="1.5" marker-end="url(#rice-p)" />
+  <text x="100" y="205" font-size="13" fill="currentColor">remember input <tspan font-style="italic">w</tspan></text>
+  <line x1="270" y1="240" x2="270" y2="318" stroke="currentColor" stroke-width="1.5" marker-end="url(#rice-p)" />
+  <text x="280" y="310" font-size="13" fill="currentColor">result</text>
+</svg>
+<figcaption>The machine H from the proof of Rice's theorem: it first starts T with an empty tape. Only if T halts does it apply T<sub>Ē</sub> to its actual input w.</figcaption>
+</figure>
+
+$H$ first starts $T$ with an empty tape. If $T$ halts, $H$ applies the machine $T_{\overline{E}}$ to $w$. There are two cases:
+
+1. **$T$ does not halt.** Then $H$ halts on no input, $H$ computes the same function as $T_u$ and (because $E$ is semantic) has the property $E$.
+2. **$T$ halts.** Then $H$ computes the same function as $T_{\overline{E}}$ and does **not** have the property $E$.
+
+So $H$ computes
+
+$$
+f_H(w) = \begin{cases} f_{T_{\overline{E}}}(w) & \text{if } T \text{ halts on input } \varepsilon \\ f_{T_u}(w) & \text{if } T \text{ does not halt on input } \varepsilon \end{cases}
+$$
+
+and
+
+$$
+T \in H_0 \Leftrightarrow H \text{ does not have the property } E.
+$$
+
+The construction of $H$ from $T$ is computable. If there were a procedure that decides $E$, we could build $H$, ask this procedure and thus solve the [blank-tape halting problem](../reduktion/#das-null-halteproblem) $H_0$ for every machine $T$. That is impossible.
+
+**Case 2: $T_u$ does not have the property $E$.** Then instead of $T_{\overline{E}}$ we choose a machine $T_E$ **with** the property $E$ (it exists because $E$ is non-trivial). With the same construction we now have
+
+$$
+T \in H_0 \Leftrightarrow H \text{ has the property } E,
+$$
+
+and again $H_0$ would be decidable.
+
+## The theorem
+
+<span id="der-satz" aria-hidden="true"></span>
+
+<Box typ="satz" titel="Rice's theorem, 1953">
+Let $E$ be a semantic, non-trivial property of Turing machines. Then it is undecidable whether a given Turing machine $T$ has the property $E$.
+
+<Einfach>
+No program can correctly answer a question about the **behaviour** of **every** other program, unless the answer is the same anyway. Whether a program sorts, whether it ever crashes, whether it produces a certain output: none of this can be checked automatically in general.
+</Einfach>
+</Box>
+
+Its scope is large. Undecidable are, for example:
+
+- Constant function: does $M$ compute a constant function?
+- Total function: does $M$ compute a total function?
+- Identity: does $M$ compute the identity function?
+- Nowhere defined function: does $M$ never halt?
+- Problem 8 from the page [What can algorithms do?](../probleme/#acht-probleme): “Does $P$ always set the value of $Y$ to $X^2$?”
+
+**Not** affected are properties that can be read off the program text: the number of states, the alphabet, the length of the Gödel word. Questions that can be answered by a **bounded** simulation, such as “does $M$ halt on input $\varepsilon$ in at most 100 steps?”, are not semantic either and can be decidable.
+
+:::caution[Typical mistake]
+“Has more than 5 states” is non-trivial but decidable. That does not contradict Rice's theorem, because the property is not semantic: a machine with 3 states and one with 30 can compute the same function. When applying the theorem, always check **both** conditions.
+:::
+
+An important consequence: a non-trivial property of the behaviour of a program cannot be decided algorithmically. For **software verification** this means: in full generality, no program can check the correctness of software automatically. Practical tools therefore work with restrictions: they only check certain classes of programs, require additional information (such as loop invariants) or sometimes answer “don't know”.
+
+## Test yourself: does Rice's theorem help?
+
+<span id="teste-dich-hilft-der-satz-von-rice" aria-hidden="true"></span>
+
+<RiceQuiz />
+
+:::note[Correction to the lecture notes]
+In the lecture notes the theorem lacks the condition that $E$ is **semantic**. Formulated like that, the theorem is false, as the example “has more than 5 states” shows (the lecture notes themselves admit that the number of states is decidable). In addition, the proof says “$T \in H_0 \Leftrightarrow T_{\overline{E}}$ does not have property $E$”. But by choice $T_{\overline{E}}$ never has $E$; what is meant is the machine $H$. In the formula for $f_H$, the argument $w$ is missing each time.
+:::

@@ -1,0 +1,60 @@
+{
+  "fragen": [
+    {
+      "frage": "A decision problem has only finitely many possible inputs. What holds?",
+      "optionen": ["It is always decidable", "It is decidable if you know the answers", "It can be undecidable", "It is acceptable but not necessarily decidable"],
+      "richtig": 0,
+      "erklaerung": "One of the finitely many possible table algorithms gives the right answers. It is enough that it exists; you do not have to know it.",
+      "abschnitt": { "titel": "Finite problems", "link": "/skript/berechenbarkeit/probleme/" }
+    },
+    {
+      "frage": "$L$ and $\\overline{L}$ are both acceptable. What follows?",
+      "optionen": ["Nothing more", "$L$ is decidable", "$L$ is regular", "$L$ is finite"],
+      "richtig": 1,
+      "erklaerung": "You let both accepting machines compute one step each in turn. One of them is certain to halt, and then you know the answer.",
+      "abschnitt": { "titel": "Decidable, acceptable, enumerable", "link": "/skript/berechenbarkeit/aufzaehlbar/" }
+    },
+    {
+      "frage": "Why are the computations interleaved (dovetailing) when enumerating an acceptable language?",
+      "optionen": ["So that the enumeration is faster", "Because the accepting machine never halts on some words", "Because otherwise words would be enumerated twice", "Because Turing machines have only one tape"],
+      "richtig": 1,
+      "erklaerung": "If you computed the words completely one after another, you would get stuck at the first word on which the machine does not halt. Repetitions, on the other hand, are allowed when enumerating.",
+      "abschnitt": { "titel": "Decidable, acceptable, enumerable", "link": "/skript/berechenbarkeit/aufzaehlbar/" }
+    },
+    {
+      "frage": "The special halting problem $H_h$ is …",
+      "optionen": ["decidable", "acceptable but not decidable", "not acceptable, but its complement is decidable", "neither acceptable nor is its complement acceptable"],
+      "richtig": 1,
+      "erklaerung": "A universal TM simulates $M_n$ on input $n$ and halts if it halts. No TM can decide $H_h$ (TRICK argument). Therefore the complement is not acceptable.",
+      "abschnitt": { "titel": "The halting problem", "link": "/skript/berechenbarkeit/halteproblem/" }
+    },
+    {
+      "frage": "To show that a new problem $X$ is undecidable, you show …",
+      "optionen": ["$X \\le H_0$", "$H_0 \\le X$", "$X \\le H_0$ and $H_0 \\le X$", "that $X$ is acceptable"],
+      "richtig": 1,
+      "erklaerung": "You reduce the known undecidable problem to the new one: if $X$ were decidable, so would $H_0$ be. The direction $X \\le H_0$ proves nothing; decidable problems can be reduced to $H_0$ too.",
+      "abschnitt": { "titel": "Undecidability by reduction", "link": "/skript/berechenbarkeit/reduktion/" }
+    },
+    {
+      "frage": "In the proof $H_h \\le H_0$, the machine $A_n M_{H_h}$ is built from $n$. What does the reduction function $f$ do with this machine?",
+      "optionen": ["It runs it and waits whether it halts", "It only computes its Gödel number", "It simulates it for at most $n$ steps", "It decides whether it halts"],
+      "richtig": 1,
+      "erklaerung": "$f$ must always halt. The machine is only written down (as a Gödel number), not executed. Whether it halts is for the assumed decider for $H_0$ to answer.",
+      "abschnitt": { "titel": "Undecidability by reduction", "link": "/skript/berechenbarkeit/reduktion/" }
+    },
+    {
+      "frage": "For which property is Rice's theorem <strong>not</strong> applicable?",
+      "optionen": ["$L(M)$ is regular", "$M$ computes a total function", "$M$ has more than 5 states", "$L(M)$ contains the word $aba$"],
+      "richtig": 2,
+      "erklaerung": "The number of states is not a semantic property: the same function can be computed with different numbers of states. You read it off the program; it is decidable.",
+      "abschnitt": { "titel": "Rice's theorem", "link": "/skript/berechenbarkeit/rice/" }
+    },
+    {
+      "frage": "Which statement about Post's correspondence problem is true?",
+      "optionen": ["It is decidable for every alphabet", "It is acceptable, but not decidable for $|\\Sigma| \\ge 2$", "It is not even acceptable", "It is decidable because you can try all index sequences"],
+      "richtig": 1,
+      "erklaerung": "Trying finds every existing solution (acceptable), but cannot know when it may stop. For a one-letter alphabet, on the other hand, the PCP is decidable.",
+      "abschnitt": { "titel": "Post's correspondence problem", "link": "/skript/berechenbarkeit/pcp/" }
+    }
+  ]
+}

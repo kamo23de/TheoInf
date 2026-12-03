@@ -4,28 +4,30 @@
  *   <Collatz />                 Algorithmus B, Startwert 7
  *   <Collatz variante="a" x={6} />
  */
+import { spracheVon as __sv, uebersetzer as __ue } from '../lib/i18n';
+const tx = __ue(__sv(Astro));
 interface Props { variante?: 'a' | 'b' | 'skript'; x?: number }
 const { variante = 'b', x = 7 } = Astro.props;
 ---
 <ti-collatz class="ti-card ti-collatz" data-variante={variante} data-x={x}>
-  <p style="margin-top:0"><strong>Hält das Programm?</strong></p>
+  <p style="margin-top:0"><strong>{tx('Hält das Programm?', 'Does the program halt?')}</strong></p>
   <div class="ti-row" style="margin-top:0">
-    <label>Algorithmus
+    <label>{tx('Algorithmus', 'Algorithm')}
       <select data-var>
         <option value="a" selected={variante === 'a'}>A: X := X − 2</option>
-        <option value="b" selected={variante === 'b'}>B: Collatz (mit else)</option>
-        <option value="skript" selected={variante === 'skript'}>B ohne else (wie im Skript)</option>
+        <option value="b" selected={variante === 'b'}>{tx('B: Collatz (mit else)', 'B: Collatz (with else)')}</option>
+        <option value="skript" selected={variante === 'skript'}>{tx('B ohne else (wie im Skript)', 'B without else (as in the lecture notes)')}</option>
       </select>
     </label>
-    <label>Startwert X = <input type="number" min="1" max="1000000000" step="1" value={x} data-x style="width:8rem" /></label>
-    <button class="ti-btn primary" data-start>Ausführen</button>
+    <label>{tx('Startwert', 'Start value')} X = <input type="number" min="1" max="1000000000" step="1" value={x} data-x style="width:8rem" /></label>
+    <button class="ti-btn primary" data-start>{tx('Ausführen', 'Run')}</button>
   </div>
   <pre class="cz-code" data-code></pre>
-  <svg class="cz-kurve" data-kurve viewBox="0 0 600 140" preserveAspectRatio="none" role="img" aria-label="Verlauf der Werte von X"></svg>
+  <svg class="cz-kurve" data-kurve viewBox="0 0 600 140" preserveAspectRatio="none" role="img" aria-label={tx('Verlauf der Werte von X', 'Course of the values of X')}></svg>
   <p class="cz-folge" data-folge aria-live="polite"></p>
   <p data-info></p>
   <div class="ti-row">
-    <span class="ti-muted">Ausprobieren:</span>
+    <span class="ti-muted">{tx('Ausprobieren:', 'Try:')}</span>
     {[27, 97, 871, 6171].map((z) => <button class="ti-btn" data-probe={z}>X = {z}</button>)}
   </div>
 </ti-collatz>
@@ -37,6 +39,7 @@ const { variante = 'b', x = 7 } = Astro.props;
 </style>
 
 <script>
+  import { tl } from '../lib/i18n';
   import { collatz, type CollatzVariante } from '../lib/berechenbarkeit';
 
   const CODE: Record<CollatzVariante, string> = {
@@ -58,7 +61,7 @@ const { variante = 'b', x = 7 } = Astro.props;
         zeigeCode();
         const v = sel.value as CollatzVariante;
         const x = Math.floor(Number(inp.value));
-        if (!Number.isFinite(x) || x < 1) { info.textContent = 'Bitte eine positive ganze Zahl eingeben.'; return; }
+        if (!Number.isFinite(x) || x < 1) { info.textContent = tl('Bitte eine positive ganze Zahl eingeben.', 'Please enter a positive integer.'); return; }
         const r = collatz(x, v, 1000);
         const f = r.folge;
         const zeig = f.length > 400 ? [...f.slice(0, 200), '…', ...f.slice(-20)] : f;
@@ -67,15 +70,15 @@ const { variante = 'b', x = 7 } = Astro.props;
         const pts = f.map((y, i) => `${(i / Math.max(1, f.length - 1)) * 596 + 2},${136 - ((y - min) / Math.max(1, max - min)) * 130}`).join(' ');
         kurve.innerHTML = `<polyline points="${pts}" fill="none" stroke="var(--sl-color-accent)" stroke-width="2" vector-effect="non-scaling-stroke"/>`;
         if (r.haelt) {
-          info.innerHTML = `<strong>Hält</strong> nach ${f.length - 1} Schleifendurchläufen. Größter Wert: ${max.toLocaleString('de-DE')}.`;
+          info.innerHTML = tl(`<strong>Hält</strong> nach ${f.length - 1} Schleifendurchläufen. Größter Wert: ${max.toLocaleString('de-DE')}.`, `<strong>Halts</strong> after ${f.length - 1} iterations of the loop. Largest value: ${max.toLocaleString('en-GB')}.`);
         } else if (v === 'a') {
-          info.innerHTML = '<strong>Hält nie:</strong> Von einer geraden Zahl aus überspringt X − 2 die 1 und läuft ins Negative. Das sieht man sofort.';
+          info.innerHTML = tl('<strong>Hält nie:</strong> Von einer geraden Zahl aus überspringt X − 2 die 1 und läuft ins Negative. Das sieht man sofort.', '<strong>Never halts:</strong> starting from an even number, X − 2 skips the 1 and runs into the negative numbers. You can see that immediately.');
         } else if (v === 'skript') {
           info.innerHTML = x === 1
-            ? '<strong>Hält</strong> sofort, weil X = 1 ist.'
-            : '<strong>Hält nie:</strong> Ohne <code>else</code> wird nach dem Halbieren noch im selben Durchlauf <code>odd(X)</code> geprüft. Aus 2 wird 1 und sofort 4, die Folge kreist 4, 2, 4, 2, … und erreicht beim Test der Schleife nie 1.';
+            ? tl('<strong>Hält</strong> sofort, weil X = 1 ist.', '<strong>Halts</strong> immediately because X = 1.')
+            : tl('<strong>Hält nie:</strong> Ohne <code>else</code> wird nach dem Halbieren noch im selben Durchlauf <code>odd(X)</code> geprüft. Aus 2 wird 1 und sofort 4, die Folge kreist 4, 2, 4, 2, … und erreicht beim Test der Schleife nie 1.', '<strong>Never halts:</strong> without <code>else</code>, <code>odd(X)</code> is checked in the same iteration right after halving. 2 becomes 1 and immediately 4, the sequence circles 4, 2, 4, 2, … and never reaches 1 when the loop condition is tested.');
         } else {
-          info.innerHTML = '<strong>Nach 1000 Durchläufen abgebrochen.</strong> Ob das Programm irgendwann hält, weiß hier niemand.';
+          info.innerHTML = tl('<strong>Nach 1000 Durchläufen abgebrochen.</strong> Ob das Programm irgendwann hält, weiß hier niemand.', '<strong>Stopped after 1000 iterations.</strong> Whether the program halts eventually, nobody here knows.');
         }
       };
       sel.addEventListener('change', lauf);

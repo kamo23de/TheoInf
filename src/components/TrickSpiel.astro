@@ -3,20 +3,22 @@
  * TRICK gegen HALT: Man legt fest, was HALT(TRICK, TRICK) antwortet, und verfolgt, was TRICK dann tut.
  *   <TrickSpiel />
  */
+import { spracheVon as __sv, uebersetzer as __ue } from '../lib/i18n';
+const tx = __ue(__sv(Astro));
 ---
 <ti-trick class="ti-card ti-trick">
-  <p style="margin-top:0"><strong>Spiel: Was antwortet HALT über TRICK?</strong></p>
-  <p class="ti-muted" style="margin-top:0">Angenommen, es gibt die Routine HALT. Du bist HALT und musst für den Aufruf HALT(TRICK, TRICK) eine Antwort geben. Dann sehen wir nach, ob sie gestimmt hat.</p>
+  <p style="margin-top:0"><strong>{tx('Spiel: Was antwortet HALT über TRICK?', 'Game: what does HALT answer about TRICK?')}</strong></p>
+  <p class="ti-muted" style="margin-top:0">{tx('Angenommen, es gibt die Routine HALT. Du bist HALT und musst für den Aufruf HALT(TRICK, TRICK) eine Antwort geben. Dann sehen wir nach, ob sie gestimmt hat.', 'Suppose the routine HALT exists. You are HALT and have to give an answer for the call HALT(TRICK, TRICK). Then we check whether it was right.')}</p>
   <pre class="tr-code" data-code><span data-z="1">program TRICK(P)</span>
 <span data-z="2">begin</span>
 <span data-z="3">   while HALT(P, P) do</span>
-<span data-z="4">      writeln("Ich mache noch weiter")</span>
-<span data-z="5">   writeln("Ich höre jetzt auf")</span>
+<span data-z="4">      writeln("{tx('Ich mache noch weiter', 'I keep going')}")</span>
+<span data-z="5">   writeln("{tx('Ich höre jetzt auf', 'I stop now')}")</span>
 <span data-z="6">end.</span></pre>
-  <p>TRICK wird mit seinem eigenen Programmtext gestartet, also P = TRICK. HALT(TRICK, TRICK) liefert:</p>
+  <p>{tx('TRICK wird mit seinem eigenen Programmtext gestartet, also P = TRICK. HALT(TRICK, TRICK) liefert:', 'TRICK is started with its own program text, so P = TRICK. HALT(TRICK, TRICK) returns:')}</p>
   <div class="ti-row">
-    <button class="ti-btn" data-antwort="ja">ja, TRICK hält</button>
-    <button class="ti-btn" data-antwort="nein">nein, TRICK hält nicht</button>
+    <button class="ti-btn" data-antwort="ja">{tx('ja, TRICK hält', 'yes, TRICK halts')}</button>
+    <button class="ti-btn" data-antwort="nein">{tx('nein, TRICK hält nicht', 'no, TRICK does not halt')}</button>
   </div>
   <ol class="tr-ablauf" data-ablauf aria-live="polite"></ol>
   <p data-fazit></p>
@@ -31,6 +33,7 @@
 </style>
 
 <script>
+  import { tl } from '../lib/i18n';
   class TiTrick extends HTMLElement {
     timer = 0;
     gesehen = new Set<string>();
@@ -45,20 +48,20 @@
         clearInterval(this.timer);
         ablauf.innerHTML = ''; fazit.innerHTML = '';
         const schritte: [number, string][] = ja
-          ? [[3, 'HALT(TRICK, TRICK) liefert <strong>ja</strong>, die Schleifenbedingung ist wahr.'],
-             [4, '„Ich mache noch weiter“'], [3, 'Die Bedingung ist wieder wahr (HALT antwortet immer gleich).'], [4, '„Ich mache noch weiter“'],
-             [3, '… und so weiter, ohne Ende.'],
-             [0, '<span class="tr-widerspruch">TRICK hält also nicht. HALT hat aber „ja, TRICK hält“ gesagt. Widerspruch!</span>']]
-          : [[3, 'HALT(TRICK, TRICK) liefert <strong>nein</strong>, die Schleifenbedingung ist falsch.'],
-             [5, '„Ich höre jetzt auf“'], [6, 'TRICK ist am Ende angekommen.'],
-             [0, '<span class="tr-widerspruch">TRICK hält also. HALT hat aber „nein, TRICK hält nicht“ gesagt. Widerspruch!</span>']];
+          ? [[3, tl('HALT(TRICK, TRICK) liefert <strong>ja</strong>, die Schleifenbedingung ist wahr.', 'HALT(TRICK, TRICK) returns <strong>yes</strong>, the loop condition is true.')],
+             [4, tl('„Ich mache noch weiter“', '“I keep going”')], [3, tl('Die Bedingung ist wieder wahr (HALT antwortet immer gleich).', 'The condition is true again (HALT always answers the same way).')], [4, tl('„Ich mache noch weiter“', '“I keep going”')],
+             [3, tl('… und so weiter, ohne Ende.', '… and so on, without end.')],
+             [0, tl('<span class="tr-widerspruch">TRICK hält also nicht. HALT hat aber „ja, TRICK hält“ gesagt. Widerspruch!</span>', '<span class="tr-widerspruch">So TRICK does not halt. But HALT said “yes, TRICK halts”. Contradiction!</span>')]]
+          : [[3, tl('HALT(TRICK, TRICK) liefert <strong>nein</strong>, die Schleifenbedingung ist falsch.', 'HALT(TRICK, TRICK) returns <strong>no</strong>, the loop condition is false.')],
+             [5, tl('„Ich höre jetzt auf“', '“I stop now”')], [6, tl('TRICK ist am Ende angekommen.', 'TRICK has reached the end.')],
+             [0, tl('<span class="tr-widerspruch">TRICK hält also. HALT hat aber „nein, TRICK hält nicht“ gesagt. Widerspruch!</span>', '<span class="tr-widerspruch">So TRICK halts. But HALT said “no, TRICK does not halt”. Contradiction!</span>')]];
         let k = 0;
         const weiter = () => {
           if (k >= schritte.length) {
             clearInterval(this.timer); markiere(0);
             fazit.innerHTML = this.gesehen.size === 2
-              ? 'Beide Antworten sind falsch. HALT kann für TRICK keine richtige Antwort geben, egal wie es programmiert ist. Also gibt es die Routine HALT nicht: <strong>Das Halteproblem ist unentscheidbar.</strong>'
-              : 'Probiere jetzt die andere Antwort.';
+              ? tl('Beide Antworten sind falsch. HALT kann für TRICK keine richtige Antwort geben, egal wie es programmiert ist. Also gibt es die Routine HALT nicht: <strong>Das Halteproblem ist unentscheidbar.</strong>', 'Both answers are wrong. HALT cannot give a correct answer for TRICK, no matter how it is programmed. So the routine HALT does not exist: <strong>the halting problem is undecidable.</strong>')
+              : tl('Probiere jetzt die andere Antwort.', 'Now try the other answer.');
             return;
           }
           const [z, t] = schritte[k++];

@@ -4,6 +4,8 @@
  * Beispielmaschine M_L: hält auf w nach |w|+1 Schritten, wenn w gerade viele a enthält, sonst nie.
  *   <Dovetailing />
  */
+import { spracheVon as __sv, uebersetzer as __ue } from '../lib/i18n';
+const tx = __ue(__sv(Astro));
 const WOERTER = ['ε', 'a', 'b', 'aa', 'ab', 'ba', 'bb'];
 const zeit = WOERTER.map((w) => {
   const v = w === 'ε' ? '' : w;
@@ -12,11 +14,11 @@ const zeit = WOERTER.map((w) => {
 const P = 9;
 ---
 <ti-dovetail class="ti-card ti-algo ti-dovetail" data-zeit={JSON.stringify(zeit)} data-woerter={JSON.stringify(WOERTER)} data-p={P}>
-  <p style="margin-top:0"><strong>Alle Wörter gleichzeitig, aber in Portionen</strong></p>
-  <p class="ti-muted" style="margin-top:0">Beispiel: M<sub>L</sub> akzeptiert die Wörter über &#123;a, b&#125; mit gerade vielen a. Sie braucht dafür |w| + 1 Schritte, bei allen anderen Wörtern rechnet sie endlos. Im Durchlauf p bekommt w<sub>i</sub> genau p − i + 1 Schritte, jedes Mal von vorn.</p>
+  <p style="margin-top:0"><strong>{tx('Alle Wörter gleichzeitig, aber in Portionen', 'All words at the same time, but in portions')}</strong></p>
+  {tx(<p class="ti-muted" style="margin-top:0">Beispiel: M<sub>L</sub> akzeptiert die Wörter über &#123;a, b&#125; mit gerade vielen a. Sie braucht dafür |w| + 1 Schritte, bei allen anderen Wörtern rechnet sie endlos. Im Durchlauf p bekommt w<sub>i</sub> genau p − i + 1 Schritte, jedes Mal von vorn.</p>, <p class="ti-muted" style="margin-top:0">Example: M<sub>L</sub> accepts the words over &#123;a, b&#125; with an even number of a's. It needs |w| + 1 steps for this; on all other words it computes forever. In round p, w<sub>i</sub> gets exactly p − i + 1 steps, each time from the start.</p>)}
   <div style="overflow-x:auto">
     <table class="dt-tab">
-      <thead><tr><th>Durchlauf</th>{WOERTER.map((w, i) => <th>w<sub>{i + 1}</sub> = {w}<br /><span class="ti-muted dt-zeit">{zeit[i] === null ? 'hält nie' : `hält nach ${zeit[i]}`}</span></th>)}</tr></thead>
+      <thead><tr><th>{tx('Durchlauf', 'Round')}</th>{WOERTER.map((w, i) => <th>w<sub>{i + 1}</sub> = {w}<br /><span class="ti-muted dt-zeit">{zeit[i] === null ? tx('hält nie', 'never halts') : tx(`hält nach ${zeit[i]}`, `halts after ${zeit[i]}`)}</span></th>)}</tr></thead>
       <tbody>
         {Array.from({ length: P }, (_, p) => (
           <tr><th>{p + 1}</th>{WOERTER.map((_, i) => <td data-p={p + 1} data-i={i + 1}></td>)}</tr>
@@ -25,12 +27,12 @@ const P = 9;
     </table>
   </div>
   <p data-info aria-live="polite"></p>
-  <p><strong>Aufgezählt:</strong> <span data-aus>noch nichts</span></p>
+  <p><strong>{tx('Aufgezählt:', 'Enumerated:')}</strong> <span data-aus>{tx('noch nichts', 'nothing yet')}</span></p>
   <div class="ti-row">
-    <button class="ti-btn" data-zurueck>Von vorn</button>
-    <button class="ti-btn primary" data-weiter>Nächster Schritt</button>
-    <button class="ti-btn" data-durchlauf>Ganzer Durchlauf</button>
-    <button class="ti-btn" data-alles>Alles auf einmal</button>
+    <button class="ti-btn" data-zurueck>{tx('Von vorn', 'Restart')}</button>
+    <button class="ti-btn primary" data-weiter>{tx('Nächster Schritt', 'Next step')}</button>
+    <button class="ti-btn" data-durchlauf>{tx('Ganzer Durchlauf', 'Whole round')}</button>
+    <button class="ti-btn" data-alles>{tx('Alles auf einmal', 'All at once')}</button>
     <span class="ti-schritt" data-zaehler></span>
   </div>
 </ti-dovetail>
@@ -47,6 +49,7 @@ const P = 9;
 </style>
 
 <script>
+  import { tl } from '../lib/i18n';
   import { dovetailing, type DTSchritt } from '../lib/berechenbarkeit';
 
   class TiDovetail extends HTMLElement {
@@ -69,17 +72,17 @@ const P = 9;
           if (s.neu) { td.classList.add('dt-neu'); gefunden.push(woerter[s.wort - 1]); }
           if (n === this.k - 1) td.classList.add('dt-akt');
         });
-        aus.textContent = gefunden.length ? gefunden.join(', ') : 'noch nichts';
-        zaehler.textContent = `Schritt ${this.k} von ${this.S.length}`;
+        aus.textContent = gefunden.length ? gefunden.join(', ') : tl('noch nichts', 'nothing yet');
+        zaehler.textContent = tl(`Schritt ${this.k} von ${this.S.length}`, `Step ${this.k} of ${this.S.length}`);
         const s = this.S[this.k - 1];
-        if (!s) info.innerHTML = 'Starte mit „Nächster Schritt“. Eine Zahl in der Tabelle sagt, wie viele Schritte M<sub>L</sub> auf dem Wort simuliert wurden.';
+        if (!s) info.innerHTML = tl('Starte mit „Nächster Schritt“. Eine Zahl in der Tabelle sagt, wie viele Schritte M<sub>L</sub> auf dem Wort simuliert wurden.', 'Start with “Next step”. A number in the table says how many steps of M<sub>L</sub> were simulated on the word.');
         else {
           const w = woerter[s.wort - 1];
-          info.innerHTML = `Durchlauf ${s.durchlauf}: ${s.schritte} Schritt${s.schritte > 1 ? 'e' : ''} von M<sub>L</sub> auf w<sub>${s.wort}</sub> = ${w}. ` +
-            (s.neu ? `<strong>M<sub>L</sub> hält. ${w} gehört zu L und wird aufgezählt</strong> (Durchlauf ${s.durchlauf} = i + j − 1 = ${s.wort} + ${zeit[s.wort - 1]} − 1).`
-              : s.haelt ? `M<sub>L</sub> hält wieder; ${w} wird noch einmal aufgezählt. Wiederholungen sind beim Aufzählen erlaubt.`
-              : zeit[s.wort - 1] === null ? 'M<sub>L</sub> hält (noch) nicht. Dass sie es nie tun wird, weiß die Maschine nicht, aber es schadet nicht: Nach dieser Portion geht es mit dem nächsten Wort weiter.'
-              : 'M<sub>L</sub> hält noch nicht, die Portion ist zu klein. In einem späteren Durchlauf reicht sie.');
+          info.innerHTML = tl(`Durchlauf ${s.durchlauf}: ${s.schritte} Schritt${s.schritte > 1 ? 'e' : ''} von M<sub>L</sub> auf w<sub>${s.wort}</sub> = ${w}. `, `Round ${s.durchlauf}: ${s.schritte} step${s.schritte > 1 ? 's' : ''} of M<sub>L</sub> on w<sub>${s.wort}</sub> = ${w}. `) +
+            (s.neu ? tl(`<strong>M<sub>L</sub> hält. ${w} gehört zu L und wird aufgezählt</strong> (Durchlauf ${s.durchlauf} = i + j − 1 = ${s.wort} + ${zeit[s.wort - 1]} − 1).`, `<strong>M<sub>L</sub> halts. ${w} belongs to L and is enumerated</strong> (round ${s.durchlauf} = i + j − 1 = ${s.wort} + ${zeit[s.wort - 1]} − 1).`)
+              : s.haelt ? tl(`M<sub>L</sub> hält wieder; ${w} wird noch einmal aufgezählt. Wiederholungen sind beim Aufzählen erlaubt.`, `M<sub>L</sub> halts again; ${w} is enumerated once more. Repetitions are allowed when enumerating.`)
+              : zeit[s.wort - 1] === null ? tl('M<sub>L</sub> hält (noch) nicht. Dass sie es nie tun wird, weiß die Maschine nicht, aber es schadet nicht: Nach dieser Portion geht es mit dem nächsten Wort weiter.', 'M<sub>L</sub> does not halt (yet). The machine does not know that it never will, but that does no harm: after this portion it moves on to the next word.')
+              : tl('M<sub>L</sub> hält noch nicht, die Portion ist zu klein. In einem späteren Durchlauf reicht sie.', 'M<sub>L</sub> does not halt yet, the portion is too small. In a later round it will be enough.'));
         }
         (this.querySelector('[data-weiter]') as HTMLButtonElement).disabled = this.k >= this.S.length;
       };
