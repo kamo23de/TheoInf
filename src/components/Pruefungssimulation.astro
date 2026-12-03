@@ -6,22 +6,58 @@
  * Verwendung in .mdx:  <Pruefungssimulation pool="kapitel-3" minuten={20} />
  * Mehrere Pools mit Komma: pool="kapitel-3,kapitel-4" 
  * Englisch: src/data/pruefung/en/<pool>.json (fehlt sie, wird der deutsche Pool genommen).
+ * Vor dem Start wählt man Fragenanzahl (Standard: anzahl, 15) und Kapitel (Standard: alle Pools).
  */
 import { spracheVon, uebersetzer } from '../lib/i18n';
-interface Props { pool: string; minuten?: number }
-const { pool, minuten = 20 } = Astro.props;
+interface Props { pool: string; minuten?: number; anzahl?: number }
+const { pool, minuten = 20, anzahl = 15 } = Astro.props;
 const pools = import.meta.glob('../data/pruefung/**/*.json', { eager: true, import: 'default' });
 const sprache = spracheVon(Astro);
 const tx = uebersetzer(sprache);
-type Pool = { fragen: { thema: string; frage: string; nachfragen: string[]; stichpunkte: string[] }[] };
-const data: Pool = { fragen: [] };
+type Frage = { thema: string; frage: string; nachfragen: string[]; stichpunkte: string[] };
+type Pool = { fragen: Frage[] };
+// Kapitelnamen für die Auswahl; unbekannte Pools heißen „Kapitel N“ bzw. wie der Pool.
+const KAPITEL: Record<string, [string, string]> = {
+  'kapitel-3': ['Formale Sprachen', 'Formal languages'],
+  'kapitel-4': ['Endliche Automaten', 'Finite automata'],
+  'kapitel-5': ['Kontextfreie Sprachen', 'Context-free languages'],
+  'kapitel-6': ['Turing-Maschinen', 'Turing machines'],
+  'kapitel-7': ['Kontextsensitive und Typ-0-Sprachen', 'Context-sensitive and type-0 languages'],
+  'kapitel-8': ['Berechenbarkeit', 'Computability'],
+  'kapitel-9': ['Komplexität', 'Complexity'],
+};
+const fragen: (Frage & { k: number })[] = [];
+const kapitel: { name: string; label: string; n: number }[] = [];
 for (const name of pool.split(',').map((n) => n.trim())) {
   const p = ((sprache === 'en' && pools[`../data/pruefung/en/${name}.json`]) || pools[`../data/pruefung/${name}.json`]) as Pool | undefined;
   if (!p) throw new Error(`Fragenpool "${name}" nicht gefunden.`);
-  data.fragen.push(...p.fragen);
+  const nr = name.match(/^kapitel-(\d+)$/)?.[1];
+  const titel = KAPITEL[name]?.[sprache === 'en' ? 1 : 0];
+  const label = nr ? `${tx('Kapitel', 'Chapter')} ${nr}${titel ? ` · ${titel}` : ''}` : titel ?? name;
+  fragen.push(...p.fragen.map((f) => ({ ...f, k: kapitel.length })));
+  kapitel.push({ name, label, n: p.fragen.length });
 }
+const standard = Math.min(anzahl, fragen.length);
 ---
-<ti-pruefung class="ti-card" data-fragen={JSON.stringify(data.fragen)} data-minuten={minuten}>
+<ti-pruefung class="ti-card" data-fragen={JSON.stringify(fragen)} data-minuten={minuten} data-anzahl={standard} data-pools={JSON.stringify(kapitel.map((k) => k.name))}>
+  <fieldset class="ti-pruefung-wahl" data-wahl>
+    <legend>{tx('Einstellungen', 'Settings')}</legend>
+    <label class="ti-pruefung-anzahl">
+      {tx('Anzahl der Fragen', 'Number of questions')}
+      <input type="number" min="1" max={fragen.length} value={standard} data-anzahl />
+    </label>
+    <p class="ti-muted" style="margin: 0.75rem 0 0.25rem">{tx('Fragen aus diesen Kapiteln:', 'Questions from these chapters:')}</p>
+    <div class="ti-pruefung-kapitel">
+      {kapitel.map((k, i) => (
+        <label><input type="checkbox" checked data-kapitel={i} /> <span>{k.label} <span class="ti-muted">({k.n})</span></span></label>
+      ))}
+    </div>
+    <div class="ti-row" style="margin-top: 0.5rem">
+      <button type="button" class="ti-btn" data-alle>{tx('Alle Kapitel', 'All chapters')}</button>
+      <button type="button" class="ti-btn" data-keine>{tx('Keine', 'None')}</button>
+      <span class="ti-muted" data-hinweis aria-live="polite"></span>
+    </div>
+  </fieldset>
   <div class="ti-row" style="margin-top: 0">
     <button class="ti-btn primary" data-start>{tx('Prüfung starten', 'Start exam')}</button>
     <span data-timer style="font-family: var(--sl-font-mono); margin-left: auto"></span>
@@ -55,7 +91,8 @@ for (const name of pool.split(',').map((n) => n.trim())) {
   import { meldeErgebnis } from '../lib/fortschritt';
   import { tl } from '../lib/i18n';
 
-  type Frage = { thema: string; frage: string; nachfragen: string[]; stichpunkte: string[] };
+  type Frage = { thema: string; frage: string; nachfragen: string[]; stichpunkte: string[]; k: number };
+  const SPEICHER = 'ti-pruefung-wahl-v1';
 
   class TiPruefung extends HTMLElement {
     fragen: Frage[] = [];
@@ -68,6 +105,12 @@ for (const name of pool.split(',').map((n) => n.trim())) {
 
     connectedCallback() {
       this.fragen = JSON.parse(this.dataset.fragen!);
+      this.ladeWahl();
+      this.q('[data-anzahl]').addEventListener('input', () => this.wahlGeaendert());
+      this.kaestchen().forEach((c) => c.addEventListener('change', () => this.wahlGeaendert()));
+      this.q('[data-alle]').addEventListener('click', () => { this.kaestchen().forEach((c) => (c.checked = true)); this.wahlGeaendert(); });
+      this.q('[data-keine]').addEventListener('click', () => { this.kaestchen().forEach((c) => (c.checked = false)); this.wahlGeaendert(); });
+      this.wahlGeaendert(false);
       this.q('[data-start]').addEventListener('click', () => this.start());
       this.q('[data-more]').addEventListener('click', () => this.more());
       this.q('[data-reveal]').addEventListener('click', () => (this.q('[data-stichpunkte]').hidden = false));
@@ -81,12 +124,54 @@ for (const name of pool.split(',').map((n) => n.trim())) {
       );
     }
     q(sel: string) { return this.querySelector(sel) as HTMLElement; }
+    kaestchen() { return [...this.querySelectorAll<HTMLInputElement>('[data-kapitel]')]; }
+    gewaehlteKapitel() { return new Set(this.kaestchen().filter((c) => c.checked).map((c) => Number(c.dataset.kapitel))); }
+    verfuegbar() { const k = this.gewaehlteKapitel(); return this.fragen.filter((f) => k.has(f.k)).length; }
+    gewuenscht() {
+      const n = Math.floor(Number((this.q('[data-anzahl]') as HTMLInputElement).value));
+      return Number.isFinite(n) && n >= 1 ? n : Number(this.dataset.anzahl);
+    }
+    /** Prüft die Auswahl, zeigt einen Hinweis und sperrt den Start, wenn kein Kapitel gewählt ist. */
+    wahlGeaendert(speichern = true) {
+      const da = this.verfuegbar();
+      const n = this.gewuenscht();
+      const hinweis = this.q('[data-hinweis]');
+      (this.q('[data-start]') as HTMLButtonElement).disabled = da === 0;
+      if (da === 0) hinweis.textContent = tl('Wähle mindestens ein Kapitel aus.', 'Choose at least one chapter.');
+      else if (n > da) hinweis.textContent = tl(`In diesen Kapiteln gibt es nur ${da} Fragen, du bekommst alle.`, `These chapters only have ${da} questions, you get all of them.`);
+      else hinweis.textContent = tl(`${n} von ${da} Fragen`, `${n} of ${da} questions`);
+      if (speichern) {
+        try {
+          const alle = this.kaestchen();
+          localStorage.setItem(SPEICHER, JSON.stringify({ anzahl: n, aus: alle.filter((c) => !c.checked).map((c) => this.namen()[Number(c.dataset.kapitel)]) }));
+        } catch {}
+      }
+    }
+    namen(): string[] { return JSON.parse(this.dataset.pools ?? '[]'); }
+    /** Stellt die zuletzt gewählte Anzahl und abgewählte Kapitel wieder her (nur in diesem Browser). */
+    ladeWahl() {
+      try {
+        const w = JSON.parse(localStorage.getItem(SPEICHER) ?? 'null');
+        if (!w) return;
+        if (Number.isInteger(w.anzahl) && w.anzahl >= 1) (this.q('[data-anzahl]') as HTMLInputElement).value = String(w.anzahl);
+        const aus = new Set<string>(Array.isArray(w.aus) ? w.aus : []);
+        this.kaestchen().forEach((c) => (c.checked = !aus.has(this.namen()[Number(c.dataset.kapitel)])));
+        if (this.verfuegbar() === 0) this.kaestchen().forEach((c) => (c.checked = true));
+      } catch {}
+    }
     math(el: HTMLElement) {
       renderMathInElement(el, { macros: { ...katexMacros }, delimiters: [{ left: '$$', right: '$$', display: true }, { left: '$', right: '$', display: false }] });
     }
 
     start() {
-      this.order = this.fragen.map((_, i) => i).sort(() => Math.random() - 0.5);
+      const k = this.gewaehlteKapitel();
+      const kandidaten = this.fragen.map((_, i) => i).filter((i) => k.has(this.fragen[i].k));
+      if (kandidaten.length === 0) return;
+      for (let i = kandidaten.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [kandidaten[i], kandidaten[j]] = [kandidaten[j], kandidaten[i]];
+      }
+      this.order = kandidaten.slice(0, Math.min(this.gewuenscht(), kandidaten.length));
       this.idx = 0;
       this.ratings = [];
       this.endsAt = Date.now() + Number(this.dataset.minuten) * 60_000;
@@ -95,6 +180,7 @@ for (const name of pool.split(',').map((n) => n.trim())) {
       this.tick();
       this.q('[data-start]').textContent = tl('Neu starten', 'Restart');
       this.q('[data-summary]').hidden = true;
+      this.q('[data-wahl]').hidden = true;
       this.q('[data-body]').hidden = false;
       this.show();
     }
@@ -134,6 +220,7 @@ for (const name of pool.split(',').map((n) => n.trim())) {
     finish(reason: string) {
       clearInterval(this.timer);
       this.q('[data-body]').hidden = true;
+      this.q('[data-wahl]').hidden = false;
       const rated = this.ratings.filter(Boolean);
       const punkte = rated.reduce((s, x) => s + x.r, 0);
       const schwach = [...new Set(rated.filter((x) => x.r === 0).map((x) => x.thema))];
@@ -152,3 +239,14 @@ for (const name of pool.split(',').map((n) => n.trim())) {
   }
   customElements.define('ti-pruefung', TiPruefung);
 </script>
+
+<style>
+  .ti-pruefung-wahl { border: 1px solid var(--sl-color-gray-5); border-radius: 0.5rem; padding: 0.5rem 1rem 1rem; margin: 0 0 1rem; }
+  .ti-pruefung-wahl[hidden] { display: none; }
+  .ti-pruefung-wahl legend { font-weight: 600; padding: 0 0.25rem; }
+  .ti-pruefung-anzahl { display: inline-flex; gap: 0.5rem; align-items: center; flex-wrap: wrap; }
+  .ti-pruefung-anzahl input { width: 5rem; margin: 0; padding: 0.25rem 0.4rem; font: inherit; color: inherit; background: var(--sl-color-black); border: 1px solid var(--sl-color-gray-4); border-radius: 0.25rem; }
+  .ti-pruefung-kapitel { display: flex; flex-direction: column; gap: 0.25rem; }
+  .ti-pruefung-kapitel label { display: flex; gap: 0.5rem; align-items: baseline; margin: 0; cursor: pointer; }
+  .ti-pruefung-kapitel input { margin: 0; flex: none; }
+</style>
