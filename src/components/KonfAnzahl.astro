@@ -3,11 +3,13 @@
  * Anzahl der Konfigurationen eines LBA bei Eingabelänge n: X = (|K|+1) · |Σ|ⁿ · (n+2).
  *   <KonfAnzahl k={3} s={4} n={5} />
  */
+import { spracheVon as __sv, uebersetzer as __ue } from '../lib/i18n';
+const tx = __ue(__sv(Astro));
 interface Props { k?: number; s?: number; n?: number }
 const { k = 3, s = 4, n = 5 } = Astro.props;
 ---
 <ti-konfanzahl class="ti-card ti-konf">
-  <p style="margin-top:0"><strong>Wie viele Konfigurationen hat ein LBA?</strong></p>
+  <p style="margin-top:0"><strong>{tx('Wie viele Konfigurationen hat ein LBA?', 'How many configurations does an LBA have?')}</strong></p>
   <div class="ti-row" style="margin-top:0">
     <label>|K| = <input type="number" data-k min="1" max="99" value={k} /></label>
     <label>|Σ| = <input type="number" data-s min="1" max="99" value={s} /></label>
@@ -22,6 +24,7 @@ const { k = 3, s = 4, n = 5 } = Astro.props;
 </style>
 
 <script>
+  import { tl } from '../lib/i18n';
   import { konfAnzahl } from '../lib/sprachklassen';
 
   class TiKonfAnzahl extends HTMLElement {
@@ -37,13 +40,13 @@ const { k = 3, s = 4, n = 5 } = Astro.props;
       const k = this.wert('[data-k]', 1, 99), s = this.wert('[data-s]', 1, 99), n = this.wert('[data-n]', 0, 200);
       const x = konfAnzahl(k, s, n);
       const t = x.toString();
-      const lang = t.length > 15 ? ` (eine Zahl mit ${t.length} Stellen)` : '';
+      const lang = t.length > 15 ? tl(` (eine Zahl mit ${t.length} Stellen)`, ` (a number with ${t.length} digits)`) : '';
       // Zeit bei einer Milliarde Konfigurationen pro Sekunde
       const sek = Number(x) / 1e9;
-      const zeit = sek < 1 ? 'weniger als eine Sekunde' : sek < 3600 ? `etwa ${Math.ceil(sek)} Sekunden` : sek < 86400 * 365 ? `etwa ${Math.ceil(sek / 3600)} Stunden` : sek < 1e15 ? `etwa ${(sek / 86400 / 365).toExponential(1).replace('e+', ' · 10^')} Jahre` : 'unvorstellbar lange (viel länger, als das Universum alt ist)';
+      const zeit = sek < 1 ? tl('weniger als eine Sekunde', 'less than a second') : sek < 3600 ? tl(`etwa ${Math.ceil(sek)} Sekunden`, `about ${Math.ceil(sek)} seconds`) : sek < 86400 * 365 ? tl(`etwa ${Math.ceil(sek / 3600)} Stunden`, `about ${Math.ceil(sek / 3600)} hours`) : sek < 1e15 ? tl(`etwa ${(sek / 86400 / 365).toExponential(1).replace('e+', ' · 10^')} Jahre`, `about ${(sek / 86400 / 365).toExponential(1).replace('e+', ' · 10^')} years`) : tl('unvorstellbar lange (viel länger, als das Universum alt ist)', 'unimaginably long (much longer than the age of the universe)');
       (this.querySelector('[data-aus]') as HTMLElement).innerHTML =
         `X = (${k} + 1) · ${s}<sup>${n}</sup> · (${n} + 2) = <span class="tk-zahl">${t}</span>${lang}.<br>` +
-        `<span class="ti-muted">Endlich, aber exponentiell in |w|. Wer eine Milliarde Konfigurationen pro Sekunde durchprobiert, braucht dafür ${zeit}.</span>`;
+        `<span class="ti-muted">${tl(`Endlich, aber exponentiell in |w|. Wer eine Milliarde Konfigurationen pro Sekunde durchprobiert, braucht dafür ${zeit}.`, `Finite, but exponential in |w|. Trying out a billion configurations per second, you need ${zeit} for this.`)}</span>`;
     }
   }
   customElements.define('ti-konfanzahl', TiKonfAnzahl);

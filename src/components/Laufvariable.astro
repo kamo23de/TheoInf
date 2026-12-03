@@ -4,27 +4,29 @@
  *   <Laufvariable />            beschränkte Grammatik R1–R7
  *   <Laufvariable art="ks" />   kontextsensitive Fassung mit Z1, Z2
  */
+import { spracheVon as __sv, uebersetzer as __ue } from '../lib/i18n';
+const tx = __ue(__sv(Astro));
 interface Props { art?: 'b' | 'ks'; n?: number }
 const { art = 'b', n = 3 } = Astro.props;
 ---
 <ti-laufvariable class="ti-card ti-algo ti-lauf" data-art={art} data-n={n}>
-  <p style="margin-top:0"><strong>Laufvariablen: Ableitung von a<sup>n</sup>b<sup>n</sup>c<sup>n</sup></strong></p>
+  <p style="margin-top:0"><strong>{tx('Laufvariablen: Ableitung von', 'Moving variables: derivation of')} a<sup>n</sup>b<sup>n</sup>c<sup>n</sup></strong></p>
   <div class="ti-row" style="margin-top:0">
-    <label>Grammatik
+    <label>{tx('Grammatik', 'Grammar')}
       <select data-g>
-        <option value="b" selected={art === 'b'}>beschränkt (R₁ bis R₇)</option>
-        <option value="ks" selected={art === 'ks'}>kontextsensitiv (mit Z₁, Z₂)</option>
+        <option value="b" selected={art === 'b'}>{tx('beschränkt (R₁ bis R₇)', 'monotone (R₁ to R₇)')}</option>
+        <option value="ks" selected={art === 'ks'}>{tx('kontextsensitiv (mit Z₁, Z₂)', 'context-sensitive (with Z₁, Z₂)')}</option>
       </select>
     </label>
     <label>n = <select data-nwahl>{[1, 2, 3, 4].map((k) => <option value={k} selected={k === n}>{k}</option>)}</select></label>
   </div>
-  <details class="tl-regeln"><summary>Regeln anzeigen</summary><p data-regeln></p></details>
+  <details class="tl-regeln"><summary>{tx('Regeln anzeigen', 'Show rules')}</summary><p data-regeln></p></details>
   <p class="tl-form" data-form aria-live="polite"></p>
   <p data-info></p>
   <div class="ti-row">
-    <button class="ti-btn" data-zurueck>Von vorn</button>
-    <button class="ti-btn primary" data-weiter>Nächster Schritt</button>
-    <button class="ti-btn" data-alles>Alles auf einmal</button>
+    <button class="ti-btn" data-zurueck>{tx('Von vorn', 'Restart')}</button>
+    <button class="ti-btn primary" data-weiter>{tx('Nächster Schritt', 'Next step')}</button>
+    <button class="ti-btn" data-alles>{tx('Alles auf einmal', 'All at once')}</button>
     <span class="ti-schritt" data-zaehler></span>
   </div>
   <ol class="tl-liste" data-liste hidden></ol>
@@ -44,6 +46,7 @@ const { art = 'b', n = 3 } = Astro.props;
 </style>
 
 <script>
+  import { tl } from '../lib/i18n';
   import { laufAbleitung, G_BESCHRAENKT, G_KONTEXTSENSITIV, type LSchritt } from '../lib/sprachklassen';
 
   const symHtml = (s: string) => {
@@ -80,17 +83,17 @@ const { art = 'b', n = 3 } = Astro.props;
       this.i = i;
       const st = this.S[i];
       this.q('[data-form]').innerHTML = formHtml(st, true);
-      this.q('[data-zaehler]').textContent = `Schritt ${i} von ${this.S.length - 1}`;
+      this.q('[data-zaehler]').textContent = tl(`Schritt ${i} von ${this.S.length - 1}`, `Step ${i} of ${this.S.length - 1}`);
       let info = '';
-      if (i === 0) info = 'Start mit dem Startsymbol S.';
+      if (i === 0) info = tl('Start mit dem Startsymbol S.', 'Start with the start symbol S.');
       else {
-        info = `Angewendet: <code>${regelHtml(st.regel)}</code>. `;
+        info = `${tl('Angewendet', 'Applied')}: <code>${regelHtml(st.regel)}</code>. `;
         const f = st.form;
-        if (f.includes('X1')) info += '<span class="tl-x1">X₁</span> läuft nach <strong>rechts</strong> bis vor das erste c und hängt dort ein b und ein c an.';
-        else if (f.includes('X2')) info += '<span class="tl-x2">X₂</span> läuft nach <strong>links</strong> zurück bis an die a und hängt dort ein a an.';
-        else if (f.some((s) => s.startsWith('Z'))) info += 'Die Hilfsvariable <span class="tl-z">Z</span> sorgt dafür, dass pro Regel nur ein Symbol ersetzt wird.';
-        else if (i === this.S.length - 1) info += `<strong>Fertig:</strong> ein Wort aus lauter Terminalen, nach ${i} Schritten.`;
-        else info += 'Keine Laufvariable mehr unterwegs.';
+        if (f.includes('X1')) info += tl('<span class="tl-x1">X₁</span> läuft nach <strong>rechts</strong> bis vor das erste c und hängt dort ein b und ein c an.', '<span class="tl-x1">X₁</span> runs to the <strong>right</strong> up to just before the first c and attaches a b and a c there.');
+        else if (f.includes('X2')) info += tl('<span class="tl-x2">X₂</span> läuft nach <strong>links</strong> zurück bis an die a und hängt dort ein a an.', '<span class="tl-x2">X₂</span> runs back to the <strong>left</strong> up to the a and attaches an a there.');
+        else if (f.some((s) => s.startsWith('Z'))) info += tl('Die Hilfsvariable <span class="tl-z">Z</span> sorgt dafür, dass pro Regel nur ein Symbol ersetzt wird.', 'The auxiliary variable <span class="tl-z">Z</span> makes sure that only one symbol is replaced per rule.');
+        else if (i === this.S.length - 1) info += tl(`<strong>Fertig:</strong> ein Wort aus lauter Terminalen, nach ${i} Schritten.`, `<strong>Done:</strong> a word consisting only of terminals, after ${i} steps.`);
+        else info += tl('Keine Laufvariable mehr unterwegs.', 'No moving variable on its way any more.');
       }
       this.q('[data-info]').innerHTML = info;
       const l = this.q('[data-liste]');

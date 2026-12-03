@@ -1,0 +1,165 @@
+{
+ "titel": "Chapter 7: Context-sensitive and type-0 languages",
+ "karten": [
+  {
+   "frage": "What is a moving variable in a context-sensitive grammar?",
+   "antwort": "A variable that travels through the sentential form, carrying information from one place to another. Example: in the grammar for $a^nb^nc^n$, $X_1$ runs to the right to the $c$s and $X_2$ back to the left to the $a$s.",
+   "abschnitt": "index"
+  },
+  {
+   "frage": "Which automaton model belongs to the language class $\\L_0$?",
+   "antwort": "The Turing machine: $L \\in \\L_0$ if and only if a Turing machine accepts $L$.",
+   "abschnitt": "typ-0"
+  },
+  {
+   "frage": "How does a Turing machine accept the language of an arbitrary grammar $G$?",
+   "antwort": "A nondeterministic 2-tape TM writes $S$ on tape 2, guesses rule applications there (shifting when the length changes) and compares the result with the input on tape 1. If they are equal it halts, otherwise it computes forever.",
+   "abschnitt": "typ-0"
+  },
+  {
+   "frage": "How does a grammar simulate a Turing machine $M$?",
+   "antwort": "It generates an arbitrary word $w$ twice, one copy below the other (two tracks, variables from $\\Sigma \\times \\Sigma$), with the start state in the cell under the head. On the lower track it replays the computation of $M$. Only when $M$ halts ($h$ appears) are there rules that delete the lower track; $w$ remains.",
+   "abschnitt": "typ-0"
+  },
+  {
+   "frage": "Why can the grammar in the proof “TM-accepted languages are in $\\L_0$” not generate a word on which $M$ does not halt?",
+   "antwort": "A word consisting only of terminals can only arise via the cleanup rules, and the first cleanup rule requires a cell with the halting state $h$. Without halting, variables always remain in the sentential form.",
+   "abschnitt": "typ-0"
+  },
+  {
+   "frage": "What is the difference between a monotone and a context-sensitive rule?",
+   "antwort": "Monotone: $P \\to Q$ with $|P| \\le |Q|$, everything may change. Context-sensitive: $uAv \\to uQv$ with $Q \\neq \\varepsilon$, exactly one variable $A$ is replaced, the context $u, v$ stays. Every context-sensitive rule is monotone.",
+   "abschnitt": "beschraenkt"
+  },
+  {
+   "frage": "Do monotone and context-sensitive grammars generate the same languages?",
+   "antwort": "Yes. Every monotone rule can be split into a sequence of context-sensitive rules: first bring the left-hand side to length 2 with new variables, then rebuild $P_1P_2 \\to Q_1\\ldots Q_t$ in three steps via a new variable $\\overline{P}$.",
+   "abschnitt": "beschraenkt"
+  },
+  {
+   "frage": "How do you turn the swap rule $X_1B \\to BX_1$ into context-sensitive rules?",
+   "antwort": "With a new variable $Z_1$: $X_1B \\to X_1Z_1$, then $X_1Z_1 \\to BZ_1$, then $BZ_1 \\to BX_1$. In each step only one symbol is replaced.",
+   "abschnitt": "beschraenkt"
+  },
+  {
+   "frage": "Why must a monotone grammar first be brought into the normal form “terminals only on their own” before transforming it?",
+   "antwort": "So that all rules with several symbols on the left consist only of variables. The transformation replaces symbols by new variables, and that is only allowed for variables; terminals must not simply disappear from a left-hand side.",
+   "abschnitt": "beschraenkt"
+  },
+  {
+   "frage": "What is a linear bounded automaton (LBA)?",
+   "antwort": "A nondeterministic Turing machine whose input stands between the end markers $\\Dollar{}$ and $\\Cent{}$. On $\\Dollar{}$ it only moves right, on $\\Cent{}$ only left, and it never overwrites the markers. So it only works in the space of the input.",
+   "abschnitt": "lba"
+  },
+  {
+   "frage": "What does the start configuration of an LBA look like, and what is different from the standard TM?",
+   "antwort": "$s_0, \\Dollar{}w\\underline{a}\\Cent{}$: the head is on the last input symbol (for $\\varepsilon$: $s_0, \\Dollar{}\\underline{\\#}\\Cent{}$). With the standard TM it is on the blank to the right of the input.",
+   "abschnitt": "lba"
+  },
+  {
+   "frage": "Why is the space of the input enough for context-sensitive languages?",
+   "antwort": "Context-sensitive rules never shorten the sentential form. So every sentential form on the way to $w$ is at most $|w|$ long and fits on the piece of tape of the input.",
+   "abschnitt": "lba"
+  },
+  {
+   "frage": "Which automaton model belongs to the language class $\\L_1$?",
+   "antwort": "The linear bounded automaton: $L \\in \\L_1$ if and only if an LBA accepts $L$.",
+   "abschnitt": "lba"
+  },
+  {
+   "frage": "How does the LBA in the proof “LBAs accept $\\L_1$” work?",
+   "antwort": "It puts a second track under the input, writes $S$ there, guesses a derivation of the context-sensitive grammar (sentential forms longer than $|w|$ do not fit and are discarded) and compares the result with the upper track. If they are equal it halts.",
+   "abschnitt": "lba"
+  },
+  {
+   "frage": "What is the LBA problem?",
+   "antwort": "The question, open since 1964 (Kuroda), whether deterministic LBAs can do as much as nondeterministic ones. The second part, whether $\\L_1$ is closed under complement, was answered with yes by Immerman and Szelepcsényi in 1987/88.",
+   "abschnitt": "lba"
+  },
+  {
+   "frage": "How many configurations does an LBA $M = (K, \\Sigma, \\Delta, s_0)$ have at most on input $w$?",
+   "antwort": "$X = (|K| + 1) \\cdot |\\Sigma|^{|w|} \\cdot (|w| + 2)$: state (including $h$), tape contents and head position (input cells or one of the two markers).",
+   "abschnitt": "entscheidbarkeit"
+  },
+  {
+   "frage": "Why is the word problem decidable for context-sensitive languages?",
+   "antwort": "An LBA has only finitely many configurations on input $w$. A deterministic TM searches the configuration tree and does not follow a branch on which a configuration repeats. The tree pruned in this way is finite, so the search always halts.",
+   "abschnitt": "entscheidbarkeit"
+  },
+  {
+   "frage": "What is the difference between “every language in $\\L_1$ is decidable” and the uniform word problem for $\\L_1$?",
+   "antwort": "The first allows a separate machine for every language. In the uniform word problem a single machine gets the grammar $G$ and the word $w$ as input. The proof about $L_D$ needs the uniform variant.",
+   "abschnitt": "entscheidbarkeit"
+  },
+  {
+   "frage": "How do you decide the word problem for $\\L_2$ and $\\L_3$ efficiently?",
+   "antwort": "$\\L_2$: with the CYK algorithm in $O(|w|^3 \\cdot |R|)$ for a grammar in Chomsky normal form. $\\L_3$: with a DFA in $|w|$ steps.",
+   "abschnitt": "entscheidbarkeit"
+  },
+  {
+   "frage": "Why is a pushdown automaton not a decision procedure for context-free languages?",
+   "antwort": "Pushdown automata are nondeterministic, and deterministic pushdown automata do not recognise all context-free languages (for example not $\\{ww^R\\}$). That is why CYK is used.",
+   "abschnitt": "entscheidbarkeit"
+  },
+  {
+   "frage": "What does the Gödel word $\\tau(G)$ of a grammar look like?",
+   "antwort": "Variables become $V|, V||, \\ldots$, terminals become $T|, T||, \\ldots$, the start symbol is $V|$. Then $\\tau(G) = (V|^1, \\ldots, V|^n, T|^1, \\ldots, T|^m;\\ \\tau(P_1) \\to \\tau(Q_1), \\ldots)$.",
+   "abschnitt": "goedel-grammatik"
+  },
+  {
+   "frage": "How does the Gödel word of a grammar become a number?",
+   "antwort": "Assign the digits 1 to 8 to the eight symbols $V, T, |, (, ), {,}, ;, \\to$ and read the sequence of digits as a number. Because no 0 occurs, different Gödel words give different numbers.",
+   "abschnitt": "goedel-grammatik"
+  },
+  {
+   "frage": "Which properties does the map “grammar ↦ Gödel number” need?",
+   "antwort": "It must be injective (different grammars, different numbers), computable, and it must be possible to recover the grammar from the number. “There is a map to ℕ” alone would be worthless.",
+   "abschnitt": "goedel-grammatik"
+  },
+  {
+   "frage": "How is the diagonal language $L_D$ defined?",
+   "antwort": "Enumerate all monotone grammars over $\\{|\\}$ as $G_0, G_1, \\ldots$ (non-Gödel numbers get $G_\\emptyset$). Then $L_D = \\{|^i \\mid |^i \\notin L(G_i)\\}$.",
+   "abschnitt": "goedel-grammatik"
+  },
+  {
+   "frage": "Why is $L_D$ decidable?",
+   "antwort": "A TM computes the grammar $G_i$ from $|^i$, constructs from it by a fixed procedure the decider for $L(G_i)$ and runs it on $|^i$. The answer is reversed.",
+   "abschnitt": "goedel-grammatik"
+  },
+  {
+   "frage": "Why is $L_D$ not context-sensitive?",
+   "antwort": "Otherwise $L_D = L(G_{i_0})$ for some $i_0$. Then $|^{i_0} \\in L_D \\Leftrightarrow |^{i_0} \\notin L(G_{i_0}) \\Leftrightarrow |^{i_0} \\notin L_D$, a contradiction.",
+   "abschnitt": "goedel-grammatik"
+  },
+  {
+   "frage": "What is a recursive language?",
+   "antwort": "A decidable language: there is a Turing machine that halts on every word and says yes or no. We have $\\L_1 \\subset \\mathrm{REC} \\subset \\L_0$.",
+   "abschnitt": "goedel-grammatik"
+  },
+  {
+   "frage": "Under which operations is $\\L_0$ closed, under which not?",
+   "antwort": "Closed under union, intersection, concatenation, Kleene star, reversal and homomorphism. Not closed under complement (otherwise every type-0 language would be decidable).",
+   "abschnitt": "hierarchie"
+  },
+  {
+   "frage": "Is $\\L_1$ closed under complement? Under homomorphism?",
+   "antwort": "Complement: yes (theorem of Immerman and Szelepcsényi, 1987/88). Homomorphism: no, if symbols may be mapped to $\\varepsilon$; yes for ε-free homomorphisms.",
+   "abschnitt": "hierarchie"
+  },
+  {
+   "frage": "Why is $\\L_0 \\subset \\L$ proper?",
+   "antwort": "There are only countably many Turing machines, so $\\L_0$ is countable. The set of all languages $2^{\\Sigma^*}$ is uncountable. The difference is even uncountable.",
+   "abschnitt": "hierarchie"
+  },
+  {
+   "frage": "Name a separating language for every inclusion of the Chomsky hierarchy.",
+   "antwort": "$\\L_3 \\subset \\L_2$: $a^nb^n$. $\\L_2 \\subset \\L_1$: $a^nb^nc^n$. $\\L_1 \\subset \\mathrm{REC}$: $L_D$. $\\mathrm{REC} \\subset \\L_0$: the halting problem. $\\L_0 \\subset \\L$: the complement of the halting problem.",
+   "abschnitt": "hierarchie"
+  },
+  {
+   "frage": "Why is “every context-free grammar is context-sensitive” wrong, but $\\L_2 \\subseteq \\L_1$ right?",
+   "antwort": "Context-free grammars may have rules $A \\to \\varepsilon$, context-sensitive ones only $S \\to \\varepsilon$ (and then $S$ not on the right). But every context-free grammar can be transformed into an ε-free one, and that one is context-sensitive.",
+   "abschnitt": "hierarchie"
+  }
+ ]
+}

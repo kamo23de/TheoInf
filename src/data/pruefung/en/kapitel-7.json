@@ -1,0 +1,117 @@
+{
+  "fragen": [
+    {
+      "thema": "Chomsky hierarchy",
+      "frage": "Explain the Chomsky hierarchy.",
+      "nachfragen": [
+        "Which grammar and which automaton belong to each level?",
+        "Are the inclusions proper? Name separating examples.",
+        "How do you show that aⁿbⁿcⁿ is not context-free?"
+      ],
+      "stichpunkte": [
+        "$\\L_3 \\subset \\L_2 \\subset \\L_1 \\subset \\L_0 \\subset 2^{\\Sigma^*}$, in between $\\L_1 \\subset \\mathrm{REC} \\subset \\L_0$",
+        "right-linear/DFA, context-free/PDA, context-sensitive/LBA, unrestricted/TM",
+        "Separating languages: $a^nb^n$, $a^nb^nc^n$, $L_D$, halting problem, complement of the halting problem",
+        "Proofs with the pumping lemma ($\\L_3$, $\\L_2$), diagonalisation ($L_D$), countability ($\\L_0 \\subset \\L$)"
+      ]
+    },
+    {
+      "thema": "Limits of the pushdown automaton",
+      "frage": "Give a language that a pushdown automaton cannot recognise, and justify this.",
+      "nachfragen": [
+        "Which machine recognises this language?",
+        "Intuitively, where does the pushdown automaton fail?"
+      ],
+      "stichpunkte": [
+        "$\\{a^nb^nc^n \\mid n \\ge 1\\}$ or $\\{ww\\}$",
+        "Pumping lemma for context-free languages: $uvwxy$ with $|vwx| \\le n$ cannot pump all three blocks evenly",
+        "The stack is emptied while comparing the $b$s with the $a$s; for the $c$s the information is gone",
+        "An LBA recognises the language (tick off and run back)"
+      ]
+    },
+    {
+      "thema": "Type-0 languages and Turing machines",
+      "frage": "How are the type-0 languages related to Turing machines? Sketch both directions of the proof.",
+      "nachfragen": [
+        "Why is the machine nondeterministic, and is that a problem?",
+        "Why does the grammar need two tracks?"
+      ],
+      "stichpunkte": [
+        "$L \\in \\L_0 \\Leftrightarrow$ a TM accepts $L$",
+        "Grammar → TM: a 2-tape NTM guesses a derivation on tape 2 and compares with the input",
+        "TM → grammar: guess $w$ on two tracks, the lower track simulates $M$, clean up after halting",
+        "NTM = TM, so nondeterminism is not a problem"
+      ]
+    },
+    {
+      "thema": "Linear bounded automata",
+      "frage": "What is a linear bounded automaton, and which languages does it recognise?",
+      "nachfragen": [
+        "Why is the space of the input enough for context-sensitive languages?",
+        "What is the LBA problem?"
+      ],
+      "stichpunkte": [
+        "NTM with end markers $\\Dollar{}$ and $\\Cent{}$ that it neither crosses nor overwrites",
+        "Recognises exactly $\\L_1$",
+        "Context-sensitive derivations never become shorter; sentential forms on the way to $w$ have at most $|w|$ symbols",
+        "Open since 1964: deterministic LBA = nondeterministic LBA? (complement part solved: Immerman–Szelepcsényi)"
+      ]
+    },
+    {
+      "thema": "Monotone and context-sensitive",
+      "frage": "What is the difference between monotone and context-sensitive grammars? Do they generate the same languages?",
+      "nachfragen": [
+        "How do you transform a swap rule like $X_1B \\to BX_1$?",
+        "What is a moving variable?"
+      ],
+      "stichpunkte": [
+        "Monotone: $|P| \\le |Q|$; context-sensitive: $uAv \\to uQv$",
+        "Yes, same language class $\\L_1$",
+        "Transformation: normal form, left-hand sides to length 2, then three steps with a new variable",
+        "$X_1B \\to X_1Z_1$, $X_1Z_1 \\to BZ_1$, $BZ_1 \\to BX_1$"
+      ]
+    },
+    {
+      "thema": "Decidability of the language classes",
+      "frage": "For which language classes is the word problem decidable, and how do you decide it?",
+      "nachfragen": [
+        "How many configurations does an LBA have?",
+        "Why not simply use the pushdown automaton for context-free languages?"
+      ],
+      "stichpunkte": [
+        "$\\L_3$: DFA in $|w|$ steps; $\\L_2$: CYK in $O(|w|^3)$; $\\L_1$: search the finitely many configurations",
+        "$X = (|K|+1)\\cdot|\\Sigma|^{|w|}\\cdot(|w|+2)$",
+        "Pushdown automata are nondeterministic, DPDAs are properly weaker",
+        "$\\L_0$: not decidable in general (halting problem)"
+      ]
+    },
+    {
+      "thema": "Decidable but not context-sensitive",
+      "frage": "Are there decidable languages that are not context-sensitive? Sketch the proof.",
+      "nachfragen": [
+        "Why do you need the Gödel numbering of grammars?",
+        "Where else do you know the same proof idea from?"
+      ],
+      "stichpunkte": [
+        "Gödel numbers: all monotone grammars over $\\{|\\}$ as $G_0, G_1, \\ldots$",
+        "$L_D = \\{|^i \\mid |^i \\notin L(G_i)\\}$",
+        "Decidable: compute $G_i$, solve the uniform word problem, reverse the answer",
+        "Not context-sensitive: diagonalisation as with Cantor and the halting problem"
+      ]
+    },
+    {
+      "thema": "Closure properties",
+      "frage": "Compare the closure properties of the language classes $\\L_3$ to $\\L_0$.",
+      "nachfragen": [
+        "Why is $\\L_0$ not closed under complement?",
+        "How do you show that $\\L_0$ is closed under union?"
+      ],
+      "stichpunkte": [
+        "Union, concatenation, star: all classes",
+        "Intersection and complement: not $\\L_2$; complement not $\\L_0$",
+        "$\\L_1$ closed under complement (Immerman–Szelepcsényi)",
+        "Union and intersection can be justified via grammars or via (nondeterministic) machines"
+      ]
+    }
+  ]
+}

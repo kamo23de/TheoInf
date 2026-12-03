@@ -4,8 +4,10 @@
  *   <BaenderBild links={[['#','|ⁱ','#'], …]} rechts={[…]} pfeil="⊢*" index="M" titel="…" />
  * Zellen mit mehr als 2 Zeichen werden breiter gezeichnet. „…“ zeichnet eine offene Zelle.
  */
+import { spracheVon as __sv, uebersetzer as __ue } from '../lib/i18n';
+const tx = __ue(__sv(Astro));
 interface Props { links: string[][]; rechts: string[][]; pfeil?: string; index?: string; titel?: string; namen?: string[] }
-const { links, rechts, pfeil = '⊢*', index = '', titel, namen = links.map((_, i) => `Band ${i + 1}`) } = Astro.props;
+const { links, rechts, pfeil = '⊢*', index = '', titel, namen = links.map((_, i) => `${tx('Band', 'Tape')} ${i + 1}`) } = Astro.props;
 const H = 34, GAP = 22, ZW = 34;
 const breite = (z: string) => (z.length > 2 ? Math.max(ZW, z.length * 9 + 16) : ZW);
 const bandW = (b: string[]) => b.reduce((s, z) => s + breite(z), 0);
@@ -22,7 +24,7 @@ const zellen = (b: string[], x0: number, y: number) => {
 };
 ---
 <figure class="ti-figure ti-baender">
-  <svg viewBox={`0 0 ${W} ${Hges}`} role="img" aria-label={titel ?? 'Bänder vorher und nachher'}>
+  <svg viewBox={`0 0 ${W} ${Hges}`} role="img" aria-label={titel ?? tx('Bänder vorher und nachher', 'Tapes before and after')}>
     {links.map((b, i) => {
       const y = 8 + i * (H + GAP);
       return (

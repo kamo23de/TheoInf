@@ -1,0 +1,63 @@
+---
+title: 7 Context-sensitive and type-0 languages
+description: The Chomsky hierarchy becomes complete. Turing machines accept exactly the type-0 languages, linear bounded automata exactly the context-sensitive ones. In addition, decidability of the language classes, Gödel numbering of grammars and a decidable language that is not context-sensitive.
+sidebar:
+  label: Overview
+  order: 0
+---
+
+import { LinkCard, CardGrid } from '@astrojs/starlight/components';
+import Wozu from '../../../../../components/Wozu.astro';
+import Selbsttest from '../../../../../components/Selbsttest.astro';
+import HierarchieBild from '../../../../../components/HierarchieBild.astro';
+
+In chapter 3 we introduced the [Chomsky hierarchy](../formale-sprachen/chomsky-hierarchie/) via grammars: $\L_3 \subseteq \L_2 \subseteq \L_1 \subseteq \L_0$. For the two lower levels we now know the matching machines: [finite automata](../endliche-automaten/) for $\L_3$, [pushdown automata](../kontextfreie-sprachen/kellerautomaten/) for $\L_2$. In this chapter we close the gaps further up:
+
+- [Turing machines](../turing-maschinen/) accept **exactly** the type-0 languages $\L_0$.
+- **Linear bounded automata** (LBA), Turing machines that may only work in the space of the input, accept exactly the context-sensitive languages $\L_1$.
+- The word problem is **decidable** for $\L_1$, $\L_2$ and $\L_3$. But there are decidable languages that are not context-sensitive.
+- Finally we show that all inclusions are **proper**.
+
+<Wozu>
+Here the threads of the first chapters come together: grammars (for generating) and machines (for recognising) describe the same languages on every level. The Chomsky hierarchy is one of the standard questions in the oral exam, and in this chapter you see for the first time how a diagonalisation builds a **concrete** language outside a class. The same idea leads to the halting problem in chapter 8.
+</Wozu>
+
+<HierarchieBild />
+
+## Moving variables
+
+<span id="laufvariablen" aria-hidden="true"></span>
+
+We already saw that $L_{abc} = \{a^nb^nc^n \mid n \in \N\}$ is [not context-free](../kontextfreie-sprachen/pumping-lemma/). Other typical context-sensitive languages are $L_{ww} = \{ww \mid w \in \Sigma^*\}$ and $\{a^{n^2}b^n \mid n \ge 0\}$. In all of them some information, such as the exponent $n$, has to be compared **over long distances** in the word.
+
+Context-sensitive grammars often use **moving variables** for this: variables that wander through the word, carrying information from one place to another. In the [grammar for $L_{abc}$](../formale-sprachen/chomsky-hierarchie/#beispiele), $X_1$ and $X_2$ are such moving variables: $X_1$ runs to the right to the $c$s and attaches a $b$ and a $c$ there, and $X_2$ runs back to the left to the $a$s. On the page [Monotone = context-sensitive](beschraenkt/#laufvariablen-zum-anschauen) you can watch them do it.
+
+## The sections
+
+<span id="die-abschnitte" aria-hidden="true"></span>
+
+<CardGrid>
+  <LinkCard title="ℒ₀ and Turing machines" href="typ-0/" description="A TM guesses a derivation; a grammar simulates a TM on two tracks." />
+  <LinkCard title="Monotone = context-sensitive" href="beschraenkt/" description="Turning swaps such as X₁B → BX₁ into context-sensitive rules; moving variables to watch." />
+  <LinkCard title="Linear bounded automata" href="lba/" description="TM with end markers: they accept exactly ℒ₁. An LBA for aⁿbⁿcⁿ in the simulator." />
+  <LinkCard title="Decidability of the language classes" href="entscheidbarkeit/" description="The word problem for ℒ₁, ℒ₂, ℒ₃ – and why finitely many configurations are enough." />
+  <LinkCard title="Gödel numbering of grammars" href="goedel-grammatik/" description="Grammars as numbers and the diagonal language L_D: decidable, but not context-sensitive." />
+  <LinkCard title="The Chomsky hierarchy" href="hierarchie/" description="Closure properties, ℒ₀ ⊂ ℒ and the whole hierarchy at a glance, with a classification quiz." />
+</CardGrid>
+
+## Test first, then read
+
+<span id="erst-testen-dann-lesen" aria-hidden="true"></span>
+
+<Selbsttest name="sprachklassen" />
+
+For practice: [exercises for chapter 7](../../uebungen/kapitel-7/), [flashcards chapter 7](../../lernkarten/sprachklassen/) and exam questions in the [exam simulation](../../pruefung/).
+
+## Good sources for further reading
+
+<span id="gute-quellen-zum-nachlesen" aria-hidden="true"></span>
+
+- Erk/Priese: *Theoretische Informatik* (German), chapter 8 (it also contains the detailed proof that $\L_1$ is closed under complement).
+- Schöning: *Theoretische Informatik – kurz gefasst* (German), sections 1.4 and 2.
+- Hopcroft/Motwani/Ullman: *Introduction to Automata Theory, Languages, and Computation*, chapter 9.
+- Sipser: *Introduction to the Theory of Computation*, chapters 3 to 5 (Turing machines, decidability, linear bounded automata).

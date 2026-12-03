@@ -1,0 +1,122 @@
+---
+title: Chapter 7 – Context-sensitive and type-0 languages
+description: Exercises on chapter 7 – closure properties of ℒ₀ and ℒ₁, Gödel numbers of grammars, transforming monotone rules, number of configurations and an LBA for ww.
+sidebar:
+  order: 7
+---
+
+import Abgabe from '../../../../components/Abgabe.astro';
+
+The difficulty is marked with stars: ★ easy, ★★ medium, ★★★ challenging. The exercises C7_… come from the lecture notes, the exercises Z7_… are additional exercises on the additions on the website. Model solutions are not published here.
+
+## Closure properties
+
+<span id="abschlusseigenschaften" aria-hidden="true"></span>
+
+### Exercise C7_1A1 ★
+
+<span id="aufgabe-c7_1a1-" aria-hidden="true"></span>
+
+Investigate the closure properties of the language classes $\L_0$ and $\L_1$ under the operations:
+
+1. union
+2. concatenation
+3. Kleene star
+
+:::tip[Hint]
+For $\L_0$ you can argue with grammars or with (nondeterministic) Turing machines. For $\L_1$ the route via grammars is usually easier. Make sure that the variables of the two grammars do not get in each other's way, and for the Kleene star that rules with several symbols on the left-hand side cannot be applied across the boundary between two subwords.
+:::
+
+### Exercise C7_1A2 ★
+
+<span id="aufgabe-c7_1a2-" aria-hidden="true"></span>
+
+Show that the language classes $\L_0$ and $\L_1$ are closed under intersection.
+
+## Gödel numbering of grammars
+
+<span id="gödelisierung-von-grammatiken" aria-hidden="true"></span>
+
+### Exercise Z7_1 ★
+
+<span id="aufgabe-z7_1-" aria-hidden="true"></span>
+
+Determine the Gödel word $\tau(G)$ and the Gödel number of the grammar
+
+$$
+G = (\{S, A\}, \{a, b\}, \{S \to aA,\ A \to bS,\ A \to b\}, S).
+$$
+
+Rename the symbols in the order $S \mapsto V|$, $A \mapsto V||$, $a \mapsto T|$, $b \mapsto T||$ and keep the order of the rules. Use the digit assignment from the [example in the lecture notes](../../skript/sprachklassen/goedel-grammatik/#grammatiken-als-wörter). Which language does $G$ generate?
+
+<Abgabe aufgabe="Z7_1" />
+
+### Exercise Z7_2 ★
+
+<span id="aufgabe-z7_2-" aria-hidden="true"></span>
+
+Is the number $4136236233713823132361382335$ the Gödel number of a grammar? If so, give the grammar and describe the language it generates. Is $36$ the Gödel number of a grammar? And $4135$?
+
+## Monotone and context-sensitive grammars
+
+<span id="beschränkte-und-kontextsensitive-grammatiken" aria-hidden="true"></span>
+
+### Exercise Z7_3 ★★
+
+<span id="aufgabe-z7_3-" aria-hidden="true"></span>
+
+Transform the monotone rules
+
+1. $AB \to CDE$
+2. $ABC \to DEFG$
+
+into context-sensitive rules using the method from the theorem [monotone = context-sensitive](../../skript/sprachklassen/beschraenkt/). For every new rule, state which variable is replaced and what its context is.
+
+### Exercise Z7_4 ★★★
+
+<span id="aufgabe-z7_4-" aria-hidden="true"></span>
+
+Construct a **deterministic** linear bounded automaton that accepts the language $L = \{ww \mid w \in \{a, b\}^*\}$.
+
+First describe the idea in words (how does the automaton find the middle without using additional space?), then give the transitions.
+
+<Abgabe aufgabe="Z7_4" />
+
+:::tip[Hint]
+In the [Turing simulator](../../skript/sprachklassen/lba/#ein-lba-für-aⁿbⁿcⁿ) you can see an LBA for $a^nb^nc^n$ that you can use as a guide. Capital letters work well as markers.
+:::
+
+## Decidability
+
+<span id="entscheidbarkeit" aria-hidden="true"></span>
+
+### Exercise Z7_5 ★
+
+<span id="aufgabe-z7_5-" aria-hidden="true"></span>
+
+A linear bounded automaton has 4 states and the tape alphabet $\Sigma = \{\#, \Dollar{}, \Cent{}, a, b\}$. How many configurations can it reach at most on an input of length 3? After how many steps at the latest must a configuration repeat? How does the number change if the input is twice as long?
+
+### Exercise Z7_6 ★★
+
+<span id="aufgabe-z7_6-" aria-hidden="true"></span>
+
+Classify each of the following languages into the **smallest** matching class ($\L_3$, $\L_2$, $\L_1$, decidable, $\L_0$, not in $\L_0$) and briefly justify why it does not lie in the next smaller class:
+
+1. $\{a^nb^m \mid n \le m\}$
+2. $\{a^{n^2} \mid n \ge 1\}$
+3. $\{w \in \{a, b\}^* \mid w \text{ contains as many } a \text{ as } b\}$
+4. $\{a^nb^nc^m \mid n, m \ge 1\}$
+5. $L_D$ from the diagonal argument
+
+## Typical exam questions
+
+<span id="typische-prüfungsfragen" aria-hidden="true"></span>
+
+### Exercise C7PF ★
+
+<span id="aufgabe-c7pf-" aria-hidden="true"></span>
+
+1. Give a language that a pushdown automaton cannot recognise.
+2. Explain the Chomsky hierarchy.
+
+You can find more guiding questions on this chapter in the [exam simulation](../../pruefung/). There is a classification quiz on the page [The Chomsky hierarchy](../../skript/sprachklassen/hierarchie/#teste-dich-einordnen).

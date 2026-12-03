@@ -1,0 +1,180 @@
+---
+title: Gödel numbering of grammars
+description: Every grammar can be encoded as a word and as a number. This lets you enumerate all monotone grammars and use diagonalisation to build a decidable language that is not context-sensitive. With a Gödel number calculator and a diagonal table.
+sidebar:
+  label: Gödel numbering of grammars
+  order: 5
+---
+
+import Box from '../../../../../components/Box.astro';
+import Wozu from '../../../../../components/Wozu.astro';
+import Einfach from '../../../../../components/Einfach.astro';
+import Beweis from '../../../../../components/Beweis.astro';
+import GoedelGrammatik from '../../../../../components/GoedelGrammatik.astro';
+import DiagonalGrammatik from '../../../../../components/DiagonalGrammatik.astro';
+import BaenderBild from '../../../../../components/BaenderBild.astro';
+
+We want to show that there are languages that are **decidable** but **not context-sensitive**. To do so we need to be able to talk about all context-sensitive grammars at once, preferably by numbering them. We already know this from Turing machines: with [Gödel numbering](../../turing-maschinen/universelle-tm/#gödelisierung) every Turing machine gets a word from which it can be recovered uniquely. That is how the universal Turing machine could get another machine as input.
+
+<Wozu>
+“Programs are just data” is one of the most important ideas in computer science. As soon as you view grammars (or programs) as numbers, you can enumerate them, give them as input to other programs and argue about all of them at once by diagonalisation. The proof on this page is the template for the proof that the halting problem is undecidable (chapter 8). If you have understood it here, you will find it easy there.
+</Wozu>
+
+## Grammars as words
+
+<span id="grammatiken-als-wörter" aria-hidden="true"></span>
+
+In exactly the same way every grammar $G$ gets a Gödel word. First we name the symbols uniformly: the variables are called $V|, V||, V|||, \ldots$ (i.e. $V|^1, \ldots, V|^n$), the terminals $T|, T||, \ldots$ (i.e. $T|^1, \ldots, T|^m$). The start symbol is always $V|$.
+
+<Box typ="definition" titel="Gödel word τ(G)" video="Ygh69V2NsPY">
+Let $G = (\{V_1, \ldots, V_n\}, \{T_1, \ldots, T_m\}, \{P_1 \to Q_1, \ldots, P_l \to Q_l\}, V_1)$ be a grammar. Then
+
+- $\tau(V_j) := V|^j$ for $1 \le j \le n$,
+- $\tau(T_i) := T|^i$ for $1 \le i \le m$,
+- $\tau(x_1 \ldots x_k) := \tau(x_1) \ldots \tau(x_k)$ for $x_1 \ldots x_k \in (\{V_1, \ldots, V_n\} \cup \{T_1, \ldots, T_m\})^*$,
+- and for the whole grammar
+
+$$
+\begin{aligned}
+\tau(G) := (&V|^1, \ldots, V|^n, T|^1, \ldots, T|^m;\\
+&\tau(P_1) \to \tau(Q_1), \ldots, \tau(P_l) \to \tau(Q_l)).
+\end{aligned}
+$$
+
+<Einfach>
+You write the grammar down with a fixed, tiny set of symbols: instead of $S, A, B$ you write $V|$, $V||$, $V|||$; instead of $a, b$ you write $T|$, $T||$. The number of strokes is, so to speak, the house number of the symbol. Inside the brackets come first all symbols, after the semicolon all rules. This way every grammar, however large, fits into the same format.
+</Einfach>
+</Box>
+
+Grammars are thus words over the alphabet $\Sigma_G := \{V, T, |, (, ), {,}, ;, \to\}$. If you assign a digit to each of these eight symbols, every grammar gets a **Gödel number**.
+
+<Box typ="lemma" titel="Mapping a grammar to a natural number" video="JuBUT2erFKg">
+There is an **injective** map $f$ from the set of all grammars to $\N$ that can be computed by a Turing machine. From $f(G)$ one can compute $G$ again (up to the names of the symbols).
+
+<Einfach>
+Every grammar gets its own number, two different grammars never the same one. And the number is not a secret code: you can compute it and translate it back again.
+</Einfach>
+</Box>
+
+<Beweis>
+Assign the digits $1, \ldots, 8$ to the symbols of $\Sigma_G$, write the Gödel word $\tau(G)$ symbol by symbol as a sequence of digits and read it as a natural number. Because the digit 0 does not occur, different Gödel words give different numbers. Both translations are simple symbol-by-symbol replacements.
+</Beweis>
+
+:::note[Correction to the lecture notes]
+In the lecture notes the lemma reads “There is a map $f: \{G \mid G \text{ is a grammar}\} \to \N$”. That alone says nothing; $f(G) = 7$ for all $G$ is such a map too. What matters are the three properties injective, computable and invertible. In addition, the definition says “$\tau(V_j) := V|^j$ $1 \le i \le n$” and “$\{T_1, \ldots, T_n\}$”; what is meant is $1 \le j \le n$ and $T_m$.
+:::
+
+Conversely, not every number is the Gödel number of a grammar, just as not every word over $\Sigma_G$ describes a grammar. But whether a number is a Gödel number is easy to check.
+
+<Box typ="beispiel" titel="Gödel word of a grammar" video="XUVsT0TC6s4">
+The grammar $G_{ab} = (\{S\}, \{a, b\}, \{S \to \varepsilon, S \to aSb\}, S)$ generates the language $\{a^nb^n \mid n \in \No\}$. With $S \mapsto V|$, $a \mapsto T|$, $b \mapsto T||$,
+
+$$
+\tau(G_{ab}) = (V|, T|, T||;\ V| \to,\ V| \to T|V|T||)
+$$
+
+With the assignment
+
+$$
+\begin{array}{cccccccc}
+V & T & | & ( & ) & , & ; & \to \\
+1 & 2 & 3 & 4 & 5 & 6 & 7 & 8
+\end{array}
+$$
+
+$G_{ab}$ has the Gödel number
+
+$$
+41362362337138613823132335.
+$$
+</Box>
+
+Check it yourself, and try your own grammars. The lower part goes backwards: enter a number and find out whether (and which) grammar is hidden in it.
+
+<GoedelGrammatik />
+
+## A decidable language that is not context-sensitive
+
+<span id="eine-entscheidbare-sprache-die-nicht-kontextsensitiv-ist" aria-hidden="true"></span>
+
+<Box typ="satz" titel="Decidable but not context-sensitive">
+There is a decidable language that is not context-sensitive.
+
+<Einfach>
+We write all context-sensitive grammars into an (infinitely long) list. Then we build a language $L_D$ that differs from every grammar in the list in at least one word: from the $i$-th grammar it differs in the word $|^i$. So no grammar in the list can generate $L_D$. Still, a Turing machine can compute for every $|^i$ whether it belongs: it simply looks at the $i$-th grammar, and the word problem for context-sensitive grammars is decidable after all.
+</Einfach>
+</Box>
+
+<Beweis>
+We define a language $L_D$ over the alphabet $\{|\}$ and show that it is decidable but not in $\L_1$.
+
+**Enumerate all monotone grammars.** Let $\mathcal G_B$ be the set of all monotone grammars with terminal alphabet $\{|\}$. Each has a Gödel number. Conversely, we assign a grammar to every number $i \in \N$:
+
+$$
+G_i := \begin{cases} G & \text{if } i \text{ is the Gödel number of } G \text{ and } G \in \mathcal G_B \\ G_\emptyset = (\{S\}, \{|\}, \emptyset, S) & \text{otherwise} \end{cases}
+$$
+
+$G_\emptyset$ has no rules and generates the empty language. This enumerates $\mathcal G_B = \{G_0, G_1, G_2, \ldots\}$. Hence:
+
+- A Turing machine can compute the Gödel word $\tau(G_i)$ from $i$. To do so it checks whether $i$ is the Gödel number of a monotone grammar over $\{|\}$ (a purely syntactic check), and otherwise writes $\tau(G_\emptyset)$.
+- By the theorem [ℒ₁ decidable](../entscheidbarkeit/#kontextsensitive-sprachen) there is a Turing machine $M_{G_i}$ for $G_i$ that decides $L(G_i)$. Important: the method in the proof is **the same for all grammars**. So $M_{G_i}$ can be constructed from $\tau(G_i)$ by a fixed procedure (uniform word problem).
+
+**A machine for the diagonal.** With this one can build a 3-tape Turing machine $M_{\mathcal G_B}$. It gets $|^i$ as input, computes $\tau(G_i)$ from it, constructs from that the machine $M_{G_i}$ on tape 3 and simulates its computation on input $|^i$ on tape 2. $M_{\mathcal G_B}$ always halts and answers
+
+- $Y$ if $|^i \in L(G_i)$,
+- $N$ if $|^i \notin L(G_i)$.
+
+<BaenderBild titel="The 3-tape machine M_GB: input |ⁱ, Gödel word, simulation of M_Gi on |ⁱ" index="M_GB"
+  links={[['#', '|ⁱ', '#', '…'], ['#', '…'], ['#', '…']]}
+  rechts={[['#', 'τ(Gᵢ)', '#', '…'], ['#', 'Y or N', '#'], ['#', 'M_Gᵢ', '#', '…']]} />
+
+So $M_{\mathcal G_B}$ decides the language
+
+$$
+L_M := \{|^i \mid |^i \in L(G_i)\}.
+$$
+
+We set $L_D := \overline{L_M} = \{|^i \mid |^i \notin L(G_i)\}$.
+
+**$L_D$ is decidable.** Swap the answers $Y$ and $N$ in $M_{\mathcal G_B}$.
+
+**$L_D$ is not context-sensitive.** Suppose $L_D \in \L_1$. Then there is a monotone grammar over $\{|\}$ that generates $L_D$. It occurs in the enumeration, so there is an $i_0$ with $L_D = L(G_{i_0})$. What about the word $|^{i_0}$?
+
+$$
+|^{i_0} \in L_D \gdw |^{i_0} \notin L(G_{i_0}) \gdw |^{i_0} \notin L_D
+$$
+
+The left equivalence is the definition of $L_D$, the right one holds because $L(G_{i_0}) = L_D$. That is a contradiction. So $L_D \notin \L_1$.
+</Beweis>
+
+:::note[Corrections compared with the lecture notes]
+At the beginning of the proof the lecture notes say that $L_D$ lies “not in $\L_1$, but in $\L_0$”. More is shown (and claimed), namely that $L_D$ is **decidable**. To make $|^i \in L(G_i)$ meaningful, we restrict ourselves to grammars with terminal alphabet $\{|\}$. The simulation of $M_{G_i}$ runs on input $|^i$, not “on input $i$”. And instead of referring to a theorem from chapter 8, we justify the decidability of $L_D$ directly by swapping $Y$ and $N$.
+:::
+
+You can look at the diagonal on a small section:
+
+<DiagonalGrammatik />
+
+This is the same idea as in [Cantor's diagonal argument](../../grundlagen/beweistechniken/#diagonalisierung) from chapter 2, which shows that there are uncountably many 0-1 sequences. You will meet it a third time in chapter 8, with the halting problem.
+
+## The decidable languages
+
+<span id="die-entscheidbaren-sprachen" aria-hidden="true"></span>
+
+We have thus found a language class that lies between $\L_1$ and $\L_0$.
+
+<Box typ="definition" titel="Recursive languages">
+A language is called **recursive** if there is a Turing machine that [decides](../../turing-maschinen/berechenbar/#entscheiden-und-akzeptieren) it. We call the class of recursive (decidable) languages **REC**.
+
+<Einfach>
+“Recursive” is just an old name for “decidable” here: there is a program that, for every word, says “yes” or “no” for certain after a finite time. The name is only historically related to recursive functions in the sense of “a function calls itself”.
+</Einfach>
+</Box>
+
+$L_D$ is an example of a recursive language that is not context-sensitive. We have
+
+$$
+\L_1 \subset \mathrm{REC} \subseteq \L_0.
+$$
+
+That the second inclusion is **proper** as well, i.e. that there are type-0 languages that are not decidable, we show in chapter 8 with the halting problem.

@@ -3,8 +3,10 @@
  * Einordnungs-Quiz: In welche kleinste Klasse der Chomsky-Hierarchie gehört die Sprache?
  *   <Einordnung />
  */
-const KLASSEN = ['ℒ₃ (regulär)', 'ℒ₂ (kontextfrei)', 'ℒ₁ (kontextsensitiv)', 'entscheidbar, nicht in ℒ₁', 'ℒ₀ (TM-akzeptierbar), nicht entscheidbar', 'nicht in ℒ₀'];
-const FRAGEN: { sprache: string; klasse: number; warum: string }[] = [
+import { spracheVon as __sv, uebersetzer as __ue } from '../lib/i18n';
+const tx = __ue(__sv(Astro));
+const KLASSEN_DE = ['ℒ₃ (regulär)', 'ℒ₂ (kontextfrei)', 'ℒ₁ (kontextsensitiv)', 'entscheidbar, nicht in ℒ₁', 'ℒ₀ (TM-akzeptierbar), nicht entscheidbar', 'nicht in ℒ₀'];
+const FRAGEN_DE: { sprache: string; klasse: number; warum: string }[] = [
   { sprache: '(ab)*', klasse: 0, warum: 'Ein regulärer Ausdruck, also regulär. Ein DEA mit zwei Zuständen genügt.' },
   { sprache: '{ aⁿbᵐ | n, m ≥ 0 }', klasse: 0, warum: 'Das ist a*b*. Die Anzahlen müssen nicht übereinstimmen, also muss sich der Automat nichts merken.' },
   { sprache: '{ aⁿbⁿ | n ≥ 1 }', klasse: 1, warum: 'S → aSb | ab ist kontextfrei. Nicht regulär nach dem Pumping-Lemma für ℒ₃.' },
@@ -16,15 +18,30 @@ const FRAGEN: { sprache: string; klasse: number; warum: string }[] = [
   { sprache: 'das Halteproblem H (Kapitel 8)', klasse: 4, warum: 'Eine universelle TM akzeptiert H: Sie simuliert und hält, wenn die simulierte Maschine hält. Entscheiden kann H aber keine TM.' },
   { sprache: 'das Komplement von H', klasse: 5, warum: 'Wäre auch das Komplement akzeptierbar, dann wäre H entscheidbar (beide Maschinen parallel laufen lassen). Also ist es nicht einmal in ℒ₀.' },
 ];
+const KLASSEN_EN = ['ℒ₃ (regular)', 'ℒ₂ (context-free)', 'ℒ₁ (context-sensitive)', 'decidable, not in ℒ₁', 'ℒ₀ (TM-acceptable), not decidable', 'not in ℒ₀'];
+const FRAGEN_EN: { sprache: string; klasse: number; warum: string }[] = [
+  { sprache: '(ab)*', klasse: 0, warum: 'A regular expression, so regular. A DFA with two states suffices.' },
+  { sprache: '{ aⁿbᵐ | n, m ≥ 0 }', klasse: 0, warum: 'This is a*b*. The numbers do not have to match, so the automaton does not need to remember anything.' },
+  { sprache: '{ aⁿbⁿ | n ≥ 1 }', klasse: 1, warum: 'S → aSb | ab is context-free. Not regular by the pumping lemma for ℒ₃.' },
+  { sprache: '{ wwᴿ | w ∈ {a,b}* }', klasse: 1, warum: 'S → aSa | bSb | ε; a pushdown automaton pushes w onto the stack and pops it backwards. Not regular.' },
+  { sprache: '{ aⁿbⁿcⁿ | n ≥ 1 }', klasse: 2, warum: 'Not context-free (pumping lemma for ℒ₂), but there is a monotone grammar and an LBA (see above).' },
+  { sprache: '{ ww | w ∈ {a,b}* }', klasse: 2, warum: 'Not context-free. An LBA can mark the middle and compare the halves symbol by symbol without extra space.' },
+  { sprache: '{ a^(2ⁿ) | n ≥ 0 }', klasse: 2, warum: 'Not context-free (the lengths grow too fast for the pumping lemma). An LBA halves the number of a again and again.' },
+  { sprache: 'L_D from the diagonal proof', klasse: 3, warum: 'Decidable, because the complement L_M is decidable. Not context-sensitive, otherwise there would be the contradiction at |^(i₀).' },
+  { sprache: 'the halting problem H (chapter 8)', klasse: 4, warum: 'A universal TM accepts H: it simulates and halts if the simulated machine halts. But no TM can decide H.' },
+  { sprache: 'the complement of H', klasse: 5, warum: 'If the complement were acceptable too, H would be decidable (run both machines in parallel). So it is not even in ℒ₀.' },
+];
+const KLASSEN = tx(KLASSEN_DE, KLASSEN_EN);
+const FRAGEN = tx(FRAGEN_DE, FRAGEN_EN);
 ---
 <ti-einordnung class="ti-card ti-einordnung" data-loesung={JSON.stringify(FRAGEN.map((f) => f.klasse))} data-warum={JSON.stringify(FRAGEN.map((f) => f.warum))}>
-  <p style="margin-top:0"><strong>Einordnen: In welche kleinste Klasse gehört die Sprache?</strong></p>
+  <p style="margin-top:0"><strong>{tx('Einordnen: In welche kleinste Klasse gehört die Sprache?', 'Classify: which is the smallest class the language belongs to?')}</strong></p>
   <ol class="te-liste">
     {FRAGEN.map((f, i) => (
       <li>
         <span class="te-sprache">{f.sprache}</span>
-        <select data-i={i} aria-label={`Klasse für ${f.sprache}`}>
-          <option value="">bitte wählen</option>
+        <select data-i={i} aria-label={tx(`Klasse für ${f.sprache}`, `Class for ${f.sprache}`)}>
+          <option value="">{tx('bitte wählen', 'please choose')}</option>
           {KLASSEN.map((k, j) => <option value={j}>{k}</option>)}
         </select>
         <div class="te-rm" data-rm={i} aria-live="polite"></div>
@@ -32,8 +49,8 @@ const FRAGEN: { sprache: string; klasse: number; warum: string }[] = [
     ))}
   </ol>
   <div class="ti-row">
-    <button class="ti-btn primary" data-pruefen>Prüfen</button>
-    <button class="ti-btn" data-reset>Zurücksetzen</button>
+    <button class="ti-btn primary" data-pruefen>{tx('Prüfen', 'Check')}</button>
+    <button class="ti-btn" data-reset>{tx('Zurücksetzen', 'Reset')}</button>
     <span data-erg aria-live="polite"></span>
   </div>
 </ti-einordnung>
@@ -46,6 +63,7 @@ const FRAGEN: { sprache: string; klasse: number; warum: string }[] = [
 </style>
 
 <script>
+  import { tl } from '../lib/i18n';
   import { meldeErgebnis } from '../lib/fortschritt';
 
   class TiEinordnung extends HTMLElement {
@@ -60,11 +78,11 @@ const FRAGEN: { sprache: string; klasse: number; warum: string }[] = [
           if (s.value === '') { rm(i).innerHTML = ''; return; }
           beantwortet++;
           const v = +s.value;
-          if (v === loesung[i]) { richtig++; rm(i).innerHTML = `<span class="ti-ok">Richtig.</span> ${warum[i]}`; }
-          else rm(i).innerHTML = `<span class="ti-bad">Nicht ganz.</span> ${v < loesung[i] ? 'Diese Klasse ist zu klein.' : 'Die Sprache liegt sogar in einer kleineren Klasse.'}`;
+          if (v === loesung[i]) { richtig++; rm(i).innerHTML = `<span class="ti-ok">${tl('Richtig.', 'Correct.')}</span> ${warum[i]}`; }
+          else rm(i).innerHTML = `<span class="ti-bad">${tl('Nicht ganz.', 'Not quite.')}</span> ${v < loesung[i] ? tl('Diese Klasse ist zu klein.', 'This class is too small.') : tl('Die Sprache liegt sogar in einer kleineren Klasse.', 'The language even lies in a smaller class.')}`;
         });
         const erg = this.querySelector('[data-erg]') as HTMLElement;
-        erg.textContent = beantwortet ? `${richtig} von ${sel.length} richtig.` : 'Bitte zuerst Klassen auswählen.';
+        erg.textContent = beantwortet ? tl(`${richtig} von ${sel.length} richtig.`, `${richtig} of ${sel.length} correct.`) : tl('Bitte zuerst Klassen auswählen.', 'Please choose classes first.');
         if (beantwortet === sel.length) meldeErgebnis('einordnung', location.pathname, richtig / sel.length);
       });
       this.querySelector('[data-reset]')!.addEventListener('click', () => {
