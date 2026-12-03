@@ -14,4 +14,6 @@ export const AUFFORDERUNG_EN: Record<string, string> = {
   C3_1A8: 'Enter your grammar. It is compared with all words over {a, b} up to length 8.',
   C3_1A9: 'Enter a grammar for L. It is compared with all words over {a, b} up to length 8, and you learn which type it has.',
   'C3_1A9:ableitung': 'Derivation of aabbbaabbaaabbbaa with your grammar (one sentential form per line or separated by ⇒):',
+  // ------------------------------------------------------------------ Chapter 5
+  'C5_1A4:ableitung': 'Part 2: derivation of abbaabba with your grammar (one sentential form per line or separated by ⇒). You draw the tree yourself:',
 };

@@ -1,0 +1,175 @@
+---
+title: Chomsky and Greibach normal form
+description: Chomsky normal form (CNF) and Greibach normal form (GNF), existence theorems and the conversion to CNF as a step-by-step animation.
+sidebar:
+  label: Normal forms
+  order: 4
+---
+
+import Box from '../../../../../components/Box.astro';
+import Beweis from '../../../../../components/Beweis.astro';
+import Wozu from '../../../../../components/Wozu.astro';
+import Einfach from '../../../../../components/Einfach.astro';
+import Umformer from '../../../../../components/Umformer.astro';
+import BaumBild from '../../../../../components/BaumBild.astro';
+
+Every grammar type is defined by restrictions on the rules. A **normal form** restricts the rules even further than the grammar type itself. Nevertheless, grammars in normal form can still generate **all** languages of the class. The advantage: constructions and proofs have to consider far fewer forms of rules.
+
+## Chomsky normal form
+
+<span id="chomsky-normalform" aria-hidden="true"></span>
+
+<Box typ="definition" titel="Chomsky normal form" video="qr9DezOdWVw">
+A context-free grammar $G = (V, T, R, S)$ is in **Chomsky normal form** (CNF) if:
+
+- $G$ only has rules of the form
+  - $A \to BC$ with $A, B, C \in V$ and
+  - $A \to a$ with $A \in V$, $a \in T$.
+
+  If $\epsilon \in L(G)$, $G$ may additionally contain the rule $S \to \epsilon$. Then $S$ must not occur on any right-hand side.
+- $G$ contains no useless symbols.
+
+<Einfach>
+In Chomsky normal form every rule does exactly one of two things: a variable **splits into two** variables, or it becomes **exactly one letter**. Every derivation tree is then a binary tree, and a word of length $n$ always needs exactly $2n - 1$ derivation steps.
+</Einfach>
+</Box>
+
+For every context-free grammar an equivalent grammar in Chomsky normal form can be constructed.
+
+<Box typ="satz" titel="CFG = CNF">
+For every context-free grammar $G$ there is an equivalent context-free grammar $G'$ in Chomsky normal form.
+
+<Einfach>
+The Chomsky normal form costs nothing in expressive power. Every context-free grammar can be rebuilt mechanically. The new grammar is often longer and less readable, but much more convenient for algorithms such as CYK.
+</Einfach>
+</Box>
+
+<Beweis zu>
+To an arbitrary context-free grammar $G$ one first applies the transformations from the theorem [Summary](../umformungen/#alles-zusammen). Then the grammar has no useless symbols, and (apart from possibly $S \to \epsilon$) there are only rules of the form
+
+1. $A \to \alpha$ with $A \in V$, $\alpha \in V^*$ and $\abs{\alpha} \ge 2$ and
+2. $A \to a$ with $A \in V$ and $a \in T$.
+
+Rules of type 1 exist because the grammar has the form of the theorem “Transformation”. Rules of type 2 are allowed in CNF. What remains are the rules of type 1 whose right-hand side is longer than $2$. Every rule $A \to A_1 A_2 \cdots A_n$ with $A, A_i \in V$ and $n \ge 3$ is replaced by the rules
+
+$$
+A \to A_1 C_1,\quad C_1 \to A_2 C_2,\quad \ldots,\quad C_{n-2} \to A_{n-1} A_n
+$$
+
+with new variables $C_1, \ldots, C_{n-2}$.
+</Beweis>
+
+<Box typ="beispiel" titel="Conversion to CNF">
+The grammar $G = (\{S, A, B\}, \{a, b, c\}, R, S)$ with the rules
+
+$$
+\begin{array}{rcl}
+S & \to & ABa \\
+A & \to & aab \\
+B & \to & Ac
+\end{array}
+$$
+
+is to be converted into Chomsky normal form. It contains no $\epsilon$-rules, no useless symbols and no unit productions.
+
+1. First the terminals on the right-hand sides are replaced by new variables $V_a, V_b, V_c$:
+$$
+\begin{array}{rcl}
+S & \to & ABV_a \\
+A & \to & V_aV_aV_b \\
+B & \to & AV_c \\
+V_a & \to & a \\
+V_b & \to & b \\
+V_c & \to & c
+\end{array}
+$$
+2. Then the right-hand sides are shortened to the admissible length $2$. For this, new variables distribute the right-hand sides that are too long over several rules:
+$$
+\begin{array}{rcl}
+S & \to & AX_1 \\
+X_1 & \to & BV_a \\
+A & \to & V_aX_2 \\
+X_2 & \to & V_aV_b \\
+B & \to & AV_c \\
+V_a & \to & a \\
+V_b & \to & b \\
+V_c & \to & c
+\end{array}
+$$
+
+This set of rules is in Chomsky normal form. The animation carries out all steps of the conversion, including those in which nothing changes here:
+
+<Umformer grammatik="S -> ABa; A -> aab; B -> Ac" modus="cnf" editierbar />
+</Box>
+
+An example in which every step has something to do: the grammar of correctly bracketed expressions. Here $S$ is nullable and occurs on right-hand sides, so a new start symbol is needed.
+
+<Umformer grammatik="S -> SS | (S) | eps" modus="cnf" titel="Conversion to CNF: S → SS | (S) | ε" />
+
+## Greibach normal form
+
+<span id="greibach-normalform" aria-hidden="true"></span>
+
+<Box typ="definition" titel="Greibach normal form" video="Z6d9t5V8lZM">
+A context-free grammar $G$ is in **Greibach normal form** (GNF) if all rules of $G$ have the form
+
+$$
+A \to a\alpha \quad \text{with } A \in V,\ a \in T,\ \alpha \in V^*
+$$
+
+If $\epsilon \in L(G)$, $G$ additionally contains the rule $S \to \epsilon$, and then $S$ must not occur on any right-hand side.
+
+<Einfach>
+In Greibach normal form every right-hand side begins with exactly one letter, followed only by variables. So every derivation step fixes one letter of the word, from left to right. That is exactly what later makes the construction of a pushdown automaton so easy.
+</Einfach>
+</Box>
+
+The conversion to Greibach normal form is laborious in general. But there are cases in which it is very simple.
+
+<Box typ="beispiel" titel="Conversion to GNF by substitution">
+The grammar $G = (\{S, A, B\}, \{a, b\}, R, S)$ with $R = \{S \to AB,\ A \to aA \mid bB \mid b,\ B \to b\}$ is not in Greibach normal form. With [variable substitution](../umformungen/) one substitutes all right-hand sides of $A$ for $A$ in $S \to AB$:
+
+$$
+S \to aAB \mid bBB \mid bB
+$$
+
+Altogether $R' = \{S \to aAB \mid bBB \mid bB,\ A \to aA \mid bB \mid b,\ B \to b\}$, and that is Greibach normal form.
+</Box>
+
+<Box typ="beispiel" titel="Conversion to GNF by new variables">
+The grammar $G = (\{S\}, \{a, b\}, R, S)$ with $R = \{S \to abSb \mid aa\}$ is not in Greibach normal form. One introduces two new variables $A$ and $B$ and replaces some terminals by them, as in the theorem “Transformation”:
+
+$$
+R' = \{S \to aBSB \mid aA,\ A \to a,\ B \to b\}
+$$
+
+This grammar is in Greibach normal form.
+</Box>
+
+<Box typ="satz" titel="Existence of the GNF">
+For every context-free grammar $G$ there is an equivalent context-free grammar $G'$ in Greibach normal form.
+
+<Einfach>
+The Greibach normal form can always be reached too. The way there is longer, though, because left recursions such as $A \to A\ldots$ have to be resolved. For proofs it is usually enough to know that it is possible.
+</Einfach>
+</Box>
+
+<Beweis zu>
+The transformation is relatively laborious and only sketched here; the complete derivation can be found in Erk/Priese. Let $G = (V, T, R, S)$ be in Chomsky normal form. We put the variables in a fixed order, $V = \{A_1, \ldots, A_m\}$.
+
+1. For every rule $A_i \to Q$: either $Q \in T$ (then the rule is already in GNF), or $Q$ begins with a variable. These rules are transformed so that they have the form $A_i \to A_jQ'$ with $j > i$.
+2. Afterwards all $A_m$-rules have a terminal in first position, because there is no variable with a larger number. Now, starting from $A_m, A_{m-1}, \ldots, A_1$, one successively replaces the variable in first position of every right-hand side.
+3. In the first two steps, resolving left recursions creates new variables $B_i$ with rules $B_i \to Q$. Finally these are transformed so that they too have a terminal in first position.
+</Beweis>
+
+<Box typ="bemerkung" titel="Greibach normal form and right-linear grammars">
+A grammar in Greibach normal form (named after Sheila Greibach, who in 1965 was the first to describe a procedure for it) is related to right-linear grammars. In both, the right-hand side starts with a terminal, optionally followed by one variable or several variables. In both cases at least one terminal is created in every derivation step. So a word $w$ is derived in at most $\abs{w}$ steps: the Greibach normal form bounds the length of a derivation.
+
+<div class="ti-figure-row">
+<BaumBild baum="S[ a B[b] S[ a A[a] ] B[b] ]" beschriftung="GNF: S → aBSB | aA, word abaab" />
+</div>
+</Box>
+
+<Wozu titel="What do I need this for?">
+Normal forms are tools for proofs and algorithms. The **Chomsky normal form** is the basis of the CYK algorithm, which solves the word problem for context-free languages, and of the pumping lemma for $\L_2$ (binary trees are easy to count). The **Greibach normal form** directly yields a pushdown automaton with only one state and shows that a parser is done after at most $\abs{w}$ steps. Many parsers in compiler construction require similar forms, for example grammars without left recursion for recursive descent.
+</Wozu>

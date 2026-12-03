@@ -5,19 +5,21 @@
  *   <Cyk … erweitert />   erweiterter CYK: Regeln und k speichern, am Ende den Ableitungsbaum zeigen
  *   <Cyk … editierbar />  Grammatik und Wort selbst eingeben
  */
+import { spracheVon as __sv, uebersetzer as __ue } from '../lib/i18n';
+const tx = __ue(__sv(Astro));
 interface Props { grammatik: string; wort: string; erweitert?: boolean; editierbar?: boolean; titel?: string }
 const { grammatik, wort, erweitert = false, editierbar = false } = Astro.props;
-const titel = Astro.props.titel ?? (erweitert ? 'Erweiterter CYK-Algorithmus Schritt für Schritt' : 'CYK-Algorithmus Schritt für Schritt');
+const titel = Astro.props.titel ?? (erweitert ? tx('Erweiterter CYK-Algorithmus Schritt für Schritt', 'Extended CYK algorithm step by step') : tx('CYK-Algorithmus Schritt für Schritt', 'CYK algorithm step by step'));
 const zeilen = grammatik.split(/;|\n/).map((z) => z.trim()).filter(Boolean).join('\n');
 ---
 <ti-cyk class="ti-card ti-algo ti-cyk" data-g={zeilen} data-w={wort} data-erweitert={erweitert ? '1' : ''}>
   <p style="margin-top:0"><strong>{titel}</strong></p>
   {editierbar ? (
     <div class="tc-eingabe">
-      <label>Grammatik in Chomsky-Normalform<textarea data-text rows="5" spellcheck="false">{zeilen}</textarea></label>
+      <label>{tx('Grammatik in Chomsky-Normalform', 'Grammar in Chomsky normal form')}<textarea data-text rows="5" spellcheck="false">{zeilen}</textarea></label>
       <div class="ti-row">
-        <label>Wort <input type="text" data-wort value={wort} spellcheck="false" autocomplete="off" /></label>
-        <button class="ti-btn" data-laden>Tabelle neu aufbauen</button>
+        <label>{tx('Wort', 'Word')} <input type="text" data-wort value={wort} spellcheck="false" autocomplete="off" /></label>
+        <button class="ti-btn" data-laden>{tx('Tabelle neu aufbauen', 'Rebuild table')}</button>
       </div>
       <p data-fehler class="ti-bad" aria-live="polite"></p>
     </div>
@@ -26,10 +28,10 @@ const zeilen = grammatik.split(/;|\n/).map((z) => z.trim()).filter(Boolean).join
   )}
   <div class="ti-scroll"><table class="tc-tab" data-tabelle></table></div>
   <div class="ti-row">
-    <button class="ti-btn" data-zurueck>Von vorn</button>
-    <button class="ti-btn primary" data-weiter>Nächste Zelle</button>
-    <button class="ti-btn" data-zeile>Ganze Zeile</button>
-    <button class="ti-btn" data-alles>Alles auf einmal</button>
+    <button class="ti-btn" data-zurueck>{tx('Von vorn', 'Restart')}</button>
+    <button class="ti-btn primary" data-weiter>{tx('Nächste Zelle', 'Next cell')}</button>
+    <button class="ti-btn" data-zeile>{tx('Ganze Zeile', 'Whole row')}</button>
+    <button class="ti-btn" data-alles>{tx('Alles auf einmal', 'All at once')}</button>
     <span class="ti-schritt" data-zaehler></span>
   </div>
   <div data-info aria-live="polite"></div>
@@ -37,6 +39,7 @@ const zeilen = grammatik.split(/;|\n/).map((z) => z.trim()).filter(Boolean).join
 </ti-cyk>
 
 <script>
+  import { tl } from '../lib/i18n';
   import { parse, cyk, cykBaum, baumSvg, istCNF, symHtml, formHtml, grammatikHtml, type Cyk, type Eintrag, type Baum } from '../lib/kontextfrei';
 
   class TiCyk extends HTMLElement {
@@ -65,14 +68,14 @@ const zeilen = grammatik.split(/;|\n/).map((z) => z.trim()).filter(Boolean).join
       try {
         const g = parse(ta ? ta.value : this.dataset.g!);
         const fehler = istCNF(g);
-        if (fehler) throw new Error(`${fehler} Der CYK-Algorithmus braucht eine Grammatik in Chomsky-Normalform.`);
+        if (fehler) throw new Error(`${fehler} ${tl('Der CYK-Algorithmus braucht eine Grammatik in Chomsky-Normalform.', 'The CYK algorithm needs a grammar in Chomsky normal form.')}`);
         const w = [...(wi ? wi.value : this.dataset.w!).trim().replace(/\s+/g, '')];
-        if (!w.length) throw new Error('Bitte ein Wort mit mindestens einem Zeichen eingeben.');
-        if (w.length > 12) throw new Error('Bitte höchstens 12 Zeichen, sonst wird die Tabelle zu groß.');
+        if (!w.length) throw new Error(tl('Bitte ein Wort mit mindestens einem Zeichen eingeben.', 'Please enter a word with at least one symbol.'));
+        if (w.length > 12) throw new Error(tl('Bitte höchstens 12 Zeichen, sonst wird die Tabelle zu groß.', 'Please at most 12 symbols, otherwise the table gets too large.'));
         this.c = cyk(g, w); this.S = g.S;
         if (f) f.textContent = '';
         const gp = this.querySelector('[data-grammatik]');
-        if (gp) gp.innerHTML = `Grammatik: ${grammatikHtml(g).replace(/<br>/g, ', ')} &nbsp;·&nbsp; Wort w = <code>${w.join('')}</code>`;
+        if (gp) gp.innerHTML = `${tl('Grammatik', 'Grammar')}: ${grammatikHtml(g).replace(/<br>/g, ', ')} &nbsp;·&nbsp; ${tl('Wort', 'Word')} w = <code>${w.join('')}</code>`;
         this.geh(0);
       } catch (e) { if (f) f.textContent = (e as Error).message; }
     }
@@ -113,39 +116,39 @@ const zeilen = grammatik.split(/;|\n/).map((z) => z.trim()).filter(Boolean).join
           if (i + j > c.n + 1) { html += '<td class="tc-aus"></td>'; continue; }
           const key = `${i},${j}`;
           const cls = [aktiv && aktiv.i === i && aktiv.j === j ? 'aktiv' : '', quelle.get(key) ?? '', baumZ.has(key) ? 'baum' : '', i === 1 && j === c.n && fertig ? (c.enthalten ? 'ja' : 'nein') : ''].filter(Boolean).join(' ');
-          html += `<td class="${cls}" title="N[${i},${j}]: Teilwort ${c.w.slice(i - 1, i + j - 1).join('')}">${this.zelle(i, j, gefuellt.has(key))}</td>`;
+          html += `<td class="${cls}" title="N[${i},${j}]: ${tl('Teilwort', 'subword')} ${c.w.slice(i - 1, i + j - 1).join('')}">${this.zelle(i, j, gefuellt.has(key))}</td>`;
         }
         html += '</tr>';
       }
       this.q('[data-tabelle]').innerHTML = html;
-      this.q('[data-zaehler]').textContent = `Zelle ${this.n} von ${s.length}`;
+      this.q('[data-zaehler]').textContent = tl(`Zelle ${this.n} von ${s.length}`, `Cell ${this.n} of ${s.length}`);
       (this.q('[data-weiter]') as HTMLButtonElement).disabled = fertig;
       (this.q('[data-zeile]') as HTMLButtonElement).disabled = fertig;
       const info = this.q('[data-info]');
       const menge = (i: number, j: number) => { const E = [...new Set(c.N[i][j].map((e) => e.A))]; return E.length ? `{${E.map(symHtml).join(', ')}}` : '∅'; };
       const tw = (i: number, j: number) => `<code>${c.w.slice(i - 1, i + j - 1).join('')}</code>`;
       if (this.n === 0) {
-        info.innerHTML = `<p>Das Feld N<sub>i,j</sub> soll am Ende alle Variablen enthalten, aus denen sich das Teilwort ab Position i mit Länge j ableiten lässt. Wir füllen die Tabelle Zeile für Zeile: zuerst die Teilwörter der Länge 1, dann der Länge 2 und so weiter. Am Ende entscheidet die unterste Zelle N<sub>1,${c.n}</sub>: Steht dort ${symHtml(this.S)}, dann ist w in L(G).</p>`;
+        info.innerHTML = tl(`<p>Das Feld N<sub>i,j</sub> soll am Ende alle Variablen enthalten, aus denen sich das Teilwort ab Position i mit Länge j ableiten lässt. Wir füllen die Tabelle Zeile für Zeile: zuerst die Teilwörter der Länge 1, dann der Länge 2 und so weiter. Am Ende entscheidet die unterste Zelle N<sub>1,${c.n}</sub>: Steht dort ${symHtml(this.S)}, dann ist w in L(G).</p>`, `<p>At the end, the cell N<sub>i,j</sub> should contain all variables from which the subword starting at position i with length j can be derived. We fill the table row by row: first the subwords of length 1, then of length 2 and so on. At the end the bottom cell N<sub>1,${c.n}</sub> decides: if it contains ${symHtml(this.S)}, then w is in L(G).</p>`);
       } else if (aktiv && aktiv.j === 1) {
         const E = aktiv.paare[0].neu;
-        info.innerHTML = `<p>N<sub>${aktiv.i},1</sub> für das Zeichen ${tw(aktiv.i, 1)}: ${E.length ? `Die Regeln ${E.map((e) => `${symHtml(e.A)} → ${c.w[aktiv.i - 1]}`).join(', ')} erzeugen es, also N<sub>${aktiv.i},1</sub> = ${menge(aktiv.i, 1)}.` : 'Keine Regel erzeugt dieses Zeichen, also N = ∅.'}</p>`;
+        info.innerHTML = tl(`<p>N<sub>${aktiv.i},1</sub> für das Zeichen ${tw(aktiv.i, 1)}: ${E.length ? `Die Regeln ${E.map((e) => `${symHtml(e.A)} → ${c.w[aktiv.i - 1]}`).join(', ')} erzeugen es, also N<sub>${aktiv.i},1</sub> = ${menge(aktiv.i, 1)}.` : 'Keine Regel erzeugt dieses Zeichen, also N = ∅.'}</p>`, `<p>N<sub>${aktiv.i},1</sub> for the symbol ${tw(aktiv.i, 1)}: ${E.length ? `The rules ${E.map((e) => `${symHtml(e.A)} → ${c.w[aktiv.i - 1]}`).join(', ')} generate it, so N<sub>${aktiv.i},1</sub> = ${menge(aktiv.i, 1)}.` : 'No rule generates this symbol, so N = ∅.'}</p>`);
       } else if (aktiv) {
         const { i, j } = aktiv;
         const zeilen = aktiv.paare.map((p) => {
           const L = c.N[p.links[0]][p.links[1]], R = c.N[p.rechts[0]][p.rechts[1]];
           const kand = [...new Set(L.map((e) => e.A))].flatMap((B) => [...new Set(R.map((e) => e.A))].map((C) => formHtml([B, C])));
-          return `<li>k = ${p.k}: ${tw(i, p.k)} aus N<sub>${p.links[0]},${p.links[1]}</sub> = ${menge(p.links[0], p.links[1])} und ${tw(i + p.k, j - p.k)} aus N<sub>${p.rechts[0]},${p.rechts[1]}</sub> = ${menge(p.rechts[0], p.rechts[1])}. ` +
-            (kand.length ? `Mögliche rechte Seiten: ${kand.join(', ')}. ` : 'Eine Seite ist leer, hier geht nichts. ') +
-            (p.neu.length ? `Passende Regeln: <strong>${p.neu.map((e) => `${symHtml(e.A)} → ${formHtml(e.regel.r)}`).join(', ')}</strong>.` : kand.length ? 'Keine Regel hat eine dieser rechten Seiten.' : '') + '</li>';
+          return `<li>k = ${p.k}: ${tw(i, p.k)} ${tl('aus', 'from')} N<sub>${p.links[0]},${p.links[1]}</sub> = ${menge(p.links[0], p.links[1])} ${tl('und', 'and')} ${tw(i + p.k, j - p.k)} ${tl('aus', 'from')} N<sub>${p.rechts[0]},${p.rechts[1]}</sub> = ${menge(p.rechts[0], p.rechts[1])}. ` +
+            (kand.length ? tl(`Mögliche rechte Seiten: ${kand.join(', ')}. `, `Possible right-hand sides: ${kand.join(', ')}. `) : tl('Eine Seite ist leer, hier geht nichts. ', 'One side is empty, nothing possible here. ')) +
+            (p.neu.length ? `${tl('Passende Regeln', 'Matching rules')}: <strong>${p.neu.map((e) => `${symHtml(e.A)} → ${formHtml(e.regel.r)}`).join(', ')}</strong>.` : kand.length ? tl('Keine Regel hat eine dieser rechten Seiten.', 'No rule has one of these right-hand sides.') : '') + '</li>';
         });
-        info.innerHTML = `<p>N<sub>${i},${j}</sub> für das Teilwort ${tw(i, j)}: Wir probieren alle Stellen k, an denen man es in zwei Teile zerlegen kann.</p><ul>${zeilen.join('')}</ul><p>Ergebnis: N<sub>${i},${j}</sub> = ${menge(i, j)}.</p>`;
+        info.innerHTML = tl(`<p>N<sub>${i},${j}</sub> für das Teilwort ${tw(i, j)}: Wir probieren alle Stellen k, an denen man es in zwei Teile zerlegen kann.</p>`, `<p>N<sub>${i},${j}</sub> for the subword ${tw(i, j)}: we try all positions k at which it can be split into two parts.</p>`) + `<ul>${zeilen.join('')}</ul><p>${tl('Ergebnis', 'Result')}: N<sub>${i},${j}</sub> = ${menge(i, j)}.</p>`;
       } else {
         const N1n = menge(1, c.n);
-        info.innerHTML = `<p>Fertig. N<sub>1,${c.n}</sub> = ${N1n}. ${c.enthalten ? `Das Startsymbol ${symHtml(this.S)} ist dabei, also <strong>w = ${c.w.join('')} ∈ L(G)</strong>.` : `Das Startsymbol ${symHtml(this.S)} fehlt, also <strong>w = ${c.w.join('')} ∉ L(G)</strong>.`}` +
-          (this.erw && c.enthalten ? ' Folgt man den gespeicherten Regeln und Längen k von unten nach oben, erhält man einen Ableitungsbaum (in der Tabelle markiert):' : '') +
-          (!this.erw && c.enthalten ? ' Der erweiterte CYK-Algorithmus merkt sich zusätzlich die Regeln und liefert damit auch einen Ableitungsbaum.' : '') + '</p>';
+        info.innerHTML = tl(`<p>Fertig. N<sub>1,${c.n}</sub> = ${N1n}. ${c.enthalten ? `Das Startsymbol ${symHtml(this.S)} ist dabei, also <strong>w = ${c.w.join('')} ∈ L(G)</strong>.` : `Das Startsymbol ${symHtml(this.S)} fehlt, also <strong>w = ${c.w.join('')} ∉ L(G)</strong>.`}`, `<p>Done. N<sub>1,${c.n}</sub> = ${N1n}. ${c.enthalten ? `The start symbol ${symHtml(this.S)} is contained, so <strong>w = ${c.w.join('')} ∈ L(G)</strong>.` : `The start symbol ${symHtml(this.S)} is missing, so <strong>w = ${c.w.join('')} ∉ L(G)</strong>.`}`) +
+          (this.erw && c.enthalten ? tl(' Folgt man den gespeicherten Regeln und Längen k von unten nach oben, erhält man einen Ableitungsbaum (in der Tabelle markiert):', ' Following the stored rules and lengths k from the bottom up yields a derivation tree (marked in the table):') : '') +
+          (!this.erw && c.enthalten ? tl(' Der erweiterte CYK-Algorithmus merkt sich zusätzlich die Regeln und liefert damit auch einen Ableitungsbaum.', ' The extended CYK algorithm additionally stores the rules and thus also yields a derivation tree.') : '') + '</p>';
       }
-      this.q('[data-baum]').innerHTML = baum ? baumSvg(baum, { beschriftung: `Ableitungsbaum für ${c.w.join('')}` }) : '';
+      this.q('[data-baum]').innerHTML = baum ? baumSvg(baum, { beschriftung: tl(`Ableitungsbaum für ${c.w.join('')}`, `Derivation tree for ${c.w.join('')}`) }) : '';
     }
   }
   customElements.define('ti-cyk', TiCyk);

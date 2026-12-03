@@ -1,0 +1,430 @@
+---
+title: Transforming grammars
+description: Variable substitution, useless symbols, ε-rules and nullable variables, unit productions. Every transformation as a step-by-step animation.
+sidebar:
+  label: Transformations
+  order: 3
+---
+
+import Box from '../../../../../components/Box.astro';
+import Beweis from '../../../../../components/Beweis.astro';
+import Wozu from '../../../../../components/Wozu.astro';
+import Einfach from '../../../../../components/Einfach.astro';
+import Umformer from '../../../../../components/Umformer.astro';
+
+Grammars can also contain superfluous parts. These can be removed with various approaches:
+
+- If no terminal word can ever be derived from a variable, it contributes nothing to the language and is **useless**. The same holds for variables that cannot be reached from the start symbol $S$ at all.
+- If a variable $A$ is first created in a derivation only to be deleted again with $A \to \epsilon$, one can just as well leave $A$ out right away.
+- If a variable $A$ is created and then converted into another variable $B$ with $A \to B$, one could have created $B$ right away.
+
+In the following you get to know transformations that remove such superfluous parts. In the [next section](../normalformen/) they lead to a **normal form** with which proofs and algorithms have to consider fewer special cases. The simplest transformation is substituting rules.
+
+<Box typ="satz" titel="Variable substitution">
+Let $G = (V, T, R, S)$ be a context-free grammar. Let the set of rules $R$ contain a rule of the form
+
+$$
+A \to x_1 B x_2
+$$
+
+with $A \ne B$, and let $B \to y_1 \mid y_2 \mid \cdots \mid y_n$ be all rules with $B$ on the left-hand side. If $R'$ arises from $R$ by removing $A \to x_1 B x_2$ and adding
+
+$$
+A \to x_1 y_1 x_2 \mid x_1 y_2 x_2 \mid \cdots \mid x_1 y_n x_2
+$$
+
+then for $G' = (V, T, R', S)$:
+
+$$
+L(G') = L(G)
+$$
+
+<Einfach>
+If $B$ has to be replaced by one of its right-hand sides at some point anyway, you can write that directly into the rule for $A$. It is like substituting a definition: instead of “$A$ is $x_1$, then a $B$, then $x_2$” you write out all possibilities for $B$ directly.
+</Einfach>
+</Box>
+
+<Beweis zu>
+We have to show that all words $w$ derivable in $G$ are also derivable in $G'$ and vice versa. Let $w \in L(G)$, i.e. $S \Rightarrow^*_G w$. If the rule $A \to x_1 B x_2$ is used in this derivation, there are $u_1, u_2 \in (V \cup T)^*$ with
+
+$$
+S \Rightarrow^*_G u_1 A u_2 \Rightarrow_G u_1 x_1 B x_2 u_2
+$$
+
+and the $B$ is later replaced with a rule $B \to y_i$. Since the order does not matter in context-free derivations, this step can be carried out immediately afterwards: $\ldots \Rightarrow_G u_1 x_1 y_i x_2 u_2$. In $G'$ the same is achieved in one step:
+
+$$
+S \Rightarrow^*_{G'} u_1 A u_2 \Rightarrow_{G'} u_1 x_1 y_i x_2 u_2
+$$
+
+If the rule does not occur, $S \Rightarrow^*_{G'} w$ holds trivially. If it occurs several times, the argument is applied repeatedly (induction on the number of applications). So $w \in L(G')$. Conversely, every step with a new rule $A \to x_1 y_i x_2$ is split into the two steps $A \to x_1 B x_2$ and $B \to y_i$ in $G$.
+</Beweis>
+
+<Box typ="beispiel" titel="Variable substitution">
+Let $G = (\{S, A\}, \{a, b, c\}, R, S)$ with
+
+$$
+R = \{S \to a \mid aaS \mid abAc,\ A \to abbS \mid b\}
+$$
+
+Applying the theorem to the variable $A$ yields $G'$ with
+
+$$
+R' = \{S \to a \mid aaS \mid ababbSc \mid abbc,\ A \to abbS \mid b\}
+$$
+
+and $L(G) = L(G')$. The word $aaabbc$ arises in $G$ via $S \Rightarrow_G aaS \Rightarrow_G aaabAc \Rightarrow_G aaabbc$, in $G'$ without $A$ via $S \Rightarrow_{G'} aaS \Rightarrow_{G'} aaabbc$.
+
+[Try it in ToolBox TI](http://toolboxti.hs-osnabrueck.de/formallanguage/grammar/definition/(S,A)(a,b,c)(S--aaS:abAc:a,A--abbS:b)(S))
+</Box>
+
+In the example the rules for $A$ are still in the grammar. But they are useless, because $A$ is never created again. That is the topic next.
+
+## Useless symbols
+
+<span id="nutzlose-symbole" aria-hidden="true"></span>
+
+<Box typ="definition" titel="reachable, co-reachable, useless">
+Let $G = (V, T, R, S)$ be a grammar. A symbol $x \in V \cup T$ is called
+
+- **reachable** $\gdw$ there are $\alpha, \beta \in (V \cup T)^*$ with $S \Rightarrow^*_G \alpha x \beta$, i.e. $x$ occurs in a word that can be generated from $S$;
+- **co-reachable** (or **generating**) $\gdw$ there is a $w \in T^*$ with $x \Rightarrow^*_G w$, i.e. a sequence of terminals can be derived from $x$;
+- **useless** $\gdw$ $x$ is not reachable or not co-reachable.
+
+<Einfach>
+A symbol is useful if it can take part in a real derivation of a word. For that you must be able to **get to** it from $S$ (reachable) and **get away** from it to a finished word (co-reachable). If either is missing, it is dead weight.
+</Einfach>
+</Box>
+
+If a variable $A$ is not useless, it is called **useful**. Then there is at least one word $w \in T^*$ with $S \Rightarrow^* xAy \Rightarrow^* w$ for $x, y \in (V \cup T)^*$: $A$ occurs in at least one derivation of a terminal word.
+
+<Box typ="beispiel" titel="Unreachable variable">
+Let $G_1 = (\{S, A, B\}, \{a, b\}, R, S)$ with $R = \{S \to A,\ A \to aA \mid \epsilon,\ B \to bA\}$. The variable $B$ and hence the rule $B \to bA$ are useless, because $B$ is not reachable. $B$ is co-reachable, though, since a terminal word can be derived from $B$.
+</Box>
+
+<Box typ="beispiel" titel="Co-reachable variables">
+Let $G_2 = (\{S, A, B, C\}, \{a, b\}, R, S)$ with
+
+$$
+R = \{S \to aS \mid A \mid C,\ A \to a,\ B \to aa,\ C \to aCb\}
+$$
+
+$A$ and $B$ are co-reachable, because $A \to a$ and $B \to aa$ directly yield terminal words. Because of $S \Rightarrow A \Rightarrow a$, $S$ is also co-reachable. $C$ is not co-reachable (from $C$ another $C$ always arises) and hence useless. The rules with $C$ are removed.
+
+$B$ is not reachable: no derivation from $S$ contains $B$. So the rules with $B$ are removed as well. What remains is $G_2' = (\{S, A\}, \{a, b\}, R', S)$ with
+
+$$
+R' = \{S \to aS \mid A,\ A \to a\}
+$$
+
+<Umformer grammatik="S -> aS | A | C; A -> a; B -> aa; C -> aCb" modus="nutzlos" editierbar />
+</Box>
+
+<Box typ="satz" titel="Removing useless variables">
+If $G = (V, T, R, S)$ is a context-free grammar with $L(G) \ne \emptyset$, there is a context-free grammar $G' = (V', T', R', S')$ equivalent to $G$ in which every symbol $x \in V' \cup T'$ is reachable and co-reachable. $G'$ can be constructed effectively from $G$.
+
+<Einfach>
+The dead weight can always be found and thrown away automatically without changing the language. There are two small collecting algorithms for this, which keep collecting symbols until nothing new is added.
+</Einfach>
+</Box>
+
+<Beweis zu>
+The construction proceeds in two steps: first determine the co-reachable variables and restrict the grammar to them, then restrict this grammar to the reachable symbols.
+
+**Step 1.** A variable is co-reachable if there is a rule $A \to$ [string of terminals] or $A \to$ [string of terminals and co-reachable variables]. The set New1 of co-reachable variables is collected by this algorithm:
+
+```
+Old1 := ∅
+New1 := { A ∈ V | ∃ w ∈ T*: A → w ∈ R }
+while Old1 ≠ New1 {
+    Old1 := New1
+    New1 := Old1 ∪ { A ∈ V | ∃ α ∈ (T ∪ Old1)*: A → α ∈ R }
+}
+```
+
+If $S$ is co-reachable, set $G'' = (V'', T'', R'', S'')$ with $V'' := \text{New1}$, $T'' := T$, $R'' := R \cap (V'' \times (V'' \cup T'')^*)$ and $S'' := S$.
+
+**Step 2.** Reachable are $S$ and all symbols $x$ for which there is a rule $A \to$ [anything] $x$ [anything] with a reachable variable $A$:
+
+```
+Old2 := ∅
+New2 := { S }
+while Old2 ≠ New2 {
+    Old2 := New2
+    New2 := Old2 ∪ { x ∈ V'' ∪ T'' | ∃ A ∈ Old2, ∃ α, β ∈ (V'' ∪ T'')*: A → αxβ ∈ R'' }
+}
+```
+
+The grammar without useless symbols is then $G' = (V', T', R', S')$ with $V' := \text{New2} \cap V''$, $T' := \text{New2} \cap T$, $R' := R'' \cap (V' \times (V' \cup T')^*)$ and $S' := S$. With this construction $L(G') = L(G)$, and $G'$ contains no useless symbols.
+</Beweis>
+
+<Box typ="bemerkung" titel="The order matters">
+First co-reachable, then reachable. The other way round can go wrong: with $S \to AB \mid a$, $A \to a$, $B$ is not co-reachable. If you first delete the unreachable symbols, everything stays (after all, $A$ is reachable too). If you then delete $B$ and with it the rule $S \to AB$, $A$ is suddenly no longer reachable, but remains in the grammar. In the right order, $B$ and $A$ both disappear.
+
+<Umformer grammatik="S -> AB | a; A -> a" modus="nutzlos" titel="Test: S → AB | a, A → a" />
+</Box>
+
+## Terminals only on their own
+
+<span id="terminale-nur-noch-allein" aria-hidden="true"></span>
+
+With the following theorem the rules of a grammar are brought into a particular form. This simplifies some algorithms on grammars.
+
+<Box typ="satz" titel="Transformation">
+For the language classes $\L_0$ to $\L_3$: for every grammar $G$ there is an equivalent grammar $G'$ in which for all rules $P \to Q \in R'$:
+
+- $Q \in V^*$ (with no restriction on $P$) or
+- $Q \in T$ and $P \in V$.
+
+For all language classes except $\L_3$, $G'$ has the same type as $G$.
+
+<Einfach>
+Afterwards, terminals only stand completely alone on a right-hand side, as in $V_a \to a$. Everywhere else there are only variables. You simply replace every terminal $a$ by a new variable $V_a$ that can do nothing but generate $a$.
+</Einfach>
+</Box>
+
+<Beweis zu>
+For every terminal $t \in T$ one creates a new variable $V_t$. Let $V' := V \cup \{V_t \mid t \in T\}$. $R'$ arises from $R$ by replacing every terminal $t$ by $V_t$ on both sides of every rule $P \to Q$ that does not yet have the form $Q \in T$, $P \in V$. In addition, for every $t \in T$ the rule $V_t \to t$ is added. Then $L(G) = L(G')$, and for all language classes except $\L_3$, $G'$ has the same type as $G$. In $\L_3$, rules with several variables on the right-hand side are not allowed.
+</Beweis>
+
+<Box typ="beispiel" titel="Transforming the grammar for L_abc">
+For $L_{abc} = \{a^nb^nc^n \mid n \in \N\}$ we had a monotone grammar with these rules in chapter 3:
+
+$$
+\begin{array}{rcl}
+R_1 & = & S \to abc \\
+R_2 & = & S \to aX_1bc \\
+R_3 & = & X_1b \to bX_1 \\
+R_4 & = & X_1c \to X_2bcc \\
+R_5 & = & bX_2 \to X_2b \\
+R_6 & = & aX_2 \to aa \\
+R_7 & = & aX_2 \to aaX_1
+\end{array}
+$$
+
+We replace the terminals on both sides by new variables $A, B, C$ and derive these to $a, b, c$ with rules of their own:
+
+$$
+\begin{array}{rcl}
+R_1' & = & S \to ABC \\
+R_2' & = & S \to AX_1BC \\
+R_3' & = & X_1B \to BX_1 \\
+R_4' & = & X_1C \to X_2BCC \\
+R_5' & = & BX_2 \to X_2B \\
+R_6' & = & AX_2 \to AA \\
+R_7' & = & AX_2 \to AAX_1 \\
+R_8' & = & A \to a \\
+R_9' & = & B \to b \\
+R_{10}' & = & C \to c
+\end{array}
+$$
+</Box>
+
+## ε-rules and nullable variables
+
+<span id="ε-regeln-und-nullbare-variablen" aria-hidden="true"></span>
+
+<Box typ="definition" titel="ε-rule, nullable">
+A rule of the form $P \to \epsilon$ with a variable $P$ is called an **$\epsilon$-rule**. A variable $A$ is called **nullable** if $A \Rightarrow^* \epsilon$ is possible.
+
+<Einfach>
+A nullable variable can vanish into thin air, either directly with $A \to \epsilon$ or by a detour, for example if $A \to BC$ and both $B$ and $C$ can disappear.
+</Einfach>
+</Box>
+
+<Box typ="satz" titel="Context-free grammar without nullable variables">
+For every context-free grammar $G$ there is an equivalent context-free grammar $G'$
+
+- without $\epsilon$-rules and nullable variables, if $\epsilon \notin L(G)$,
+- with the only $\epsilon$-rule $S \to \epsilon$ and the only nullable variable $S$, if $\epsilon \in L(G)$ and $S$ is the start symbol.
+
+<Einfach>
+Every grammar can be rebuilt so that nothing “disappears” any more. Instead of first writing down a variable and deleting it later, every rule immediately gets a variant without this variable. Only if the empty word itself belongs to the language do you still need $S \to \epsilon$.
+</Einfach>
+</Box>
+
+<Beweis zu>
+Let $G = (V, T, R, S)$ be context-free. Without loss of generality, $S$ does not occur on any right-hand side (otherwise introduce a new start symbol $S_0$ with $S_0 \to S$), and the grammar has the form of the theorem “Transformation”, i.e. for every rule $P \to Q$ we have $Q \in V^*$ or $Q \in T$. The construction has two steps.
+
+**Step 1:** determine the nullable variables.
+
+```
+Old := ∅
+New := { A ∈ V | A → ε ∈ R }
+while Old ≠ New {
+    Old := New
+    forall (P → Q) ∈ R do {
+        if Q = A1 ⋯ An and Ai ∈ New for 1 ≤ i ≤ n and P ∉ New then
+            New := New ∪ { P }
+    }
+}
+```
+
+**Step 2:** with the set of nullable variables one builds the new set of rules. The idea: every nullable variable is also omitted once, in all occurrences and in all combinations.
+
+```
+R' := R
+forall P → A1 ⋯ An ∈ R with P, Ai ∈ V do {
+    generate all rules P → α1 ⋯ αn with
+        αi := ε or αi := Ai,  if Ai ⇒* ε
+        αi := Ai,              otherwise
+    if α1 ⋯ αn ≠ ε then R' := R' ∪ { P → α1 ⋯ αn }
+}
+Delete from R' all rules A → ε with A ≠ S.
+```
+
+Then one shows
+
+$$
+\forall A \in V\ \forall w \in (V \cup T)^* - \{\epsilon\}: \quad A \Rightarrow^*_G w \gdw A \Rightarrow^*_{G'} w
+$$
+
+and immediately obtains $L(G) = L(G')$, since in particular it holds for $S$. “⇒” is shown by induction on the length of the derivation in $G$, “⇐” by induction on the length of the derivation in $G'$.
+</Beweis>
+
+<Box typ="beispiel" titel="Removing nullable variables">
+Consider the set of rules
+
+$$
+\begin{array}{rcl}
+S & \to & ABD \\
+A & \to & ED \mid BB \\
+B & \to & AC \mid \epsilon \\
+C & \to & \epsilon \\
+D & \to & d \\
+E & \to & e
+\end{array}
+$$
+
+$A$, $B$ and $C$ are nullable. Their occurrences are omitted in all rules in all combinations. From $S \to ABD$, for example, we get $S \to BD$, $S \to AD$ and $S \to D$. Altogether:
+
+$$
+\begin{array}{rcl}
+S & \to & ABD \mid BD \mid AD \mid D \\
+A & \to & ED \mid BB \mid B \\
+B & \to & AC \mid A \mid C \\
+D & \to & d \\
+E & \to & e
+\end{array}
+$$
+
+Even after that there are still variables that no longer occur on any left-hand side (here $C$), and useless rules (here $B \to AC \mid C$). These are then removed as above.
+
+<Umformer grammatik="S -> ABD; A -> ED | BB; B -> AC | eps; C -> eps; D -> d; E -> e" modus="epsilon" editierbar />
+</Box>
+
+<Box typ="lemma" titel="ℒ₂ ⊆ ℒ₁">
+We have $\L_2 \subseteq \L_1$.
+
+<Einfach>
+Every context-free language is also context-sensitive. That was not obvious in chapter 3, because context-free rules allow $A \to \epsilon$ and context-sensitive ones do not. With the theorem above, however, these $\epsilon$-rules can be eliminated.
+</Einfach>
+</Box>
+
+<Beweis>
+The rules of a context-sensitive grammar either have the form $uAv \to u\alpha v$ with $u, v, \alpha \in (V \cup T)^*$, $A \in V$ and $\abs{\alpha} \ge 1$, or they have the form $S \to \epsilon$, and $S$ does not occur on any right-hand side. By the theorem above, for every context-free grammar $G$ there is an equivalent grammar $G'$ without $\epsilon$-rules (except $S \to \epsilon$ for $\epsilon \in L(G)$) in which $S$ does not occur on any right-hand side. $G'$ is context-free and context-sensitive (with $u = v = \epsilon$). So the language generated by $G$ is context-sensitive.
+</Beweis>
+
+## Unit productions
+
+<span id="kettenproduktionen" aria-hidden="true"></span>
+
+<Box typ="definition" titel="Unit production">
+A rule of the form $A \to B$ with $A, B \in V$ is called a **unit production** (chain rule).
+
+<Einfach>
+A unit production only renames: $A$ becomes $B$ without anything new being created. Such detours can be shortcut.
+</Einfach>
+</Box>
+
+<Box typ="satz" titel="Context-free grammar without unit productions">
+For every context-free grammar there is an equivalent context-free grammar without unit productions.
+
+<Einfach>
+Instead of first using $A \to B$ and then $B \to \alpha$, you give $A$ the rule $A \to \alpha$ directly. You do this for all variables that $A$ reaches via a chain of renamings. Afterwards the chains are no longer needed.
+</Einfach>
+</Box>
+
+<Beweis zu>
+Let $G = (V, T, R, S)$ be context-free without $\epsilon$-rules (except $S \to \epsilon$ for $\epsilon \in L(G)$). The following procedure creates a set of rules $R'$ without unit productions:
+
+```
+R' := R
+forall A ∈ V do
+    forall B ∈ V, B ≠ A do
+        if test(A ⇒* B) then
+            forall rules B → α ∈ R, α ∉ V do
+                R' := R' ∪ { A → α }
+Delete all unit productions from R'.
+```
+
+The routine `test` proceeds exactly like the test for co-reachable variables:
+
+```
+procedure test(A ⇒* B) {
+    Old := ∅
+    New := { C ∈ V | C → B ∈ R }
+    while Old ≠ New {
+        Old := New
+        New := Old ∪ { C ∈ V | ∃ D ∈ Old: C → D ∈ R }
+    }
+    if A ∈ New then return TRUE else return FALSE
+}
+```
+</Beweis>
+
+<Box typ="beispiel" titel="Removing unit productions">
+Let $G = (\{S, A, B\}, \{a, b, c\}, R, S)$ with
+
+$$
+R = \{S \to Aa \mid B,\ B \to A \mid bb,\ A \to a \mid bc \mid B\}
+$$
+
+Because of $S \Rightarrow^* A$, $S \Rightarrow^* B$, $A \Rightarrow^* B$ and $B \Rightarrow^* A$ we delete the unit productions and add:
+
+$$
+\{S \to a \mid bc \mid bb,\ A \to bb,\ B \to a \mid bc\}
+$$
+
+Altogether this gives the equivalent set of rules
+
+$$
+\{S \to Aa \mid a \mid bc \mid bb,\ A \to a \mid bc \mid bb,\ B \to a \mid bc \mid bb\}
+$$
+
+The variable $B$ has become useless (no longer reachable) by removing the unit productions. Its rules can be removed.
+
+<Umformer grammatik="S -> Aa | B; B -> A | bb; A -> a | bc | B" modus="ketten" editierbar />
+</Box>
+
+## Everything together
+
+<span id="alles-zusammen" aria-hidden="true"></span>
+
+<Box typ="satz" titel="Summary" video="qQuwUTWwzZo">
+For every context-free grammar there is an equivalent context-free grammar
+
+- without $\epsilon$-rules (with the exception $S \to \epsilon$ if $\epsilon$ belongs to the language),
+- without useless symbols,
+- without unit productions,
+- such that for every rule $P \to Q$: either $Q \in V^*$ or $Q \in T$.
+
+<Einfach>
+All four clean-up jobs can be carried out one after the other. At the end there is a “clean” grammar without dead weight, without vanishing and without renaming. It is the starting point for the Chomsky normal form.
+</Einfach>
+</Box>
+
+<Beweis zu>
+The proof chains the previous results:
+
+1. Test whether $S$ is nullable. If so, take $S_{new}$ as the new start symbol with the rules $S_{new} \to S \mid \epsilon$.
+2. Remove useless symbols.
+3. Remove all $\epsilon$-rules except $S_{new} \to \epsilon$.
+4. Bring the grammar into the form of the theorem “Transformation”.
+5. Remove the unit productions.
+6. Remove all useless symbols once more, because removing the unit productions and $\epsilon$-rules may have made further symbols useless.
+</Beweis>
+
+<Wozu titel="What do I need this for?">
+The same clean-up steps are inside every parser generator: tools such as ANTLR or bison warn about useless rules and unreachable symbols, because they almost always point to a typo in the grammar. And the fixed-point iteration “Old/New until nothing changes any more” is a pattern you meet constantly in computer science: in data-flow analysis in the compiler, in reachability in graphs or in computing the FIRST and FOLLOW sets for parsers.
+</Wozu>

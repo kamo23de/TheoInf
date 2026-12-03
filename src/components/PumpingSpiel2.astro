@@ -4,43 +4,47 @@
  *   <PumpingSpiel2 />
  * Der Computer wählt n und die Zerlegung, du wählst das Wort z und den Exponenten i.
  */
+import { spracheVon as __sv, uebersetzer as __ue } from '../lib/i18n';
+const tx = __ue(__sv(Astro));
 interface Props { titel?: string }
-const { titel = 'Pumping-Spiel für ℒ₂: Du gegen den Computer' } = Astro.props;
+const { titel = tx('Pumping-Spiel für ℒ₂: Du gegen den Computer', 'Pumping game for ℒ₂: you against the computer') } = Astro.props;
 ---
 <ti-pumping2 class="ti-card ti-pumping ti-pumping2">
   <p><strong>{titel}</strong></p>
   <div class="ti-row">
-    <label>Sprache
+    <label>{tx('Sprache', 'Language')}
       <select data-sprache>
         <option value="abc">L = &#123; aⁿbⁿcⁿ | n ≥ 1 &#125;</option>
         <option value="ww">L = &#123; ww | w ∈ &#123;a,b&#125;* &#125;</option>
-        <option value="quadrat">L = &#123; aᵏ | k ist Quadratzahl &#125;</option>
+        <option value="quadrat">L = &#123; aᵏ | {tx('k ist Quadratzahl', 'k is a square number')} &#125;</option>
         <option value="gleich3">L = &#123; w ∈ &#123;a,b,c&#125;* | #a = #b = #c &#125;</option>
-        <option value="anbn">L = &#123; aⁿbⁿ | n ≥ 1 &#125; (kontextfrei!)</option>
-        <option value="pal">L = Palindrome über &#123;a,b&#125; (kontextfrei!)</option>
+        <option value="anbn">L = &#123; aⁿbⁿ | n ≥ 1 &#125; ({tx('kontextfrei!', 'context-free!')})</option>
+        <option value="pal">{tx('L = Palindrome über {a,b} (kontextfrei!)', 'L = palindromes over {a,b} (context-free!)')}</option>
       </select>
     </label>
-    <button class="ti-btn" data-neu>Neues Spiel</button>
+    <button class="ti-btn" data-neu>{tx('Neues Spiel', 'New game')}</button>
   </div>
   <ol class="ti-pumping-zuege">
     <li data-z1></li>
     <li>
-      <span>Wähle ein Wort z ∈ L mit |z| ≥ n:</span>
+      <span>{tx('Wähle ein Wort z ∈ L mit |z| ≥ n:', 'Choose a word z ∈ L with |z| ≥ n:')}</span>
       <input data-wort spellcheck="false" autocomplete="off" />
-      <button class="ti-btn primary" data-wort-ok>Wort festlegen</button>
+      <button class="ti-btn primary" data-wort-ok>{tx('Wort festlegen', 'Fix word')}</button>
       <span data-wort-info class="ti-muted"></span>
     </li>
     <li data-z3 hidden></li>
     <li data-z4 hidden>
-      <span>Wähle i, so dass uvⁱwxⁱy ∉ L:</span>
+      <span>{tx('Wähle i, so dass uvⁱwxⁱy ∉ L:', 'Choose i such that uvⁱwxⁱy ∉ L:')}</span>
       <input data-m type="number" min="0" max="20" value="2" />
-      <button class="ti-btn primary" data-m-ok>Aufpumpen</button>
+      <button class="ti-btn primary" data-m-ok>{tx('Aufpumpen', 'Pump')}</button>
       <p data-m-info aria-live="polite"></p>
     </li>
   </ol>
   <details data-alle-box hidden>
-    <summary>Hält dein Wort jeder Zerlegung stand?</summary>
-    <p class="ti-muted">Für einen Beweis musst du für <em>jede</em> erlaubte Zerlegung (vx ≠ ε, |vwx| &lt; n) ein passendes i angeben, denn die Zerlegung darf sich der Gegner aussuchen. Gezeigt werden alle Zerlegungen mit dem kleinsten i ≤ 4, das aus L herausführt.</p>
+    <summary>{tx('Hält dein Wort jeder Zerlegung stand?', 'Does your word withstand every decomposition?')}</summary>
+    {tx(false, true)
+      ? <p class="ti-muted">For a proof you must give a suitable i for <em>every</em> allowed decomposition (vx ≠ ε, |vwx| &lt; n), because the opponent may choose the decomposition. All decompositions are shown with the smallest i ≤ 4 that leads out of L.</p>
+      : <p class="ti-muted">Für einen Beweis musst du für <em>jede</em> erlaubte Zerlegung (vx ≠ ε, |vwx| &lt; n) ein passendes i angeben, denn die Zerlegung darf sich der Gegner aussuchen. Gezeigt werden alle Zerlegungen mit dem kleinsten i ≤ 4, das aus L herausführt.</p>}
     <div data-alle class="ti-scroll"></div>
   </details>
 </ti-pumping2>
@@ -54,6 +58,7 @@ const { titel = 'Pumping-Spiel für ℒ₂: Du gegen den Computer' } = Astro.pro
 </style>
 
 <script>
+  import { tl } from '../lib/i18n';
   import { meldeErgebnis } from '../lib/fortschritt';
   type Pruef = (w: string) => boolean;
   const zaehle = (w: string, c: string) => [...w].filter((x) => x === c).length;
@@ -98,9 +103,9 @@ const { titel = 'Pumping-Spiel für ℒ₂: Du gegen den Computer' } = Astro.pro
     }
     neu() {
       this.n = 3 + Math.floor(Math.random() * 2);
-      this.q('[data-z1]').innerHTML = `Der Computer wählt die Pumping-Zahl <strong>n = ${this.n}</strong>. (Im Beweis kennst du n nicht, dein Wort muss also für jedes n funktionieren.)`;
+      this.q('[data-z1]').innerHTML = tl(`Der Computer wählt die Pumping-Zahl <strong>n = ${this.n}</strong>. (Im Beweis kennst du n nicht, dein Wort muss also für jedes n funktionieren.)`, `The computer chooses the pumping number <strong>n = ${this.n}</strong>. (In the proof you do not know n, so your word must work for every n.)`);
       this.q('[data-wort]').value = '';
-      this.q('[data-wort]').placeholder = `z. B. ${this.sprache.tipp(this.n)}`;
+      this.q('[data-wort]').placeholder = `${tl('z. B.', 'e.g.')} ${this.sprache.tipp(this.n)}`;
       this.q('[data-wort-info]').textContent = '';
       this.q('[data-z3]').hidden = true;
       this.q('[data-z4]').hidden = true;
@@ -110,9 +115,9 @@ const { titel = 'Pumping-Spiel für ℒ₂: Du gegen den Computer' } = Astro.pro
     wortFest() {
       const z = this.q('[data-wort]').value.replace(/\s/g, '');
       const info = this.q('[data-wort-info]');
-      if (!this.sprache.pruef(z)) { info.textContent = `„${z || 'ε'}“ liegt nicht in L.`; return; }
-      if (z.length < this.n) { info.textContent = `|z| = ${z.length} ist kleiner als n = ${this.n}.`; return; }
-      if (z.length > 40) { info.textContent = 'Bitte ein Wort mit höchstens 40 Zeichen.'; return; }
+      if (!this.sprache.pruef(z)) { info.textContent = tl(`„${z || 'ε'}“ liegt nicht in L.`, `“${z || 'ε'}” is not in L.`); return; }
+      if (z.length < this.n) { info.textContent = tl(`|z| = ${z.length} ist kleiner als n = ${this.n}.`, `|z| = ${z.length} is less than n = ${this.n}.`); return; }
+      if (z.length > 40) { info.textContent = tl('Bitte ein Wort mit höchstens 40 Zeichen.', 'Please a word with at most 40 symbols.'); return; }
       info.textContent = '✓';
       const alle = this.zerlegungen(z);
       const p = this.sprache.pruef;
@@ -122,7 +127,7 @@ const { titel = 'Pumping-Spiel für ℒ₂: Du gegen den Computer' } = Astro.pro
       this.zer = kand[Math.floor(Math.random() * kand.length)];
       const z3 = this.q('[data-z3]');
       z3.hidden = false;
-      z3.innerHTML = `Der Computer zerlegt dein Wort: ${this.teile(this.zer)} (vx ≠ ε, |vwx| = ${this.zer[1].length + this.zer[2].length + this.zer[3].length} &lt; n).`;
+      z3.innerHTML = `${tl('Der Computer zerlegt dein Wort', 'The computer decomposes your word')}: ${this.teile(this.zer)} (vx ≠ ε, |vwx| = ${this.zer[1].length + this.zer[2].length + this.zer[3].length} &lt; n).`;
       this.q('[data-z4]').hidden = false;
       this.q('[data-m-info]').textContent = '';
       const offen: Z[] = [];
@@ -133,10 +138,10 @@ const { titel = 'Pumping-Spiel für ℒ₂: Du gegen den Computer' } = Astro.pro
         return { t, m };
       }).sort((a, b) => (a.m < 0 ? -1 : 0) - (b.m < 0 ? -1 : 0));
       const MAX = 40;
-      const zeilen = bewertet.slice(0, MAX).map(({ t, m }) => `<tr><td>${this.teile(t)}</td><td>${m >= 0 ? `<span class="ja">i = ${m}: ${pump(t, m) || 'ε'} ∉ L</span>` : '<span class="nein">bleibt für i = 0 … 4 in L</span>'}</td></tr>`);
-      if (bewertet.length > MAX) zeilen.push(`<tr><td colspan="2" class="ti-muted">… und ${bewertet.length - MAX} weitere Zerlegungen${offen.length > MAX ? '' : ', die sich alle herauspumpen lassen'}.</td></tr>`);
-      const kf = this.sprache.kf ? '<p class="ti-muted">Diese Sprache ist kontextfrei. Dann muss es zu jedem langen Wort eine Zerlegung geben, die sich beliebig aufpumpen lässt. Das Pumping-Lemma kann hier keinen Widerspruch liefern.</p>' : '';
-      this.q('[data-alle]').innerHTML = `${kf}<p>${offen.length === 0 ? '<span class="ja">Gut gewählt: Jede Zerlegung lässt sich aus L herauspumpen.</span>' : `<span class="nein">${offen.length} von ${alle.length} Zerlegungen lassen sich nicht aus L herauspumpen. Mit diesem Wort gelingt der Beweis nicht.</span>`}</p><table><tr><th>Zerlegung</th><th>Gegenbeispiel</th></tr>${zeilen.join('')}</table>`;
+      const zeilen = bewertet.slice(0, MAX).map(({ t, m }) => `<tr><td>${this.teile(t)}</td><td>${m >= 0 ? `<span class="ja">i = ${m}: ${pump(t, m) || 'ε'} ∉ L</span>` : `<span class="nein">${tl('bleibt für i = 0 … 4 in L', 'stays in L for i = 0 … 4')}</span>`}</td></tr>`);
+      if (bewertet.length > MAX) zeilen.push(`<tr><td colspan="2" class="ti-muted">${tl(`… und ${bewertet.length - MAX} weitere Zerlegungen${offen.length > MAX ? '' : ', die sich alle herauspumpen lassen'}.`, `… and ${bewertet.length - MAX} more decompositions${offen.length > MAX ? '' : ', all of which can be pumped out'}.`)}</td></tr>`);
+      const kf = this.sprache.kf ? `<p class="ti-muted">${tl('Diese Sprache ist kontextfrei. Dann muss es zu jedem langen Wort eine Zerlegung geben, die sich beliebig aufpumpen lässt. Das Pumping-Lemma kann hier keinen Widerspruch liefern.', 'This language is context-free. Then for every long word there must be a decomposition that can be pumped arbitrarily. The pumping lemma cannot yield a contradiction here.')}</p>` : '';
+      this.q('[data-alle]').innerHTML = `${kf}<p>${offen.length === 0 ? `<span class="ja">${tl('Gut gewählt: Jede Zerlegung lässt sich aus L herauspumpen.', 'Well chosen: every decomposition can be pumped out of L.')}</span>` : `<span class="nein">${tl(`${offen.length} von ${alle.length} Zerlegungen lassen sich nicht aus L herauspumpen. Mit diesem Wort gelingt der Beweis nicht.`, `${offen.length} of ${alle.length} decompositions cannot be pumped out of L. The proof does not work with this word.`)}</span>`}</p><table><tr><th>${tl('Zerlegung', 'Decomposition')}</th><th>${tl('Gegenbeispiel', 'Counterexample')}</th></tr>${zeilen.join('')}</table>`;
       this.q('[data-alle-box]').hidden = false;
     }
     pumpen() {
@@ -146,9 +151,9 @@ const { titel = 'Pumping-Spiel für ℒ₂: Du gegen den Computer' } = Astro.pro
       // Runde gewonnen (Wort aus L herausgepumpt) zählt als gelöste Übung
       meldeErgebnis('pumping-kf', `${location.pathname}:${this.q<HTMLSelectElement>('[data-sprache]').value}`, drin ? 0 : 1);
       const kurz = v.length > 70 ? v.slice(0, 70) + '…' : v;
-      this.q('[data-m-info]').innerHTML = `uv<sup>${i}</sup>wx<sup>${i}</sup>y = <code>${kurz || 'ε'}</code> (Länge ${v.length}) ` +
-        (drin ? '<span class="nein">liegt in L. Das widerspricht dem Pumping-Lemma nicht. Versuche ein anderes i.</span>'
-              : '<span class="ja">liegt nicht in L. Widerspruch zum Pumping-Lemma, diese Runde geht an dich!</span>');
+      this.q('[data-m-info]').innerHTML = `uv<sup>${i}</sup>wx<sup>${i}</sup>y = <code>${kurz || 'ε'}</code> (${tl('Länge', 'length')} ${v.length}) ` +
+        (drin ? `<span class="nein">${tl('liegt in L. Das widerspricht dem Pumping-Lemma nicht. Versuche ein anderes i.', 'is in L. That does not contradict the pumping lemma. Try another i.')}</span>`
+              : `<span class="ja">${tl('liegt nicht in L. Widerspruch zum Pumping-Lemma, diese Runde geht an dich!', 'is not in L. Contradiction to the pumping lemma, this round goes to you!')}</span>`);
     }
   }
   customElements.define('ti-pumping2', TiPumping2);

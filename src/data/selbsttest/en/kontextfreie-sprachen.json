@@ -1,0 +1,124 @@
+{
+  "fragen": [
+    {
+      "frage": "Which rule is allowed in a <strong>context-free</strong> grammar, but not in a right-linear one?",
+      "optionen": [
+        "$S \\to aSb$",
+        "$S \\to aS$",
+        "$S \\to a$",
+        "$S \\to \\epsilon$"
+      ],
+      "richtig": 0,
+      "erklaerung": "In $S \\to aSb$ the variable stands in the middle (inner recursion). Right-linear rules may only have a variable at the very right. Inner recursion creates pairs as in $a^nb^n$.",
+      "abschnitt": {
+        "titel": "Context-free grammars",
+        "link": "/skript/kontextfreie-sprachen/einfuehrung/"
+      }
+    },
+    {
+      "frage": "A word has two different derivation trees in a grammar. What follows from this?",
+      "optionen": [
+        "The grammar is ambiguous",
+        "The language is not context-free",
+        "The word has exactly two derivations",
+        "The language is inherently ambiguous"
+      ],
+      "richtig": 0,
+      "erklaerung": "Two trees (equivalently: two leftmost derivations) make the <em>grammar</em> ambiguous. A language is only inherently ambiguous if <em>every</em> grammar for it is ambiguous.",
+      "abschnitt": {
+        "titel": "Derivation trees",
+        "link": "/skript/kontextfreie-sprachen/ableitungsbaeume/"
+      }
+    },
+    {
+      "frage": "Which grammar is in Chomsky normal form?",
+      "optionen": [
+        "$S \\to AB \\mid a,\\ A \\to a,\\ B \\to b$",
+        "$S \\to aB,\\ B \\to b$",
+        "$S \\to ABC,\\ A \\to a,\\ B \\to b,\\ C \\to c$",
+        "$S \\to A,\\ A \\to a$"
+      ],
+      "richtig": 0,
+      "erklaerung": "In CNF every rule has the form $A \\to BC$ or $A \\to a$. $S \\to aB$ mixes terminal and variable (that would be Greibach form), $S \\to ABC$ is too long, $S \\to A$ is a unit production.",
+      "abschnitt": {
+        "titel": "Chomsky and Greibach normal form",
+        "link": "/skript/kontextfreie-sprachen/normalformen/"
+      }
+    },
+    {
+      "frage": "In the pumping lemma for $\\L_2$, $z = uvwxy$ is decomposed. Which condition does <strong>not</strong> belong to it?",
+      "optionen": [
+        "$\\abs{uv} \\le n$",
+        "$\\abs{vwx} < n$",
+        "$vx \\neq \\epsilon$",
+        "$uv^iwx^iy \\in L$ for all $i \\ge 0$"
+      ],
+      "richtig": 0,
+      "erklaerung": "$\\abs{uv} \\le n$ comes from the pumping lemma for <em>regular</em> languages. Here the window $vwx$ of length less than $n$ lies anywhere in the word, not necessarily at the beginning.",
+      "abschnitt": {
+        "titel": "Pumping lemma for ℒ₂",
+        "link": "/skript/kontextfreie-sprachen/pumping-lemma/"
+      }
+    },
+    {
+      "frage": "A PDA accepts by <strong>empty stack</strong>. When is a word accepted?",
+      "optionen": [
+        "If there is a computation after which the word has been read completely and the stack is empty",
+        "If every computation ends with an empty stack",
+        "If the automaton is in a final state after reading",
+        "If the stack is empty at some point"
+      ],
+      "richtig": 0,
+      "erklaerung": "<em>One</em> accepting computation suffices, and at the end both the input must have been read completely and the stack (including $Z_0$) must be empty. The state does not matter.",
+      "abschnitt": {
+        "titel": "Pushdown automata",
+        "link": "/skript/kontextfreie-sprachen/kellerautomaten/"
+      }
+    },
+    {
+      "frage": "A PDA is built from a grammar in Greibach normal form. How many states does it need?",
+      "optionen": [
+        "One",
+        "One per variable",
+        "One per rule",
+        "Two: one for reading, one for checking"
+      ],
+      "richtig": 0,
+      "erklaerung": "One state $q_0$ suffices: the stack holds the part of the sentential form still to be derived. For every rule $A \\to a\\alpha$ the PDA reads $a$ and replaces $A$ on top of the stack by $\\alpha$.",
+      "abschnitt": {
+        "titel": "Pushdown automata and grammars",
+        "link": "/skript/kontextfreie-sprachen/pda-und-grammatik/"
+      }
+    },
+    {
+      "frage": "$L_1$ and $L_2$ are context-free, $R$ is regular. What is <strong>certainly</strong> context-free?",
+      "optionen": [
+        "$L_1 \\cap R$",
+        "$L_1 \\cap L_2$",
+        "$\\overline{L_1}$",
+        "All three"
+      ],
+      "richtig": 0,
+      "erklaerung": "The intersection with a regular language is handled by a PDA that runs a DFA alongside in its states. $\\L_2$ is not closed under intersection and complement: $\\{a^nb^nc^m\\} \\cap \\{a^mb^nc^n\\} = \\{a^nb^nc^n\\}$.",
+      "abschnitt": {
+        "titel": "Closure properties",
+        "link": "/skript/kontextfreie-sprachen/abschlusseigenschaften/"
+      }
+    },
+    {
+      "frage": "After the CYK algorithm, what is in the cell $N_{2,3}$ for the word $w = a_1 \\ldots a_n$?",
+      "optionen": [
+        "All variables from which $a_2a_3a_4$ can be derived",
+        "All variables from which $a_2a_3$ can be derived",
+        "The rules applied at positions 2 and 3",
+        "All variables from which $a_3a_4a_5$ can be derived"
+      ],
+      "richtig": 0,
+      "erklaerung": "$N_{i,j}$ belongs to the subword that starts at position $i$ and is $j$ symbols long, i.e. $a_i \\ldots a_{i+j-1}$. For $i = 2$, $j = 3$ this is $a_2a_3a_4$.",
+      "abschnitt": {
+        "titel": "Decision problems",
+        "link": "/skript/kontextfreie-sprachen/entscheidbarkeit/"
+      }
+    }
+  ]
+}

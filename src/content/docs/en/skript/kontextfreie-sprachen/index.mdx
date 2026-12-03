@@ -1,0 +1,61 @@
+---
+title: 5 Context-free languages
+description: Context-free grammars, derivation trees, normal forms, pushdown automata, pumping lemma and the CYK algorithm – the languages with nested structure.
+sidebar:
+  label: Overview
+  order: 0
+---
+
+import { LinkCard, CardGrid } from '@astrojs/starlight/components';
+import Wozu from '../../../../../components/Wozu.astro';
+import Selbsttest from '../../../../../components/Selbsttest.astro';
+
+Finite automata cannot count: even the language $\{a^nb^n \mid n \in \N\}$ is not regular. Yet exactly such structures, in which every “open” has a matching “close”, are everywhere: brackets in formulas, `begin` and `end` in programs, opening and closing tags in HTML and XML. The matching language class are the **context-free languages** $\L_2$, the type 2 languages of the [Chomsky hierarchy](../formale-sprachen/chomsky-hierarchie/).
+
+On the grammar side we allow arbitrary right-hand sides; on the automaton side the finite automaton gets a **stack** (pushdown store) on which it can remember arbitrarily much, but it can only ever access the topmost element.
+
+<Wozu titel="What this chapter is about">
+- What does a **derivation as a tree** look like, and what does it mean if a word has two different trees (**ambiguity**)?
+- How do you clean up a grammar and bring it into a **normal form** (Chomsky, Greibach) that algorithms can work with conveniently?
+- How does a **pushdown automaton** work, and why do pushdown automata recognise exactly the context-free languages?
+- Where are the **limits**? With the **pumping lemma for ℒ₂** one shows that, for example, $a^nb^nc^n$ is not context-free.
+- Which operations do not lead out of $\L_2$, and how does the **CYK algorithm** decide whether a word belongs to the language?
+</Wozu>
+
+## Test first, then read
+
+<span id="erst-testen-dann-lesen" aria-hidden="true"></span>
+
+Eight short questions across the chapter. If you know everything for sure, you can jump straight to the [workshop](werkstatt/); otherwise the links lead to the matching section.
+
+<Selbsttest name="kontextfreie-sprachen" />
+
+## The sections
+
+<span id="die-abschnitte" aria-hidden="true"></span>
+
+<CardGrid>
+  <LinkCard title="Context-free grammars and their applications" description="Inner recursion, nested structures, compiler construction, XML and DTD" href="einfuehrung/" />
+  <LinkCard title="Derivation trees" description="Tree, yield, leftmost and rightmost derivation, ambiguity – with a derivation tree to build yourself" href="ableitungsbaeume/" />
+  <LinkCard title="Transforming grammars" description="Substitution, useless variables, ε-rules, unit productions – every transformation step by step" href="umformungen/" />
+  <LinkCard title="Chomsky and Greibach normal form" description="CNF and GNF, the conversion to CNF as an animation" href="normalformen/" />
+  <LinkCard title="Pumping lemma for ℒ₂" description="Proof idea via derivation trees, aⁿbⁿcⁿ, ww and the pumping game" href="pumping-lemma/" />
+  <LinkCard title="Pushdown automata" description="PDA, configurations, acceptance by final state and by empty stack – all examples as animations" href="kellerautomaten/" />
+  <LinkCard title="Pushdown automata and grammars" description="Theorem PDA = ℒ₂: from a grammar in GNF to a PDA, from a PDA to a grammar" href="pda-und-grammatik/" />
+  <LinkCard title="Closure properties" description="∪, ∘, * and hom yes, ∩ and complement no; intersection with regular languages" href="abschlusseigenschaften/" />
+  <LinkCard title="Decision problems" description="Word problem with the CYK algorithm (also extended), emptiness and finiteness" href="entscheidbarkeit/" />
+  <LinkCard title="Grammar workshop" description="Transform your own grammars, CYK, pushdown automata, finiteness test and pumping game" href="werkstatt/" />
+</CardGrid>
+
+For practice: [Exercises for chapter 5](../../uebungen/kapitel-5/), [Flashcards chapter 5](../../lernkarten/kontextfreie-sprachen/) and exam questions in the [exam simulation](../../pruefung/).
+
+## Good sources for further reading
+
+<span id="gute-quellen-zum-nachlesen" aria-hidden="true"></span>
+
+- **[ToolBox TI](http://toolboxti.hs-osnabrueck.de/)** of Osnabrück University of Applied Sciences: define and simulate grammars and pushdown automata (German). Many examples in the lecture notes link directly to it.
+- **[FLACI](https://flaci.com/)**: interactive learning environment with pushdown automata, grammars and a compiler construction kit.
+- **J. E. Hopcroft, R. Motwani, J. D. Ullman: Introduction to Automata Theory, Languages, and Computation** (Pearson): detailed chapters on context-free grammars, pushdown automata and their properties.
+- **K. Erk, L. Priese: Theoretische Informatik** (Springer, German): a careful presentation on which the constructions in the lecture notes are based.
+- **I. Wegener: Theoretische Informatik** (Teubner/Springer, German): compact, with a good chapter on the CYK algorithm.
+- **M. Sipser: Introduction to the Theory of Computation** (Cengage): the standard English textbook, chapter 2 covers context-free languages.

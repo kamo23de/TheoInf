@@ -1,0 +1,265 @@
+---
+title: Derivations as trees
+description: Derivation tree, yield, leftmost and rightmost derivation, ambiguity and inherently ambiguous languages. With a derivation tree to build yourself.
+sidebar:
+  label: Derivation trees
+  order: 2
+---
+
+import Box from '../../../../../components/Box.astro';
+import Beweis from '../../../../../components/Beweis.astro';
+import Wozu from '../../../../../components/Wozu.astro';
+import Einfach from '../../../../../components/Einfach.astro';
+import YouTube from '../../../../../components/YouTube.astro';
+import BaumBild from '../../../../../components/BaumBild.astro';
+import Ableitungsbaum from '../../../../../components/Ableitungsbaum.astro';
+
+A derivation (see [grammars](../../formale-sprachen/grammatiken/)) of a context-free grammar can be represented as a **derivation tree**. It shows vividly how a word arises from the start symbol. Since context-free grammars always have exactly one variable on the left, exactly one variable is replaced by a sequence of symbols in each derivation step. In the tree, this variable gets the symbols of the right-hand side as children.
+
+If, for example, the currently derived word is $AaBBcC$ and there is the rule $B \to Cb$, the application of this rule (to the first $B$) looks like this in the tree:
+
+<BaumBild baum="W[ A a B[ C b ] B c C ]" beschriftung="Rule application B → Cb (W only serves as a bracket around the sentential form AaBBcC)" />
+
+If there are also the rules $A \to aa$ and $C \to cc$, the derivation can be continued:
+
+<BaumBild baum="W[ A[ a a ] a B[ C[ c c ] b ] B c C ]" beschriftung="Rule applications A → aa and C → cc" />
+
+In this representation one can no longer see in which **order** the steps were carried out. Mostly that does not matter. This yields a tree structure with the start symbol as root and the terminals of the derived word as leaves.
+
+<Box typ="definition" titel="Derivation tree" video="TvuNZwICsaY">
+Let $G = (V, T, R, S)$ be a context-free grammar. A **derivation tree** (also: parse tree, syntax tree) for $G$ is an ordered, node-labelled tree $B = (W, E, v_0)$ such that:
+
+1. Every node $v \in W$ is labelled with a symbol from $V \cup T \cup \{\epsilon\}$.
+2. The root $v_0$ is labelled with the start variable $S$.
+3. Every inner node is labelled with a variable from $V$.
+4. Every leaf is labelled with a symbol from $T \cup \{\epsilon\}$.
+5. If $v \in W$ is an inner node with successors $v_1, \ldots, v_k$ in this order, $A$ is the label of $v$ and $A_i$ the label of $v_i$, then $A \to A_1 \ldots A_k \in R$.
+6. A leaf labelled $\epsilon$ has no siblings (otherwise this would correspond to a rule like $A \to ab\epsilon Bcd$).
+
+<Einfach>
+A derivation tree is a family tree of the word: at the top is the start symbol, every variable has exactly the right-hand side of a rule as children, and at the bottom, at the leaves, are the letters of the finished word. An $\epsilon$ leaf always stands alone, because it means “this variable disappears”.
+</Einfach>
+</Box>
+
+This representation has proved very useful. The derivation tree shows exactly how the symbols of a word are grouped into subwords, each of which is derived from one variable. In a compiler, the derivation tree is the preferred data structure for source texts. The translation into executable code can then easily be done with recursive function calls.
+
+<Box typ="beispiel" titel="Derivation tree for arithmetic expressions" video="JjNVo7FrFdQ">
+Let $G = (\{S\}, \{*, +, (, ), a\}, P, S)$ with $P = \{S \to S+S \mid S*S \mid (S) \mid a\}$. $G$ is context-free and generates all nested bracketed expressions that can be formed with the operators $+$ and $*$ and the symbol $a$. A derivation for the word $a+(a+a)*a$:
+
+$$
+\begin{array}{ccl}
+S & \Rightarrow & S + S \\
+  & \Rightarrow & S + S*S \\
+  & \Rightarrow & S + (S)*S \\
+  & \Rightarrow & S + (S+S)*S \\
+  & \Rightarrow & a + (S+S)*S \\
+  & \Rightarrow & a + (a+S)*S \\
+  & \Rightarrow & a + (a+a)*S \\
+  & \Rightarrow & a + (a+a)*a
+\end{array}
+$$
+
+<BaumBild baum="S[ S[a] + S[ S[ ( S[ S[a] + S[a] ] ) ] * S[a] ] ]" beschriftung="Derivation tree for a+(a+a)*a" />
+
+[Try it in ToolBox TI](http://toolboxti.hs-osnabrueck.de/formallanguage/grammar/definition/(S)(*,+,(,),a)(S--S*S:S+S:(S):a)(S))
+</Box>
+
+From the tree alone one cannot tell in which order the derivation was done:
+
+<Box typ="beispiel" titel="Two derivations, one tree" video="OLDf7IZwMDQ">
+Let $G = (V, T, R, S)$ with the rules $S \to A$, $A \to AbC$, $A \to a$, $C \to c$. The two derivations
+
+1. $S \Rightarrow A \Rightarrow AbC \Rightarrow abC \Rightarrow abc$
+2. $S \Rightarrow A \Rightarrow AbC \Rightarrow Abc \Rightarrow abc$
+
+have the same derivation tree:
+
+<BaumBild baum="S[ A[ A[a] b C[c] ] ]" />
+
+[Try it in ToolBox TI](http://toolboxti.hs-osnabrueck.de/formallanguage/grammar/definition/(S,A,C)(a,b,c)(S--A,A--AbC,A--a,C--c)(S))
+</Box>
+
+To connect a derivation with a derivation tree, one still has to specify how to read off the **result** of a tree. The word $w$ of a derivation $S \Rightarrow^* w$ is read off by going through the leaves from left to right. This only works because derivation trees are ordered.
+
+<Box typ="definition" titel="Order in the derivation tree and yield" video="kGtpHQ9w8pE">
+Let $B = (W, E, v_0)$ be a derivation tree.
+
+- For two leaves $b_1, b_2 \in W$ we have $b_1 < b_2$ if and only if
+  - $b_1$ and $b_2$ are siblings and $b_1$ lies to the left of $b_2$, or
+  - there are $v, v_1, v_2 \in W$ with $v \to v_1, v \to v_2 \in E$, $v_1 < v_2$ and $v_i$ is an ancestor of $b_i$ for $i = 1, 2$, or
+  - there are $v, v_1 \in W$ with $v \to v_1, v \to b_2 \in E$, $v_1 < b_2$ and $v_1$ is an ancestor of $b_1$, or
+  - there are $v, v_2 \in W$ with $v \to b_1, v \to v_2 \in E$, $b_1 < v_2$ and $v_2$ is an ancestor of $b_2$.
+- Let $\{b_1, \ldots, b_k\}$ be the set of all leaves in $B$ with $b_1 < \cdots < b_k$ and $A_i$ the label of $b_i$. The word $A_1 \ldots A_k$ is called the **yield** (German: Front) of $B$.
+- An **$A$-tree** in $B$ is a subtree of $B$ whose root is labelled with $A$.
+
+<Einfach>
+The four cases only say: a leaf lies “to the left” of another if it hangs further left in the tree, no matter how deep. The **yield** is what you read when you collect the leaves from left to right. That is exactly the derived word.
+</Einfach>
+</Box>
+
+<Box typ="beispiel" titel="Yield of a derivation tree">
+The yield of the derivation tree for arithmetic expressions above is $a+(a+a)*a$. You simply read the leaves from left to right, without paying attention to their level.
+</Box>
+
+<Box typ="satz" titel="Yield of a derivation tree">
+Let $G = (V, T, R, S)$ be a context-free grammar. Then for every word $w \in T^*$:
+
+$$
+(S \Rightarrow^* w) \gdw \text{there is a derivation tree in } G \text{ with yield } w
+$$
+
+<Einfach>
+Derivations and derivation trees are two representations of the same thing: for every derivation you can draw a tree, and from every tree you can read off a derivation. Whether you prefer to work with chains $S \Rightarrow \ldots$ or with trees is a matter of taste.
+</Einfach>
+</Box>
+
+<Beweis zu>
+We show something slightly more general: for a variable $A$ and a word $w \in (V \cup T)^*$
+
+$$
+(A \Rightarrow^*_G w) \gdw \text{there is an } A\text{-tree with yield } w
+$$
+
+**“⇒”:** Induction on the number of derivation steps. If $w$ can be derived from $A$ in one step, there is a rule $A \to w$, and the tree with root $A$ and the symbols of $w$ as children is a derivation tree by definition. Induction hypothesis: for every word generated from $A$ in $n$ steps there is a matching $A$-tree. Now let $w$ be generated in $n+1$ steps, i.e. $A \Rightarrow^*_G xXy$ in $n$ steps with $x, y \in (V \cup T)^*$, $X \in V$, and $xXy \Rightarrow x a_1 a_2 \cdots a_m y = w$ with $a_i \in V \cup T$. By the induction hypothesis there is an $A$-tree with yield $xXy$. Since the rule $X \to a_1 \cdots a_m$ must exist, we attach the children $a_1, \ldots, a_m$ to the leaf $X$ and obtain a tree with yield $w$.
+
+**“⇐”:** Induction on the height of the tree. For $A$-trees of height $1$ with yield $w$ there is a rule $A \to w$ by definition. If an $A$-tree with yield $w$ has height $n+1$, it arises from an $A$-tree with yield $xXy$ at whose leaf $X$ the children $a_1 \cdots a_m$ hang. By the induction hypothesis there is a derivation $A \Rightarrow^*_G xXy$, and $X \to a_1 \cdots a_m$ is a rule in $G$. Altogether $A \Rightarrow^*_G xXy \Rightarrow x a_1 \cdots a_m y = w$.
+
+So every word in $L(G)$ is the yield of a derivation tree in $G$, and the yield of every derivation tree lies in $L(G)$.
+</Beweis>
+
+## Several trees for one word
+
+<span id="mehrere-bäume-für-ein-wort" aria-hidden="true"></span>
+
+In a context-free grammar there can be several different derivation trees for one word. In the grammar for arithmetic expressions, the word $a+a*a$ has these two:
+
+<YouTube id="s8HtSV1DeEw" title="Alternative derivation trees (German)" />
+
+<div class="ti-figure-row">
+<BaumBild baum="S[ S[a] + S[ S[a] * S[a] ] ]" beschriftung="First tree: a + (a*a)" />
+<BaumBild baum="S[ S[ S[a] + S[a] ] * S[a] ]" beschriftung="Second tree: (a+a) * a" />
+</div>
+
+A parser checks the syntactic correctness of a program by, in principle, constructing a derivation tree for the input. This should be unique, which is not possible here. In the first tree the second and third expression are multiplied and the result is added to the first. In the second tree the first two are added first and the result is multiplied by the third. A parser based on this grammar cannot decide whether to multiply or add first. This problem is called **ambiguity**.
+
+Try it yourself: build both trees, or let the tool show you the two different leftmost derivations.
+
+<Ableitungsbaum grammatik="S -> S+S | S*S | (S) | a" wort="a+a*a" />
+
+<YouTube id="sefpgnHe07I" title="Alternative derivations (German)" />
+
+<Box typ="beispiel" titel="Alternative derivations">
+Let $G = (\{S\}, \{a, b\}, \{S \to SS \mid a \mid b\}, S)$. The derivation
+
+$$
+S \Rightarrow SS \Rightarrow SSS \Rightarrow aSS \Rightarrow abS \Rightarrow aba
+$$
+
+matches two different derivation trees:
+
+<div class="ti-figure-row">
+<BaumBild baum="S[ S[ S[a] S[b] ] S[a] ]" beschriftung="left-branching" />
+<BaumBild baum="S[ S[a] S[ S[b] S[a] ] ]" beschriftung="right-branching" />
+</div>
+
+[Try it in ToolBox TI](http://toolboxti.hs-osnabrueck.de/formallanguage/grammar/definition/(S)(a,b)(S--SS:a:b)(S))
+</Box>
+
+The derivation does not show which of the two $S$ was replaced in the step $SS \Rightarrow SSS$. To fix this, one specifies the order: always replace the **leftmost** variable, or always the **rightmost** one.
+
+<Box typ="definition" titel="Leftmost and rightmost derivation" video="vJ9Casfe9bg">
+- A derivation $w_1 \Rightarrow w_2 \Rightarrow \cdots \Rightarrow w_n$ is called a **leftmost derivation** if $w_{i+1}$ arises from $w_i$ for all $i < n$ by replacing the leftmost variable in $w_i$.
+- A derivation $w_1 \Rightarrow w_2 \Rightarrow \cdots \Rightarrow w_n$ is called a **rightmost derivation** if $w_{i+1}$ arises from $w_i$ for all $i < n$ by replacing the rightmost variable in $w_i$.
+
+<Einfach>
+A fixed rule of the game for the order: in a leftmost derivation you always work on the front-most variable, as when reading from left to right. Then every tree belongs to exactly one derivation, and trees can be described uniquely by derivations.
+</Einfach>
+</Box>
+
+Every leftmost derivation is represented by exactly one derivation tree, and every derivation tree has exactly one leftmost derivation. The same holds for rightmost derivations.
+
+<Box typ="beispiel" titel="Different leftmost derivations">
+In the grammar $G = (\{S\}, \{a, b\}, \{S \to SS \mid a \mid b\}, S)$ the word $aba$ has two different leftmost derivations. The index at the arrow gives the number of the rule used ($1$: $S \to SS$, $2$: $S \to a$, $3$: $S \to b$):
+
+$$
+S \Rightarrow_1 SS \Rightarrow_1 SSS \Rightarrow_2 aSS \Rightarrow_3 abS \Rightarrow_2 aba
+$$
+
+with the left-branching tree and
+
+$$
+S \Rightarrow_1 SS \Rightarrow_2 aS \Rightarrow_1 aSS \Rightarrow_3 abS \Rightarrow_2 aba
+$$
+
+with the right-branching tree.
+
+<Ableitungsbaum grammatik="S -> SS | a | b" wort="aba" titel="Try it yourself: two leftmost derivations for aba" />
+</Box>
+
+A grammar that allows different leftmost derivations for a word is called **ambiguous**.
+
+<Box typ="definition" titel="Ambiguity" video="9GnJD6Y01sE">
+- A context-free grammar $G$ is called **ambiguous** if and only if there is a word $w \in L(G)$ for which $G$ has two different leftmost derivations.
+- A language $L \in \L_2$ is called **inherently ambiguous** if and only if all context-free grammars for $L$ are ambiguous.
+
+<Einfach>
+Ambiguous means: there is a word with two different trees, i.e. two different “readings”. That is a property of the **grammar** and can often be fixed by a better grammar. A **language** is only inherently ambiguous if really every grammar for it is ambiguous.
+</Einfach>
+</Box>
+
+Ambiguity is undesirable. For programming languages an ambiguous grammar is unsuitable, because a compiler then cannot reliably decide which code to generate. To show that a language is unambiguous, one unambiguous grammar suffices. Inherent ambiguity, on the other hand, is hard to show, because one must show that **all** grammars for the language are ambiguous.
+
+<Box typ="beispiel" titel="An unambiguous grammar">
+The grammar $G = (\{S\}, \{a, b\}, \{S \to SS \mid a \mid b\}, S)$ is ambiguous, because $aba$ has two different derivation trees (see above).
+
+The grammar $G' = (\{S\}, \{a, b\}, \{S \to aS \mid bS \mid a \mid b\}, S)$ generates the same language and is unambiguous. All derivation trees in $G'$ have the shape of a comb:
+
+<BaumBild baum="S[ x_1 S[ x_2 S[ … S[ x_n ] ] ] ]" beschriftung="Every derivation tree in G′ is a comb" />
+
+So for every word $x = x_1 x_2 \ldots x_n \in L(G')$ there is only one derivation tree. The language $L = L(G) = L(G') = \{a, b\}^+$ is unambiguous.
+
+[Try it in ToolBox TI](http://toolboxti.hs-osnabrueck.de/formallanguage/grammar/definition/(S)(a,b)(S--aS:bS:a:b)(S))
+</Box>
+
+<Box typ="beispiel" titel="An inherently ambiguous language">
+The language
+
+$$
+L = \{a^i b^j c^k \mid i, j, k \ge 1,\ i = j \text{ or } j = k\}
+$$
+
+is inherently ambiguous. A grammar for $L$:
+
+$$
+\begin{array}{rcl}
+S & \to & XC \mid AY \\
+X & \to & aXb \mid ab \\
+C & \to & cC \mid c \\
+Y & \to & bYc \mid bc \\
+A & \to & aA \mid a
+\end{array}
+$$
+
+One can show that every context-free grammar for this language is ambiguous (proof for example in Wegener). The argument uses that all words of the form $a^nb^nc^n$ have two different derivation trees: once via “$i = j$” and once via “$j = k$”. In the given grammar, for example, $aabbcc$ has these two trees:
+
+<div class="ti-figure-row">
+<BaumBild baum="S[ X[ a X[ a b ] b ] C[ c C[c] ] ]" beschriftung="via S → XC (i = j)" />
+<BaumBild baum="S[ A[ a A[a] ] Y[ b Y[ b c ] c ] ]" beschriftung="via S → AY (j = k)" />
+</div>
+
+[Try it in ToolBox TI](http://toolboxti.hs-osnabrueck.de/formallanguage/grammar/definition/(S,A,C,X,Y)(a,b,c)(S--XC:AY,A--aA:a,C--cC:c,X--aXb:ab,Y--bYc:bc)(S))
+</Box>
+
+<Box typ="bemerkung" titel="Derivation trees for regular languages">
+Derivation trees can also be drawn for right-linear grammars (without $\epsilon$-rules). Every rule has the form $A \to aB$ or $A \to a$, so the tree is always a **comb**: every inner node has a terminal on the left and at most one variable on the right.
+
+<BaumBild baum="A_0[ a_0 A_1[ a_1 A_2[ … A_n[ a_n ] ] ] ]" beschriftung="Derivation tree of a right-linear grammar" />
+
+<Einfach>
+With regular grammars the tree only grows down to the right, like a staircase. Only context-free grammars allow real branching, and that is exactly where their additional expressive power lies.
+</Einfach>
+</Box>
+
+<Wozu titel="What do I need this for?">
+In every compiler, a syntax tree is created from the source text, and all further steps (type checking, optimisation, code generation) work on it. Ambiguity is a real practical problem: the famous **“dangling else”** (which `if` does the `else` belong to in `if a then if b then x else y`?) is exactly an ambiguous grammar. Programming languages solve it with an additional rule or with a rebuilt, unambiguous grammar, just like operator precedence (multiplication before addition) in arithmetic expressions.
+</Wozu>
