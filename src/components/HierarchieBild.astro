@@ -1,0 +1,35 @@
+---
+/**
+ * Die Chomsky-Hierarchie als geschachtelte Mengen, mit je einer Beispielsprache pro Ring.
+ *   <HierarchieBild />
+ */
+const RINGE = [
+  { name: 'ℒ: alle Sprachen', bsp: 'Komplement von H', farbe: '#868e96' },
+  { name: 'ℒ₀: Typ 0, TM-akzeptierbar', bsp: 'Halteproblem H', farbe: '#e8590c' },
+  { name: 'REC: entscheidbar', bsp: 'L_D', farbe: '#9c36b5' },
+  { name: 'ℒ₁: kontextsensitiv, LBA', bsp: 'aⁿbⁿcⁿ, ww', farbe: '#2f9e44' },
+  { name: 'ℒ₂: kontextfrei, PDA', bsp: 'aⁿbⁿ, wwᴿ', farbe: '#1971c2' },
+  { name: 'ℒ₃: regulär, DEA', bsp: 'a*b*, (ab)*', farbe: '#c2255c' },
+];
+const W = 640, H = 400, D = 30, DY = 34;
+---
+<figure class="ti-figure ti-hierarchie">
+  <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Chomsky-Hierarchie: L3 in L2 in L1 in REC in L0 in L, mit Beispielsprachen">
+    {RINGE.map((r, i) => {
+      const x = 6 + i * D, y = 6 + i * DY, w = W - 12 - 2 * i * D, h = H - 12 - 2 * i * DY;
+      return (
+        <g>
+          <rect x={x} y={y} width={w} height={h} rx={18} fill={r.farbe} fill-opacity="0.07" stroke={r.farbe} stroke-width="2" />
+          <text x={x + 14} y={y + 22} font-size="15" font-weight="700" fill={r.farbe}>{r.name}</text>
+          <text x={x + w - 14} y={y + 22} font-size="14" text-anchor="end" fill="currentColor" font-style="italic">{r.bsp}</text>
+        </g>
+      );
+    })}
+  </svg>
+  <figcaption>Jeder Ring enthält alle inneren Ringe. Rechts oben steht jeweils eine Sprache, die in diesem Ring liegt, aber in keinem inneren.</figcaption>
+</figure>
+
+<style>
+  .ti-hierarchie text { font-family: var(--sl-font); }
+  :root[data-theme='dark'] .ti-hierarchie rect { fill-opacity: .12; }
+</style>

@@ -1,0 +1,103 @@
+---
+/**
+ * Laufvariablen sichtbar machen: Ableitung von aⁿbⁿcⁿ Schritt für Schritt, die wandernden Variablen farbig.
+ *   <Laufvariable />            beschränkte Grammatik R1–R7
+ *   <Laufvariable art="ks" />   kontextsensitive Fassung mit Z1, Z2
+ */
+interface Props { art?: 'b' | 'ks'; n?: number }
+const { art = 'b', n = 3 } = Astro.props;
+---
+<ti-laufvariable class="ti-card ti-algo ti-lauf" data-art={art} data-n={n}>
+  <p style="margin-top:0"><strong>Laufvariablen: Ableitung von a<sup>n</sup>b<sup>n</sup>c<sup>n</sup></strong></p>
+  <div class="ti-row" style="margin-top:0">
+    <label>Grammatik
+      <select data-g>
+        <option value="b" selected={art === 'b'}>beschränkt (R₁ bis R₇)</option>
+        <option value="ks" selected={art === 'ks'}>kontextsensitiv (mit Z₁, Z₂)</option>
+      </select>
+    </label>
+    <label>n = <select data-nwahl>{[1, 2, 3, 4].map((k) => <option value={k} selected={k === n}>{k}</option>)}</select></label>
+  </div>
+  <details class="tl-regeln"><summary>Regeln anzeigen</summary><p data-regeln></p></details>
+  <p class="tl-form" data-form aria-live="polite"></p>
+  <p data-info></p>
+  <div class="ti-row">
+    <button class="ti-btn" data-zurueck>Von vorn</button>
+    <button class="ti-btn primary" data-weiter>Nächster Schritt</button>
+    <button class="ti-btn" data-alles>Alles auf einmal</button>
+    <span class="ti-schritt" data-zaehler></span>
+  </div>
+  <ol class="tl-liste" data-liste hidden></ol>
+</ti-laufvariable>
+
+<style is:global>
+  .ti-lauf .tl-form { font-family: var(--sl-font-mono); font-size: 1.25rem; text-align: center; letter-spacing: .04em; overflow-wrap: anywhere; }
+  .ti-lauf .tl-x1 { color: #1971c2; font-weight: 700; }
+  .ti-lauf .tl-x2 { color: #e8590c; font-weight: 700; }
+  .ti-lauf .tl-z { color: #9c36b5; font-weight: 700; }
+  :root[data-theme='dark'] .ti-lauf .tl-x1 { color: #74c0fc; }
+  :root[data-theme='dark'] .ti-lauf .tl-x2 { color: #ffa94d; }
+  :root[data-theme='dark'] .ti-lauf .tl-z { color: #e599f7; }
+  .ti-lauf .tl-liste { font-family: var(--sl-font-mono); font-size: .9rem; }
+  .ti-lauf .tl-liste li { margin: 0; }
+  .ti-lauf .tl-regeln p { white-space: pre-line; font-family: var(--sl-font-mono); }
+</style>
+
+<script>
+  import { laufAbleitung, G_BESCHRAENKT, G_KONTEXTSENSITIV, type LSchritt } from '../lib/sprachklassen';
+
+  const symHtml = (s: string) => {
+    const m = /^([A-Z])(\d+)$/.exec(s);
+    const txt = m ? `${m[1]}<sub>${m[2]}</sub>` : s;
+    const kl = s === 'X1' ? 'tl-x1' : s === 'X2' ? 'tl-x2' : /^Z/.test(s) ? 'tl-z' : '';
+    return kl ? `<span class="${kl}">${txt}</span>` : txt;
+  };
+  const formHtml = (st: LSchritt, mark: boolean) => st.form.map((s, i) =>
+    mark && st.regel && i >= st.pos && i < st.pos + st.laenge ? `<mark>${symHtml(s)}</mark>` : symHtml(s)).join('');
+  const regelHtml = (r: string) => r.replace(/([A-Z])(\d)/g, '$1<sub>$2</sub>');
+
+  class TiLaufvariable extends HTMLElement {
+    S: LSchritt[] = [];
+    i = 0;
+    connectedCallback() {
+      this.q('[data-g]').addEventListener('change', () => this.neu());
+      this.q('[data-nwahl]').addEventListener('change', () => this.neu());
+      this.q('[data-zurueck]').addEventListener('click', () => this.zeige(0));
+      this.q('[data-weiter]').addEventListener('click', () => this.zeige(Math.min(this.i + 1, this.S.length - 1)));
+      this.q('[data-alles]').addEventListener('click', () => this.zeige(this.S.length - 1, true));
+      this.neu();
+    }
+    q(s: string) { return this.querySelector(s) as HTMLElement; }
+    neu() {
+      const ks = (this.q('[data-g]') as HTMLSelectElement).value === 'ks';
+      const n = +(this.q('[data-nwahl]') as HTMLSelectElement).value;
+      const g = ks ? G_KONTEXTSENSITIV : G_BESCHRAENKT;
+      this.q('[data-regeln]').innerHTML = regelHtml(g.replace(/->/g, '→'));
+      this.S = laufAbleitung(g, n);
+      this.zeige(0);
+    }
+    zeige(i: number, liste = false) {
+      this.i = i;
+      const st = this.S[i];
+      this.q('[data-form]').innerHTML = formHtml(st, true);
+      this.q('[data-zaehler]').textContent = `Schritt ${i} von ${this.S.length - 1}`;
+      let info = '';
+      if (i === 0) info = 'Start mit dem Startsymbol S.';
+      else {
+        info = `Angewendet: <code>${regelHtml(st.regel)}</code>. `;
+        const f = st.form;
+        if (f.includes('X1')) info += '<span class="tl-x1">X₁</span> läuft nach <strong>rechts</strong> bis vor das erste c und hängt dort ein b und ein c an.';
+        else if (f.includes('X2')) info += '<span class="tl-x2">X₂</span> läuft nach <strong>links</strong> zurück bis an die a und hängt dort ein a an.';
+        else if (f.some((s) => s.startsWith('Z'))) info += 'Die Hilfsvariable <span class="tl-z">Z</span> sorgt dafür, dass pro Regel nur ein Symbol ersetzt wird.';
+        else if (i === this.S.length - 1) info += `<strong>Fertig:</strong> ein Wort aus lauter Terminalen, nach ${i} Schritten.`;
+        else info += 'Keine Laufvariable mehr unterwegs.';
+      }
+      this.q('[data-info]').innerHTML = info;
+      const l = this.q('[data-liste]');
+      l.hidden = !liste;
+      if (liste) l.innerHTML = this.S.map((s, k) => `<li value="${k}">${formHtml(s, false)}${s.regel ? ` <span class="ti-muted">(${regelHtml(s.regel)})</span>` : ''}</li>`).join('');
+      (this.q('[data-weiter]') as HTMLButtonElement).disabled = i === this.S.length - 1;
+    }
+  }
+  customElements.define('ti-laufvariable', TiLaufvariable);
+</script>

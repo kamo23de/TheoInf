@@ -13,6 +13,7 @@ const vorlagen = [
   { name: 'aa(ab)ⁿc (rechtslinear)', regeln: 'S -> aaA\nA -> abA | c' },
   { name: 'aⁿwwᴿaᵐ (kontextfrei)', regeln: 'S -> ATA\nT -> aTa | bTb | ε\nA -> aA | ε' },
   { name: 'aⁿbⁿcⁿ (beschränkt)', regeln: 'S -> abc | aX1bc\nX1b -> bX1\nX1c -> X2bcc\nbX2 -> X2b\naX2 -> aa | aaX1' },
+  { name: 'aⁿbⁿcⁿ (kontextsensitiv)', regeln: 'S -> ABC | AX1BC\nX1B -> X1Z1\nX1Z1 -> BZ1\nBZ1 -> BX1\nX1C -> X2BCC\nBX2 -> BZ2\nBZ2 -> X2Z2\nX2Z2 -> X2B\nAX2 -> AA | AAX1\nA -> a\nB -> b\nC -> c' },
   { name: 'aⁿbⁿcⁿ (zweite Grammatik)', regeln: 'A -> aABc | aBc\ncB -> Bc\naB -> ab\nbB -> bb' },
   { name: 'G₄ (unbeschränkt)', regeln: 'S -> AS | ccSb\ncS -> a\nAS -> Sbb\ncSb -> c' },
   { name: 'Natürliche Zahlen', regeln: 'Z -> D | EY\nY -> D | DY\nD -> 0|1|2|3|4|5|6|7|8|9\nE -> 1|2|3|4|5|6|7|8|9' },

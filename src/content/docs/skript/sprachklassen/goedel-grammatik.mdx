@@ -1,0 +1,174 @@
+---
+title: Gödelisierung von Grammatiken
+description: Jede Grammatik lässt sich als Wort und als Zahl kodieren. Damit kann man alle beschränkten Grammatiken durchnummerieren und mit einer Diagonalisierung eine entscheidbare Sprache bauen, die nicht kontextsensitiv ist. Mit Gödelnummer-Rechner und Diagonaltabelle.
+sidebar:
+  label: Gödelisierung von Grammatiken
+  order: 5
+---
+
+import Box from '../../../../components/Box.astro';
+import Wozu from '../../../../components/Wozu.astro';
+import Einfach from '../../../../components/Einfach.astro';
+import Beweis from '../../../../components/Beweis.astro';
+import GoedelGrammatik from '../../../../components/GoedelGrammatik.astro';
+import DiagonalGrammatik from '../../../../components/DiagonalGrammatik.astro';
+import BaenderBild from '../../../../components/BaenderBild.astro';
+
+Wir wollen zeigen, dass es Sprachen gibt, die **entscheidbar**, aber **nicht kontextsensitiv** sind. Dazu müssen wir über alle kontextsensitiven Grammatiken auf einmal reden können, am besten indem wir sie durchnummerieren. Das kennen wir schon von den Turing-Maschinen: Bei der [Gödelisierung](../../turing-maschinen/universelle-tm/#gödelisierung) bekommt jede Turing-Maschine ein Wort, aus dem man sie eindeutig zurückgewinnen kann. Damit konnte die universelle Turing-Maschine eine andere Maschine als Eingabe bekommen.
+
+<Wozu>
+„Programme sind auch nur Daten“ ist eine der wichtigsten Ideen der Informatik. Sobald man Grammatiken (oder Programme) als Zahlen auffasst, kann man sie aufzählen, als Eingabe an andere Programme geben und mit einer Diagonalisierung über alle gleichzeitig argumentieren. Der Beweis auf dieser Seite ist das Muster für den Beweis, dass das Halteproblem unentscheidbar ist (Kapitel 8). Wer ihn hier verstanden hat, hat es dort leicht.
+</Wozu>
+
+## Grammatiken als Wörter
+
+Ganz analog bekommt jede Grammatik $G$ ein Gödelwort. Zuerst benennen wir die Symbole einheitlich: Die Variablen heißen $V|, V||, V|||, \ldots$ (also $V|^1, \ldots, V|^n$), die Terminale $T|, T||, \ldots$ (also $T|^1, \ldots, T|^m$). Das Startsymbol ist immer $V|$.
+
+<Box typ="definition" titel="Gödelwort τ(G)" video="Ygh69V2NsPY">
+Sei $G = (\{V_1, \ldots, V_n\}, \{T_1, \ldots, T_m\}, \{P_1 \to Q_1, \ldots, P_l \to Q_l\}, V_1)$ eine Grammatik. Dann ist
+
+- $\tau(V_j) := V|^j$ für $1 \le j \le n$,
+- $\tau(T_i) := T|^i$ für $1 \le i \le m$,
+- $\tau(x_1 \ldots x_k) := \tau(x_1) \ldots \tau(x_k)$ für $x_1 \ldots x_k \in (\{V_1, \ldots, V_n\} \cup \{T_1, \ldots, T_m\})^*$,
+- und für die ganze Grammatik
+
+$$
+\begin{aligned}
+\tau(G) := (&V|^1, \ldots, V|^n, T|^1, \ldots, T|^m;\\
+&\tau(P_1) \to \tau(Q_1), \ldots, \tau(P_l) \to \tau(Q_l)).
+\end{aligned}
+$$
+
+<Einfach>
+Man schreibt die Grammatik mit einem festen, winzigen Zeichenvorrat auf: Statt $S, A, B$ schreibt man $V|$, $V||$, $V|||$, statt $a, b$ schreibt man $T|$, $T||$. Die Anzahl der Striche ist sozusagen die Hausnummer des Symbols. In Klammern stehen erst alle Symbole, nach dem Strichpunkt alle Regeln. So passt jede Grammatik, egal wie groß, in dasselbe Format.
+</Einfach>
+</Box>
+
+Grammatiken sind damit Wörter über dem Alphabet $\Sigma_G := \{V, T, |, (, ), {,}, ;, \to\}$. Ordnet man jedem dieser acht Zeichen eine Ziffer zu, bekommt jede Grammatik eine **Gödelnummer**.
+
+<Box typ="lemma" titel="Grammatik auf natürliche Zahl abbilden" video="JuBUT2erFKg">
+Es gibt eine **injektive** Abbildung $f$ von der Menge aller Grammatiken nach $\N$, die sich mit einer Turing-Maschine berechnen lässt. Aus $f(G)$ lässt sich $G$ (bis auf die Namen der Symbole) wieder berechnen.
+
+<Einfach>
+Jede Grammatik bekommt ihre eigene Nummer, zwei verschiedene Grammatiken nie dieselbe. Und die Nummer ist kein Geheimcode: Man kann sie ausrechnen und auch wieder zurückübersetzen.
+</Einfach>
+</Box>
+
+<Beweis>
+Man ordnet den Symbolen von $\Sigma_G$ die Ziffern $1, \ldots, 8$ zu, schreibt das Gödelwort $\tau(G)$ Zeichen für Zeichen als Ziffernfolge und liest diese als natürliche Zahl. Weil keine Ziffer 0 vorkommt, gehören zu verschiedenen Gödelwörtern verschiedene Zahlen. Beide Übersetzungen sind einfache Zeichen-für-Zeichen-Ersetzungen.
+</Beweis>
+
+:::note[Korrektur gegenüber dem Skript]
+Im Skript heißt das Lemma „Es gibt eine Abbildung $f: \{G \mid G \text{ ist Grammatik}\} \to \N$“. Das allein sagt nichts, eine solche Abbildung ist auch $f(G) = 7$ für alle $G$. Wichtig sind die drei Eigenschaften injektiv, berechenbar und umkehrbar. Außerdem steht in der Definition „$\tau(V_j) := V|^j$ $1 \le i \le n$“ und „$\{T_1, \ldots, T_n\}$“, gemeint ist $1 \le j \le n$ und $T_m$.
+:::
+
+Umgekehrt ist nicht jede Zahl die Gödelnummer einer Grammatik, genauso wenig wie jedes Wort über $\Sigma_G$ eine Grammatik beschreibt. Ob eine Zahl eine Gödelnummer ist, lässt sich aber leicht prüfen.
+
+<Box typ="beispiel" titel="Gödelwort zu einer Grammatik" video="XUVsT0TC6s4">
+Die Grammatik $G_{ab} = (\{S\}, \{a, b\}, \{S \to \varepsilon, S \to aSb\}, S)$ erzeugt die Sprache $\{a^nb^n \mid n \in \No\}$. Mit $S \mapsto V|$, $a \mapsto T|$, $b \mapsto T||$ ist
+
+$$
+\tau(G_{ab}) = (V|, T|, T||;\ V| \to,\ V| \to T|V|T||)
+$$
+
+Mit der Zuordnung
+
+$$
+\begin{array}{cccccccc}
+V & T & | & ( & ) & , & ; & \to \\
+1 & 2 & 3 & 4 & 5 & 6 & 7 & 8
+\end{array}
+$$
+
+hat $G_{ab}$ die Gödelnummer
+
+$$
+41362362337138613823132335.
+$$
+</Box>
+
+Rechne selbst nach, und probiere eigene Grammatiken. Im unteren Teil geht es rückwärts: Gib eine Zahl ein und finde heraus, ob (und welche) Grammatik in ihr steckt.
+
+<GoedelGrammatik />
+
+## Eine entscheidbare Sprache, die nicht kontextsensitiv ist
+
+<Box typ="satz" titel="Entscheidbar, aber nicht kontextsensitiv">
+Es gibt eine entscheidbare Sprache, die nicht kontextsensitiv ist.
+
+<Einfach>
+Wir schreiben alle kontextsensitiven Grammatiken in eine (unendlich lange) Liste. Dann bauen wir eine Sprache $L_D$, die sich von jeder Grammatik der Liste in mindestens einem Wort unterscheidet: Von der $i$-ten Grammatik unterscheidet sie sich beim Wort $|^i$. Also kann keine Grammatik der Liste $L_D$ erzeugen. Trotzdem kann eine Turing-Maschine für jedes $|^i$ ausrechnen, ob es dazugehört: Sie schaut einfach bei der $i$-ten Grammatik nach, und das Wortproblem für kontextsensitive Grammatiken ist ja entscheidbar.
+</Einfach>
+</Box>
+
+<Beweis>
+Wir definieren eine Sprache $L_D$ über dem Alphabet $\{|\}$ und zeigen, dass sie entscheidbar ist, aber nicht in $\L_1$ liegt.
+
+**Alle beschränkten Grammatiken durchnummerieren.** Sei $\mathcal G_B$ die Menge aller beschränkten Grammatiken mit Terminalalphabet $\{|\}$. Jede hat eine Gödelnummer. Umgekehrt ordnen wir jeder Zahl $i \in \N$ eine Grammatik zu:
+
+$$
+G_i := \begin{cases} G & \text{falls } i \text{ die Gödelnummer von } G \text{ ist und } G \in \mathcal G_B \\ G_\emptyset = (\{S\}, \{|\}, \emptyset, S) & \text{sonst} \end{cases}
+$$
+
+$G_\emptyset$ hat keine Regeln und erzeugt die leere Sprache. So ist $\mathcal G_B = \{G_0, G_1, G_2, \ldots\}$ aufgezählt. Damit gilt:
+
+- Eine Turing-Maschine kann aus $i$ das Gödelwort $\tau(G_i)$ berechnen. Sie prüft dazu, ob $i$ die Gödelnummer einer beschränkten Grammatik über $\{|\}$ ist (das ist eine reine Syntaxprüfung), und schreibt sonst $\tau(G_\emptyset)$.
+- Nach dem Satz [ℒ₁ entscheidbar](../entscheidbarkeit/#kontextsensitive-sprachen) gibt es zu $G_i$ eine Turing-Maschine $M_{G_i}$, die $L(G_i)$ entscheidet. Wichtig: Das Verfahren im Beweis ist **für alle Grammatiken dasselbe**. Man kann $M_{G_i}$ also aus $\tau(G_i)$ mit einem festen Verfahren konstruieren (uniformes Wortproblem).
+
+**Eine Maschine für die Diagonale.** Damit lässt sich eine 3-Band-Turing-Maschine $M_{\mathcal G_B}$ bauen. Sie bekommt $|^i$ als Eingabe, berechnet daraus $\tau(G_i)$, konstruiert daraus auf Band 3 die Maschine $M_{G_i}$ und simuliert auf Band 2 deren Rechnung mit der Eingabe $|^i$. $M_{\mathcal G_B}$ hält immer und antwortet
+
+- $Y$, falls $|^i \in L(G_i)$,
+- $N$, falls $|^i \notin L(G_i)$.
+
+<BaenderBild titel="Die 3-Band-Maschine M_GB: Eingabe |ⁱ, Gödelwort, Simulation von M_Gi auf |ⁱ" index="M_GB"
+  links={[['#', '|ⁱ', '#', '…'], ['#', '…'], ['#', '…']]}
+  rechts={[['#', 'τ(Gᵢ)', '#', '…'], ['#', 'Y oder N', '#'], ['#', 'M_Gᵢ', '#', '…']]} />
+
+$M_{\mathcal G_B}$ entscheidet also die Sprache
+
+$$
+L_M := \{|^i \mid |^i \in L(G_i)\}.
+$$
+
+Wir setzen $L_D := \overline{L_M} = \{|^i \mid |^i \notin L(G_i)\}$.
+
+**$L_D$ ist entscheidbar.** Man vertauscht in $M_{\mathcal G_B}$ die Antworten $Y$ und $N$.
+
+**$L_D$ ist nicht kontextsensitiv.** Angenommen, $L_D \in \L_1$. Dann gibt es eine beschränkte Grammatik über $\{|\}$, die $L_D$ erzeugt. Sie kommt in der Aufzählung vor, es gibt also ein $i_0$ mit $L_D = L(G_{i_0})$. Was ist dann mit dem Wort $|^{i_0}$?
+
+$$
+|^{i_0} \in L_D \gdw |^{i_0} \notin L(G_{i_0}) \gdw |^{i_0} \notin L_D
+$$
+
+Die linke Äquivalenz ist die Definition von $L_D$, die rechte gilt wegen $L(G_{i_0}) = L_D$. Das ist ein Widerspruch. Also ist $L_D \notin \L_1$.
+</Beweis>
+
+:::note[Korrekturen gegenüber dem Skript]
+Im Skript steht am Anfang des Beweises, $L_D$ liege „nicht in $\L_1$, aber in $\L_0$“. Gezeigt (und behauptet) wird mehr, nämlich dass $L_D$ **entscheidbar** ist. Damit $|^i \in L(G_i)$ sinnvoll ist, beschränken wir uns auf Grammatiken mit dem Terminalalphabet $\{|\}$. Die Simulation von $M_{G_i}$ läuft mit der Eingabe $|^i$, nicht „mit Eingabe $i$“. Und statt auf einen Satz aus Kapitel 8 zu verweisen, begründen wir die Entscheidbarkeit von $L_D$ direkt durch Vertauschen von $Y$ und $N$.
+:::
+
+Die Diagonale kannst du dir an einem kleinen Ausschnitt ansehen:
+
+<DiagonalGrammatik />
+
+Das ist dieselbe Idee wie in [Cantors Diagonalbeweis](../../grundlagen/beweistechniken/#diagonalisierung) aus Kapitel 2, mit dem man zeigt, dass es überabzählbar viele 0-1-Folgen gibt. In Kapitel 8 begegnet sie dir ein drittes Mal, beim Halteproblem.
+
+## Die entscheidbaren Sprachen
+
+Damit haben wir eine Sprachklasse gefunden, die zwischen $\L_1$ und $\L_0$ liegt.
+
+<Box typ="definition" titel="rekursive Sprachen">
+Eine Sprache heißt **rekursiv**, wenn es eine Turing-Maschine gibt, die sie [entscheidet](../../turing-maschinen/berechenbar/#entscheiden-und-akzeptieren). Die Klasse der rekursiven (entscheidbaren) Sprachen nennen wir **REC**.
+
+<Einfach>
+„Rekursiv“ ist hier nur ein alter Name für „entscheidbar“: Es gibt ein Programm, das bei jedem Wort nach endlicher Zeit sicher „Ja“ oder „Nein“ sagt. Mit rekursiven Funktionen im Sinne von „Funktion ruft sich selbst auf“ hat der Name nur noch historisch zu tun.
+</Einfach>
+</Box>
+
+$L_D$ ist ein Beispiel für eine rekursive Sprache, die nicht kontextsensitiv ist. Es gilt
+
+$$
+\L_1 \subset \mathrm{REC} \subseteq \L_0.
+$$
+
+Dass auch die zweite Inklusion **echt** ist, dass es also Typ-0-Sprachen gibt, die nicht entscheidbar sind, zeigen wir in Kapitel 8 mit dem Halteproblem.

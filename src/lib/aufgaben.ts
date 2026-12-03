@@ -8,7 +8,7 @@
 import { akzeptiert, maschine, parse as parseAutomat } from './automat';
 import automaten4 from '../data/kreuzwort/kapitel-4-automaten.json';
 import { konkat, type DeaSpec, type GrammatikSpec, type Meldung, zeigeSprache } from './abgabe';
-import { standardFall, type RechnungSpec, type TmFall, type TmSpec } from './abgabe-tm';
+import { lbaFall, standardFall, type RechnungSpec, type TmFall, type TmSpec } from './abgabe-tm';
 
 export type Aufgabe =
   | { art: 'grammatik'; aufforderung: string; spec: GrammatikSpec; ableitung?: { wort: string; aufforderung: string } }
@@ -19,7 +19,8 @@ export type Aufgabe =
   | { art: 'partition'; aufforderung: string; menge: number[]; klasse: (x: number) => number; erklaere: (x: number) => string }
   | { art: 'sprachen'; aufforderung: string; felder: string[]; bewerte: (s: Set<string>[]) => Meldung[] }
   | { art: 'tm'; aufforderung: string; spec: TmSpec }
-  | { art: 'rechnung'; aufforderung: string; spec: RechnungSpec };
+  | { art: 'rechnung'; aufforderung: string; spec: RechnungSpec }
+  | { art: 'goedelg'; aufforderung: string; regeln: string };
 
 export type KreuzwortSprachen = Record<string, { regeln?: string; gehoert?: (w: string) => boolean }>;
 
@@ -286,6 +287,23 @@ export const AUFGABEN: Record<string, Aufgabe> = {
   },
   C6PF_3: tm('Frage 3 als Maschine: Sie soll die Sprache der geraden Dualzahlen entscheiden, also s, #w[#] ⊢* h, #Y[#] für gerade und h, #N[#] für ungerade Dualzahlen w. Getestet wird mit allen w ∈ {0, 1}* der Länge 1 bis 5 (führende Nullen sind erlaubt).',
     () => woerterBis(['0', '1'], 5, 1).map((w) => standardFall([[...w]], [[w.endsWith('0') ? 'Y' : 'N']], `w = ${w}`)), ['#', '0', '1', 'Y', 'N']),
+  // ------------------------------------------------------------------ Kapitel 7
+  Z7_1: {
+    art: 'goedelg',
+    aufforderung: 'Gib die Gödelnummer als Ziffernfolge ein (V = 1, T = 2, | = 3, ( = 4, ) = 5, Komma = 6, ; = 7, → = 8). Du kannst auch das Gödelwort eingeben.',
+    regeln: 'S -> aA\nA -> bS | b',
+  },
+  Z7_4: {
+    art: 'tm',
+    aufforderung: 'Gib deinen deterministischen LBA als Übergangstabelle ein, mit den Randmarkern $ und ¢. Er startet in s₀, $w[a]¢ (Kopf auf dem letzten Zeichen, bei ε auf dem # zwischen den Markern). Getestet wird mit allen w ∈ {a, b}* bis zur Länge 6: Bei ww soll er halten, sonst nicht. Außerdem wird geprüft, dass er nie über $ oder ¢ hinausläuft und sie nicht überschreibt.',
+    spec: {
+      lba: true,
+      faelle: () => woerterBis(['a', 'b'], 6).map((w) => {
+        const drin = w.length % 2 === 0 && w.slice(0, w.length / 2) === w.slice(w.length / 2);
+        return lbaFall([...w], drin, `w = ${w || 'ε'}, ${drin ? 'gehört zu L' : 'gehört nicht zu L'}`);
+      }),
+    },
+  },
   // ------------------------------------------------------------------ Kapitel 5
   C5_1A2: gram(ab, (w) => w.length > 0 && anzahl(w, 'b') === 2 * anzahl(w, 'a'),
     (w) => (w === '' ? 'L enthält nur Wörter mit mindestens einem Zeichen' : `es enthält ${anzahl(w, 'a')}-mal a und ${anzahl(w, 'b')}-mal b`), 9),

@@ -1,0 +1,54 @@
+---
+title: 7 Kontextsensitive Sprachen und Typ-0-Sprachen
+description: Die Chomsky-Hierarchie wird vollständig. Turing-Maschinen akzeptieren genau die Typ-0-Sprachen, linear beschränkte Automaten genau die kontextsensitiven. Dazu Entscheidbarkeit der Sprachklassen, Gödelisierung von Grammatiken und eine entscheidbare Sprache, die nicht kontextsensitiv ist.
+sidebar:
+  label: Überblick
+  order: 0
+---
+
+import { LinkCard, CardGrid } from '@astrojs/starlight/components';
+import Wozu from '../../../../components/Wozu.astro';
+import Selbsttest from '../../../../components/Selbsttest.astro';
+import HierarchieBild from '../../../../components/HierarchieBild.astro';
+
+In Kapitel 3 haben wir die [Chomsky-Hierarchie](../formale-sprachen/chomsky-hierarchie/) über Grammatiken eingeführt: $\L_3 \subseteq \L_2 \subseteq \L_1 \subseteq \L_0$. Für die beiden unteren Stufen kennen wir inzwischen die passenden Maschinen: [endliche Automaten](../endliche-automaten/) für $\L_3$, [Kellerautomaten](../kontextfreie-sprachen/kellerautomaten/) für $\L_2$. In diesem Kapitel schließen wir die Lücken nach oben:
+
+- Die [Turing-Maschinen](../turing-maschinen/) akzeptieren **genau** die Typ-0-Sprachen $\L_0$.
+- Die **linear beschränkten Automaten** (LBA), Turing-Maschinen, die nur auf dem Platz der Eingabe arbeiten dürfen, akzeptieren genau die kontextsensitiven Sprachen $\L_1$.
+- Das Wortproblem ist für $\L_1$, $\L_2$ und $\L_3$ **entscheidbar**. Es gibt aber entscheidbare Sprachen, die nicht kontextsensitiv sind.
+- Schließlich zeigen wir, dass alle Inklusionen **echt** sind.
+
+<Wozu>
+Hier laufen die Fäden der ersten Kapitel zusammen: Grammatiken (zum Erzeugen) und Maschinen (zum Erkennen) beschreiben auf jeder Stufe dieselben Sprachen. Die Chomsky-Hierarchie gehört zu den Standardfragen in der mündlichen Prüfung, und in diesem Kapitel siehst du zum ersten Mal, wie man mit einer Diagonalisierung eine **konkrete** Sprache außerhalb einer Klasse baut. Dieselbe Idee führt in Kapitel 8 zum Halteproblem.
+</Wozu>
+
+<HierarchieBild />
+
+## Laufvariablen
+
+Wir hatten schon gesehen, dass $L_{abc} = \{a^nb^nc^n \mid n \in \N\}$ [nicht kontextfrei](../kontextfreie-sprachen/pumping-lemma/) ist. Andere typische kontextsensitive Sprachen sind $L_{ww} = \{ww \mid w \in \Sigma^*\}$ und $\{a^{n^2}b^n \mid n \ge 0\}$. Bei allen muss eine Information, etwa der Exponent $n$, **über weite Strecken** im Wort verglichen werden.
+
+Kontextsensitive Grammatiken benutzen dafür oft **Laufvariablen**: Variablen, die durch das Wort wandern und dabei Information von einer Stelle zur anderen tragen. In der [Grammatik für $L_{abc}$](../formale-sprachen/chomsky-hierarchie/#beispiele) sind $X_1$ und $X_2$ solche Laufvariablen: $X_1$ läuft nach rechts zu den $c$, hängt dort ein $b$ und ein $c$ an, und $X_2$ läuft zurück nach links zu den $a$. Auf der Seite [Beschränkt = kontextsensitiv](beschraenkt/#laufvariablen-zum-anschauen) kannst du ihnen dabei zusehen.
+
+## Die Abschnitte
+
+<CardGrid>
+  <LinkCard title="ℒ₀ und Turing-Maschinen" href="typ-0/" description="Eine TM rät eine Ableitung; eine Grammatik simuliert eine TM auf zwei Spuren." />
+  <LinkCard title="Beschränkt = kontextsensitiv" href="beschraenkt/" description="Vertauschungen wie X₁B → BX₁ in kontextsensitive Regeln umbauen; Laufvariablen zum Anschauen." />
+  <LinkCard title="Linear beschränkte Automaten" href="lba/" description="TM mit Randmarkern: Sie akzeptieren genau ℒ₁. Ein LBA für aⁿbⁿcⁿ im Simulator." />
+  <LinkCard title="Entscheidbarkeit der Sprachklassen" href="entscheidbarkeit/" description="Das Wortproblem für ℒ₁, ℒ₂, ℒ₃ – und warum endlich viele Konfigurationen reichen." />
+  <LinkCard title="Gödelisierung von Grammatiken" href="goedel-grammatik/" description="Grammatiken als Zahlen und die Diagonalsprache L_D: entscheidbar, aber nicht kontextsensitiv." />
+  <LinkCard title="Die Chomsky-Hierarchie" href="hierarchie/" description="Abschlusseigenschaften, ℒ₀ ⊂ ℒ und die ganze Hierarchie auf einen Blick, mit Einordnungs-Quiz." />
+</CardGrid>
+
+## Erst testen, dann lesen
+
+<Selbsttest name="sprachklassen" />
+
+Zum Üben: [Aufgaben zu Kapitel 7](../../uebungen/kapitel-7/), [Lernkarten Kapitel 7](../../lernkarten/sprachklassen/) und Prüfungsfragen in der [Prüfungssimulation](../../pruefung/).
+
+## Gute Quellen zum Nachlesen
+
+- Erk/Priese: *Theoretische Informatik*, Kapitel 8 (dort auch der ausführliche Beweis, dass $\L_1$ unter Komplement abgeschlossen ist).
+- Schöning: *Theoretische Informatik – kurz gefasst*, Abschnitt 1.4 und 2.
+- Hopcroft/Motwani/Ullman: *Einführung in die Automatentheorie, Formale Sprachen und Berechenbarkeit*, Kapitel 9.

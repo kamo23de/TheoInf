@@ -14,11 +14,28 @@ export type TmFall = {
   band: string[];
   kopf: number;
   /** halt: Endband (ohne Blanks am Ende) und Kopfposition; nicht: Die Maschine darf nicht halten. */
-  soll: { halt: true; band: string[]; kopf: number } | { halt: false };
+  soll: { halt: true; band: string[]; kopf: number } | { halt: false } | { halt: true; akzeptiert: true };
   /** kurze Beschreibung des Falls, z. B. „n = 2, m = 3“ */
   text: string;
 };
-export type TmSpec = { faelle: () => TmFall[]; max?: number; erlaubt?: string[] };
+/** lba: Die Maschine muss zwischen den Randmarkern $ und ¢ bleiben und darf sie nicht überschreiben. */
+export type TmSpec = { faelle: () => TmFall[]; max?: number; erlaubt?: string[]; lba?: boolean };
+
+/** LBA-Fall: Band $ w ¢, Kopf auf dem letzten Zeichen (bei ε auf dem # zwischen den Markern). */
+export function lbaFall(w: string[], akzeptiert: boolean, text: string): TmFall {
+  const band = ['$', ...(w.length ? w : [BLANK]), '¢'];
+  return { band, kopf: band.length - 2, soll: akzeptiert ? { halt: true, akzeptiert: true } : { halt: false }, text };
+}
+
+/** Erste Konfiguration, in der ein LBA seinen Bereich verlässt oder einen Randmarker überschreibt. */
+function lbaVerstoss(konf: Konf[], laenge: number): string | null {
+  for (const k of konf) {
+    if (k.kopf < 0 || k.kopf > laenge - 1) return `In ${konfText(k)} steht der Kopf außerhalb des Bereichs zwischen $ und ¢. Ein LBA darf über die Randmarker nicht hinaus.`;
+    const b = k.band.slice(-k.basis);
+    if (b[0] !== '$' || b[laenge - 1] !== '¢') return `In ${konfText(k)} wurde ein Randmarker überschrieben. Ein LBA schreibt nie auf $ oder ¢.`;
+  }
+  return null;
+}
 
 const anz = (n: number, eins: string, mehr: string) => `${n} ${n === 1 ? eins : mehr}`;
 const schritte = (n: number) => anz(n, 'Schritt', 'Schritten');
@@ -55,13 +72,18 @@ export function pruefeTm(text: string, spec: TmSpec): Meldung[] {
     const r = lauf(M, [], { start, max: spec.max ?? 20000 });
     const ende = r.konf[r.konf.length - 1];
     const vonText = `Start ${konfText(start)} (${f.text})`;
+    if (spec.lba) {
+      const v = lbaVerstoss(r.konf, f.band.length);
+      if (v) { falsch.push(fehler(`${vonText}: ${v}`)); if (falsch.length >= 3) break; continue; }
+    }
     if (!f.soll.halt) {
       if (r.ende === 'halt') falsch.push(fehler(`${vonText}: Deine Maschine hält nach ${schritte(r.konf.length - 1)} in ${konfText(ende)}, sie darf hier aber nicht halten.`));
       else if (r.ende === 'grenze') unsicher++;
       continue;
     }
     const soll = f.soll;
-    if (r.ende === 'halt') {
+    if (r.ende === 'halt' && 'akzeptiert' in soll) continue;
+    if (r.ende === 'halt' && !('akzeptiert' in soll)) {
       const ist = ohneBlanksAmEnde(ende.basis < 0 ? ende.band.slice(-ende.basis) : ende.band);
       if (ist.join('\u0000') === soll.band.join('\u0000') && ende.kopf === soll.kopf) continue;
       falsch.push(fehler(`${vonText}: Deine Maschine hält in ${konfText(ende)}, erwartet ist ${sollText(soll.band, soll.kopf)}.`));

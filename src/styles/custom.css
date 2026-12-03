@@ -150,3 +150,7 @@ ti-relation, ti-diagonal, ti-selbsttest { display: block; }
 .ti-algo table.tt-tab { font-size: var(--sl-text-sm); }
 .ti-algo table.tt-tab td, .ti-algo table.tt-tab th { padding: .2rem .5rem; text-align: center; }
 .ti-algo table.tt-tab td.hl { background: var(--ti-neu-bg); outline: 1px solid var(--ti-neu); }
+/* Kapitel 7: Abschlusstabelle und breite Übersichtstabelle */
+.ti-abschluss td:not(:first-child) { text-align: center; font-weight: 600; }
+.ti-tabelle-breit { overflow-x: auto; }
+.ti-tabelle-breit table { font-size: var(--sl-text-sm); }

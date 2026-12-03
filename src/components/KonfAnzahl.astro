@@ -1,0 +1,50 @@
+---
+/**
+ * Anzahl der Konfigurationen eines LBA bei Eingabelänge n: X = (|K|+1) · |Σ|ⁿ · (n+2).
+ *   <KonfAnzahl k={3} s={4} n={5} />
+ */
+interface Props { k?: number; s?: number; n?: number }
+const { k = 3, s = 4, n = 5 } = Astro.props;
+---
+<ti-konfanzahl class="ti-card ti-konf">
+  <p style="margin-top:0"><strong>Wie viele Konfigurationen hat ein LBA?</strong></p>
+  <div class="ti-row" style="margin-top:0">
+    <label>|K| = <input type="number" data-k min="1" max="99" value={k} /></label>
+    <label>|Σ| = <input type="number" data-s min="1" max="99" value={s} /></label>
+    <label>|w| = <input type="number" data-n min="0" max="200" value={n} /></label>
+  </div>
+  <p data-aus aria-live="polite"></p>
+</ti-konfanzahl>
+
+<style is:global>
+  .ti-konf input[type='number'] { width: 4.2rem; padding: .15rem .3rem; }
+  .ti-konf .tk-zahl { font-family: var(--sl-font-mono); overflow-wrap: anywhere; font-weight: 700; }
+</style>
+
+<script>
+  import { konfAnzahl } from '../lib/sprachklassen';
+
+  class TiKonfAnzahl extends HTMLElement {
+    connectedCallback() {
+      this.querySelectorAll('input').forEach((i) => i.addEventListener('input', () => this.rechne()));
+      this.rechne();
+    }
+    wert(s: string, min: number, max: number) {
+      const v = Math.round(+(this.querySelector(s) as HTMLInputElement).value);
+      return Number.isFinite(v) ? Math.min(max, Math.max(min, v)) : min;
+    }
+    rechne() {
+      const k = this.wert('[data-k]', 1, 99), s = this.wert('[data-s]', 1, 99), n = this.wert('[data-n]', 0, 200);
+      const x = konfAnzahl(k, s, n);
+      const t = x.toString();
+      const lang = t.length > 15 ? ` (eine Zahl mit ${t.length} Stellen)` : '';
+      // Zeit bei einer Milliarde Konfigurationen pro Sekunde
+      const sek = Number(x) / 1e9;
+      const zeit = sek < 1 ? 'weniger als eine Sekunde' : sek < 3600 ? `etwa ${Math.ceil(sek)} Sekunden` : sek < 86400 * 365 ? `etwa ${Math.ceil(sek / 3600)} Stunden` : sek < 1e15 ? `etwa ${(sek / 86400 / 365).toExponential(1).replace('e+', ' · 10^')} Jahre` : 'unvorstellbar lange (viel länger, als das Universum alt ist)';
+      (this.querySelector('[data-aus]') as HTMLElement).innerHTML =
+        `X = (${k} + 1) · ${s}<sup>${n}</sup> · (${n} + 2) = <span class="tk-zahl">${t}</span>${lang}.<br>` +
+        `<span class="ti-muted">Endlich, aber exponentiell in |w|. Wer eine Milliarde Konfigurationen pro Sekunde durchprobiert, braucht dafür ${zeit}.</span>`;
+    }
+  }
+  customElements.define('ti-konfanzahl', TiKonfAnzahl);
+</script>

@@ -80,7 +80,10 @@ export function eingabeZeichen(roh: string, alphabet: string[] = []): string[] {
 }
 
 /** Startkonfiguration s, #w#̲ (Kopf rechts neben der Eingabe) oder mit dem Kopf auf dem ersten Zeichen. */
-export function startKonf(M: TM, w: string[], kopf: 'rechts' | 'erstes' = 'rechts'): Konf {
+export type Kopf = 'rechts' | 'erstes' | 'lba';
+/** lba: Band $ w ¢ ohne Blanks, Kopf auf dem letzten Eingabezeichen (bei ε auf dem # zwischen den Markern). */
+export function startKonf(M: TM, w: string[], kopf: Kopf = 'rechts'): Konf {
+  if (kopf === 'lba') { const band = ['$', ...(w.length ? w : [BLANK]), '¢']; return { q: M.start, band, basis: 0, kopf: band.length - 2 }; }
   return { q: M.start, band: [BLANK, ...w, BLANK], basis: 0, kopf: kopf === 'rechts' ? w.length + 1 : 1 };
 }
 
@@ -119,7 +122,7 @@ function trimm(k: Konf): string[] {
 }
 
 /** Deterministischer Lauf (bei mehreren passenden Übergängen wird der erste genommen). */
-export function lauf(M: TM, w: string[], o: { kopf?: 'rechts' | 'erstes'; zweiseitig?: boolean; max?: number; start?: Konf } = {}): Lauf {
+export function lauf(M: TM, w: string[], o: { kopf?: Kopf; zweiseitig?: boolean; max?: number; start?: Konf } = {}): Lauf {
   const max = o.max ?? 3000;
   let k = o.start ?? startKonf(M, w, o.kopf);
   const konf = [k], via: (Ueb | undefined)[] = [undefined];
@@ -160,7 +163,7 @@ export const uebText = (d: Ueb) => `${d.von} ${d.liest} -> ${d.nach} ${d.tut}`;
 /* ---------- Nichtdeterminismus: Konfigurationsbaum ---------- */
 export type Knoten = { k: Konf; via?: Ueb; eltern?: number; tiefe: number; weg: number[]; ende?: Ende };
 /** Baum aller Rechnungen bis zur Tiefe t (Breitensuche). Kinder in der Reihenfolge der Übergänge. */
-export function baum(M: TM, w: string[], tiefe: number, o: { kopf?: 'rechts' | 'erstes'; maxKnoten?: number } = {}): Knoten[] {
+export function baum(M: TM, w: string[], tiefe: number, o: { kopf?: Kopf; maxKnoten?: number } = {}): Knoten[] {
   const max = o.maxKnoten ?? 400;
   const knoten: Knoten[] = [{ k: startKonf(M, w, o.kopf), tiefe: 0, weg: [] }];
   for (let i = 0; i < knoten.length && knoten.length < max; i++) {
@@ -209,7 +212,10 @@ export function tmSvg(M: TM, o: { aktiv?: string; kante?: Ueb; beschriftung?: st
     const pfeil = `marker-end="url(#${id}${akt ? 'n' : 'p'})"`;
     if (a === b) {
       // Schleife nach oben, bei Zuständen mit Nachbarn oben nach unten
-      const unten = alle.some((q) => q !== a && Math.abs(pos[q][0] - x1) < 60 && pos[q][1] < y1 && y1 - pos[q][1] < 130) && !alle.some((q) => q !== a && Math.abs(pos[q][0] - x1) < 60 && pos[q][1] > y1 && pos[q][1] - y1 < 130);
+      // (auch bei weiter entfernten Nachbarn, wenn eine Kante senkrecht nach oben bzw. unten führt)
+      const verbunden = (q: string) => gruppen.has(`${a}\u0001${q}`) || gruppen.has(`${q}\u0001${a}`);
+      const nah = (q: string, oben: boolean) => q !== a && Math.abs(pos[q][0] - x1) < 60 && (oben ? pos[q][1] < y1 : pos[q][1] > y1) && (Math.abs(pos[q][1] - y1) < 130 || verbunden(q));
+      const unten = alle.some((q) => nah(q, true)) && !alle.some((q) => nah(q, false));
       const s = unten ? 1 : -1;
       const d = `M ${x1 - 10} ${y1 + s * (R - 2)} C ${x1 - 38} ${y1 + s * (R + 52)}, ${x1 + 38} ${y1 + s * (R + 52)}, ${x1 + 10} ${y1 + s * (R - 2)}`;
       teile.push(`<path d="${d}" fill="none" stroke="${farbe}" stroke-width="${akt ? 2.2 : 1.4}" ${pfeil}/>`);

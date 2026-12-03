@@ -1,0 +1,133 @@
+---
+title: ℒ₀ und Turing-Maschinen
+description: Turing-Maschinen akzeptieren genau die Typ-0-Sprachen. Eine nichtdeterministische TM rät eine Ableitung; eine Grammatik simuliert eine TM auf zwei Spuren und räumt danach auf. Mit Animation der Konstruktion.
+sidebar:
+  label: ℒ₀ und Turing-Maschinen
+  order: 1
+---
+
+import Box from '../../../../components/Box.astro';
+import Wozu from '../../../../components/Wozu.astro';
+import Einfach from '../../../../components/Einfach.astro';
+import Beweis from '../../../../components/Beweis.astro';
+import TmGrammatik from '../../../../components/TmGrammatik.astro';
+
+Welches Maschinenmodell gehört zur allgemeinsten Sprachklasse $\L_0$? Die Antwort geben zwei Sätze. Der erste zeigt, dass eine Turing-Maschine jede Grammatik simulieren kann. Der zweite zeigt die Umkehrung: Eine Grammatik kann die Rechnung jeder Turing-Maschine nachbilden.
+
+<Wozu>
+Grammatiken **erzeugen** Wörter, Maschinen **prüfen** Wörter. Dass beide Sichtweisen auf derselben Stufe der Hierarchie genau dieselben Sprachen liefern, ist nicht selbstverständlich. Für dich heißt das: Wenn du zeigen willst, dass eine Sprache in $\L_0$ liegt, darfst du dir aussuchen, ob du eine Grammatik oder eine Turing-Maschine angibst. Meist ist die Maschine (oder einfach ein klar beschriebenes Verfahren) viel bequemer.
+</Wozu>
+
+## Von der Grammatik zur Turing-Maschine
+
+<Box typ="satz" titel="TM akzeptieren ℒ₀" video="KjC5GBLviyI">
+Sei $L \in \L_0$. Dann gibt es eine Turing-Maschine, die $L$ akzeptiert.
+
+<Einfach>
+Die Maschine probiert die Regeln der Grammatik aus, wie jemand, der auf einem Schmierzettel Ableitungen ausprobiert. Kommt dabei irgendwann genau das Eingabewort heraus, hält sie an. Kommt es nie heraus, rechnet sie ewig weiter. Das genügt für „akzeptieren“, denn dafür muss die Maschine nur bei den Wörtern der Sprache anhalten.
+</Einfach>
+</Box>
+
+<Beweis>
+Sei $L \in \L_0$ eine Sprache über $T$. Dann gibt es eine Grammatik $G_0 = (V, T, R, S)$, die $L$ erzeugt. Wir konstruieren eine [nichtdeterministische](../../turing-maschinen/ntm/) 2-Band-Turing-Maschine $M_0$, die $L$ akzeptiert. $M_0$ bekommt auf Band 1 das Eingabewort $w$ und schreibt auf Band 2 zunächst das Startsymbol $S$:
+
+$$
+s, \#w\underline{\#}, \underline{\#} \;\vdash^*_{M_0}\; q_1, \#w\underline{\#}, \#\underline{S}
+$$
+
+Dann **rät** die Maschine auf Band 2 eine Ableitung in $G_0$:
+
+$$
+q_1, \#w\underline{\#}, \#\underline{S} \;\vdash^*_{M_0}\; q_2, \#w\underline{\#}, \#u\underline{\#}
+$$
+
+Das entspricht einer Ableitung $S \Rightarrow^*_{G_0} u$. Dabei geht $M_0$ zum Beispiel so vor: Sie wählt nichtdeterministisch eine Regel $P \to Q \in R$, sucht auf Band 2 nichtdeterministisch ein Vorkommen von $P$ und ersetzt es durch $Q$. Ist $Q$ kürzer oder länger als $P$, verschiebt sie den Rest des Bandinhalts mit den Maschinen $S_L$ bzw. $S_R$ aus Kapitel 6.
+
+Irgendwann, wenn auf Band 2 nur noch Terminale stehen, beendet $M_0$ die Ableitung und vergleicht die Inhalte von Band 1 und Band 2. Ist $u = w$, hält $M_0$ an, sonst läuft sie endlos weiter. Damit gilt
+
+$$
+w \in L(M_0) \gdw M_0 \text{ hält bei Eingabe } w \gdw \text{es gibt eine Ableitung } S \Rightarrow^*_{G_0} w \gdw w \in L(G_0).
+$$
+
+Nach dem Satz [TM simuliert NTM](../../turing-maschinen/ntm/#ntm--tm) gibt es dann auch eine deterministische Turing-Maschine, die $L$ akzeptiert.
+</Beweis>
+
+## Von der Turing-Maschine zur Grammatik
+
+Die Umkehrung ist trickreicher. Eine Grammatik kann nicht „rechnen“, sie kann nur Zeichenketten ersetzen. Die Idee: Die Grammatik **rät zuerst das Wort** $w$ und schreibt es zweimal untereinander, auf zwei **Spuren**. Auf der unteren Spur spielt sie dann die Rechnung der Maschine nach. Hält die Maschine, wird die untere Spur gelöscht und $w$ bleibt übrig.
+
+<Box typ="satz" titel="TM-akzeptierte Sprachen sind in ℒ₀" video="JVnDEmq-4jk">
+Sei $L = L(M)$ eine Sprache, die von einer Turing-Maschine $M$ akzeptiert wird. Dann ist $L \in \L_0$.
+
+<Einfach>
+Die Grammatik schreibt ein beliebiges Wort zweimal untereinander. Das obere ist das „Original“, das untere ist der Schmierzettel der Maschine. Mit ihren Regeln führt die Grammatik dann auf dem Schmierzettel genau die Schritte der Maschine aus. Nur wenn die Maschine hält, gibt es Regeln zum Aufräumen. Am Ende steht nur noch das Original da. Wörter, bei denen die Maschine nie hält, kann die Grammatik also nicht fertig ableiten.
+</Einfach>
+</Box>
+
+Im Beweis kommen **Variablen** vor, die aus zwei oder drei Teilen bestehen. Wir schreiben sie als kleine Türme. Zum Beispiel ist $\begin{smallmatrix} a \\ b \\ q \end{smallmatrix}$ **eine** Variable: oben ein Zeichen des geratenen Wortes, in der Mitte das Zeichen auf dem Band von $M$, unten der Zustand von $M$. Der Zustand steht genau in der Zelle, auf der der Kopf steht. Im Text schreiben wir dafür auch $(a,b,q)$ und für Zellen ohne Kopf $(a,b)$.
+
+<TmGrammatik tm={`start: q0
+q0 b -> q0 L
+q0 a -> h X`} wort="ab" titel="Animation: Die Grammatik simuliert eine kleine TM" />
+
+Die Beispielmaschine läuft von rechts nach links über die $b$ und hält, sobald sie ein $a$ findet (sie schreibt dort noch ein $X$). Sie akzeptiert also die Wörter, die ein $a$ enthalten. Probiere auch $bb$ aus: Die Maschine bleibt stecken, und die Grammatik kommt nicht zu einem Wort aus lauter Terminalen.
+
+<Beweis>
+Es sei $M = (K, \Sigma, \Delta, s_0)$ eine (eventuell nichtdeterministische) Turing-Maschine, die $L$ akzeptiert, $L$ eine Sprache über $T \subseteq \Sigma$ mit $\Dollar{}, \Cent{}, \# \in \Sigma - T$.
+
+**Vorbereitung.** Ohne Beschränkung der Allgemeinheit benutzt $M$ die Zeichen $\Dollar{}$ und $\Cent{}$ als Randmarker links und rechts der Eingabe und startet in der Konfiguration $s_0, \Dollar{}w\underline{a}\Cent{}$, also mit dem Kopf auf dem **letzten** Eingabezeichen (bei $w = \varepsilon$: $s_0, \Dollar{}\underline{\#}\Cent{}$). Jede Turing-Maschine lässt sich so umbauen: Sie läuft erst an den Rand, setzt die Marker und geht dann in ihren alten Startzustand. Den rechten Marker $\Cent{}$ schiebt $M$ bei Bedarf nach rechts. Den linken Marker $\Dollar{}$ überschreitet $M$ nie, auf ihm geht sie immer nach rechts.
+
+Wir konstruieren eine Grammatik $G = (V, T, R, S)$ mit $L(G) = L$. Ihre Variablen sind
+
+$$
+V = \{S, A_1, \Dollar{}, \Cent{}, \#\} \cup (\Sigma \times \Sigma) \cup (\Sigma \times \Sigma \times (K \cup \{h\})) \cup (\{\Dollar{}\} \times (K \cup \{h\})) \cup (\Sigma \times \{h_L\})
+$$
+
+**1. Das Wort auf zwei Spuren erzeugen.** Für alle $a \in T$:
+
+- $S \to \Dollar{}A_1 \;\mid\; \Dollar{}(\#,\#,s_0)\Cent{}$ (die zweite Regel ist für die Eingabe $\varepsilon$)
+- $A_1 \to (a,a)A_1 \;\mid\; (a,a,s_0)\Cent{}$
+
+Damit gilt für jedes Wort $w = ua \in T^+$: $S \Rightarrow^*_G \Dollar{}(u,u)(a,a,s_0)\Cent{}$, wobei $(u,u)$ für die Folge der Zweispur-Variablen $(u_1,u_1)\ldots(u_k,u_k)$ steht. Die obere Spur bleibt ab jetzt unverändert, auf der unteren steht die Startkonfiguration von $M$.
+
+**2. Die Rechnung von $M$ simulieren.** Für alle $b, c, d \in \Sigma - \{\Dollar{}, \Cent{}\}$:
+
+- falls $(q,a)\,\Delta\,(q',a')$: $\;(b,a,q) \to (b,a',q')$
+- falls $(q,a)\,\Delta\,(q',R)$: $\;(b,a,q)(d,c) \to (b,a)(d,c,q')$ und $(b,a,q)\Cent{} \to (b,a)(\#,\#,q')\Cent{}$ (am rechten Rand entsteht eine neue Zelle)
+- falls $(q,a)\,\Delta\,(q',L)$: $\;(d,c)(b,a,q) \to (d,c,q')(b,a)$ und $\Dollar{}(b,a,q) \to (\Dollar{},q')(b,a)$
+- falls $(q,\Dollar{})\,\Delta\,(q',R)$: $\;(\Dollar{},q)(d,c) \to \Dollar{}(d,c,q')$
+
+$M$ akzeptiert $w$ genau dann, wenn $s_0, \Dollar{}w\underline{a}\Cent{} \vdash^*_M h, \Dollar{}x_1\underline{b}x_2\Cent{}$ für irgendwelche $x_1, x_2$, $b$. Das ist genau dann der Fall, wenn es eine Ableitung
+
+$$
+S \Rightarrow^*_G \Dollar{}(u,u)(a,a,s_0)\Cent{} \Rightarrow^*_G \Dollar{}(u_1,x_1)(c,b,h)(u_2\#\ldots\#,\; x_2)\Cent{}
+$$
+
+gibt, mit $w = ua = u_1cu_2$. Oben steht $w$ (eventuell gefolgt von Blanks), unten der Bandinhalt am Ende der akzeptierenden Rechnung.
+
+**3. Aufräumen.** Die Satzform besteht noch ganz aus Variablen. Wir laufen mit $h$ nach rechts bis zum $\Cent{}$, dann mit $h_L$ nach links bis zum $\Dollar{}$ und löschen dabei die untere Spur. Für alle $a, c \in T \cup \{\#\}$ und $b, d \in \Sigma$:
+
+- $(a,b,h)(c,d) \to (a,b)(c,d,h)$ — laufe nach rechts
+- $(a,b,h)\Cent{} \to (a,h_L)\Cent{}$ — lösche die untere Spur
+- $(a,b)(c,h_L) \to (a,h_L)\,c$ — laufe nach links und lösche die untere Spur
+- $\Dollar{}(a,h_L) \to \Dollar{}a$ — linkes Ende erreicht
+- $(\Dollar{},h)(c,d) \to \Dollar{}(c,d,h)$ — falls $M$ auf dem linken Marker gehalten hat
+
+Zum Schluss entfernen die Regeln $\Dollar{} \to \varepsilon$, $\Cent{} \to \varepsilon$ und $\# \to \varepsilon$ die Randmarker und die Blanks.
+
+Ein Wort aus lauter Terminalen entsteht nur über die Aufräumregeln, und die setzen ein $h$ voraus. Also erzeugt $G$ ein Wort $w$ genau dann, wenn $M$ bei Eingabe $w$ hält.
+</Beweis>
+
+:::note[Korrekturen gegenüber dem Skript]
+Im Skript steht die Regel „laufe nach links“ als $(a,b,h)(c,h_L) \to (a,h_L)c$. Beim Rücklauf trägt die linke Zelle aber kein $h$ mehr, die Regel muss $(a,b)(c,h_L) \to (a,h_L)c$ heißen. Außerdem gehören $h_L$ und $\#$ zur Variablenmenge, und in den Aufräumregeln darf die untere Spur beliebige Bandzeichen enthalten (nicht nur Terminale). Die Regel für „$M$ hält auf dem linken Marker“ haben wir ergänzt.
+:::
+
+## Ergebnis
+
+Mit beiden Sätzen zusammen gilt
+
+$$
+L \in \L_0 \gdw L \text{ wird von einer Turing-Maschine akzeptiert.}
+$$
+
+Die Typ-0-Sprachen heißen deshalb auch **rekursiv aufzählbar** oder **semi-entscheidbar**. Was „rekursiv aufzählbar“ genau bedeutet, sehen wir in Kapitel 8.
