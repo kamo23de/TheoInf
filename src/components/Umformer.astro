@@ -5,51 +5,63 @@
  * modus: nutzlos | epsilon | ketten | terminale | kuerzen | cnf (komplette Umwandlung in Chomsky-Normalform)
  * editierbar: eigene Grammatik eingeben.
  */
+import { spracheVon as __sv, uebersetzer as __ue } from '../lib/i18n';
+const tx = __ue(__sv(Astro));
 interface Props { grammatik: string; modus: 'nutzlos' | 'epsilon' | 'ketten' | 'terminale' | 'kuerzen' | 'cnf'; editierbar?: boolean; titel?: string }
 const { grammatik, modus, editierbar = false } = Astro.props;
-const namen = {
+const namen = tx({
   nutzlos: 'Nutzlose Symbole entfernen', epsilon: 'ε-Regeln entfernen', ketten: 'Kettenproduktionen entfernen',
   terminale: 'Terminale durch Variablen ersetzen', kuerzen: 'Lange rechte Seiten aufteilen', cnf: 'Umwandlung in Chomsky-Normalform',
-};
-const titel = Astro.props.titel ?? `${namen[modus]} Schritt für Schritt`;
+}, {
+  nutzlos: 'Removing useless symbols', epsilon: 'Removing ε-rules', ketten: 'Removing unit productions',
+  terminale: 'Replacing terminals by variables', kuerzen: 'Splitting long right-hand sides', cnf: 'Conversion to Chomsky normal form',
+});
+const titel = Astro.props.titel ?? `${namen[modus]} ${tx('Schritt für Schritt', 'step by step')}`;
 const zeilen = grammatik.split(/;|\n/).map((z) => z.trim()).filter(Boolean).join('\n');
 ---
 <ti-umformer class="ti-card ti-algo ti-umformer" data-g={zeilen} data-modus={modus}>
   <p style="margin-top:0"><strong>{titel}</strong></p>
   {editierbar && (
     <details class="tu-edit">
-      <summary>Eigene Grammatik eingeben</summary>
-      <textarea data-text rows="5" spellcheck="false" aria-label="Grammatik">{zeilen}</textarea>
-      <p class="ti-muted">Eine linke Seite pro Zeile, Alternativen mit <code>|</code>, ε als <code>eps</code>. Variablen sind Großbuchstaben (auch mit Ziffer, z. B. <code>X1</code>).</p>
-      <button class="ti-btn" data-laden>Übernehmen</button>
+      <summary>{tx('Eigene Grammatik eingeben', 'Enter your own grammar')}</summary>
+      <textarea data-text rows="5" spellcheck="false" aria-label={tx('Grammatik', 'Grammar')}>{zeilen}</textarea>
+      {tx(false, true)
+        ? <p class="ti-muted">One left-hand side per line, alternatives with <code>|</code>, ε as <code>eps</code>. Variables are capital letters (also with a digit, e.g. <code>X1</code>).</p>
+        : <p class="ti-muted">Eine linke Seite pro Zeile, Alternativen mit <code>|</code>, ε als <code>eps</code>. Variablen sind Großbuchstaben (auch mit Ziffer, z. B. <code>X1</code>).</p>}
+      <button class="ti-btn" data-laden>{tx('Übernehmen', 'Apply')}</button>
       <span data-fehler class="ti-bad" aria-live="polite"></span>
     </details>
   )}
   <div class="ti-row">
-    <button class="ti-btn" data-zurueck>Von vorn</button>
-    <button class="ti-btn primary" data-weiter>Nächster Schritt</button>
-    <button class="ti-btn" data-alles>Alles auf einmal</button>
+    <button class="ti-btn" data-zurueck>{tx('Von vorn', 'Restart')}</button>
+    <button class="ti-btn primary" data-weiter>{tx('Nächster Schritt', 'Next step')}</button>
+    <button class="ti-btn" data-alles>{tx('Alles auf einmal', 'All at once')}</button>
     <span class="ti-schritt" data-zaehler></span>
   </div>
   <p data-titel class="tu-titel"></p>
   <p data-info aria-live="polite"></p>
   <div data-runden class="ti-scroll"></div>
   <div class="ti-zwei">
-    <figure><figcaption>vorher</figcaption><div data-vorher class="tu-g"></div></figure>
-    <figure><figcaption>nachher</figcaption><div data-nachher class="tu-g"></div></figure>
+    <figure><figcaption>{tx('vorher', 'before')}</figcaption><div data-vorher class="tu-g"></div></figure>
+    <figure><figcaption>{tx('nachher', 'after')}</figcaption><div data-nachher class="tu-g"></div></figure>
   </div>
 </ti-umformer>
 
 <script>
+  import { tl } from '../lib/i18n';
   import { parse, ohneNutzlose, ohneEpsilon, ohneKetten, terminaleErsetzen, kuerzen, zuCNF, istKontextfrei, istCNF, regelStr, symHtml, formHtml, type Grammatik, type Umformung, type Runde } from '../lib/kontextfrei';
 
   type Schritt = { titel: string; text: string; vorher: Grammatik; nachher?: Grammatik; neu?: Set<string>; weg?: Set<string>; runden?: { name: string; r: Runde[]; bis: number } };
 
-  const ERKL: Record<string, string> = {
+  const ERKL: Record<string, string> = tl({
     'co-erreichbar': 'Neu1 sammelt die co-erreichbaren Variablen: zuerst alle A mit einer Regel A → (nur Terminale), danach jede Variable mit einer Regel, deren rechte Seite nur aus Terminalen und schon gefundenen Variablen besteht.',
     erreichbar: 'Neu2 sammelt die erreichbaren Symbole: zuerst S, danach alle Symbole, die auf einer rechten Seite einer schon erreichten Variablen stehen.',
     nullbar: 'Neu sammelt die nullbaren Variablen: zuerst alle A mit A → ε, danach jede Variable mit einer Regel, deren rechte Seite nur aus schon gefundenen nullbaren Variablen besteht.',
-  };
+  }, {
+    'co-erreichbar': 'New1 collects the co-reachable variables: first all A with a rule A → (terminals only), then every variable with a rule whose right-hand side consists only of terminals and variables already found.',
+    erreichbar: 'New2 collects the reachable symbols: first S, then all symbols on a right-hand side of a variable already reached.',
+    nullbar: 'New collects the nullable variables: first all A with A → ε, then every variable with a rule whose right-hand side consists only of nullable variables already found.',
+  });
 
   class TiUmformer extends HTMLElement {
     schritte: Schritt[] = [];
@@ -71,7 +83,7 @@ const zeilen = grammatik.split(/;|\n/).map((z) => z.trim()).filter(Boolean).join
         const m = this.dataset.modus!;
         const u: Umformung[] = m === 'nutzlos' ? ohneNutzlose(g) : m === 'epsilon' ? ohneEpsilon(g) : m === 'ketten' ? ohneKetten(g)
           : m === 'terminale' ? terminaleErsetzen(g, new Set(g.V)) : m === 'kuerzen' ? kuerzen(g, new Set(g.V)) : zuCNF(g);
-        this.schritte = [{ titel: 'Ausgangsgrammatik', text: this.start(m, g), vorher: g }];
+        this.schritte = [{ titel: tl('Ausgangsgrammatik', 'Initial grammar'), text: this.start(m, g), vorher: g }];
         let vorher = g;
         for (const x of u) {
           if (x.runden && x.runden.r.length) x.runden.r.forEach((_, i) => this.schritte.push({ titel: x.titel, text: '', vorher, runden: { ...x.runden!, bis: i } }));
@@ -80,22 +92,29 @@ const zeilen = grammatik.split(/;|\n/).map((z) => z.trim()).filter(Boolean).join
         }
         if (m === 'cnf') {
           const fehler = istCNF(vorher);
-          this.schritte.push({ titel: 'Ergebnis', text: fehler ? `Achtung: ${fehler}` : 'Fertig: Jede Regel hat die Form A → BC oder A → a (und höchstens S → ε für das Startsymbol, das dann rechts nicht vorkommt). Die Grammatik ist in Chomsky-Normalform und erzeugt dieselbe Sprache.', vorher: g, nachher: vorher });
+          this.schritte.push({ titel: tl('Ergebnis', 'Result'), text: fehler ? `${tl('Achtung', 'Attention')}: ${fehler}` : tl('Fertig: Jede Regel hat die Form A → BC oder A → a (und höchstens S → ε für das Startsymbol, das dann rechts nicht vorkommt). Die Grammatik ist in Chomsky-Normalform und erzeugt dieselbe Sprache.', 'Done: every rule has the form A → BC or A → a (and at most S → ε for the start symbol, which then does not occur on the right). The grammar is in Chomsky normal form and generates the same language.'), vorher: g, nachher: vorher });
         }
         if (f) f.textContent = '';
         this.geh(0);
       } catch (e) { if (f) f.textContent = (e as Error).message; }
     }
     start(m: string, g: Grammatik) {
-      const t: Record<string, string> = {
+      const t: Record<string, string> = tl({
         nutzlos: 'Gesucht ist eine äquivalente Grammatik, in der jedes Symbol erreichbar und co-erreichbar ist. Das geht in zwei Schritten: erst die co-erreichbaren Variablen bestimmen, dann die erreichbaren Symbole.',
         epsilon: 'Gesucht ist eine äquivalente Grammatik ohne ε-Regeln (außer S → ε, falls ε zur Sprache gehört). Dazu bestimmen wir die nullbaren Variablen und lassen sie in allen Kombinationen weg.',
         ketten: 'Gesucht ist eine äquivalente Grammatik ohne Kettenproduktionen A → B. Jede Variable bekommt direkt die Regeln der Variablen, die sie über Ketten erreicht.',
         terminale: 'In rechten Seiten mit mindestens zwei Symbolen sollen keine Terminale mehr stehen. Jedes solche Terminal a wird durch eine neue Variable Vₐ mit der Regel Vₐ → a ersetzt.',
         kuerzen: 'Rechte Seiten mit mehr als zwei Variablen werden mit neuen Hilfsvariablen auf mehrere Regeln verteilt.',
         cnf: 'Die Umwandlung in Chomsky-Normalform reiht die einzelnen Umformungen aneinander: nutzlose Symbole, ε-Regeln, Terminale ersetzen, Kettenproduktionen, noch einmal nutzlose Symbole, lange rechte Seiten aufteilen.',
-      };
-      return `${t[m]} Die Grammatik hat ${g.R.length} Regeln.`;
+      }, {
+        nutzlos: 'We look for an equivalent grammar in which every symbol is reachable and co-reachable. This takes two steps: first determine the co-reachable variables, then the reachable symbols.',
+        epsilon: 'We look for an equivalent grammar without ε-rules (except S → ε if ε belongs to the language). To do so we determine the nullable variables and omit them in all combinations.',
+        ketten: 'We look for an equivalent grammar without unit productions A → B. Every variable directly receives the rules of the variables it reaches via unit chains.',
+        terminale: 'Right-hand sides with at least two symbols should no longer contain terminals. Every such terminal a is replaced by a new variable Vₐ with the rule Vₐ → a.',
+        kuerzen: 'Right-hand sides with more than two variables are distributed over several rules using new auxiliary variables.',
+        cnf: 'The conversion to Chomsky normal form chains the individual transformations: useless symbols, ε-rules, replacing terminals, unit productions, useless symbols again, splitting long right-hand sides.',
+      });
+      return `${t[m]} ${tl(`Die Grammatik hat ${g.R.length} Regeln.`, `The grammar has ${g.R.length} rules.`)}`;
     }
     regeln(g: Grammatik, neu?: Set<string>, weg?: Set<string>) {
       const links = [g.S, ...g.V.filter((v) => v !== g.S)].filter((v) => g.R.some((r) => r.l[0] === v));
@@ -105,17 +124,17 @@ const zeilen = grammatik.split(/;|\n/).map((z) => z.trim()).filter(Boolean).join
       }).join(' | ')}`).join('<br>');
     }
     rundenHtml(x: { name: string; r: Runde[]; bis: number }) {
-      const name = x.name === 'co-erreichbar' ? 'Neu1' : x.name === 'erreichbar' ? 'Neu2' : 'Neu';
+      const name = tl('Neu', 'New') + (x.name === 'co-erreichbar' ? '1' : x.name === 'erreichbar' ? '2' : '');
       const zeilen = x.r.slice(0, x.bis + 1).map((r, i) => `<tr class="${i === x.bis ? 'neu-zeile' : ''}"><td>${i + 1}</td><td>{${r.menge.map(symHtml).join(', ')}}</td><td>${r.neu.map((v) => `${symHtml(v)} <span class="ti-muted">(${r.gruende[v] ?? ''})</span>`).join('<br>')}</td></tr>`).join('');
-      const ende = x.bis === x.r.length - 1 ? `<p class="ti-muted">Im nächsten Durchlauf kommt nichts mehr hinzu: Alt = ${name}, die Schleife endet.</p>` : '';
-      return `<p class="ti-muted" style="margin:0">${ERKL[x.name] ?? ''}</p><table><tr><th>Runde</th><th>${name}</th><th>neu dazu (wegen)</th></tr>${zeilen}</table>${ende}`;
+      const ende = x.bis === x.r.length - 1 ? `<p class="ti-muted">${tl(`Im nächsten Durchlauf kommt nichts mehr hinzu: Alt = ${name}, die Schleife endet.`, `Nothing is added in the next pass: Old = ${name}, the loop ends.`)}</p>` : '';
+      return `<p class="ti-muted" style="margin:0">${ERKL[x.name] ?? ''}</p><table><tr><th>${tl('Runde', 'Round')}</th><th>${name}</th><th>${tl('neu dazu (wegen)', 'newly added (because of)')}</th></tr>${zeilen}</table>${ende}`;
     }
     geh(n: number) {
       this.n = Math.max(0, Math.min(n, this.schritte.length - 1));
       const s = this.schritte[this.n];
-      this.q('[data-zaehler]').textContent = `Schritt ${this.n} von ${this.schritte.length - 1}`;
+      this.q('[data-zaehler]').textContent = tl(`Schritt ${this.n} von ${this.schritte.length - 1}`, `Step ${this.n} of ${this.schritte.length - 1}`);
       this.q('[data-titel]').innerHTML = `<strong>${s.titel}</strong>`;
-      this.q('[data-info]').innerHTML = s.text || (s.runden ? `Runde ${s.runden.bis + 1} der Iteration.` : '');
+      this.q('[data-info]').innerHTML = s.text || (s.runden ? tl(`Runde ${s.runden.bis + 1} der Iteration.`, `Round ${s.runden.bis + 1} of the iteration.`) : '');
       this.q('[data-runden]').innerHTML = s.runden ? this.rundenHtml(s.runden) : '';
       this.q('[data-vorher]').innerHTML = this.regeln(s.vorher, undefined, s.nachher ? s.weg : undefined);
       this.q('[data-nachher]').innerHTML = s.nachher ? this.regeln(s.nachher, s.neu) : '<span class="ti-muted">…</span>';

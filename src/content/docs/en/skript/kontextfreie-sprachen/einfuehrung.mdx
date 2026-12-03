@@ -1,0 +1,169 @@
+---
+title: Context-free grammars and their applications
+description: Context-free grammars allow inner recursion and nested structures. Applications in compiler construction and in markup languages (XML and DTD).
+sidebar:
+  label: Introduction and applications
+  order: 1
+---
+
+import Box from '../../../../../components/Box.astro';
+import Wozu from '../../../../../components/Wozu.astro';
+import Einfach from '../../../../../components/Einfach.astro';
+import YouTube from '../../../../../components/YouTube.astro';
+import GrammatikSpielplatz from '../../../../../components/GrammatikSpielplatz.astro';
+
+Context-free languages are an important foundation of **compiler construction**. Programming languages are generally described by a context-free grammar, and from such a grammar a **parser** can be built relatively easily. In a compiler, the parser is the phase that analyses the input, checks it for syntactic correctness and converts it into an intermediate format (the derivation tree). The semantic analysis of the program follows afterwards.
+
+Context-free languages are **generated** by context-free grammars (see [grammar types](../../formale-sprachen/chomsky-hierarchie/)) and **accepted** by pushdown automata. The right-hand side of a rule may be any word of variables and terminals, the left-hand side is exactly one variable:
+
+$$
+P \to Q, \quad P \in V, \quad Q \in (V \cup T)^*
+$$
+
+<Box typ="beispiel" titel="Context-free grammar">
+The grammar $G = (\{S, A, B\}, \{a, b\}, R, S)$ with the set of rules
+
+$$
+R = \{S \to abB,\ A \to aaBb \mid \epsilon,\ B \to bbAa\}
+$$
+
+is context-free. A possible derivation is
+
+$$
+S \Rightarrow abB \Rightarrow abbbAa \Rightarrow abbbaaBba \Rightarrow abbbaabbAaba \Rightarrow abbbaabbaba
+$$
+
+We have $L(G) = \{ab(bbaa)^n bba(ba)^n \mid n \ge 0\}$.
+
+[Try it in ToolBox TI](http://toolboxti.hs-osnabrueck.de/formallanguage/grammar/definition/(S,A,B)(a,b)(S--abB,A--aaBb:e_,B--bbAa)(S))
+</Box>
+
+Unlike right-linear grammars, context-free grammars are capable of **inner recursion**. This is needed, for example, to recognise nested program constructs. An excerpt from the description of a programming language:
+
+```
+Statement = … | if Condition then Statement end | …
+```
+
+After the keyword `then` any form of `Statement` may follow again, including another if statement. Anyone who wants to check whether such a program is syntactically correct must find the matching `end` for every `if`. A right-linear grammar cannot recognise such a nested structure with correct bracketing. The language $\{a^nb^n \mid n \in \N\}$ from chapter 3 is an abstract form of exactly this bracketing: $a$ stands for `if … then`, $b$ for `end`.
+
+<GrammatikSpielplatz vorlage={0} />
+
+<Einfach>
+A regular grammar writes a word from left to right and only remembers “where it currently is”. A context-free grammar may write into the middle: with $S \to aSb$ the opening $a$ and the closing $b$ are created in the same step. That way the bracketing automatically stays correct, no matter how deeply nested.
+</Einfach>
+
+## Applications of context-free grammars
+
+<span id="anwendung-kontextfreier-grammatiken" aria-hidden="true"></span>
+
+<YouTube id="6xKXuBP9Rqg" title="Applications of context-free grammars (German)" />
+
+Context-free languages know recursion and nested structures, which is why context-free grammars are well suited to describe them. In general, grammars are used to describe programming languages. Individual aspects can be described by regular expressions, for example the admissible identifiers of variables. For important concepts such as the nested definition of a statement, however, type 3 languages are not sufficient.
+
+From a description by a context-free grammar one can **generate** compiler components that recognise the structure of a source text and represent it in a parse tree (parser generators such as yacc, bison or ANTLR). This is one of the earliest uses of concepts of theoretical computer science in practice.
+
+## Grammars and markup languages
+
+<span id="grammatiken-und-markup-sprachen" aria-hidden="true"></span>
+
+<YouTube id="cAop_EMd-jI" title="Grammars and markup languages (German)" />
+
+For **XML** (eXtensible Markup Language) the language is defined with a **DTD** (Document Type Definition) or an XML schema. Both describe the admissible language elements (the tags) and how they may be nested. XML gives a document a structure and the content a meaning. An address in XML looks like this, for example:
+
+```xml
+<ADDRESS>
+  <ZIP>49076</ZIP>
+  <CITY>Osnabrück</CITY>
+  <STREET>Albrechtstraße</STREET>
+  <NO>30</NO>
+</ADDRESS>
+```
+
+The elements and their relationship are fixed in a DTD. A DTD is essentially a context-free grammar with its own notation for variables and rules. It has the form
+
+```
+<!DOCTYPE Name-DTD [
+  list of element definitions
+]>
+```
+
+and each element is defined like this:
+
+```
+<!ELEMENT element-name (description of the element)>
+```
+
+The element descriptions are essentially regular expressions made of
+
+- other element names (so elements can be contained in other elements, hierarchical nesting) and
+- the term `#PCDATA` for a text without further XML tags.
+
+Admissible connectives are `|` for union, `,` (comma) for concatenation and the closure operators `*` (zero or more occurrences), `+` (one or more occurrences) and `?` (zero or one occurrence).
+
+<Box typ="beispiel" titel="DTD for a computer description">
+The following DTD describes the structure of a computer description (following Hopcroft/Ullman):
+
+```
+<!DOCTYPE PcSpec [
+  <!ELEMENT PCS   (PC*)>
+  <!ELEMENT PC    (MODEL, PRICE, PROC, RAM, DISK+)>
+  <!ELEMENT MODEL (#PCDATA)>
+  <!ELEMENT PRICE (#PCDATA)>
+  <!ELEMENT PROC  (MANF, MODEL, SPEED)>
+  <!ELEMENT MANF  (#PCDATA)>
+  <!ELEMENT SPEED (#PCDATA)>
+  <!ELEMENT RAM   (#PCDATA)>
+  <!ELEMENT DISK  (HD | CD | DVD)>
+  <!ELEMENT HD    (MANF, MODEL, SIZE)>
+  <!ELEMENT SIZE  (#PCDATA)>
+  <!ELEMENT CD    (SPEED)>
+  <!ELEMENT DVD   (SPEED)>
+]>
+```
+
+The DTD is called `PcSpec`. The first element `PCS` corresponds to the start variable of a grammar: it contains zero or more elements of type `PC`. A `PC` is the concatenation of `MODEL`, `PRICE`, `PROC`, `RAM` and `DISK+`. The entry `DISK+` means: at least one, but arbitrarily many disks. `MODEL`, `PRICE` and `RAM` are simple texts. `PROC` itself consists of `MANF` (manufacturer), `MODEL` and `SPEED`. `DISK` is an alternative of `HD`, `CD` or `DVD`.
+
+A document that matches this DTD:
+
+```xml
+<PCS>
+  <PC>
+    <MODEL>Office 7</MODEL>
+    <PRICE>1798 EUR</PRICE>
+    <PROC>
+      <MANF>Intel</MANF>
+      <MODEL>Core i7</MODEL>
+      <SPEED>3.2 GHz</SPEED>
+    </PROC>
+    <RAM>8192</RAM>
+    <DISK><HD>
+      <MANF>Iomega</MANF>
+      <MODEL>Firedisk</MODEL>
+      <SIZE>500 GB</SIZE>
+    </HD></DISK>
+    <DISK><CD>
+      <SPEED>32x</SPEED>
+    </CD></DISK>
+  </PC>
+  <PC>
+    …
+  </PC>
+</PCS>
+```
+</Box>
+
+The structure of a DTD is not completely identical to that of a context-free grammar, but very similar, and every DTD can be converted into rules of a context-free grammar:
+
+| DTD | Grammar rules |
+| --- | --- |
+| `<!ELEMENT PROC (MANF, MODEL, SPEED)>` | $\mathtt{Proc} \to \mathtt{Manf\ Model\ Speed}$ |
+| `<!ELEMENT DISK (HD \| CD \| DVD)>` | $\mathtt{Disk} \to \mathtt{HD} \mid \mathtt{CD} \mid \mathtt{DVD}$ |
+| `<!ELEMENT PC (MODEL, PRICE, PROC, RAM, DISK+)>` | $\mathtt{Pc} \to \mathtt{Model\ Price\ Proc\ Ram\ Disks}$, $\ \mathtt{Disks} \to \mathtt{Disk} \mid \mathtt{Disk\ Disks}$ |
+
+The vertical bar of the DTD means the same as in grammars: a choice between alternatives. The multiple occurrence of `DISK` is achieved with an additional variable `Disks`, which generates one or more `Disk` via two rules.
+
+This can be generalised: the rules of a DTD contain regular expressions on the right-hand side, and one can show in general that context-free grammars with regular expressions on the right-hand side can be converted into ordinary context-free grammars. Hopcroft/Ullman sketch the proof.
+
+<Wozu titel="What do I need this for?">
+Every time a compiler, a JSON or XML parser, an SQL interpreter or a calculator checks an input for correct structure, there is a context-free grammar behind it. Anyone who can read the grammar of a language (for example in the Java Language Specification) understands exactly which programs are allowed. And anyone who designs a small language themselves, say a configuration format, first writes its grammar.
+</Wozu>

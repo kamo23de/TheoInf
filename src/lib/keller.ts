@@ -11,6 +11,7 @@
 
 import { type Grammatik, istVariable, tokens } from './grammatik';
 import { symHtml } from './kontextfrei';
+import { tl } from './i18n';
 
 export { symHtml };
 
@@ -39,23 +40,23 @@ export function lies(text: string): PDA {
     m = /^layout\s*:\s*(.*)$/i.exec(z);
     if (m) { for (const t of m[1].split(/\s+/)) { const p = /^(\S+)@(-?\d+),(-?\d+)$/.exec(t); if (p) pos[p[1]] = [+p[2], +p[3]]; } return; }
     const pf = /^(.*?)(?:->|→|Δ)(.*)$/.exec(z);
-    if (!pf) throw new Error(`Zeile ${i + 1}: Erwartet wird „q0 a Z0 -> q1 AZ0“ (Zustand, Eingabe, oberstes Kellersymbol -> Zustand, neuer Kellerinhalt).`);
+    if (!pf) throw new Error(tl(`Zeile ${i + 1}: Erwartet wird „q0 a Z0 -> q1 AZ0“ (Zustand, Eingabe, oberstes Kellersymbol -> Zustand, neuer Kellerinhalt).`, `Line ${i + 1}: expected “q0 a Z0 -> q1 AZ0” (state, input, top stack symbol -> state, new stack content).`));
     // Tupelform „(q0, a, Z0) -> (q0, AZ0)“ oder Leerzeichenform „q0 a Z0 -> q0 AZ0“ (dort dürfen auch Klammern Zeichen sein)
     const tl = /^\(\s*([^,]+?)\s*,\s*([^,]*?)\s*,\s*([^,]+?)\s*\)$/.exec(pf[1].trim());
     const tr = /^\(\s*([^,]+?)\s*,\s*([^,]*?)\s*\)$/.exec(pf[2].trim());
     const links = tl ? [tl[1], tl[2] || 'ε', tl[3]] : pf[1].trim().split(/\s+/);
     const rechts = tr ? [tr[1], tr[2] || 'ε'] : pf[2].trim().split(/\s+/);
-    if (links.length !== 3 || rechts.length < 1 || rechts.length > 2) throw new Error(`Zeile ${i + 1}: „${z}“ verstehe ich nicht. Links stehen Zustand, Eingabezeichen und Kellersymbol, rechts Zustand und neuer Kellerinhalt.`);
+    if (links.length !== 3 || rechts.length < 1 || rechts.length > 2) throw new Error(tl(`Zeile ${i + 1}: „${z}“ verstehe ich nicht. Links stehen Zustand, Eingabezeichen und Kellersymbol, rechts Zustand und neuer Kellerinhalt.`, `Line ${i + 1}: cannot read “${z}”. On the left: state, input symbol and stack symbol; on the right: state and new stack content.`));
     const [von, ein, oben] = links;
     const [nach, push = 'ε'] = rechts;
-    if (!EPS.test(ein) && [...ein].length !== 1) throw new Error(`Zeile ${i + 1}: Das Eingabezeichen „${ein}“ muss ein einzelnes Zeichen oder ε sein.`);
+    if (!EPS.test(ein) && [...ein].length !== 1) throw new Error(tl(`Zeile ${i + 1}: Das Eingabezeichen „${ein}“ muss ein einzelnes Zeichen oder ε sein.`, `Line ${i + 1}: the input symbol “${ein}” must be a single character or ε.`));
     merke(von); merke(nach);
     delta.push({ von, ein: EPS.test(ein) ? '' : ein, oben, nach, push: EPS.test(push) ? [] : tokens(push), nr: delta.length + 1 });
   });
   F.forEach(merke);
-  if (!start) throw new Error('Es fehlt die Zeile „start: q0“.');
-  if (!delta.length) throw new Error('Es gibt noch keine Übergänge.');
-  if (!leer && !F.length) throw new Error('Bei Akzeptanz über Endzustand braucht es eine Zeile „final: …“.');
+  if (!start) throw new Error(tl('Es fehlt die Zeile „start: q0“.', 'The line “start: q0” is missing.'));
+  if (!delta.length) throw new Error(tl('Es gibt noch keine Übergänge.', 'There are no transitions yet.'));
+  if (!leer && !F.length) throw new Error(tl('Bei Akzeptanz über Endzustand braucht es eine Zeile „final: …“.', 'Acceptance by final state needs a line “final: …”.'));
   return { start, Z0, F, leer, zustaende, delta, pos };
 }
 
@@ -105,7 +106,7 @@ export function suche(M: PDA, wort: string, o: { maxKonf?: number; maxKeller?: n
 /** PDA aus einer kontextfreien Grammatik in Greibach-Normalform (Konstruktion aus dem Beweis von „PDA = ℒ₂“). */
 export function ausGrammatik(g: Grammatik): { text: string; gnf: boolean } {
   const falsch = g.R.find((r) => !((r.r.length >= 1 && !istVariable(r.r[0]) && r.r.slice(1).every(istVariable)) || (r.r.length === 0 && r.l[0] === g.S)));
-  if (falsch) throw new Error(`Die Regel ${falsch.l.join('')} → ${falsch.r.join('') || 'ε'} ist nicht in Greibach-Normalform (A → aα mit einem Terminal a und nur Variablen in α).`);
+  if (falsch) throw new Error(tl(`Die Regel ${falsch.l.join('')} → ${falsch.r.join('') || 'ε'} ist nicht in Greibach-Normalform (A → aα mit einem Terminal a und nur Variablen in α).`, `The rule ${falsch.l.join('')} → ${falsch.r.join('') || 'ε'} is not in Greibach normal form (A → aα with a terminal a and only variables in α).`));
   const zeilen = ['start: q0', `keller: ${g.S}`, 'akzeptanz: leer'];
   for (const r of g.R) zeilen.push(`q0 ${r.r.length ? r.r[0] : 'ε'} ${r.l[0]} -> q0 ${r.r.length > 1 ? r.r.slice(1).join('') : 'ε'}`);
   return { text: zeilen.join('\n'), gnf: true };
@@ -177,5 +178,5 @@ export function pdaSvg(M: PDA, o: { aktiv?: string; kante?: Uebergang; beschrift
   const pad = 12;
   minX -= pad; minY -= pad; maxX += pad; maxY += pad;
   const mk = (n: string, f: string) => `<marker id="${id}${n}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="${f}"/></marker>`;
-  return `<svg viewBox="${minX.toFixed(0)} ${minY.toFixed(0)} ${(maxX - minX).toFixed(0)} ${(maxY - minY).toFixed(0)}" width="${(maxX - minX).toFixed(0)}" style="max-width:100%;height:auto" role="img" aria-label="${esc(o.beschriftung ?? 'Zustandsdiagramm eines Kellerautomaten')}"><defs>${mk('p', 'currentColor')}${mk('n', 'var(--ti-neu, #e8590c)')}</defs>${teile.join('')}${knoten.join('')}${labels.join('')}</svg>`;
+  return `<svg viewBox="${minX.toFixed(0)} ${minY.toFixed(0)} ${(maxX - minX).toFixed(0)} ${(maxY - minY).toFixed(0)}" width="${(maxX - minX).toFixed(0)}" style="max-width:100%;height:auto" role="img" aria-label="${esc(o.beschriftung ?? tl('Zustandsdiagramm eines Kellerautomaten', 'State diagram of a pushdown automaton'))}"><defs>${mk('p', 'currentColor')}${mk('n', 'var(--ti-neu, #e8590c)')}</defs>${teile.join('')}${knoten.join('')}${labels.join('')}</svg>`;
 }

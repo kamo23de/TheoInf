@@ -6,62 +6,67 @@
  * Ist der Automat nichtdeterministisch, sucht das Programm (Breitensuche über alle Konfigurationen) eine
  * akzeptierende Rechnung und spielt sie ab. In jedem Schritt werden alle Übergänge gezeigt, die gerade passen.
  */
+import { spracheVon as __sv, uebersetzer as __ue } from '../lib/i18n';
+const tx = __ue(__sv(Astro));
 import { lies, ausGrammatik, pdaSvg } from '../lib/keller';
 import { parse } from '../lib/grammatik';
 interface Props { pda?: string; grammatik?: string; wort?: string; titel?: string; editierbar?: boolean; beschriftung?: string }
 const { wort = '', editierbar = false, beschriftung } = Astro.props;
 const aus = Astro.props.grammatik ? ausGrammatik(parse(Astro.props.grammatik)) : null;
 const text = (aus ? aus.text : Astro.props.pda ?? '').replace(/^\n+|\s+$/g, '');
-const titel = Astro.props.titel ?? (aus ? 'Kellerautomat aus der Grammatik' : 'Kellerautomat Schritt für Schritt');
-const bild = pdaSvg(lies(text), { beschriftung });
+const titel = Astro.props.titel ?? (aus ? tx('Kellerautomat aus der Grammatik', 'Pushdown automaton from the grammar') : tx('Kellerautomat Schritt für Schritt', 'Pushdown automaton step by step'));
+const bild = pdaSvg(lies(text), { beschriftung: beschriftung ?? tx('Zustandsdiagramm eines Kellerautomaten', 'State diagram of a pushdown automaton') });
 ---
 <ti-keller class="ti-card ti-algo ti-keller" data-pda={text} data-wort={wort}>
   <p style="margin-top:0"><strong>{titel}</strong></p>
   {aus && (
-    <p class="ti-muted" data-herkunft>Die Grammatik ist in Greibach-Normalform. Für jede Regel A → aα gibt es den Übergang (q₀, a, A) Δ (q₀, α): a lesen und A oben im Keller durch α ersetzen. Der Keller beginnt mit dem Startsymbol.</p>
+    <p class="ti-muted" data-herkunft>{tx('Die Grammatik ist in Greibach-Normalform. Für jede Regel A → aα gibt es den Übergang (q₀, a, A) Δ (q₀, α): a lesen und A oben im Keller durch α ersetzen. Der Keller beginnt mit dem Startsymbol.', 'The grammar is in Greibach normal form. For every rule A → aα there is the transition (q₀, a, A) Δ (q₀, α): read a and replace A on top of the stack by α. The stack starts with the start symbol.')}</p>
   )}
   {editierbar && (
     <details class="tk-edit">
-      <summary>Automat bearbeiten</summary>
-      <textarea data-text rows="8" spellcheck="false" aria-label="Kellerautomat als Text">{text}</textarea>
-      <p class="ti-muted">Pro Zeile ein Übergang <code>q0 a Z0 -&gt; q1 AZ0</code> (Zustand, gelesenes Zeichen oder <code>eps</code>, oberstes Kellersymbol, neuer Zustand, neuer Kellerinhalt mit dem obersten Symbol links). Dazu <code>start:</code>, <code>keller:</code> und entweder <code>akzeptanz: leer</code> oder <code>final: q2</code>. Ein unterstrichenes A schreibt man <code>A'</code>.</p>
-      <button class="ti-btn" data-laden>Übernehmen</button>
+      <summary>{tx('Automat bearbeiten', 'Edit automaton')}</summary>
+      <textarea data-text rows="8" spellcheck="false" aria-label={tx('Kellerautomat als Text', 'Pushdown automaton as text')}>{text}</textarea>
+      {tx(false, true)
+        ? <p class="ti-muted">One transition per line <code>q0 a Z0 -&gt; q1 AZ0</code> (state, symbol read or <code>eps</code>, top stack symbol, new state, new stack content with the top symbol on the left). In addition <code>start:</code>, <code>keller:</code> (initial stack symbol) and either <code>akzeptanz: leer</code> (empty stack) or <code>final: q2</code>. An underlined A is written <code>A'</code>.</p>
+        : <p class="ti-muted">Pro Zeile ein Übergang <code>q0 a Z0 -&gt; q1 AZ0</code> (Zustand, gelesenes Zeichen oder <code>eps</code>, oberstes Kellersymbol, neuer Zustand, neuer Kellerinhalt mit dem obersten Symbol links). Dazu <code>start:</code>, <code>keller:</code> und entweder <code>akzeptanz: leer</code> oder <code>final: q2</code>. Ein unterstrichenes A schreibt man <code>A'</code>.</p>}
+      <button class="ti-btn" data-laden>{tx('Übernehmen', 'Apply')}</button>
       <span data-fehler class="ti-bad" aria-live="polite"></span>
     </details>
   )}
   <figure class="ti-figure" data-graph set:html={bild} />
   <div class="ti-row">
-    <label>Eingabewort <input type="text" data-wort value={wort} spellcheck="false" autocomplete="off" /></label>
-    <button class="ti-btn" data-start>Rechnung suchen</button>
+    <label>{tx('Eingabewort', 'Input word')} <input type="text" data-wort value={wort} spellcheck="false" autocomplete="off" /></label>
+    <button class="ti-btn" data-start>{tx('Rechnung suchen', 'Search for a computation')}</button>
     <span data-ergebnis aria-live="polite"></span>
   </div>
   <div class="tk-buehne">
     <div>
-      <div class="ti-muted">Eingabeband</div>
+      <div class="ti-muted">{tx('Eingabeband', 'Input tape')}</div>
       <div class="tk-band" data-band></div>
       <div class="tk-konf" data-konf></div>
     </div>
     <div>
-      <div class="ti-muted">Keller</div>
+      <div class="ti-muted">{tx('Keller', 'Stack')}</div>
       <div class="tk-keller" data-keller></div>
     </div>
   </div>
   <div class="ti-row">
-    <button class="ti-btn" data-zurueck>Von vorn</button>
-    <button class="ti-btn primary" data-weiter>Nächster Schritt</button>
-    <button class="ti-btn" data-play>Abspielen</button>
-    <button class="ti-btn" data-alles>Alles auf einmal</button>
+    <button class="ti-btn" data-zurueck>{tx('Von vorn', 'Restart')}</button>
+    <button class="ti-btn primary" data-weiter>{tx('Nächster Schritt', 'Next step')}</button>
+    <button class="ti-btn" data-play>{tx('Abspielen', 'Play')}</button>
+    <button class="ti-btn" data-alles>{tx('Alles auf einmal', 'All at once')}</button>
     <span class="ti-schritt" data-zaehler></span>
   </div>
   <p data-info aria-live="polite"></p>
   <div data-alternativen></div>
   <details class="tk-rechnung">
-    <summary>Die ganze Rechnung als Folge von Konfigurationen</summary>
+    <summary>{tx('Die ganze Rechnung als Folge von Konfigurationen', 'The whole computation as a sequence of configurations')}</summary>
     <div data-rechnung class="ti-scroll"></div>
   </details>
 </ti-keller>
 
 <script>
+  import { tl } from '../lib/i18n';
   import { lies, suche, anwendbar, pdaSvg, uebergangHtml, wortHtml, symHtml, type PDA, type Suche, type Konf } from '../lib/keller';
 
   class TiKeller extends HTMLElement {
@@ -86,11 +91,11 @@ const bild = pdaSvg(lies(text), { beschriftung });
       this.rechne();
     }
     q(s: string) { return this.querySelector(s) as HTMLElement; }
-    stop() { if (this.timer) { clearInterval(this.timer); this.timer = 0; this.q('[data-play]').textContent = 'Abspielen'; } }
+    stop() { if (this.timer) { clearInterval(this.timer); this.timer = 0; this.q('[data-play]').textContent = tl('Abspielen', 'Play'); } }
     spiel() {
       if (this.timer) return this.stop();
       if (this.n >= this.erg.pfad.length - 1) this.geh(0);
-      this.q('[data-play]').textContent = 'Anhalten';
+      this.q('[data-play]').textContent = tl('Anhalten', 'Pause');
       this.timer = window.setInterval(() => { if (this.n >= this.erg.pfad.length - 1) this.stop(); else this.geh(this.n + 1); }, 1100);
     }
     rechne() {
@@ -99,10 +104,10 @@ const bild = pdaSvg(lies(text), { beschriftung });
       this.w = [...(roh === 'ε' || roh === 'eps' ? '' : roh.replace(/\s+/g, ''))];
       this.erg = suche(this.M, this.w.join(''));
       const e = this.q('[data-ergebnis]');
-      const art = this.M.leer ? 'über leeren Keller' : 'über Endzustand';
+      const art = this.M.leer ? tl('über leeren Keller', 'by empty stack') : tl('über Endzustand', 'by final state');
       e.innerHTML = this.erg.akzeptiert
-        ? `<span class="ti-ok">akzeptiert ${art}</span> <span class="ti-muted">(${this.erg.pfad.length - 1} Schritte, ${this.erg.besucht} Konfigurationen untersucht)</span>`
-        : `<span class="ti-bad">nicht akzeptiert</span> <span class="ti-muted">(${this.erg.besucht} Konfigurationen untersucht${this.erg.abgebrochen ? ', Suche begrenzt' : ''})</span>`;
+        ? tl(`<span class="ti-ok">akzeptiert ${art}</span> <span class="ti-muted">(${this.erg.pfad.length - 1} Schritte, ${this.erg.besucht} Konfigurationen untersucht)</span>`, `<span class="ti-ok">accepted ${art}</span> <span class="ti-muted">(${this.erg.pfad.length - 1} steps, ${this.erg.besucht} configurations examined)</span>`)
+        : tl(`<span class="ti-bad">nicht akzeptiert</span> <span class="ti-muted">(${this.erg.besucht} Konfigurationen untersucht${this.erg.abgebrochen ? ', Suche begrenzt' : ''})</span>`, `<span class="ti-bad">not accepted</span> <span class="ti-muted">(${this.erg.besucht} configurations examined${this.erg.abgebrochen ? ', search limited' : ''})</span>`);
       this.q('[data-rechnung]').innerHTML = this.rechnungHtml();
       this.geh(0);
     }
@@ -113,7 +118,7 @@ const bild = pdaSvg(lies(text), { beschriftung });
     rechnungHtml() {
       const p = this.erg.pfad;
       return `<p class="tk-folge">${p.map((k, i) => (i ? ` ⊢<sub>${k.via!.nr}</sub> ` : '') + `<span data-i="${i}">${this.konfHtml(k)}</span>`).join('')}</p>` +
-        `<p class="ti-muted">Die kleine Zahl am Zeichen ⊢ ist die Nummer des verwendeten Übergangs (in der Reihenfolge der Definition).</p>`;
+        `<p class="ti-muted">${tl('Die kleine Zahl am Zeichen ⊢ ist die Nummer des verwendeten Übergangs (in der Reihenfolge der Definition).', 'The small number at the symbol ⊢ is the number of the transition used (in the order of the definition).')}</p>`;
     }
     geh(n: number) {
       const p = this.erg.pfad;
@@ -125,32 +130,32 @@ const bild = pdaSvg(lies(text), { beschriftung });
       this.q('[data-band]').innerHTML = (this.w.length ? this.w : ['ε']).map((c, i) =>
         `<span class="tk-zelle${i < k.pos ? ' gelesen' : ''}${i === k.pos && this.w.length ? ' kopf' : ''}${d && d.ein && i === k.pos - 1 ? ' neu' : ''}">${c}</span>`).join('') +
         (k.pos >= this.w.length && this.w.length ? '<span class="tk-zelle kopf leer">␣</span>' : '');
-      this.q('[data-konf]').innerHTML = `Konfiguration: ${this.konfHtml(k)}`;
+      this.q('[data-konf]').innerHTML = `${tl('Konfiguration', 'Configuration')}: ${this.konfHtml(k)}`;
       // Keller: oberstes Symbol oben; frisch gelegte Symbole markieren
       const frisch = d ? d.push.length : 0;
       this.q('[data-keller]').innerHTML = k.keller.length
         ? k.keller.map((s, i) => `<span class="tk-k${i < frisch ? ' neu' : ''}">${symHtml(s)}</span>`).join('')
-        : '<span class="tk-leer">leer</span>';
+        : `<span class="tk-leer">${tl('leer', 'empty')}</span>`;
       // Erklärung
       const fertig = this.n === p.length - 1;
-      this.q('[data-zaehler]').textContent = `Schritt ${this.n} von ${p.length - 1}`;
+      this.q('[data-zaehler]').textContent = tl(`Schritt ${this.n} von ${p.length - 1}`, `Step ${this.n} of ${p.length - 1}`);
       let info = '';
-      if (!d) info = `Start: Zustand ${symHtml(this.M.start)}, das ganze Wort steht noch auf dem Band, im Keller liegt nur ${symHtml(this.M.Z0)}.`;
+      if (!d) info = tl(`Start: Zustand ${symHtml(this.M.start)}, das ganze Wort steht noch auf dem Band, im Keller liegt nur ${symHtml(this.M.Z0)}.`, `Start: state ${symHtml(this.M.start)}, the whole word is still on the tape, the stack contains only ${symHtml(this.M.Z0)}.`);
       else {
-        const was = d.ein ? `liest <code>${d.ein}</code>` : 'liest nichts (ε-Übergang)';
-        const pop = `nimmt ${symHtml(d.oben)} vom Keller`;
-        const push = d.push.length ? `legt ${wortHtml(d.push)} darauf${d.push.length > 1 ? ` (${symHtml(d.push[0])} liegt dann oben)` : ''}` : 'legt nichts darauf';
-        info = `Übergang ${d.nr}: ${uebergangHtml(d)}. Der Automat ${was}, ${pop}, ${push} und geht in den Zustand ${symHtml(d.nach)}.`;
+        const was = d.ein ? tl(`liest <code>${d.ein}</code>`, `reads <code>${d.ein}</code>`) : tl('liest nichts (ε-Übergang)', 'reads nothing (ε-transition)');
+        const pop = tl(`nimmt ${symHtml(d.oben)} vom Keller`, `pops ${symHtml(d.oben)} from the stack`);
+        const push = d.push.length ? tl(`legt ${wortHtml(d.push)} darauf${d.push.length > 1 ? ` (${symHtml(d.push[0])} liegt dann oben)` : ''}`, `pushes ${wortHtml(d.push)}${d.push.length > 1 ? ` (${symHtml(d.push[0])} is then on top)` : ''}`) : tl('legt nichts darauf', 'pushes nothing');
+        info = tl(`Übergang ${d.nr}: ${uebergangHtml(d)}. Der Automat ${was}, ${pop}, ${push} und geht in den Zustand ${symHtml(d.nach)}.`, `Transition ${d.nr}: ${uebergangHtml(d)}. The automaton ${was}, ${pop}, ${push} and enters state ${symHtml(d.nach)}.`);
       }
       if (fertig) {
-        if (this.erg.akzeptiert) info += this.M.leer ? ' <strong>Das Wort ist gelesen und der Keller ist leer: akzeptiert.</strong>' : ` <strong>Das Wort ist gelesen und ${symHtml(k.q)} ist ein Endzustand: akzeptiert.</strong>`;
-        else info += ` <strong>Hier geht es nicht weiter.</strong> Das ist die Rechnung, die am weitesten kommt. Keine der ${this.erg.besucht} möglichen Konfigurationen führt zur Akzeptanz, also wird das Wort verworfen.`;
+        if (this.erg.akzeptiert) info += this.M.leer ? tl(' <strong>Das Wort ist gelesen und der Keller ist leer: akzeptiert.</strong>', ' <strong>The word has been read and the stack is empty: accepted.</strong>') : tl(` <strong>Das Wort ist gelesen und ${symHtml(k.q)} ist ein Endzustand: akzeptiert.</strong>`, ` <strong>The word has been read and ${symHtml(k.q)} is a final state: accepted.</strong>`);
+        else info += tl(` <strong>Hier geht es nicht weiter.</strong> Das ist die Rechnung, die am weitesten kommt. Keine der ${this.erg.besucht} möglichen Konfigurationen führt zur Akzeptanz, also wird das Wort verworfen.`, ` <strong>No way to continue here.</strong> This is the computation that gets furthest. None of the ${this.erg.besucht} possible configurations leads to acceptance, so the word is rejected.`);
       }
       this.q('[data-info]').innerHTML = info;
       // Alternativen in der vorherigen Konfiguration
       const alt = vor ? anwendbar(this.M, vor, this.w) : [];
       this.q('[data-alternativen]').innerHTML = alt.length > 1
-        ? `<p class="ti-muted" style="margin:0">Hier passten ${alt.length} Übergänge, der Automat durfte <em>raten</em>:</p><ul class="tk-alt">${alt.map((a) => `<li class="${a === d ? 'gewaehlt' : ''}">${uebergangHtml(a)}${a === d ? ' ← gewählt' : ''}</li>`).join('')}</ul>`
+        ? `<p class="ti-muted" style="margin:0">${tl(`Hier passten ${alt.length} Übergänge, der Automat durfte <em>raten</em>:`, `${alt.length} transitions matched here, the automaton was allowed to <em>guess</em>:`)}</p><ul class="tk-alt">${alt.map((a) => `<li class="${a === d ? 'gewaehlt' : ''}">${uebergangHtml(a)}${a === d ? tl(' ← gewählt', ' ← chosen') : ''}</li>`).join('')}</ul>`
         : '';
       this.querySelectorAll('[data-rechnung] [data-i]').forEach((x) => x.classList.toggle('hl', (x as HTMLElement).dataset.i === String(this.n)));
       (this.q('[data-weiter]') as HTMLButtonElement).disabled = fertig;

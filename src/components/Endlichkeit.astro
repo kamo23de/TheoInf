@@ -4,25 +4,27 @@
  * co-erreichbare Variablen → Chomsky-Normalform → Variablengraph → Kreis gesucht.
  *   <Endlichkeit grammatik="S -> AB | AC; C -> SB; A -> a; B -> b" />
  */
+import { spracheVon as __sv, uebersetzer as __ue } from '../lib/i18n';
+const tx = __ue(__sv(Astro));
 interface Props { grammatik: string; titel?: string; editierbar?: boolean }
-const { grammatik, titel = 'Leer? Endlich? Schritt für Schritt', editierbar = true } = Astro.props;
+const { grammatik, titel = tx('Leer? Endlich? Schritt für Schritt', 'Empty? Finite? Step by step'), editierbar = true } = Astro.props;
 const zeilen = grammatik.split(/;|\n/).map((z) => z.trim()).filter(Boolean).join('\n');
 ---
 <ti-endlich class="ti-card ti-algo ti-endlich" data-g={zeilen}>
   <p style="margin-top:0"><strong>{titel}</strong></p>
   {editierbar && (
     <details>
-      <summary>Eigene Grammatik eingeben</summary>
-      <textarea data-text rows="5" spellcheck="false" aria-label="Grammatik">{zeilen}</textarea>
-      <button class="ti-btn" data-laden>Übernehmen</button>
+      <summary>{tx('Eigene Grammatik eingeben', 'Enter your own grammar')}</summary>
+      <textarea data-text rows="5" spellcheck="false" aria-label={tx('Grammatik', 'Grammar')}>{zeilen}</textarea>
+      <button class="ti-btn" data-laden>{tx('Übernehmen', 'Apply')}</button>
       <span data-fehler class="ti-bad" aria-live="polite"></span>
     </details>
   )}
   <p data-grammatik></p>
   <div class="ti-row">
-    <button class="ti-btn" data-zurueck>Von vorn</button>
-    <button class="ti-btn primary" data-weiter>Nächster Schritt</button>
-    <button class="ti-btn" data-alles>Alles auf einmal</button>
+    <button class="ti-btn" data-zurueck>{tx('Von vorn', 'Restart')}</button>
+    <button class="ti-btn primary" data-weiter>{tx('Nächster Schritt', 'Next step')}</button>
+    <button class="ti-btn" data-alles>{tx('Alles auf einmal', 'All at once')}</button>
     <span class="ti-schritt" data-zaehler></span>
   </div>
   <div data-info aria-live="polite"></div>
@@ -30,6 +32,7 @@ const zeilen = grammatik.split(/;|\n/).map((z) => z.trim()).filter(Boolean).join
 </ti-endlich>
 
 <script>
+  import { tl } from '../lib/i18n';
   import { parse, erzeugend, zuCNF, istCNF, variablenGraph, woerterBis, symHtml, grammatikHtml, istKontextfrei, type Grammatik } from '../lib/kontextfrei';
 
   function graphSvg(V: string[], kanten: [string, string][], kreis: string[] | null): string {
@@ -51,7 +54,7 @@ const zeilen = grammatik.split(/;|\n/).map((z) => z.trim()).filter(Boolean).join
     const knoten = V.map((v) => { const [x, y] = pos.get(v)!; const hl = !!kreis?.includes(v); return `<circle cx="${x}" cy="${y}" r="${R}" fill="${hl ? 'var(--ti-neu-bg)' : 'var(--sl-color-bg)'}" stroke="${hl ? 'var(--ti-neu)' : 'currentColor'}" stroke-width="1.4"/><text x="${x}" y="${y + 5}" text-anchor="middle" font-style="italic" font-size="14" fill="currentColor">${symHtml(v, true)}</text>`; });
     const gr = 2 * rad + 60;
     const mk = (id: string, f: string) => `<marker id="vg${id}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="${f}"/></marker>`;
-    return `<svg viewBox="0 -20 ${gr} ${gr + 20}" width="${gr}" style="max-width:100%;height:auto" role="img" aria-label="Variablengraph"><defs>${mk('p', 'currentColor')}${mk('n', 'var(--ti-neu)')}</defs>${pfeile.join('')}${knoten.join('')}</svg>`;
+    return `<svg viewBox="0 -20 ${gr} ${gr + 20}" width="${gr}" style="max-width:100%;height:auto" role="img" aria-label="${tl('Variablengraph', 'Variable graph')}"><defs>${mk('p', 'currentColor')}${mk('n', 'var(--ti-neu)')}</defs>${pfeile.join('')}${knoten.join('')}</svg>`;
   }
 
   class TiEndlich extends HTMLElement {
@@ -70,25 +73,25 @@ const zeilen = grammatik.split(/;|\n/).map((z) => z.trim()).filter(Boolean).join
       try {
         const g = parse(text);
         const kf = istKontextfrei(g); if (kf) throw new Error(kf);
-        this.q('[data-grammatik]').innerHTML = `Grammatik G: ${grammatikHtml(g).replace(/<br>/g, ', ')}`;
+        this.q('[data-grammatik]').innerHTML = `${tl('Grammatik', 'Grammar')} G: ${grammatikHtml(g).replace(/<br>/g, ', ')}`;
         const s: { info: string; graph?: string }[] = [];
-        s.push({ info: '<p>Zwei Fragen: Ist L(G) leer? Und wenn nicht: Ist L(G) endlich oder unendlich? Beide lassen sich mit einem festen Verfahren beantworten.</p>' });
+        s.push({ info: tl('<p>Zwei Fragen: Ist L(G) leer? Und wenn nicht: Ist L(G) endlich oder unendlich? Beide lassen sich mit einem festen Verfahren beantworten.</p>', '<p>Two questions: Is L(G) empty? And if not: is L(G) finite or infinite? Both can be answered by a fixed procedure.</p>') });
         const r = erzeugend(g), E = r.length ? r[r.length - 1].menge : [];
         const leer = !E.includes(g.S);
-        s.push({ info: `<p><strong>1. Leerheit.</strong> Co-erreichbar (es lässt sich ein Terminalwort ableiten) sind: {${E.map(symHtml).join(', ')}}. ` +
-          (leer ? `Das Startsymbol ${symHtml(g.S)} ist <em>nicht</em> dabei. Also ist <strong>L(G) = ∅</strong>. Damit ist die Sprache auch endlich, wir sind fertig.</p>` : `Das Startsymbol ${symHtml(g.S)} ist dabei, also ist <strong>L(G) ≠ ∅</strong>.</p>`) });
+        s.push({ info: tl(`<p><strong>1. Leerheit.</strong> Co-erreichbar (es lässt sich ein Terminalwort ableiten) sind: {${E.map(symHtml).join(', ')}}. `, `<p><strong>1. Emptiness.</strong> Co-reachable (a terminal word can be derived) are: {${E.map(symHtml).join(', ')}}. `) +
+          (leer ? tl(`Das Startsymbol ${symHtml(g.S)} ist <em>nicht</em> dabei. Also ist <strong>L(G) = ∅</strong>. Damit ist die Sprache auch endlich, wir sind fertig.</p>`, `The start symbol ${symHtml(g.S)} is <em>not</em> among them. So <strong>L(G) = ∅</strong>. Hence the language is also finite, and we are done.</p>`) : tl(`Das Startsymbol ${symHtml(g.S)} ist dabei, also ist <strong>L(G) ≠ ∅</strong>.</p>`, `The start symbol ${symHtml(g.S)} is among them, so <strong>L(G) ≠ ∅</strong>.</p>`)) });
         if (!leer) {
           let G: Grammatik = g;
           if (istCNF(g)) { const k = zuCNF(g); G = k[k.length - 1].g; }
           const Ge = { ...G, R: G.R.filter((x) => x.r.length) };
-          s.push({ info: `<p><strong>2. Chomsky-Normalform ohne nutzlose Symbole.</strong> ${G === g ? 'Die Grammatik ist schon in CNF.' : 'Umgewandelt:'}</p><p class="te-g">${grammatikHtml(G)}</p>` });
+          s.push({ info: `<p><strong>${tl('2. Chomsky-Normalform ohne nutzlose Symbole.', '2. Chomsky normal form without useless symbols.')}</strong> ${G === g ? tl('Die Grammatik ist schon in CNF.', 'The grammar is already in CNF.') : tl('Umgewandelt:', 'Converted:')}</p><p class="te-g">${grammatikHtml(G)}</p>` });
           const { kanten, kreis } = variablenGraph(Ge);
           const V = Ge.V.filter((v) => Ge.R.some((x) => x.l[0] === v));
-          s.push({ info: `<p><strong>3. Variablengraph.</strong> Knoten sind die Variablen. Für jede Regel A → BC gibt es Kanten A → B und A → C: „Aus A kann B entstehen.“</p>`, graph: graphSvg(V, kanten, null) });
+          s.push({ info: tl(`<p><strong>3. Variablengraph.</strong> Knoten sind die Variablen. Für jede Regel A → BC gibt es Kanten A → B und A → C: „Aus A kann B entstehen.“</p>`, `<p><strong>3. Variable graph.</strong> The nodes are the variables. For every rule A → BC there are edges A → B and A → C: “B can arise from A.”</p>`), graph: graphSvg(V, kanten, null) });
           const w = woerterBis(g, 6, 12);
           s.push({ info: kreis
-            ? `<p><strong>4. Kreis gefunden:</strong> ${kreis.map(symHtml).join(' → ')}. Also gibt es eine Ableitung ${symHtml(kreis[0])} ⇒* α${symHtml(kreis[0])}β mit αβ ≠ ε, die man beliebig oft wiederholen kann. <strong>L(G) ist unendlich.</strong></p><p class="ti-muted">Einige Wörter: ${w.map((x) => `<code>${x}</code>`).join(', ')} …</p>`
-            : `<p><strong>4. Kein Kreis.</strong> Keine Variable kann sich selbst wieder erzeugen. Jeder Ableitungsbaum hat also höchstens die Höhe |V|, und es gibt nur endlich viele solche Bäume. <strong>L(G) ist endlich.</strong></p><p class="ti-muted">L(G) = {${w.map((x) => `<code>${x}</code>`).join(', ')}${w.length >= 12 ? ', …' : ''}}</p>`, graph: graphSvg(V, kanten, kreis) });
+            ? tl(`<p><strong>4. Kreis gefunden:</strong> ${kreis.map(symHtml).join(' → ')}. Also gibt es eine Ableitung ${symHtml(kreis[0])} ⇒* α${symHtml(kreis[0])}β mit αβ ≠ ε, die man beliebig oft wiederholen kann. <strong>L(G) ist unendlich.</strong></p><p class="ti-muted">Einige Wörter: ${w.map((x) => `<code>${x}</code>`).join(', ')} …</p>`, `<p><strong>4. Cycle found:</strong> ${kreis.map(symHtml).join(' → ')}. So there is a derivation ${symHtml(kreis[0])} ⇒* α${symHtml(kreis[0])}β with αβ ≠ ε that can be repeated arbitrarily often. <strong>L(G) is infinite.</strong></p><p class="ti-muted">Some words: ${w.map((x) => `<code>${x}</code>`).join(', ')} …</p>`)
+            : `<p>${tl('<strong>4. Kein Kreis.</strong> Keine Variable kann sich selbst wieder erzeugen. Jeder Ableitungsbaum hat also höchstens die Höhe |V|, und es gibt nur endlich viele solche Bäume. <strong>L(G) ist endlich.</strong>', '<strong>4. No cycle.</strong> No variable can regenerate itself. So every derivation tree has height at most |V|, and there are only finitely many such trees. <strong>L(G) is finite.</strong>')}</p><p class="ti-muted">L(G) = {${w.map((x) => `<code>${x}</code>`).join(', ')}${w.length >= 12 ? ', …' : ''}}</p>`, graph: graphSvg(V, kanten, kreis) });
         }
         this.schritte = s;
         if (f) f.textContent = '';
@@ -97,7 +100,7 @@ const zeilen = grammatik.split(/;|\n/).map((z) => z.trim()).filter(Boolean).join
     }
     geh(n: number) {
       this.n = Math.max(0, Math.min(n, this.schritte.length - 1));
-      this.q('[data-zaehler]').textContent = `Schritt ${this.n} von ${this.schritte.length - 1}`;
+      this.q('[data-zaehler]').textContent = tl(`Schritt ${this.n} von ${this.schritte.length - 1}`, `Step ${this.n} of ${this.schritte.length - 1}`);
       this.q('[data-info]').innerHTML = this.schritte.slice(0, this.n + 1).map((x) => x.info).join('');
       let g = '';
       for (const x of this.schritte.slice(0, this.n + 1)) if (x.graph) g = x.graph;

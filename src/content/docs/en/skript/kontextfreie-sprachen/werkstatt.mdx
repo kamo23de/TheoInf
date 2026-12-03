@@ -1,0 +1,75 @@
+---
+title: Grammar workshop
+description: Transform your own context-free grammars and bring them into Chomsky normal form, check words with the CYK algorithm, build pushdown automata and test finiteness. Plus the pumping game for ℒ₂.
+sidebar:
+  order: 10
+---
+
+import Umformer from '../../../../../components/Umformer.astro';
+import Cyk from '../../../../../components/Cyk.astro';
+import Kellerautomat from '../../../../../components/Kellerautomat.astro';
+import Endlichkeit from '../../../../../components/Endlichkeit.astro';
+import Ableitungsbaum from '../../../../../components/Ableitungsbaum.astro';
+import PumpingSpiel2 from '../../../../../components/PumpingSpiel2.astro';
+
+Here you can use all tools of the chapter with your own grammars and automata, for example to check your solutions to the exercises. Every tool shows not only the result, but also the way there.
+
+Write grammars line by line in the form `S -> aSb | eps`. Variables are capital letters (also with an index such as `X1` or `A'`), everything else is a terminal, `eps` or `ε` stands for the empty word.
+
+## Transform a grammar
+
+<span id="grammatik-umformen" aria-hidden="true"></span>
+
+Choose a transformation from the lecture notes and watch how it runs round by round. The conversion to Chomsky normal form carries out all steps one after the other.
+
+<Umformer grammatik="S -> S+S | S*S | (S) | a" modus="cnf" editierbar titel="Conversion to Chomsky normal form" />
+
+<Umformer grammatik="S -> AB | C; A -> aA | eps; B -> bB | eps; C -> c | D; D -> dD" modus="nutzlos" editierbar titel="Removing useless variables" />
+
+## Build derivation trees
+
+<span id="ableitungsbäume-bauen" aria-hidden="true"></span>
+
+<Ableitungsbaum grammatik="S -> S+S | S*S | (S) | a" wort="a+a*a" titel="Build a derivation tree" />
+
+## Word problem with CYK
+
+<span id="wortproblem-mit-cyk" aria-hidden="true"></span>
+
+The grammar must be in Chomsky normal form. If it is not yet, first bring it into this form with the transformer above.
+
+<Cyk grammatik="S -> AB | AC; C -> SB; A -> a; B -> b" wort="aabb" editierbar erweitert titel="CYK to try out (extended, with derivation tree)" />
+
+## Simulate pushdown automata
+
+<span id="kellerautomaten-simulieren" aria-hidden="true"></span>
+
+Open “Edit automaton” and enter your own pushdown automaton. For a nondeterministic automaton the program searches for an accepting computation and shows you in every step which other transitions would also have matched.
+
+<Kellerautomat
+  pda={`start: q0
+keller: Z0
+akzeptanz: leer
+q0 a Z0 -> q0 AZ0
+q0 a A -> q0 AA
+q0 b A -> q1 eps
+q1 b A -> q1 eps
+q1 eps Z0 -> q1 eps`}
+  wort="aabb"
+  editierbar
+  titel="Your own pushdown automaton"
+/>
+
+## Empty or finite?
+
+<span id="leer-oder-endlich" aria-hidden="true"></span>
+
+<Endlichkeit grammatik="S -> AB; A -> BC | a; B -> CC | b; C -> a" />
+
+## The pumping game for ℒ₂
+
+<span id="das-pumping-spiel-für-ℒ₂" aria-hidden="true"></span>
+
+<PumpingSpiel2 />
+
+Even more possibilities are offered by [ToolBox TI](http://toolboxti.hs-osnabrueck.de/) of Osnabrück University of Applied Sciences and [FLACI](https://flaci.com/). There you can also draw pushdown automata graphically.

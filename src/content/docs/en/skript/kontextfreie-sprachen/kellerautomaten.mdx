@@ -1,0 +1,424 @@
+---
+title: Pushdown automata
+description: Pushdown automata (PDA) with a stack, configurations and computations, acceptance by final state and by empty stack. All examples as animations with a visible stack.
+sidebar:
+  label: Pushdown automata
+  order: 6
+---
+
+import Box from '../../../../../components/Box.astro';
+import Beweis from '../../../../../components/Beweis.astro';
+import Wozu from '../../../../../components/Wozu.astro';
+import Einfach from '../../../../../components/Einfach.astro';
+import YouTube from '../../../../../components/YouTube.astro';
+import Kellerautomat from '../../../../../components/Kellerautomat.astro';
+
+Finite automata recognise rational languages; for context-free languages they are not sufficient. They cannot remember how often they have passed through a state. That is why they do not recognise languages such as $a^nb^n$.
+
+<YouTube id="zrzCJDcHkbg" title="Pushdown automata: motivation (German)" />
+
+A rule such as $S \to aSb$ describes a **recursive** structure. To recognise it, one needs an automaton that, on entering the recursion, remembers that after the “subroutine” $S$ a $b$ must still follow. The matching data structure is the **stack** (pushdown store), which works according to the LIFO principle (last in, first out): one can put arbitrarily much on it, and what was put there last lies on top and comes out first. **Pushdown automata** are built exactly like this:
+
+- Like finite automata, they read the input word exactly once from left to right and can change their internal state while doing so.
+- In addition, they have a **stack** in which they can store information.
+- The transition relation takes the current **top stack symbol** into account and describes how state and stack change in a transition.
+
+<figure class="ti-figure">
+<svg viewBox="0 0 560 300" width="560" style="max-width:100%;height:auto" role="img" aria-label="Abstract model of a pushdown automaton: input tape, control with transition relation and states, stack">
+  <g font-family="var(--sl-font-mono)" font-size="15" text-anchor="middle" fill="currentColor">
+    <g stroke="currentColor" fill="none" stroke-width="1.2">
+      <rect x="40" y="20" width="36" height="34"/><rect x="76" y="20" width="36" height="34"/><rect x="112" y="20" width="36" height="34"/><rect x="148" y="20" width="36" height="34"/><rect x="184" y="20" width="36" height="34" fill="var(--sl-color-accent-low)" stroke="var(--sl-color-accent)" stroke-width="2.2"/><rect x="220" y="20" width="36" height="34"/><rect x="256" y="20" width="36" height="34"/><rect x="292" y="20" width="36" height="34"/><rect x="328" y="20" width="36" height="34"/><rect x="364" y="20" width="36" height="34"/>
+    </g>
+    <text x="58" y="43">a</text><text x="94" y="43">a</text><text x="130" y="43">b</text><text x="166" y="43">b</text><text x="202" y="43">a</text><text x="238" y="43">a</text><text x="274" y="43">b</text><text x="310" y="43">b</text><text x="346" y="43">b</text><text x="382" y="43">a</text>
+  </g>
+  <text x="420" y="42" font-size="13" fill="currentColor">input tape (read only,</text>
+  <text x="420" y="58" font-size="13" fill="currentColor">from left to right)</text>
+  <path d="M202 56 L202 92" stroke="var(--sl-color-accent)" stroke-width="2" marker-end="url(#pdaA)"/>
+  <rect x="120" y="96" width="170" height="80" rx="8" fill="none" stroke="currentColor" stroke-width="1.3"/>
+  <text x="205" y="122" text-anchor="middle" font-size="13.5" fill="currentColor">transition relation Δ</text>
+  <text x="205" y="142" text-anchor="middle" font-size="13" font-style="italic" fill="currentColor">(q, a, Z) Δ (p, γ)</text>
+  <text x="205" y="164" text-anchor="middle" font-size="12" fill="currentColor">control</text>
+  <rect x="340" y="96" width="150" height="80" rx="8" fill="none" stroke="currentColor" stroke-width="1.3"/>
+  <text x="415" y="122" text-anchor="middle" font-size="13.5" fill="currentColor">states</text>
+  <text x="415" y="146" text-anchor="middle" font-size="13" font-style="italic" fill="currentColor">q₀, q₁, …, qₙ</text>
+  <text x="415" y="166" text-anchor="middle" font-size="12" fill="currentColor">current state q</text>
+  <path d="M292 136 L336 136" stroke="currentColor" stroke-width="1.3" marker-end="url(#pdaB)" marker-start="url(#pdaB)"/>
+  <path d="M205 178 L205 206" stroke="currentColor" stroke-width="1.3" marker-end="url(#pdaB)" marker-start="url(#pdaB)"/>
+  <g font-size="14" font-style="italic" text-anchor="middle" fill="currentColor">
+    <path d="M175 210 L175 292 L235 292 L235 210" fill="none" stroke="currentColor" stroke-width="2"/>
+    <rect x="179" y="212" width="52" height="24" fill="var(--sl-color-accent-low)" stroke="var(--sl-color-accent)"/><text x="205" y="229">A</text>
+    <rect x="179" y="238" width="52" height="24" fill="var(--sl-color-accent-low)" stroke="var(--sl-color-accent)"/><text x="205" y="255">A</text>
+    <rect x="179" y="264" width="52" height="24" fill="var(--sl-color-accent-low)" stroke="var(--sl-color-accent)"/><text x="205" y="281">Z₀</text>
+  </g>
+  <text x="250" y="230" font-size="13" fill="currentColor">← top: only this symbol is visible</text>
+  <text x="250" y="282" font-size="13" fill="currentColor">stack, Z₀ at the bottom</text>
+  <defs>
+    <marker id="pdaA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--sl-color-accent)"/></marker>
+    <marker id="pdaB" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker>
+  </defs>
+</svg>
+<figcaption>Abstract model of a pushdown automaton</figcaption>
+</figure>
+
+<Box typ="definition" titel="Pushdown automaton" video="wjl4C4emuu4">
+A **pushdown automaton** (PDA) is a tuple $M = (K, \Sigma, \Gamma, \Delta, q_0, Z_0, F)$ with
+
+- a finite set of states $K$,
+- a finite input alphabet $\Sigma$,
+- a finite stack alphabet $\Gamma$,
+- the start state $q_0 \in K$,
+- the initial stack symbol $Z_0 \in \Gamma$,
+- a transition relation $\Delta \subseteq (K \times (\Sigma \cup \{\epsilon\}) \times \Gamma) \times (K \times \Gamma^*)$ and
+- a set $F \subseteq K$ of final states.
+
+<Einfach>
+A pushdown automaton is a finite automaton with a stack of notes. In every step it looks at its state, at the next input symbol (or not, with $\epsilon$) and at the **top** sheet of the stack. Then it removes this sheet, puts zero or more new sheets on top and changes state. Since $\Delta$ is a relation, there may be several possibilities: pushdown automata are nondeterministic by nature.
+</Einfach>
+</Box>
+
+To describe the effect of the transition relation, we introduce **configurations**: snapshots of state, remaining input and stack content.
+
+<Box typ="definition" titel="Configuration of a pushdown automaton" video="pAhq6FTVjjA">
+- A **configuration** of a PDA $M$ is a triple $C = (q, w, \gamma) \in K \times \SigmaStar \times \Gamma^*$. Here $q$ is the current state, $w$ the part of the input not yet read and $\gamma$ the complete stack content (top symbol on the left).
+- $(q_0, w, Z_0)$ is called the **start configuration** on input $w \in \SigmaStar$.
+- $C_2$ is called a **successor configuration** of $C_1$, written $C_1 \vdash C_2$, if there are $a \in \Sigma$, $A \in \Gamma$, $w \in \SigmaStar$ and $\gamma, \eta \in \Gamma^*$ such that
+  - either $C_1 = (q_1, aw, A\gamma)$, $C_2 = (q_2, w, \eta\gamma)$ and $(q_1, a, A)\ \Delta\ (q_2, \eta)$: in state $q_1$, $M$ reads the symbol $a$ and the top stack symbol $A$, enters state $q_2$, replaces $A$ on the stack by $\eta$, and the input advances by one position;
+  - or $C_1 = (q_1, w, A\gamma)$, $C_2 = (q_2, w, \eta\gamma)$ and $(q_1, \epsilon, A)\ \Delta\ (q_2, \eta)$: $M$ reads no input symbol, changes to state $q_2$ and replaces $A$ on the stack by $\eta$.
+
+<Einfach>
+A configuration is a photo of the automaton: where am I, what do I still have to read, what is on the stack? A step $\vdash$ leads from one photo to the next.
+</Einfach>
+</Box>
+
+So the automaton works like this: depending on the current state, on the next input symbol (or independently of it) and on the top stack symbol
+
+- the current input symbol is read or not (with $\epsilon$),
+- the top stack symbol is removed,
+- the state is changed and
+- zero or more symbols are pushed onto the stack. With $\eta = A_1 \ldots A_n$, $A_1$ is on top afterwards.
+
+The definition is not uniform in the literature. Here the top stack symbol must be read (and replaced) in **every** step. One can also define the PDA (as e.g. Lewis/Papadimitriou do) so that the stack may remain unchanged in a step. When constructing a concrete PDA one must pay attention to which definition applies. If you want to leave a symbol $A$ in place here, you simply write it back: $(q, a, A)\ \Delta\ (p, A)$.
+
+<Box typ="definition" titel="Computation">
+Let $M$ be a PDA. For a sequence of configurations $C = C_0, C_1, \ldots, C_n = C'$ with $n \ge 0$ and $C_i \vdash_M C_{i+1}$ for all $i < n$ one writes $C \vdash_M^* C'$ for short. $C_0, C_1, \ldots, C_n$ is called a **computation** from $C_0$ to $C_n$ in $M$ of length $n$.
+
+<Einfach>
+A computation is a whole film of photos, step by step. $\vdash^*$ means: “in zero or more steps you get from here to there.”
+</Einfach>
+</Box>
+
+<Box typ="definition" titel="Graphical representation of a PDA" video="xylkmszsOOA">
+Like finite automata, pushdown automata can be drawn as graphs. States are nodes, final states have a double border. An edge from $q_0$ to $q_1$ is labelled $a, X / \gamma$. This means:
+
+> The PDA is in state $q_0$, reads the symbol $a \in \Sigma$ (or nothing if $a = \epsilon$), and $X$ is on top of the stack. Then it changes to state $q_1$ and replaces $X$ by $\gamma$.
+
+<Einfach>
+Read the label as “input, top of stack / new onto the stack”. If $\epsilon$ is to the right of the slash, something is only removed. If $AX$ is there, $X$ stays and $A$ goes on top.
+</Einfach>
+</Box>
+
+<Box typ="beispiel" titel="A first pushdown automaton">
+The PDA $M = (\{q_0, q_1\}, \{a, b\}, \{A, Z_0\}, \Delta, q_0, Z_0, \emptyset)$ has the transitions
+
+$$
+\begin{array}{rcl}
+(q_0, a, Z_0) & \Delta & (q_0, AZ_0) \\
+(q_0, a, A) & \Delta & (q_0, AA) \\
+(q_0, b, A) & \Delta & (q_1, \epsilon) \\
+(q_1, b, A) & \Delta & (q_1, \epsilon) \\
+(q_1, \epsilon, Z_0) & \Delta & (q_1, \epsilon)
+\end{array}
+$$
+
+- In state $q_0$ it pushes an $A$ onto the stack for every $a$ read.
+- In state $q_1$ it pops an $A$ from the stack for every $b$ read. If $Z_0$ is on top afterwards, it pops that too, and the stack is empty.
+- If it reads an $a$ in state $q_1$, it gets stuck. Likewise if it reads a $b$ in $q_0$ and $A$ is not on top.
+
+Play it through. Also try words such as `aab` or `abab`:
+
+<Kellerautomat
+  pda={`start: q0
+keller: Z0
+akzeptanz: leer
+layout: q0@90,150 q1@340,150
+q0 a Z0 -> q0 AZ0
+q0 a A -> q0 AA
+q0 b A -> q1 eps
+q1 b A -> q1 eps
+q1 eps Z0 -> q1 eps`}
+  wort="aaabbb"
+  beschriftung="PDA for aⁿbⁿ, acceptance by empty stack"
+/>
+</Box>
+
+What is still missing is the **notion of acceptance**: when does a PDA accept a word? Two possibilities are common, and they will turn out to be equally powerful.
+
+<Box typ="definition" titel="Language accepted by a PDA" video="znDtVdei7UI">
+A pushdown automaton $M$ accepts the language
+
+- **by final state:**
+$$
+L_f(M) := \{w \in \SigmaStar \mid \exists q \in F,\ \exists \gamma \in \Gamma^*: (q_0, w, Z_0) \vdash_M^* (q, \epsilon, \gamma)\}
+$$
+- **by empty stack:**
+$$
+L_e(M) := \{w \in \SigmaStar \mid \exists q \in K: (q_0, w, Z_0) \vdash_M^* (q, \epsilon, \epsilon)\}
+$$
+
+If it is clear from the context which notion is meant, one simply writes $L(M)$. In both cases the word $w$ must have been **read completely**, because $(q_0, w, Z_0) \vdash^* (q, \epsilon, \cdot)$ is required each time.
+
+<Einfach>
+Two rules for winning: either the automaton is in a final state at the end of the word (whatever is left on the stack does not matter), or it has emptied its stack completely at the end of the word, including $Z_0$ (in which state does not matter). And because the automaton may guess, it is enough if **one** computation wins.
+</Einfach>
+</Box>
+
+With acceptance by final state it does not matter what is still on the stack after reading. With acceptance by empty stack the stack is completely emptied after reading, including the start symbol $Z_0$. The PDA then halts in an arbitrary state, which does not have to be a final state.
+
+<Box typ="beispiel" titel="Acceptance by a PDA">
+The automaton from the first example accepts $L_{ab} = \{a^nb^n \mid n \in \N\}$ by empty stack. This PDA accepts the same language by final state:
+
+<Kellerautomat
+  pda={`start: q0
+keller: Z0
+final: qf
+layout: q0@90,150 q1@330,150 qf@540,150
+q0 a Z0 -> q0 AZ0
+q0 a A -> q0 AA
+q0 b A -> q1 eps
+q1 b A -> q1 eps
+q1 eps Z0 -> qf eps`}
+  wort="aabb"
+  beschriftung="PDA for aⁿbⁿ, acceptance by final state"
+/>
+</Box>
+
+<Box typ="beispiel" titel="Equal numbers of a and b">
+The language $L_{a=b} = \{w \in \{a, b\}^* \mid \#_a(w) = \#_b(w)\}$ is to be accepted by final state. The idea: the stack counts the current **surplus** of one letter. It contains
+
+- only $Z_0$ if so far equally many $a$ and $b$ have been read,
+- $A^n\underline{A}$ if $n+1$ more $a$ than $b$ have been read,
+- $B^n\underline{B}$ if $n+1$ more $b$ than $a$ have been read.
+
+The bottom surplus symbol in each case is underlined. That is how the automaton recognises that it is removing the last surplus symbol and the count is balanced again afterwards. The PDA is
+
+$$
+M = (\{q_0, q_1\}, \{a, b\}, \{Z_0, \underline{A}, A, \underline{B}, B\}, \Delta, q_0, Z_0, \{q_0\})
+$$
+
+with these transitions (in the simulator $\underline{A}$ is written as `A'`):
+
+$$
+\begin{array}{rclcrcl}
+(q_0, a, Z_0) & \Delta & (q_1, \underline{A}) & \quad & (q_0, b, Z_0) & \Delta & (q_1, \underline{B}) \\
+(q_1, a, \underline{A}) & \Delta & (q_1, A\underline{A}) & & (q_1, b, \underline{B}) & \Delta & (q_1, B\underline{B}) \\
+(q_1, a, A) & \Delta & (q_1, AA) & & (q_1, b, B) & \Delta & (q_1, BB) \\
+(q_1, a, \underline{B}) & \Delta & (q_0, Z_0) & & (q_1, b, \underline{A}) & \Delta & (q_0, Z_0) \\
+(q_1, a, B) & \Delta & (q_1, \epsilon) & & (q_1, b, A) & \Delta & (q_1, \epsilon)
+\end{array}
+$$
+
+<Kellerautomat
+  pda={`start: q0
+keller: Z0
+final: q0
+layout: q0@100,330 q1@100,120
+q0 a Z0 -> q1 A'
+q1 a A' -> q1 AA'
+q1 a A -> q1 AA
+q1 a B' -> q0 Z0
+q1 a B -> q1 eps
+q0 b Z0 -> q1 B'
+q1 b B' -> q1 BB'
+q1 b B -> q1 BB
+q1 b A' -> q0 Z0
+q1 b A -> q1 eps`}
+  wort="abbbaa"
+  beschriftung="PDA for equal numbers of a and b"
+/>
+</Box>
+
+## Palindromes: guessing where the middle is
+
+<span id="palindrome-raten-wo-die-mitte-ist" aria-hidden="true"></span>
+
+<YouTube id="cJkKAVUn5V8" title="Pushdown automata for palindromes (German)" />
+
+<Box typ="beispiel" titel="Palindromes">
+The language $L_R = \{w \in \{a, b\}^* \mid w = w^R\}$ is the language of **palindromes** over $\{a, b\}$. (A palindrome reads the same from the right as from the left, for example *abba*, *level* or *never odd or even*.) We construct two PDAs $M_1$ and $M_2$ and a grammar $G_R$ with
+
+$$
+L_f(M_2) = L_e(M_1) = L_R = L(G_R)
+$$
+
+**Preliminary consideration:** for $w \in \{a, b\}^*$ we have $w = w^R$ if and only if $w = xyx^R$ with $x \in \{a, b\}^*$ and $y \in \{\epsilon, a, b\}$.
+
+- “⇒”: Let $w = w^R$. Decompose $w = uyv$ with $\abs{u} = \abs{v}$, $y = \epsilon$ for even and $y \in \{a, b\}$ for odd length. Then $uyv = w = w^R = v^Ryu^R$, so $u = v^R$ and hence $w = uyu^R$.
+- “⇐”: Let $w = xyx^R$. Then $w^R = (xyx^R)^R = (x^R)^R y^R x^R = xyx^R = w$.
+
+**$M_1$ (empty stack):** in state $q_0$ the automaton writes the first half of the word onto the stack. Then it **guesses** the middle of the word and goes to state $q_1$. For even length it reads nothing doing so, for odd length it reads the middle symbol $y$. In $q_1$ it compares the remaining input with the stack. If both match, at the end the input is read and the stack is empty. The transition relation has 17 entries:
+
+| No. | Transition | Purpose |
+| --- | --- | --- |
+| 1–3 | $(q_0, \epsilon, Z_0)\ \Delta\ (q_1, \epsilon)$, $(q_0, a, Z_0)\ \Delta\ (q_1, \epsilon)$, $(q_0, b, Z_0)\ \Delta\ (q_1, \epsilon)$ | the words $\epsilon$, $a$, $b$ |
+| 4–9 | $(q_0, a, Z_0)\ \Delta\ (q_0, A)$, $(q_0, a, A)\ \Delta\ (q_0, AA)$, $(q_0, a, B)\ \Delta\ (q_0, AB)$, $(q_0, b, Z_0)\ \Delta\ (q_0, B)$, $(q_0, b, A)\ \Delta\ (q_0, BA)$, $(q_0, b, B)\ \Delta\ (q_0, BB)$ | write $x$ onto the stack |
+| 10–11 | $(q_0, \epsilon, A)\ \Delta\ (q_1, A)$, $(q_0, \epsilon, B)\ \Delta\ (q_1, B)$ | middle for even length: read nothing |
+| 12–15 | $(q_0, a, A)\ \Delta\ (q_1, A)$, $(q_0, a, B)\ \Delta\ (q_1, B)$, $(q_0, b, A)\ \Delta\ (q_1, A)$, $(q_0, b, B)\ \Delta\ (q_1, B)$ | middle for odd length: read $y$ |
+| 16–17 | $(q_1, a, A)\ \Delta\ (q_1, \epsilon)$, $(q_1, b, B)\ \Delta\ (q_1, \epsilon)$ | compare $x^R$ with the stack |
+
+When changing to $q_1$ the top stack symbol stays, because it already belongs to $x^R$. For $abbabba$, $M_1$ computes as follows (index = number of the transition):
+
+$$
+\begin{array}{l}
+(q_0, abbabba, Z_0) \vdash_4 (q_0, bbabba, A) \vdash_8 (q_0, babba, BA) \vdash_9 (q_0, abba, BBA) \\
+\quad \vdash_{13} (q_1, bba, BBA) \vdash_{17} (q_1, ba, BA) \vdash_{17} (q_1, a, A) \vdash_{16} (q_1, \epsilon, \epsilon)
+\end{array}
+$$
+
+In the simulator you see in every step which transitions currently match. Where several match, the automaton guesses. The search tries all possibilities and plays back a successful computation for you:
+
+<Kellerautomat
+  pda={`start: q0
+keller: Z0
+akzeptanz: leer
+layout: q0@110,250 q1@420,250
+q0 eps Z0 -> q1 eps
+q0 a Z0 -> q1 eps
+q0 b Z0 -> q1 eps
+q0 a Z0 -> q0 A
+q0 a A -> q0 AA
+q0 a B -> q0 AB
+q0 b Z0 -> q0 B
+q0 b A -> q0 BA
+q0 b B -> q0 BB
+q0 eps A -> q1 A
+q0 eps B -> q1 B
+q0 a A -> q1 A
+q0 a B -> q1 B
+q0 b A -> q1 A
+q0 b B -> q1 B
+q1 a A -> q1 eps
+q1 b B -> q1 eps`}
+  wort="abbabba"
+  beschriftung="M₁: palindromes, acceptance by empty stack"
+  editierbar
+/>
+
+**$M_2$ (final state):** one changes $M_1$ slightly. The bottom stack symbol $Z_0$ is not removed when reading the first symbol, but stays (transitions 1–9 write $Z_0$ back). When the input has been processed and only $Z_0$ is left on the stack, the automaton goes to the final state $q_2$ with transition 18, $(q_1, \epsilon, Z_0)\ \Delta\ (q_2, \epsilon)$. For $abbabba$:
+
+$$
+\begin{array}{l}
+(q_0, abbabba, Z_0) \vdash_4 (q_0, bbabba, AZ_0) \vdash_8 (q_0, babba, BAZ_0) \vdash_9 (q_0, abba, BBAZ_0) \\
+\quad \vdash_{13} (q_1, bba, BBAZ_0) \vdash_{17} (q_1, ba, BAZ_0) \vdash_{17} (q_1, a, AZ_0) \vdash_{16} (q_1, \epsilon, Z_0) \vdash_{18} (q_2, \epsilon, \epsilon)
+\end{array}
+$$
+
+<Kellerautomat
+  pda={`start: q0
+keller: Z0
+final: q2
+layout: q0@110,250 q1@420,250 q2@640,250
+q0 eps Z0 -> q1 Z0
+q0 a Z0 -> q1 Z0
+q0 b Z0 -> q1 Z0
+q0 a Z0 -> q0 AZ0
+q0 a A -> q0 AA
+q0 a B -> q0 AB
+q0 b Z0 -> q0 BZ0
+q0 b A -> q0 BA
+q0 b B -> q0 BB
+q0 eps A -> q1 A
+q0 eps B -> q1 B
+q0 a A -> q1 A
+q0 a B -> q1 B
+q0 b A -> q1 A
+q0 b B -> q1 B
+q1 a A -> q1 eps
+q1 b B -> q1 eps
+q1 eps Z0 -> q2 eps`}
+  wort="abbabba"
+  beschriftung="M₂: palindromes, acceptance by final state"
+/>
+
+**The grammar** $G_R$ with $S \to aSa \mid bSb \mid \epsilon \mid a \mid b$ generates $L_R$. We have to show $L_R = L(G_R)$.
+
+- $L_R \subseteq L(G_R)$: palindromes of length $\le 1$ arise with $S \to \epsilon \mid a \mid b$. A palindrome $w = x_1 x_2 \ldots x_n y x_n \ldots x_2 x_1$ with $n \ge 1$ and $y \in \{\epsilon, a, b\}$ arises via $S \Rightarrow x_1Sx_1 \Rightarrow x_1x_2Sx_2x_1 \Rightarrow \ldots \Rightarrow w$, where $S \to y$ is used in the last step.
+- $L(G_R) \subseteq L_R$: induction on the length of the derivation. The words with one derivation step are $\epsilon$, $a$, $b$, all palindromes. A derivation with $n + 1$ steps begins with $S \to aSa$ or $S \to bSb$, and from the inner $S$ a word $w'$ arises in $n$ steps, which is a palindrome by the induction hypothesis. The result $aw'a$ or $bw'b$ is again a palindrome.
+
+[Try the grammar in ToolBox TI](http://toolboxti.hs-osnabrueck.de/formallanguage/grammar/definition/(S)(a,b)(S--aSa:bSb:a:b:e_)(S))
+</Box>
+
+## Final state or empty stack: it does not matter
+
+<span id="endzustand-oder-leerer-keller-egal" aria-hidden="true"></span>
+
+<Box typ="satz" titel="Final state ⊆ empty stack" video="gDyXaKKmWvg">
+For every pushdown automaton $M_1$ there is a pushdown automaton $M_2$ with
+
+$$
+L_f(M_1) = L_e(M_2)
+$$
+
+<Einfach>
+You turn “wins with a final state” into “wins with an empty stack”: as soon as the old automaton reaches a final state, the new one may switch to a clean-up state and empty the whole stack there. An additional symbol at the very bottom prevents the stack from becoming empty by accident.
+</Einfach>
+</Box>
+
+<Beweis zu>
+From $M_1$ we build $M_2$, which empties its stack when $M_1$ reaches a final state, and otherwise not. Let $M_1 = (K_1, \Sigma_1, \Gamma_1, \Delta_1, s_1, Z_1, F_1)$. Then let $M_2 = (K_2, \Sigma_2, \Gamma_2, \Delta_2, s_2, Z_2, F_2)$ with
+
+$$
+\begin{array}{rcl}
+K_2 & := & K_1 \cup \{s_2, s_\epsilon\},\ s_2, s_\epsilon \notin K_1,\ s_2 \text{ is the new start state} \\
+\Sigma_2 & := & \Sigma_1 \\
+\Gamma_2 & := & \Gamma_1 \cup \{Z_2\},\ Z_2 \notin \Gamma_1,\ Z_2 \text{ is the new bottom stack symbol} \\
+F_2 & := & \emptyset \\
+\Delta_2 & := & \Delta_1 \cup \Delta_{\text{start}} \cup \Delta_{\text{final}} \cup \Delta_{\text{empty}}
+\end{array}
+$$
+
+where
+
+$$
+\begin{array}{rcl}
+\Delta_{\text{start}} & := & \{((s_2, \epsilon, Z_2), (s_1, Z_1Z_2))\} \\
+\Delta_{\text{final}} & := & \{((q, \epsilon, A), (s_\epsilon, \epsilon)) \mid A \in \Gamma_2,\ q \in F_1\} \\
+\Delta_{\text{empty}} & := & \{((s_\epsilon, \epsilon, A), (s_\epsilon, \epsilon)) \mid A \in \Gamma_2\}
+\end{array}
+$$
+
+- $\Delta_{\text{start}}$: at the beginning the new symbol $Z_2$ lies at the bottom of the stack. $M_1$ can never remove it, since $Z_2 \notin \Gamma_1$. On top of it $M_2$ puts the start symbol $Z_1$ of $M_1$ and then works like $M_1$.
+- $\Delta_{\text{final}}$: if $M_2$ reaches a state that is final in $M_1$, it can change to the clean-up state $s_\epsilon$.
+- $\Delta_{\text{empty}}$: in $s_\epsilon$, $M_2$ removes all stack symbols, including $Z_2$.
+</Beweis>
+
+<Box typ="satz" titel="Empty stack ⊆ final state" video="Paq2XoQ9Uto">
+For every pushdown automaton $M_1$ there is a pushdown automaton $M_2$ with
+
+$$
+L_e(M_1) = L_f(M_2)
+$$
+
+<Einfach>
+The other direction is just as easy: the new automaton puts a guard symbol at the very bottom. When it sees this symbol on top again, the old automaton has just emptied its stack, and the new one jumps to a final state.
+</Einfach>
+</Box>
+
+<Beweis zu>
+$M_2$ first puts a new bottom symbol $Z_2$ onto the stack and then works like $M_1$. When $M_2$ meets $Z_2$ again, $M_1$ has emptied its stack, and $M_2$ goes to a final state. Let $M_1 = (K_1, \Sigma_1, \Gamma_1, \Delta_1, s_1, Z_1, F_1)$ and $M_2 = (K_2, \Sigma_2, \Gamma_2, \Delta_2, s_2, Z_2, F_2)$ with
+
+$$
+\begin{array}{rcl}
+K_2 & := & K_1 \cup \{s_2, s_f\},\ s_2, s_f \notin K_1,\ s_2 \text{ is the new start state} \\
+\Sigma_2 & := & \Sigma_1 \\
+\Gamma_2 & := & \Gamma_1 \cup \{Z_2\},\ Z_2 \notin \Gamma_1,\ Z_2 \text{ is the new bottom stack symbol} \\
+F_2 & := & \{s_f\} \\
+\Delta_2 & := & \Delta_1 \cup \{((s_2, \epsilon, Z_2), (s_1, Z_1Z_2))\} \cup \{((q, \epsilon, Z_2), (s_f, \epsilon)) \mid q \in K_1\}
+\end{array}
+$$
+</Beweis>
+
+So both notions of acceptance are equally powerful. When constructing, you may always pick the more convenient one.
+
+<Wozu titel="What do I need this for?">
+The stack of a PDA is exactly the **call stack** you know from programming: every recursion puts something on it, every return takes something off. Parsers for programming languages (such as the LR parsers that bison generates) are deterministic pushdown automata. Checking brackets in an editor, evaluating expressions in reverse Polish notation or an HTML validator that looks for the closing tag of every opening tag also work with a stack.
+</Wozu>

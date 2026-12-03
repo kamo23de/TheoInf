@@ -4,23 +4,25 @@
  *   <Ableitungsbaum grammatik="S -> S+S | S*S | (S) | a" wort="a+a*a" />
  * Mit `wort` gibt es das Ziel und die Suche nach zwei verschiedenen Linksableitungen (Mehrdeutigkeit).
  */
+import { spracheVon as __sv, uebersetzer as __ue } from '../lib/i18n';
+const tx = __ue(__sv(Astro));
 interface Props { grammatik: string; wort?: string; titel?: string; links?: boolean }
 const { grammatik, wort = '', links = true } = Astro.props;
-const titel = Astro.props.titel ?? 'Ableitungsbaum zum Mitbauen';
+const titel = Astro.props.titel ?? tx('Ableitungsbaum zum Mitbauen', 'Build a derivation tree');
 const zeilen = grammatik.split(/;|\n/).map((z) => z.trim()).filter(Boolean).join('\n');
 ---
 <ti-ableitungsbaum class="ti-card ti-algo ti-abaum" data-g={zeilen} data-w={wort}>
   <p style="margin-top:0"><strong>{titel}</strong></p>
   <p data-grammatik class="ti-muted"></p>
   <div class="ti-row">
-    <label><input type="checkbox" data-links checked={links} /> nur Linksableitung (immer die linke Variable ersetzen)</label>
+    <label><input type="checkbox" data-links checked={links} /> {tx('nur Linksableitung (immer die linke Variable ersetzen)', 'leftmost derivation only (always replace the leftmost variable)')}</label>
   </div>
   <p class="ta-form" data-form aria-live="polite"></p>
   <div class="ti-row" data-regeln></div>
   <div class="ti-row">
-    <button class="ti-btn" data-zurueck>Von vorn</button>
-    <button class="ti-btn" data-undo>Schritt zurück</button>
-    {wort && <button class="ti-btn" data-mehrdeutig>Zwei verschiedene Bäume für {wort} suchen</button>}
+    <button class="ti-btn" data-zurueck>{tx('Von vorn', 'Restart')}</button>
+    <button class="ti-btn" data-undo>{tx('Schritt zurück', 'Step back')}</button>
+    {wort && <button class="ti-btn" data-mehrdeutig>{tx(`Zwei verschiedene Bäume für ${wort} suchen`, `Search for two different trees for ${wort}`)}</button>}
   </div>
   <p data-info aria-live="polite"></p>
   <figure class="ti-figure" data-baum></figure>
@@ -29,6 +31,7 @@ const zeilen = grammatik.split(/;|\n/).map((z) => z.trim()).filter(Boolean).join
 </ti-ableitungsbaum>
 
 <script>
+  import { tl } from '../lib/i18n';
   import { parse, baumSvg, linksableitungen, front, symHtml, formHtml, type Grammatik, type Baum } from '../lib/kontextfrei';
   import { istVariable } from '../lib/grammatik';
 
@@ -60,7 +63,7 @@ const zeilen = grammatik.split(/;|\n/).map((z) => z.trim()).filter(Boolean).join
     gewaehlt = -1;
     connectedCallback() {
       this.g = parse(this.dataset.g!);
-      this.q('[data-grammatik]').innerHTML = 'Regeln: ' + this.g.R.map((r, i) => `(${i + 1}) ${symHtml(r.l[0])} → ${formHtml(r.r)}`).join(', ') + (this.dataset.w ? ` · Ziel: <code>${this.dataset.w}</code>` : '');
+      this.q('[data-grammatik]').innerHTML = tl('Regeln: ', 'Rules: ') + this.g.R.map((r, i) => `(${i + 1}) ${symHtml(r.l[0])} → ${formHtml(r.r)}`).join(', ') + (this.dataset.w ? ` · ${tl('Ziel', 'Target')}: <code>${this.dataset.w}</code>` : '');
       this.q('[data-zurueck]').addEventListener('click', () => this.neu());
       this.q('[data-undo]').addEventListener('click', () => { if (this.verlauf.length) { this.z = this.verlauf.pop()!; this.gewaehlt = -1; this.zeige(); } });
       this.q('[data-links]').addEventListener('change', () => { this.gewaehlt = -1; this.zeige(); });
@@ -105,20 +108,20 @@ const zeilen = grammatik.split(/;|\n/).map((z) => z.trim()).filter(Boolean).join
       const rb = this.q('[data-regeln]');
       if (this.gewaehlt >= 0 && vars.includes(this.gewaehlt)) {
         const A = form[this.gewaehlt].s;
-        rb.innerHTML = `<span class="ti-muted">Ersetze ${symHtml(A)} durch:</span>` + this.g.R.map((r, i) => (r.l[0] === A ? `<button class="ti-btn" data-regel="${i}">${formHtml(r.r)}</button>` : '')).join('');
+        rb.innerHTML = `<span class="ti-muted">${tl(`Ersetze ${symHtml(A)} durch:`, `Replace ${symHtml(A)} by:`)}</span>` + this.g.R.map((r, i) => (r.l[0] === A ? `<button class="ti-btn" data-regel="${i}">${formHtml(r.r)}</button>` : '')).join('');
         rb.querySelectorAll<HTMLButtonElement>('[data-regel]').forEach((b) => b.addEventListener('click', () => this.wende(this.gewaehlt, +b.dataset.regel!)));
       } else rb.innerHTML = '';
       // Baum
       const offen = new Set(form.filter((t) => istVariable(t.s)).map((t) => t.k));
-      this.q('[data-baum]').innerHTML = baumSvg(this.z.wurzel, { offen, markiert, beschriftung: 'Ableitungsbaum' });
+      this.q('[data-baum]').innerHTML = baumSvg(this.z.wurzel, { offen, markiert, beschriftung: tl('Ableitungsbaum', 'Derivation tree') });
       const fertig = !vars.length;
       const ziel = this.dataset.w ?? '';
       const fr = front(this.z.wurzel);
       const info = this.q('[data-info]');
-      if (!this.z.schritte.length) info.innerHTML = `Klicke auf eine Variable der Satzform und wähle eine Regel. Die Wurzel des Baums ist das Startsymbol ${symHtml(this.g.S)}.`;
-      else if (!fertig) info.innerHTML = `${this.z.schritte.length} Schritte. Offene Variablen sind im Baum gestrichelt umrandet, die zuletzt erzeugten Knoten sind farbig.`;
-      else info.innerHTML = `Fertig: Alle Blätter sind Terminale. Die <strong>Front</strong> (Blätter von links nach rechts) ist <code>${fr || 'ε'}</code>.` + (ziel ? (fr === ziel ? ' <span class="ti-ok">Das ist genau das Zielwort.</span>' : ' <span class="ti-bad">Das ist nicht das Zielwort.</span>') : '');
-      this.q('[data-ableitung]').innerHTML = this.z.schritte.length ? `Ableitung: ${this.ableitung()}` : '';
+      if (!this.z.schritte.length) info.innerHTML = tl(`Klicke auf eine Variable der Satzform und wähle eine Regel. Die Wurzel des Baums ist das Startsymbol ${symHtml(this.g.S)}.`, `Click on a variable of the sentential form and choose a rule. The root of the tree is the start symbol ${symHtml(this.g.S)}.`);
+      else if (!fertig) info.innerHTML = tl(`${this.z.schritte.length} Schritte. Offene Variablen sind im Baum gestrichelt umrandet, die zuletzt erzeugten Knoten sind farbig.`, `${this.z.schritte.length} steps. Open variables have a dashed outline in the tree, the most recently created nodes are coloured.`);
+      else info.innerHTML = tl(`Fertig: Alle Blätter sind Terminale. Die <strong>Front</strong> (Blätter von links nach rechts) ist <code>${fr || 'ε'}</code>.`, `Done: all leaves are terminals. The <strong>yield</strong> (leaves from left to right) is <code>${fr || 'ε'}</code>.`) + (ziel ? (fr === ziel ? tl(' <span class="ti-ok">Das ist genau das Zielwort.</span>', ' <span class="ti-ok">That is exactly the target word.</span>') : tl(' <span class="ti-bad">Das ist nicht das Zielwort.</span>', ' <span class="ti-bad">That is not the target word.</span>')) : '');
+      this.q('[data-ableitung]').innerHTML = this.z.schritte.length ? `${tl('Ableitung', 'Derivation')}: ${this.ableitung()}` : '';
       (this.q('[data-undo]') as HTMLButtonElement).disabled = !this.verlauf.length;
     }
     ableitung() {
@@ -134,9 +137,9 @@ const zeilen = grammatik.split(/;|\n/).map((z) => z.trim()).filter(Boolean).join
       const w = [...(this.dataset.w ?? '')];
       const b = linksableitungen(this.g, w, 2);
       const v = this.q('[data-vergleich]');
-      if (b.length < 2) { v.innerHTML = `<p>${b.length ? 'Es gibt (im durchsuchten Bereich) nur einen Ableitungsbaum.' : 'Das Wort ist nicht ableitbar.'}</p>`; return; }
-      v.innerHTML = b.map((x, i) => `<figure>${baumSvg(x, { beschriftung: `Baum ${i + 1}` })}<figcaption>Baum ${i + 1}: ${linksText(this.g, x)}</figcaption></figure>`).join('') +
-        `<p style="flex-basis:100%">Zwei verschiedene Linksableitungen für <code>${w.join('')}</code>, also zwei verschiedene Ableitungsbäume: Die Grammatik ist <strong>mehrdeutig</strong>.</p>`;
+      if (b.length < 2) { v.innerHTML = `<p>${b.length ? tl('Es gibt (im durchsuchten Bereich) nur einen Ableitungsbaum.', 'There is only one derivation tree (within the searched range).') : tl('Das Wort ist nicht ableitbar.', 'The word cannot be derived.')}</p>`; return; }
+      v.innerHTML = b.map((x, i) => `<figure>${baumSvg(x, { beschriftung: `${tl('Baum', 'Tree')} ${i + 1}` })}<figcaption>${tl('Baum', 'Tree')} ${i + 1}: ${linksText(this.g, x)}</figcaption></figure>`).join('') +
+        `<p style="flex-basis:100%">${tl(`Zwei verschiedene Linksableitungen für <code>${w.join('')}</code>, also zwei verschiedene Ableitungsbäume: Die Grammatik ist <strong>mehrdeutig</strong>.`, `Two different leftmost derivations for <code>${w.join('')}</code>, hence two different derivation trees: the grammar is <strong>ambiguous</strong>.`)}</p>`;
     }
   }
   customElements.define('ti-ableitungsbaum', TiAbleitungsbaum);

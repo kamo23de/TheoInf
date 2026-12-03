@@ -2,6 +2,7 @@
 // Grammatiken werden mit parse() aus grammatik.ts eingelesen: Großbuchstabe (+ Ziffern/Strich) = Variable.
 
 import { type Grammatik, type Regel, type Sym, istVariable, parse } from './grammatik';
+import { tl } from './i18n';
 
 export { parse };
 export type { Grammatik, Regel, Sym };
@@ -31,7 +32,7 @@ export function grammatikHtml(g: Grammatik, hl: Set<string> = new Set()): string
 
 export function istKontextfrei(g: Grammatik): string | null {
   const b = g.R.find((r) => r.l.length !== 1 || !istVariable(r.l[0]));
-  return b ? `Die Regel ${regelStr(b)} ist nicht kontextfrei: Links muss genau eine Variable stehen.` : null;
+  return b ? tl(`Die Regel ${regelStr(b)} ist nicht kontextfrei: Links muss genau eine Variable stehen.`, `The rule ${regelStr(b)} is not context-free: the left-hand side must be exactly one variable.`) : null;
 }
 
 /** Regeln gruppiert nach linker Seite als Text, z. B. „S → aSb | ε“. Reihenfolge: Startsymbol zuerst. */
@@ -88,7 +89,7 @@ export function erzeugend(g: Grammatik): Runde[] {
 
 /** Erreichbare Symbole ab S. */
 export function erreichbar(g: Grammatik): Runde[] {
-  const runden: Runde[] = [{ menge: [g.S], neu: [g.S], gruende: { [g.S]: 'Startsymbol' } }];
+  const runden: Runde[] = [{ menge: [g.S], neu: [g.S], gruende: { [g.S]: tl('Startsymbol', 'start symbol') } }];
   let alt = new Set<Sym>([g.S]);
   for (;;) {
     const neuM = new Set(alt), gruende: Record<Sym, string> = {};
@@ -129,17 +130,17 @@ export function ohneNutzlose(g: Grammatik): Umformung[] {
   const s: Umformung[] = [];
   const er = erzeugend(g), E = letzte(er);
   if (!E.has(g.S)) {
-    s.push({ titel: 'Co-erreichbare Variablen', text: `Das Startsymbol ${g.S} ist nicht co-erreichbar. Damit ist L(G) = ∅, und es gibt keine äquivalente Grammatik ohne nutzlose Symbole.`, g, runden: { name: 'co-erreichbar', r: er } });
+    s.push({ titel: tl('Co-erreichbare Variablen', 'Co-reachable variables'), text: tl(`Das Startsymbol ${g.S} ist nicht co-erreichbar. Damit ist L(G) = ∅, und es gibt keine äquivalente Grammatik ohne nutzlose Symbole.`, `The start symbol ${g.S} is not co-reachable. Hence L(G) = ∅, and there is no equivalent grammar without useless symbols.`), g, runden: { name: 'co-erreichbar', r: er } });
     return s;
   }
   const R1 = g.R.filter((r) => E.has(r.l[0]) && r.r.every((x) => !istVariable(x) || E.has(x)));
   const weg1 = g.R.filter((r) => !R1.includes(r)).map(regelStr);
   const g1 = neu(g, R1);
-  s.push({ titel: 'Schritt 1: co-erreichbare Variablen', text: `Co-erreichbar sind ${[...E].join(', ')}. ${weg1.length ? `Regeln mit anderen Variablen fallen weg: ${weg1.join(', ')}.` : 'Es fällt keine Regel weg.'}`, g: g1, weg: weg1, runden: { name: 'co-erreichbar', r: er } });
+  s.push({ titel: tl('Schritt 1: co-erreichbare Variablen', 'Step 1: co-reachable variables'), text: tl(`Co-erreichbar sind ${[...E].join(', ')}. ${weg1.length ? `Regeln mit anderen Variablen fallen weg: ${weg1.join(', ')}.` : 'Es fällt keine Regel weg.'}`, `Co-reachable: ${[...E].join(', ')}. ${weg1.length ? `Rules with other variables are removed: ${weg1.join(', ')}.` : 'No rule is removed.'}`), g: g1, weg: weg1, runden: { name: 'co-erreichbar', r: er } });
   const rr = erreichbar(g1), Rb = letzte(rr);
   const R2 = g1.R.filter((r) => Rb.has(r.l[0]));
   const weg2 = g1.R.filter((r) => !R2.includes(r)).map(regelStr);
-  s.push({ titel: 'Schritt 2: erreichbare Symbole', text: `Von ${g.S} aus erreichbar sind ${[...Rb].join(', ')}. ${weg2.length ? `Regeln nicht erreichbarer Variablen fallen weg: ${weg2.join(', ')}.` : 'Es fällt keine weitere Regel weg.'}`, g: neu(g1, R2), weg: weg2, runden: { name: 'erreichbar', r: rr } });
+  s.push({ titel: tl('Schritt 2: erreichbare Symbole', 'Step 2: reachable symbols'), text: tl(`Von ${g.S} aus erreichbar sind ${[...Rb].join(', ')}. ${weg2.length ? `Regeln nicht erreichbarer Variablen fallen weg: ${weg2.join(', ')}.` : 'Es fällt keine weitere Regel weg.'}`, `Reachable from ${g.S}: ${[...Rb].join(', ')}. ${weg2.length ? `Rules of unreachable variables are removed: ${weg2.join(', ')}.` : 'No further rule is removed.'}`), g: neu(g1, R2), weg: weg2, runden: { name: 'erreichbar', r: rr } });
   return s;
 }
 
@@ -152,7 +153,7 @@ export function ohneEpsilon(g: Grammatik): Umformung[] {
   if (N.has(g.S) && g.R.some((r) => r.r.includes(g.S))) {
     const S0 = frischerName(g, `${g.S}0`, vergeben);
     G = { ...g, V: [S0, ...g.V], S: S0, R: [{ l: [S0], r: [g.S] }, ...g.R] };
-    s.push({ titel: 'Neues Startsymbol', text: `${g.S} ist nullbar und kommt auf rechten Seiten vor. Deshalb wird ein neues Startsymbol ${S0} mit der Regel ${S0} → ${g.S} eingeführt.`, g: G, neu: [`${S0} → ${g.S}`] });
+    s.push({ titel: tl('Neues Startsymbol', 'New start symbol'), text: tl(`${g.S} ist nullbar und kommt auf rechten Seiten vor. Deshalb wird ein neues Startsymbol ${S0} mit der Regel ${S0} → ${g.S} eingeführt.`, `${g.S} is nullable and occurs on right-hand sides. Therefore a new start symbol ${S0} with the rule ${S0} → ${g.S} is introduced.`), g: G, neu: [`${S0} → ${g.S}`] });
   }
   const R: Regel[] = [], neuR: string[] = [];
   const alt = new Set(G.R.map(schluessel));
@@ -170,7 +171,7 @@ export function ohneEpsilon(g: Grammatik): Umformung[] {
   const epsS = N.has(g.S);
   const R2 = R.filter((r) => r.r.length > 0 || (r.l[0] === G.S && epsS));
   const weg = G.R.filter((r) => r.r.length === 0 && !(r.l[0] === G.S && epsS)).map(regelStr);
-  s.push({ titel: 'ε-Regeln entfernen', text: `Nullbar sind ${N.size ? [...N].join(', ') : 'keine Variablen'}. In jeder Regel werden nullbare Variablen in allen Kombinationen weggelassen. Danach werden die ε-Regeln gestrichen${epsS ? ` (außer ${G.S} → ε, denn ε ∈ L(G))` : ''}.`, g: neu(G, R2, G.S), neu: [...new Set(neuR)], weg, runden: { name: 'nullbar', r: nr } });
+  s.push({ titel: tl('ε-Regeln entfernen', 'Removing ε-rules'), text: tl(`Nullbar sind ${N.size ? [...N].join(', ') : 'keine Variablen'}. In jeder Regel werden nullbare Variablen in allen Kombinationen weggelassen. Danach werden die ε-Regeln gestrichen${epsS ? ` (außer ${G.S} → ε, denn ε ∈ L(G))` : ''}.`, `Nullable: ${N.size ? [...N].join(', ') : 'no variables'}. In every rule, nullable variables are omitted in all combinations. Then the ε-rules are deleted${epsS ? ` (except ${G.S} → ε, since ε ∈ L(G))` : ''}.`), g: neu(G, R2, G.S), neu: [...new Set(neuR)], weg, runden: { name: 'nullbar', r: nr } });
   return s;
 }
 
@@ -193,7 +194,7 @@ export function ohneKetten(g: Grammatik): Umformung[] {
     }
   }
   const weg = g.R.filter(istKette).map(regelStr);
-  return [{ titel: 'Kettenproduktionen entfernen', text: weg.length ? `Über Ketten erreichbar: ${erkl.join('; ')}. Jede Variable übernimmt die Nicht-Ketten-Regeln der Variablen, die sie über Ketten erreicht. Danach werden alle Kettenproduktionen gestrichen.` : 'Die Grammatik enthält keine Kettenproduktionen.', g: neu(g, R), neu: neuR, weg }];
+  return [{ titel: tl('Kettenproduktionen entfernen', 'Removing unit productions'), text: weg.length ? tl(`Über Ketten erreichbar: ${erkl.join('; ')}. Jede Variable übernimmt die Nicht-Ketten-Regeln der Variablen, die sie über Ketten erreicht. Danach werden alle Kettenproduktionen gestrichen.`, `Reachable via unit chains: ${erkl.join('; ')}. Every variable takes over the non-unit rules of the variables it reaches via unit chains. Then all unit productions are deleted.`) : tl('Die Grammatik enthält keine Kettenproduktionen.', 'The grammar contains no unit productions.'), g: neu(g, R), neu: neuR, weg }];
 }
 
 /** Terminale in langen rechten Seiten durch neue Variablen ersetzen (Satz „Umformung“). */
@@ -213,7 +214,7 @@ export function terminaleErsetzen(g: Grammatik, vergeben = new Set<string>()): U
     }) });
   }
   for (const [t, v] of tv) { const regel = { l: [v], r: [t] }; R.push(regel); neuR.push(regelStr(regel)); }
-  return [{ titel: 'Terminale ersetzen', text: tv.size ? `In rechten Seiten der Länge ≥ 2 wird jedes Terminal t durch eine neue Variable ersetzt, die nur t erzeugt: ${[...tv].map(([t, v]) => `${v} → ${t}`).join(', ')}.` : 'In keiner rechten Seite der Länge ≥ 2 steht ein Terminal.', g: neu(g, R), neu: neuR }];
+  return [{ titel: tl('Terminale ersetzen', 'Replacing terminals'), text: tv.size ? tl(`In rechten Seiten der Länge ≥ 2 wird jedes Terminal t durch eine neue Variable ersetzt, die nur t erzeugt: ${[...tv].map(([t, v]) => `${v} → ${t}`).join(', ')}.`, `In right-hand sides of length ≥ 2, every terminal t is replaced by a new variable that only generates t: ${[...tv].map(([t, v]) => `${v} → ${t}`).join(', ')}.`) : tl('In keiner rechten Seite der Länge ≥ 2 steht ein Terminal.', 'No right-hand side of length ≥ 2 contains a terminal.'), g: neu(g, R), neu: neuR }];
 }
 
 /** Rechte Seiten der Länge > 2 aufteilen. */
@@ -231,7 +232,7 @@ export function kuerzen(g: Grammatik, vergeben = new Set<string>()): Umformung[]
     const regel = { l: [links], r: rest };
     R.push(regel); neuR.push(regelStr(regel));
   }
-  return [{ titel: 'Lange rechte Seiten aufteilen', text: neuR.length ? 'Eine Regel A → A₁A₂…Aₙ mit n ≥ 3 wird ersetzt durch A → A₁X₁, X₁ → A₂X₂, …, Xₙ₋₂ → Aₙ₋₁Aₙ mit neuen Variablen Xᵢ.' : 'Keine rechte Seite ist länger als 2.', g: neu(g, R), neu: neuR }];
+  return [{ titel: tl('Lange rechte Seiten aufteilen', 'Splitting long right-hand sides'), text: neuR.length ? tl('Eine Regel A → A₁A₂…Aₙ mit n ≥ 3 wird ersetzt durch A → A₁X₁, X₁ → A₂X₂, …, Xₙ₋₂ → Aₙ₋₁Aₙ mit neuen Variablen Xᵢ.', 'A rule A → A₁A₂…Aₙ with n ≥ 3 is replaced by A → A₁X₁, X₁ → A₂X₂, …, Xₙ₋₂ → Aₙ₋₁Aₙ with new variables Xᵢ.') : tl('Keine rechte Seite ist länger als 2.', 'No right-hand side is longer than 2.'), g: neu(g, R), neu: neuR }];
 }
 
 /** Komplette Umformung in Chomsky-Normalform, Reihenfolge wie im Beweis von Satz „CFG = CNF“. */
@@ -242,11 +243,11 @@ export function zuCNF(g: Grammatik): Umformung[] {
   const add = (u: Umformung[]) => { for (const x of u) schritte.push(x); if (u.length) G = u[u.length - 1].g; };
   const nu = ohneNutzlose(G);
   if (!letzte(erzeugend(G)).has(G.S)) return nu;
-  add(nu.map((x) => ({ ...x, titel: `Nutzlose Symbole: ${x.titel.replace(/^Schritt \d: /, '')}` })));
+  add(nu.map((x) => ({ ...x, titel: tl(`Nutzlose Symbole: ${x.titel.replace(/^Schritt \d: /, '')}`, `Useless symbols: ${x.titel.replace(/^Step \d: /, '')}`) })));
   add(ohneEpsilon(G));
   add(terminaleErsetzen(G, vergeben));
   add(ohneKetten(G));
-  add(ohneNutzlose(G).map((x) => ({ ...x, titel: `Noch einmal nutzlose Symbole: ${x.titel.replace(/^Schritt \d: /, '')}` })));
+  add(ohneNutzlose(G).map((x) => ({ ...x, titel: tl(`Noch einmal nutzlose Symbole: ${x.titel.replace(/^Schritt \d: /, '')}`, `Useless symbols again: ${x.titel.replace(/^Step \d: /, '')}`) })));
   add(kuerzen(G, vergeben));
   return schritte;
 }
@@ -254,11 +255,11 @@ export function zuCNF(g: Grammatik): Umformung[] {
 export function istCNF(g: Grammatik): string | null {
   const sRechts = g.R.some((r) => r.r.includes(g.S));
   for (const r of g.R) {
-    if (r.l.length !== 1 || !istVariable(r.l[0])) return `${regelStr(r)}: links steht nicht genau eine Variable.`;
-    if (r.r.length === 0) { if (r.l[0] !== g.S) return `${regelStr(r)}: ε-Regeln sind nur für das Startsymbol erlaubt.`; if (sRechts) return `${g.S} → ε ist nur erlaubt, wenn ${g.S} auf keiner rechten Seite vorkommt.`; continue; }
+    if (r.l.length !== 1 || !istVariable(r.l[0])) return tl(`${regelStr(r)}: links steht nicht genau eine Variable.`, `${regelStr(r)}: the left-hand side is not exactly one variable.`);
+    if (r.r.length === 0) { if (r.l[0] !== g.S) return tl(`${regelStr(r)}: ε-Regeln sind nur für das Startsymbol erlaubt.`, `${regelStr(r)}: ε-rules are only allowed for the start symbol.`); if (sRechts) return tl(`${g.S} → ε ist nur erlaubt, wenn ${g.S} auf keiner rechten Seite vorkommt.`, `${g.S} → ε is only allowed if ${g.S} does not occur on any right-hand side.`); continue; }
     if (r.r.length === 1 && !istVariable(r.r[0])) continue;
     if (r.r.length === 2 && r.r.every(istVariable)) continue;
-    return `${regelStr(r)} hat nicht die Form A → BC oder A → a.`;
+    return tl(`${regelStr(r)} hat nicht die Form A → BC oder A → a.`, `${regelStr(r)} does not have the form A → BC or A → a.`);
   }
   return null;
 }
@@ -373,7 +374,7 @@ export function baumSvg(b: Baum, o: { spalte?: number; ebene?: number; offen?: S
     }
     return `<text x="${X(p)}" y="${Y(p) + 5}" text-anchor="middle" font-size="15" font-weight="700" fill="${mark ? 'var(--ti-neu, #e8590c)' : 'currentColor'}">${p.b.l ? symHtml(p.b.l, true) : 'ε'}</text>`;
   });
-  return `<svg viewBox="0 0 ${breite} ${hoehe}" width="${breite}" style="max-width:100%;height:auto" role="img" aria-label="${esc(o.beschriftung ?? 'Ableitungsbaum')}">${linien.join('')}${knoten.join('')}</svg>`;
+  return `<svg viewBox="0 0 ${breite} ${hoehe}" width="${breite}" style="max-width:100%;height:auto" role="img" aria-label="${esc(o.beschriftung ?? tl('Ableitungsbaum', 'Derivation tree'))}">${linien.join('')}${knoten.join('')}</svg>`;
 }
 
 // ------------------------------------------------------------------ Endlichkeit (Graph aus CNF)

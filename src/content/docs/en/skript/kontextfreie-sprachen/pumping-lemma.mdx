@@ -1,0 +1,142 @@
+---
+title: Pumping lemma for ℒ₂
+description: The pumping lemma for context-free languages with a proof idea via derivation trees, applications to aⁿbⁿcⁿ, ww, a^(n²)bⁿ and a^(n!) and a pumping game with uvwxy.
+sidebar:
+  label: Pumping lemma
+  order: 5
+---
+
+import Box from '../../../../../components/Box.astro';
+import Beweis from '../../../../../components/Beweis.astro';
+import Wozu from '../../../../../components/Wozu.astro';
+import Einfach from '../../../../../components/Einfach.astro';
+import PumpingSpiel2 from '../../../../../components/PumpingSpiel2.astro';
+
+As for the rational languages, there is also a [pumping lemma](../../endliche-automaten/pumping-lemma/) for the context-free languages. It is used to show that a language is **not** context-free. The argument is very similar: for rational languages, an automaton visits a state $q$ several times on long words, and the subword between the two visits can be pumped. For context-free languages the tool is the grammar: if a word is long enough, a variable $A$ must occur **twice** on a path in the derivation tree. Then the piece of the tree from the upper $A$ to the lower $A$ can be repeated arbitrarily often or removed completely.
+
+<figure class="ti-figure">
+<svg viewBox="0 0 520 330" width="520" style="max-width:100%;height:auto" role="img" aria-label="Derivation tree with the same variable A twice on one path">
+  <polygon points="260,20 30,280 490,280" fill="none" stroke="currentColor" stroke-width="1.3" />
+  <polygon points="250,110 120,280 380,280" fill="var(--sl-color-accent-low)" stroke="var(--sl-color-accent)" stroke-width="1.5" />
+  <polygon points="245,185 190,280 300,280" fill="color-mix(in srgb, #2f9e44 25%, transparent)" stroke="#2f9e44" stroke-width="1.5" />
+  <path d="M260 20 C 240 60, 270 80, 250 110 C 235 140, 260 160, 245 185" fill="none" stroke="var(--ti-neu)" stroke-width="2" stroke-dasharray="5 4" />
+  <circle cx="260" cy="20" r="11" fill="var(--sl-color-bg)" stroke="currentColor" /><text x="260" y="25" text-anchor="middle" font-size="13" font-style="italic" fill="currentColor">S</text>
+  <circle cx="250" cy="110" r="11" fill="var(--sl-color-bg)" stroke="var(--sl-color-accent)" stroke-width="1.6" /><text x="250" y="115" text-anchor="middle" font-size="13" font-style="italic" fill="currentColor">A</text>
+  <circle cx="245" cy="185" r="11" fill="var(--sl-color-bg)" stroke="#2f9e44" stroke-width="1.6" /><text x="245" y="190" text-anchor="middle" font-size="13" font-style="italic" fill="currentColor">A</text>
+  <text x="300" y="112" font-size="12" fill="currentColor">upper A (subtree Bᵢ)</text>
+  <text x="290" y="187" font-size="12" fill="currentColor">lower A (subtree Bⱼ)</text>
+  <g font-size="15" font-style="italic" fill="currentColor" text-anchor="middle">
+    <text x="75" y="302">u</text><text x="155" y="302">v</text><text x="245" y="302">w</text><text x="340" y="302">x</text><text x="435" y="302">y</text>
+  </g>
+  <g stroke="currentColor" stroke-width="1" opacity=".6"><line x1="120" y1="285" x2="120" y2="310"/><line x1="190" y1="285" x2="190" y2="310"/><line x1="300" y1="285" x2="300" y2="310"/><line x1="380" y1="285" x2="380" y2="310"/></g>
+  <text x="260" y="326" text-anchor="middle" font-size="12" fill="currentColor">vwx is the yield of the upper A-tree, w the yield of the lower one</text>
+</svg>
+<figcaption>If the same variable A occurs twice on a path, the piece in between (v on the left, x on the right) can be inserted arbitrarily often.</figcaption>
+</figure>
+
+<Box typ="satz" titel="Pumping lemma for ℒ₂" video="qAtXZqdDzNA">
+For every context-free language $L \subseteq \SigmaStar$ there is an $n \in \N$ such that: for all $z \in L$ with $\abs{z} \ge n$ there are $u, v, w, x, y \in \SigmaStar$ with
+
+- $z = uvwxy$,
+- $vx \ne \epsilon$,
+- $\abs{vwx} < n$ and
+- $uv^iwx^iy \in L$ for all $i \in \No$.
+
+<Einfach>
+Every sufficiently long word of a context-free language has **two** places $v$ and $x$ that can be repeated equally often at the same time (or both left out) without leaving the language. The two places lie close together (together with $w$ shorter than $n$). In the pumping lemma for $\L_3$ there was only **one** place $y$; here there are two, because a grammar can grow on the left and on the right at the same time, as with $S \to aSb$.
+</Einfach>
+</Box>
+
+<Beweis zu>
+If $L$ is finite, choose $n := \max\{\abs{z} \mid z \in L\} + 1$. Then there is no $z \in L$ with $\abs{z} \ge n$, and all conditions hold trivially.
+
+Now let $L = L(G)$ be infinite and $G$ in [Chomsky normal form](../normalformen/). If a grammar with finitely many variables generates an infinite language, for long words there must be a variable $A$ with $A \Rightarrow^* \alpha A \beta$. This sequence of derivations can be run through arbitrarily often.
+
+A path in the derivation tree with $\abs{V} + 1$ edges has $\abs{V} + 2$ nodes. The last one is a leaf (labelled with a terminal), the remaining $\abs{V} + 1$ are labelled with variables. So some variable occurs twice on such a path.
+
+How long must the yield be for the tree to be that deep for sure? If in a tree $B$ every node has at most $p$ successors and $t_B$ is its depth, it has at most $p^{t_B}$ leaves. In CNF $p = 2$ (rules $A \to BC$ and $A \to a$; the level of terminals only adds one step without branching). With $m_0 := \abs{V} + 1$ we set $n := 2^{m_0} + 1$. A tree with at least $n$ leaves then has a path on which a variable occurs twice.
+
+Let $z \in L$ with $\abs{z} \ge n$, $B$ a derivation tree with yield $z$ and $W = v_0, v_1, \ldots, v_l$ a longest path in $B$ (from the root $v_0$ to the leaf $v_l$). Among the variable nodes on $W$ we choose two nodes $v_i$, $v_j$ with $i < j$ and the **same** label $A$, as far down as possible: on the subpath $v_i, \ldots, v_l$ no variable other than $A$ occurs twice. Then the subtree from $v_i$ has depth at most $m_0$ (this is the situation in the picture above).
+
+Let $B_i$ be the subtree with root $v_i$ and $B_j$ the one with root $v_j$. Then there are $u, v, w, x, y \in \SigmaStar$ with $z = uvwxy$, where $vwx$ is the yield of $B_i$ and $w$ the yield of $B_j$. We check the properties:
+
+- Since $B_i$ has depth at most $m_0$, $\abs{vwx} \le 2^{m_0} < n$.
+- Since the variable node $v_j$ descends from $v_i$, a rule $A \to BC$ was applied at $v_i$. In CNF there are no $\epsilon$-rules apart from $S \to \epsilon$, so at least one terminal arises from each of $B$ and $C$. One of them lies next to $B_j$, so $vx \ne \epsilon$.
+- $v_i$ and $v_j$ both carry the label $A$. So one can attach $B_j$ directly at $v_i$ (this gives $uwy = uv^0wx^0y$) or attach $B_i$ once more at $v_j$ (this gives $uv^2wx^2y$) and so on. Consequently $uv^iwx^iy \in L$ for all $i \in \No$.
+</Beweis>
+
+Just as for $\L_3$, the pumping lemma describes a property that **every** context-free language has. If one can show that a language does not have this property, it is not context-free. The procedure is the familiar recipe: assume $L$ is context-free, $n$ is the number from the lemma, choose a word $z$ cleverly, consider **all** allowed decompositions and find for each an $i$ that leads out of $L$.
+
+<Box typ="beispiel" titel="L_abc is not context-free" video="SiWghgXzw7U">
+The language $L_{abc} = \{a^ib^ic^i \mid i \in \N\}$ is not context-free.
+
+Assume $L_{abc}$ were context-free. Then there is $n \in \N$ with the properties of the pumping lemma. We choose $m \ge n/3$ and $z = a^mb^mc^m$, so $\abs{z} \ge n$. For every decomposition $z = uvwxy$ from the lemma there are two cases:
+
+- **Case 1:** $v$ and $x$ each consist of only one kind of letter. Then at most two of the three letters occur in $vx$, and $uv^2wx^2y$ has unequal numbers of $a$, $b$ and $c$. So $uv^2wx^2y \notin L_{abc}$.
+- **Case 2:** $v$ or $x$ contains at least two different letters. Then $uv^2wx^2y$ no longer has the form $a^ib^ic^i$ (for example a $b$ occurs before an $a$), so $uv^2wx^2y \notin L_{abc}$.
+
+In both cases the statement of the pumping lemma is violated. The assumption was wrong, $L_{abc}$ is not context-free.
+</Box>
+
+<Box typ="beispiel" titel="L_ww is not context-free">
+The language $L = \{ww \mid w \in \{a, b\}^*\}$ is not context-free.
+
+Assume $L$ is context-free, and $n$ is the number from the pumping lemma. Choose $z = a^nb^na^nb^n$. Because $\abs{vwx} < n$, $vwx$ lies within one block or within two neighbouring blocks. We pump with $i = 0$, i.e. we remove $v$ and $x$. With $k := \abs{vx}$, $1 \le k < n$, $z' = uwy$ has length $4n - k$. If $k$ is odd, the length is odd and $z' \notin L$. Otherwise $z' = tt$ would have to hold with $\abs{t} = 2n - k/2$, so $\tfrac{3}{2}n < \abs{t} < 2n$. This fails in every case:
+
+1. **$vwx$ lies in the first half** $a^nb^n$ of $z$. Then the end $a^nb^n$ stays unchanged; the second $t$ consists of the last $2n - k/2$ symbols and ends with $b$. The first $t$ comprises the shortened first half (length $2n - k$) and another $k/2$ symbols from the third block, so it ends with $a$. Contradiction.
+2. **$vwx$ lies in the second half.** Symmetrically: the first $t = a^nb^{n - k/2}$ begins with $a$, the second begins with the last $k/2$ symbols of the second block, i.e. with $b$. Contradiction.
+3. **$vwx$ lies in the middle** (in the $b$ block, in the $a$ block or across both). Then $a^n$ at the front and $b^n$ at the back stay unchanged. So $t$ would have to begin with $a^n$ and end with $b^n$, which requires $\abs{t} \ge 2n$. Contradiction to $\abs{t} < 2n$.
+
+An example of case 1: $v$ lies in the first $a$ block, $x$ in the first $b$ block:
+
+$$
+z = \overbrace{\underbrace{aa\ldots}_{u}\underbrace{\ldots}_{v}\underbrace{\ldots a}_{w}}^{a^n}\ \overbrace{\underbrace{bb\ldots}_{x}\ldots b}^{b^n}\ \overbrace{aa \ldots a}^{a^n}\ \overbrace{bb\ldots b}^{b^n}
+$$
+
+With $i = 0$ we get $uv^0wx^0y = a^{n-k_1}b^{n-k_2}a^nb^n$ with $k_1 + k_2 = k$. The middle of this word lies in the third block, so the first half ends with $a$, the second with $b$.
+</Box>
+
+<Box typ="beispiel" titel="a^(n²)bⁿ is not context-free">
+The language $L = \{a^{m^2}b^m \mid m \ge 0\}$ is not context-free. (We call the exponent $m$ here, because $n$ is already the number from the pumping lemma.)
+
+Let $n$ be the number from the pumping lemma and $z = a^{n^2}b^n$. All decompositions lead to a contradiction:
+
+1. If $v$ or $x$ contains both $a$ and $b$, then after pumping with $i = 2$ a $b$ stands before an $a$. The result is not in $L$.
+2. Otherwise $v = a^{k_1}$ and $x = b^{k_2}$ (other positions, e.g. both in the $a$ block, are even simpler). Pumping with $i$ gives $n^2 + (i-1)k_1$ $a$'s and $n + (i-1)k_2$ $b$'s.
+   - For $k_1 \ne 0$ and $k_2 \ne 0$, $i = 0$ leads to $n^2 - k_1$ $a$'s and $n - k_2$ $b$'s. Because
+     $$
+     \begin{array}{rcll}
+     (n-k_2)^2 & \le & (n-1)^2 & \text{since } k_2 \ge 1 \\
+     & = & n^2 - 2n + 1 & \\
+     & < & n^2 - k_1 & \text{since } k_1 < \abs{vwx} < n
+     \end{array}
+     $$
+     the ratio no longer fits, the word is not in $L$.
+   - If $k_1 = 0$ or $k_2 = 0$ (but not both), every $i \ne 1$ changes only one kind of letter, and the word is not in $L$ either.
+
+So $L$ is not context-free.
+</Box>
+
+<Box typ="beispiel" titel="a^(n!) is not context-free">
+The language $L = \{a^{m!} \mid m \ge 0\}$ is not context-free.
+
+Let $n$ be the number from the pumping lemma (without loss of generality $n \ge 3$) and $z = a^{n!}$. For a decomposition $z = uvwxy$ with $vx \ne \epsilon$ and $\abs{vwx} < n$ there are $k, l \in \No$ with $v = a^k$, $x = a^l$ and $k + l \ge 1$. Then $z_0 = uwy$ has length $n! - (k+l)$, and $z_0 \in L$ would mean $n! - (k+l) = j!$ for some $j$. Because $\abs{vwx} < n$, also $k + l < n$, so
+
+$$
+n! \;\underbrace{>}_{k+l \ge 1}\; n! - (k+l) \;\underbrace{>}_{k+l < n}\; (n-1)!
+$$
+
+The right inequality holds because $n! - (n-1)! = (n-1)!\,(n-1) \ge n$ for $n \ge 3$. But there is no factorial between $(n-1)!$ and $n!$. So $uv^0wx^0y \notin L$, a contradiction.
+</Box>
+
+## Pumping game
+
+<span id="pumping-spiel" aria-hidden="true"></span>
+
+As for $\L_3$, the pumping lemma can be seen as a game against an opponent: the opponent chooses $n$, you choose the word, the opponent chooses the decomposition, you choose $i$. You win if $uv^iwx^iy$ is not in $L$. For a proof you must be able to win against **every** decomposition.
+
+<PumpingSpiel2 />
+
+<Wozu titel="What do I need this for?">
+The pumping lemma shows the limits of context-free grammars, and thus the limits of what a parser alone can check. An example from practice: “every variable must be declared before it is used” has the structure of $ww$ (the same name appears twice) and is not context-free. Compilers therefore do not check this in the grammar, but in a separate step, the **semantic analysis**, with a symbol table.
+</Wozu>

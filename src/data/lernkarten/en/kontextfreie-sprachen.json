@@ -1,0 +1,195 @@
+{
+ "titel": "Chapter 5: Context-free languages",
+ "karten": [
+  {
+   "frage": "What is a context-free grammar?",
+   "antwort": "A grammar $G = (V, T, R, S)$ in which every rule has the form $A \\to \\alpha$ with a single variable $A \\in V$ on the left and arbitrary $\\alpha \\in (V \\cup T)^*$ on the right. So the replacement of $A$ does not depend on the context.",
+   "abschnitt": "einfuehrung"
+  },
+  {
+   "frage": "What can context-free grammars do that right-linear ones cannot?",
+   "antwort": "Inner recursion such as $S \\to aSb$: variables may stand in the middle of the right-hand side. This allows nested, pairwise matching structures to be generated, for instance $a^nb^n$, bracketed expressions or opening and closing tags.",
+   "abschnitt": "einfuehrung"
+  },
+  {
+   "frage": "Where are context-free grammars used in practice?",
+   "antwort": "To describe the syntax of programming languages (compiler construction, parsers) and of markup languages such as XML, whose structure is fixed by a DTD as a context-free grammar.",
+   "abschnitt": "einfuehrung"
+  },
+  {
+   "frage": "What is a derivation tree?",
+   "antwort": "An ordered tree whose root is the start symbol. Every inner node is a variable $A$ whose children from left to right form the right-hand side of a rule $A \\to \\alpha$. Reading the leaves from left to right gives the derived word (the yield).",
+   "abschnitt": "ableitungsbaeume"
+  },
+  {
+   "frage": "What is a leftmost derivation?",
+   "antwort": "A derivation in which the leftmost variable is replaced in every step. Every derivation tree has exactly one leftmost derivation.",
+   "abschnitt": "ableitungsbaeume"
+  },
+  {
+   "frage": "When is a context-free grammar called ambiguous?",
+   "antwort": "If there is a word that has two different derivation trees (equivalently: two different leftmost derivations). Example: $S \\to S+S \\mid S*S \\mid a$ for $a+a*a$.",
+   "abschnitt": "ableitungsbaeume"
+  },
+  {
+   "frage": "What is an inherently ambiguous language?",
+   "antwort": "A context-free language for which every context-free grammar is ambiguous. So the ambiguity cannot be removed by a better grammar.",
+   "abschnitt": "ableitungsbaeume"
+  },
+  {
+   "frage": "When is a variable called useless?",
+   "antwort": "If it is not reachable (occurs in no sentential form arising from $S$) or not co-reachable (no word of terminals can be derived from it).",
+   "abschnitt": "umformungen"
+  },
+  {
+   "frage": "In which order do you remove useless variables, and why?",
+   "antwort": "First the non-co-reachable ones, then the unreachable ones. Removing non-co-reachable variables can make other variables unreachable, but not the other way round.",
+   "abschnitt": "umformungen"
+  },
+  {
+   "frage": "What is a nullable variable?",
+   "antwort": "A variable $A$ with $A \\Rightarrow^* \\epsilon$. All nullable variables are found round by round: first those with $A \\to \\epsilon$, then those with a right-hand side consisting only of nullable variables.",
+   "abschnitt": "umformungen"
+  },
+  {
+   "frage": "How do you remove $\\epsilon$-rules?",
+   "antwort": "For every rule $A \\to \\alpha$ you add all variants in which arbitrary nullable variables in $\\alpha$ are omitted (except the empty variant), and delete all $\\epsilon$-rules. If $\\epsilon$ is in the language, only $S \\to \\epsilon$ remains, with a start symbol that does not occur on the right.",
+   "abschnitt": "umformungen"
+  },
+  {
+   "frage": "What is a unit production and how do you remove it?",
+   "antwort": "A rule $A \\to B$ with a single variable on the right. For every variable you determine all $B$ with $A \\Rightarrow^* B$ via unit chains and take over their non-unit rules directly for $A$.",
+   "abschnitt": "umformungen"
+  },
+  {
+   "frage": "When is a grammar in Chomsky normal form (CNF)?",
+   "antwort": "If every rule has the form $A \\to BC$ (two variables) or $A \\to a$ (one terminal), where at most $S \\to \\epsilon$ is additionally allowed if $S$ does not occur on any right-hand side.",
+   "abschnitt": "normalformen"
+  },
+  {
+   "frage": "How do you bring a grammar into Chomsky normal form?",
+   "antwort": "Remove useless variables, $\\epsilon$-rules and unit productions; then replace terminals in long right-hand sides by new variables $V_a \\to a$; finally split long right-hand sides $A \\to A_1 \\ldots A_n$ into pieces of two using auxiliary variables.",
+   "abschnitt": "normalformen"
+  },
+  {
+   "frage": "When is a grammar in Greibach normal form (GNF)?",
+   "antwort": "If every rule has the form $A \\to a\\alpha$ with a terminal $a$ at the front and $\\alpha \\in V^*$ (only variables after it). So every derivation step generates exactly one terminal.",
+   "abschnitt": "normalformen"
+  },
+  {
+   "frage": "Why is a derivation tree in CNF practical?",
+   "antwort": "Apart from the last level it is a binary tree. It follows that a word of length $> 2^{k-1}$ needs a path with more than $k$ variables. The pumping lemma, the CYK algorithm and the finiteness test use this.",
+   "abschnitt": "normalformen"
+  },
+  {
+   "frage": "What does the pumping lemma for context-free languages state?",
+   "antwort": "For every context-free language $L$ there is an $n$ such that every $z \\in L$ with $\\abs{z} \\ge n$ can be decomposed as $z = uvwxy$ with $\\abs{vx} \\ge 1$, $\\abs{vwx} < n$ and $uv^iwx^iy \\in L$ for all $i \\in \\No$.",
+   "abschnitt": "pumping-lemma"
+  },
+  {
+   "frage": "Where do the parts $v$ and $x$ come from in the pumping lemma for $\\L_2$?",
+   "antwort": "In a tall derivation tree (CNF), a variable $A$ repeats on a long path. The upper $A$-subtree generates $vwx$, the lower one $w$. The part between the two $A$ can be left out or inserted arbitrarily often.",
+   "abschnitt": "pumping-lemma"
+  },
+  {
+   "frage": "Which language is the standard example of a non-context-free language?",
+   "antwort": "$L_{abc} = \\{a^nb^nc^n \\mid n \\in \\N\\}$. The window $vwx$ is shorter than $n$ and therefore touches at most two of the three blocks; pumping upsets the balance.",
+   "abschnitt": "pumping-lemma"
+  },
+  {
+   "frage": "What is the pumping lemma for $\\L_2$ used for, and what not?",
+   "antwort": "To show that a language is not context-free (proof by contradiction). It is only a necessary condition: the fact that a language can be pumped does not prove that it is context-free.",
+   "abschnitt": "pumping-lemma"
+  },
+  {
+   "frage": "How is a pushdown automaton (PDA) defined?",
+   "antwort": "$M = (K, \\Sigma, \\Gamma, \\Delta, q_0, Z_0, F)$ with states $K$, input alphabet $\\Sigma$, stack alphabet $\\Gamma$, start state $q_0$, initial stack symbol $Z_0$, final states $F$ and a finite transition relation $\\Delta \\subseteq (K \\times (\\Sigma \\cup \\{\\epsilon\\}) \\times \\Gamma) \\times (K \\times \\Gamma^*)$.",
+   "abschnitt": "kellerautomaten"
+  },
+  {
+   "frage": "What does a transition $((q, a, A), (p, \\gamma))$ of a PDA mean?",
+   "antwort": "In state $q$, when $a$ is read (or nothing for $a = \\epsilon$) and $A$ is on top of the stack: pop $A$ from the stack, push $\\gamma$ (the first symbol of $\\gamma$ is then on top) and change to state $p$.",
+   "abschnitt": "kellerautomaten"
+  },
+  {
+   "frage": "What is a configuration of a PDA?",
+   "antwort": "A triple $(q, w, \\gamma)$ of the current state $q$, the remaining input $w$ still to be read and the current stack content $\\gamma$ (top symbol on the left).",
+   "abschnitt": "kellerautomaten"
+  },
+  {
+   "frage": "Which two notions of acceptance are there for a PDA?",
+   "antwort": "By final state: $L_f(M) = \\{w \\mid (q_0, w, Z_0) \\vdash^* (q, \\epsilon, \\gamma),\\ q \\in F\\}$. By empty stack: $L_e(M) = \\{w \\mid (q_0, w, Z_0) \\vdash^* (q, \\epsilon, \\epsilon)\\}$. Both are equally powerful.",
+   "abschnitt": "kellerautomaten"
+  },
+  {
+   "frage": "Why does the palindrome automaton need nondeterminism?",
+   "antwort": "It must guess the middle of the word: up to the middle it pushes the symbols onto the stack, afterwards it compares them in reverse order. Where the middle is cannot be seen when reading from the left.",
+   "abschnitt": "kellerautomaten"
+  },
+  {
+   "frage": "Are deterministic pushdown automata as powerful as nondeterministic ones?",
+   "antwort": "No. Unlike for finite automata, there are context-free languages, for instance the palindromes, that no deterministic pushdown automaton recognises.",
+   "abschnitt": "kellerautomaten"
+  },
+  {
+   "frage": "What does the theorem PDA $= \\L_2$ state?",
+   "antwort": "A language is context-free if and only if it is accepted by a pushdown automaton.",
+   "abschnitt": "pda-und-grammatik"
+  },
+  {
+   "frage": "How do you build a PDA from a grammar in Greibach normal form?",
+   "antwort": "A single state $q_0$, the stack starts with $S$. For every rule $A \\to a\\alpha$ there is the transition $((q_0, a, A), (q_0, \\alpha))$. Acceptance is by empty stack; the stack always contains the part of the sentential form still to be derived.",
+   "abschnitt": "pda-und-grammatik"
+  },
+  {
+   "frage": "Which variables do you use to turn a PDA into a grammar?",
+   "antwort": "Triples $[q, A, p]$ meaning: starting from state $q$ with $A$ on top of the stack, the automaton can get to state $p$ and remove $A$ from the stack while doing so. Exactly the word read in the process is derived from $[q, A, p]$.",
+   "abschnitt": "pda-und-grammatik"
+  },
+  {
+   "frage": "Under which operations is $\\L_2$ closed?",
+   "antwort": "Under union, concatenation, Kleene star and homomorphisms, and also under intersection with a regular language. $\\L_2$ is not closed under intersection and complement.",
+   "abschnitt": "abschlusseigenschaften"
+  },
+  {
+   "frage": "Why is $\\L_2$ not closed under intersection?",
+   "antwort": "$\\{a^nb^nc^m\\}$ and $\\{a^mb^nc^n\\}$ are context-free, their intersection is $\\{a^nb^nc^n\\}$, and by the pumping lemma that is not context-free.",
+   "abschnitt": "abschlusseigenschaften"
+  },
+  {
+   "frage": "Why is the intersection of a context-free with a regular language context-free?",
+   "antwort": "Product construction: the PDA runs the DFA alongside in its states (states are pairs). Only the PDA needs the stack. A word is accepted if both accept.",
+   "abschnitt": "abschlusseigenschaften"
+  },
+  {
+   "frage": "What does the CYK algorithm compute?",
+   "antwort": "For a grammar in CNF and a word $w = a_1 \\ldots a_n$, the sets $N_{i,j}$ of all variables from which the subword $a_i \\ldots a_{i+j-1}$ can be derived. $w \\in L(G)$ holds if and only if $S \\in N_{1,n}$.",
+   "abschnitt": "entscheidbarkeit"
+  },
+  {
+   "frage": "How is a cell $N_{i,j}$ with $j > 1$ filled in the CYK algorithm?",
+   "antwort": "For every split point $k = 1, \\ldots, j-1$ and every rule $A \\to BC$: if $B \\in N_{i,k}$ and $C \\in N_{i+k,j-k}$, then $A$ goes into $N_{i,j}$.",
+   "abschnitt": "entscheidbarkeit"
+  },
+  {
+   "frage": "What is the running time of the CYK algorithm?",
+   "antwort": "$\\mathcal{O}(n^3 \\cdot \\abs{R})$ for a word of length $n$: three nested loops over $j$, $i$ and $k$.",
+   "abschnitt": "entscheidbarkeit"
+  },
+  {
+   "frage": "What does the extended CYK algorithm store in addition?",
+   "antwort": "Instead of only the variable $A$, the rule $A \\to BC$ and the split point $k$. With this, a derivation tree can be read off backwards at the end; several entries with $S$ in $N_{1,n}$ indicate ambiguity.",
+   "abschnitt": "entscheidbarkeit"
+  },
+  {
+   "frage": "How do you decide whether $L(G)$ is empty for a context-free grammar?",
+   "antwort": "$L(G) \\neq \\emptyset$ if and only if the start symbol is co-reachable, i.e. can derive a terminal word.",
+   "abschnitt": "entscheidbarkeit"
+  },
+  {
+   "frage": "How do you decide whether $L(G)$ is finite?",
+   "antwort": "Bring $G$ into CNF without useless variables, then form the graph with edges $A \\to B$ and $A \\to C$ for every rule $A \\to BC$. $L(G)$ is finite if and only if this graph has no directed cycle.",
+   "abschnitt": "entscheidbarkeit"
+  }
+ ]
+}
