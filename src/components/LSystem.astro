@@ -4,19 +4,21 @@
  * Verwendung: <LSystem />  oder  <LSystem vorlage={1} />
  */
 interface Props { vorlage?: number }
+import { spracheVon, uebersetzer } from '../lib/i18n';
 const { vorlage = 0 } = Astro.props;
+const tx = uebersetzer(spracheVon(Astro));
 const vorlagen = [
-  { name: 'Turtle-Befehle (ohne Regeln)', axiom: 'FFF-FF-F-F+F+FF-F-FFF', regeln: '', winkel: 90, n: 0, start: 90 },
-  { name: 'Koch-Kurve', axiom: 'F', regeln: 'F -> F+F--F+F', winkel: 60, n: 3, start: 0 },
-  { name: 'Quadratische Koch-Insel', axiom: 'F-F-F-F', regeln: 'F -> F-F+F+FF-F-F+F', winkel: 90, n: 2, start: 0 },
-  { name: 'Sierpinski-Dreieck', axiom: 'F-G-G', regeln: 'F -> F-G+F+G-F\nG -> GG', winkel: 120, n: 4, start: 0 },
-  { name: 'Drachenkurve', axiom: 'FX', regeln: 'X -> X+YF+\nY -> -FX-Y', winkel: 90, n: 10, start: 0 },
-  { name: 'Pflanze (mit Verzweigung [ ])', axiom: 'X', regeln: 'X -> F+[[X]-X]-F[-FX]+X\nF -> FF', winkel: 25, n: 5, start: 70 },
+  { name: tx('Turtle-Befehle (ohne Regeln)', 'Turtle commands (no rules)'), axiom: 'FFF-FF-F-F+F+FF-F-FFF', regeln: '', winkel: 90, n: 0, start: 90 },
+  { name: tx('Koch-Kurve', 'Koch curve'), axiom: 'F', regeln: 'F -> F+F--F+F', winkel: 60, n: 3, start: 0 },
+  { name: tx('Quadratische Koch-Insel', 'Quadratic Koch island'), axiom: 'F-F-F-F', regeln: 'F -> F-F+F+FF-F-F+F', winkel: 90, n: 2, start: 0 },
+  { name: tx('Sierpinski-Dreieck', 'Sierpinski triangle'), axiom: 'F-G-G', regeln: 'F -> F-G+F+G-F\nG -> GG', winkel: 120, n: 4, start: 0 },
+  { name: tx('Drachenkurve', 'Dragon curve'), axiom: 'FX', regeln: 'X -> X+YF+\nY -> -FX-Y', winkel: 90, n: 10, start: 0 },
+  { name: tx('Pflanze (mit Verzweigung [ ])', 'Plant (with branching [ ])'), axiom: 'X', regeln: 'X -> F+[[X]-X]-F[-FX]+X\nF -> FF', winkel: 25, n: 5, start: 70 },
 ];
 ---
 <ti-lsystem class="ti-card">
   <div class="ti-row" style="margin-top:0">
-    <label>Vorlage:
+    <label>{tx('Vorlage:', 'Template:')}
       <select data-vorlage style="margin-left:.4rem">
         {vorlagen.map((v, i) => <option value={i} data-ax={v.axiom} data-rg={v.regeln} data-wi={v.winkel} data-nn={v.n} data-st={v.start} selected={i === vorlage}>{v.name}</option>)}
       </select>
@@ -25,16 +27,16 @@ const vorlagen = [
   <div class="ti-row">
     <label>Axiom ω = <input data-axiom size="24" /></label>
     <label>δ = <input data-winkel type="number" min="1" max="180" style="width:4rem" />°</label>
-    <label>Ableitungsschritte n = <input data-n type="number" min="0" max="12" style="width:3.5rem" /></label>
+    <label>{tx('Ableitungsschritte', 'Derivation steps')} n = <input data-n type="number" min="0" max="12" style="width:3.5rem" /></label>
   </div>
-  <label style="display:block; margin-top:.75rem">Regeln (eine pro Zeile, z. B. F -> F+F--F+F; Symbole ohne Regel bleiben unverändert):
+  <label style="display:block; margin-top:.75rem">{tx('Regeln (eine pro Zeile, z. B. F -> F+F--F+F; Symbole ohne Regel bleiben unverändert):', 'Rules (one per line, e.g. F -> F+F--F+F; symbols without a rule stay unchanged):')}
     <textarea data-regeln rows="2" spellcheck="false" style="display:block; width:100%; margin-top:.3rem; font-family: var(--sl-font-mono); padding:.4rem"></textarea>
   </label>
   <div class="ti-row">
     <button class="ti-btn" data-minus>n − 1</button>
     <button class="ti-btn primary" data-plus>n + 1</button>
   </div>
-  <svg data-bild viewBox="0 0 100 100" role="img" aria-label="Turtle-Grafik des L-Systems" style="width:100%; max-height:420px; margin-top:1rem; background: var(--sl-color-bg); border-radius:.5rem"></svg>
+  <svg data-bild viewBox="0 0 100 100" role="img" aria-label={tx('Turtle-Grafik des L-Systems', 'Turtle graphics of the L-system')} style="width:100%; max-height:420px; margin-top:1rem; background: var(--sl-color-bg); border-radius:.5rem"></svg>
   <p data-woerter class="ti-mono ti-muted"></p>
 </ti-lsystem>
 
@@ -45,6 +47,7 @@ const vorlagen = [
 </style>
 
 <script>
+  import { tl } from '../lib/i18n';
   const MAX = 300000;
 
   class TiLSystem extends HTMLElement {
@@ -87,10 +90,10 @@ const vorlagen = [
         if (gekappt) break;
         w = v; folge.push(w);
       }
-      const kurz = (s: string) => (s.length > 90 ? `${s.slice(0, 90)}… (${s.length} Zeichen)` : s || 'ε');
+      const kurz = (s: string) => (s.length > 90 ? `${s.slice(0, 90)}… (${s.length} ${tl('Zeichen', 'symbols')})` : s || 'ε');
       this.q('[data-woerter]').innerHTML = folge.slice(0, 4).map((s, i) => `μ<sub>${i}</sub> = ${kurz(s)}`).join('<br>')
-        + (folge.length > 4 ? `<br>…<br>μ<sub>${folge.length - 1}</sub> hat ${w.length} Zeichen` : '')
-        + (gekappt ? '<br>Das Wort wird zu lang, deshalb wurde früher angehalten.' : '');
+        + (folge.length > 4 ? `<br>…<br>μ<sub>${folge.length - 1}</sub> ${tl('hat', 'has')} ${w.length} ${tl('Zeichen', 'symbols')}` : '')
+        + (gekappt ? tl('<br>Das Wort wird zu lang, deshalb wurde früher angehalten.', '<br>The word gets too long, so the derivation stopped early.') : '');
       // Turtle-Interpretation: F, G zeichnen; f bewegt ohne Linie; + links, − rechts; [ ] merken/zurückholen.
       let x = 0, y = 0, a = this.startWinkel;
       const stack: [number, number, number][] = [];

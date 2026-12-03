@@ -8,7 +8,9 @@
  */
 interface Wort { name: string; zeile: number; spalte: number; richtung: 'w' | 's'; laenge: number }
 interface Props { zeilen: number; spalten: number; woerter: Wort[]; pruefen?: string }
+import { spracheVon, uebersetzer } from '../lib/i18n';
 const { zeilen, spalten, woerter, pruefen } = Astro.props;
+const tx = uebersetzer(spracheVon(Astro));
 const felder = new Map<string, string[]>();
 for (const w of woerter) {
   for (let i = 0; i < w.laenge; i++) {
@@ -17,25 +19,25 @@ for (const w of woerter) {
     felder.set(k, [...(felder.get(k) ?? []), ...(i === 0 ? [w.name] : [])]);
   }
 }
-const beschr = woerter.map((w) => `${w.name} ${w.richtung === 'w' ? 'waagerecht' : 'senkrecht'}, ${w.laenge} Buchstaben`).join('; ');
+const beschr = woerter.map((w) => tx(`${w.name} ${w.richtung === 'w' ? 'waagerecht' : 'senkrecht'}, ${w.laenge} Buchstaben`, `${w.name} ${w.richtung === 'w' ? 'across' : 'down'}, ${w.laenge} letters`)).join('; ');
 ---
-<ti-kreuzwort class="ti-card" aria-label={`Kreuzworträtsel: ${beschr}`} data-ti-woerter={JSON.stringify(woerter)} data-ti-sprachen={pruefen}>
+<ti-kreuzwort class="ti-card" aria-label={`${tx('Kreuzworträtsel', 'Crossword')}: ${beschr}`} data-ti-woerter={JSON.stringify(woerter)} data-ti-sprachen={pruefen}>
   <div class="ti-kw" style={`grid-template-columns: repeat(${spalten}, 2.4rem); grid-template-rows: repeat(${zeilen}, 2.4rem)`}>
     {[...felder].map(([k, namen]) => {
       const [z, s] = k.split(',').map(Number);
       return (
         <label style={`grid-row:${z}; grid-column:${s}`} data-ti-zelle={k}>
           {namen.length > 0 && <span class="ti-kw-nr">{namen.join('/')}</span>}
-          <input maxlength="1" autocomplete="off" aria-label={`Feld Zeile ${z}, Spalte ${s}`} />
+          <input maxlength="1" autocomplete="off" aria-label={tx(`Feld Zeile ${z}, Spalte ${s}`, `Cell row ${z}, column ${s}`)} />
         </label>
       );
     })}
   </div>
-  <p class="ti-muted">{beschr}. Nur Buchstaben a, b, c.{pruefen ? '' : ' Nichts wird gespeichert oder geprüft.'}</p>
+  <p class="ti-muted">{beschr}. {tx('Nur Buchstaben a, b, c.', 'Only the letters a, b, c.')}{pruefen ? '' : tx(' Nichts wird gespeichert oder geprüft.', ' Nothing is saved or checked.')}</p>
   {pruefen && (
     <div class="ti-row">
-      <button class="ti-btn primary" data-ti-kw-pruefen>Eingetragene Wörter prüfen</button>
-      <button class="ti-btn" data-ti-kw-leeren>Leeren</button>
+      <button class="ti-btn primary" data-ti-kw-pruefen>{tx('Eingetragene Wörter prüfen', 'Check entered words')}</button>
+      <button class="ti-btn" data-ti-kw-leeren>{tx('Leeren', 'Clear')}</button>
     </div>
   )}
   {pruefen && <ul class="ti-kw-meldungen" data-ti-kw-meldungen></ul>}
@@ -61,6 +63,7 @@ const beschr = woerter.map((w) => `${w.name} ${w.richtung === 'w' ? 'waagerecht'
   import { erkennt } from '../lib/abgabe';
   import { parse, tokens } from '../lib/grammatik';
   import { meldeErgebnis } from '../lib/fortschritt';
+  import { tl } from '../lib/i18n';
 
   type Wort = { name: string; zeile: number; spalte: number; richtung: 'w' | 's'; laenge: number };
 
@@ -100,13 +103,13 @@ const beschr = woerter.map((w) => `${w.name} ${w.richtung === 'w' ? 'waagerecht'
         if (r.drin === true) r.zellen.forEach((z) => { if (!z.classList.contains('falsch')) z.classList.add('ok'); });
         if (r.drin === false) r.zellen.forEach((z) => { z.classList.remove('ok'); z.classList.add('falsch'); });
         const n = r.w.name.replace(/(\d+)/, '<sub>$1</sub>');
-        zeilen.push(r.drin === null ? `<li>… ${n}: noch nicht vollständig ausgefüllt.</li>`
+        zeilen.push(r.drin === null ? `<li>… ${n}: ${tl('noch nicht vollständig ausgefüllt.', 'not completely filled in yet.')}</li>`
           : r.drin ? `<li><span class="ti-ok">✓</span> ${n}: <code>${r.wort}</code> ∈ ${n}</li>`
           : `<li><span class="ti-bad">✗</span> ${n}: <code>${r.wort}</code> ∉ ${n}</li>`);
       }
       const richtig = ergebnis.filter((r) => r.drin === true).length;
       if (ergebnis.some((r) => r.drin !== null)) meldeErgebnis('kreuzwort', `${location.pathname}:${this.dataset.tiSprachen}`, richtig / ergebnis.length);
-      if (alleRichtig) zeilen.push('<li><strong>Alle Wörter passen zu ihren Sprachen.</strong> Ob die Lösung eindeutig ist, musst du selbst begründen.</li>');
+      if (alleRichtig) zeilen.push(tl('<li><strong>Alle Wörter passen zu ihren Sprachen.</strong> Ob die Lösung eindeutig ist, musst du selbst begründen.</li>', '<li><strong>All words match their languages.</strong> Whether the solution is unique is for you to argue.</li>'));
       this.querySelector('[data-ti-kw-meldungen]')!.innerHTML = zeilen.join('');
     }
   }

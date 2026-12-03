@@ -4,29 +4,31 @@
  * Ergebnisse werden bis zu einer wählbaren Wortlänge aufgelistet, damit auch L* darstellbar ist.
  * Verwendung: <SprachenRechner />
  */
+import { spracheVon, uebersetzer } from '../lib/i18n';
+const tx = uebersetzer(spracheVon(Astro));
 ---
 <ti-sprachen class="ti-card" id="sprachen-rechner">
   <div class="ti-row" style="margin-top:0">
     <label>L₁ = { <input data-l1 value="a, bb" size="16" /> }</label>
     <label>L₂ = { <input data-l2 value="ε, b" size="16" /> }</label>
   </div>
-  <p class="ti-muted" style="margin-top:.3rem">Wörter durch Kommas trennen, das leere Wort als ε. Jedes Zeichen ist ein Buchstabe.</p>
+  <p class="ti-muted" style="margin-top:.3rem">{tx('Wörter durch Kommas trennen, das leere Wort als ε. Jedes Zeichen ist ein Buchstabe.', 'Separate words with commas, write the empty word as ε. Every character is one letter.')}</p>
   <div class="ti-row">
-    <label>Operation:
+    <label>{tx('Operation:', 'Operation:')}
       <select data-op style="margin-left:.4rem">
         <option value="vereinigung">L₁ ∪ L₂</option>
         <option value="schnitt">L₁ ∩ L₂</option>
         <option value="differenz">L₁ \ L₂</option>
-        <option value="konkat" selected>L₁ L₂ (Konkatenation)</option>
+        <option value="konkat" selected>L₁ L₂ ({tx('Konkatenation', 'concatenation')})</option>
         <option value="konkat21">L₂ L₁</option>
-        <option value="potenz">L₁ⁿ (n-fache Konkatenation)</option>
-        <option value="stern">L₁* (Kleene-Stern)</option>
+        <option value="potenz">L₁ⁿ ({tx('n-fache Konkatenation', 'n-fold concatenation')})</option>
+        <option value="stern">L₁* ({tx('Kleene-Stern', 'Kleene star')})</option>
         <option value="plus">L₁⁺</option>
-        <option value="reverse">L₁ᴿ (alle Wörter umgedreht)</option>
+        <option value="reverse">L₁ᴿ ({tx('alle Wörter umgedreht', 'all words reversed')})</option>
       </select>
     </label>
     <label data-potenz>n = <input data-k type="number" min="0" max="6" value="2" style="width:3.2rem" /></label>
-    <label>Wörter bis Länge <input data-max type="number" min="1" max="10" value="5" style="width:3.2rem" /></label>
+    <label>{tx('Wörter bis Länge', 'Words up to length')} <input data-max type="number" min="1" max="10" value="5" style="width:3.2rem" /></label>
   </div>
   <p data-erg class="ti-mono" style="margin-top:1rem"></p>
   <p data-hinweis class="ti-muted"></p>
@@ -39,6 +41,7 @@
 </style>
 
 <script>
+  import { tl } from '../lib/i18n';
   const lies = (s: string) => new Set(s.split(',').map((w) => w.trim().replace(/ε|eps/g, '')).filter((w, i, a) => w !== '' || s.split(',')[i].trim() !== ''));
   const konkat = (a: Set<string>, b: Set<string>, max: number) => {
     const r = new Set<string>();
@@ -74,18 +77,18 @@
         case 'differenz': r = new Set([...L1].filter((w) => !L2.has(w))); break;
         case 'konkat': r = konkat(L1, L2, max); break;
         case 'konkat21': r = konkat(L2, L1, max); break;
-        case 'potenz': r = potenz(k); hinweis = k === 0 ? 'L⁰ = {ε}, und zwar für jede Sprache L, sogar für L = ∅.' : ''; break;
-        case 'stern': r = stern(0); hinweis = 'L* enthält immer ε, auch für L = ∅.'; break;
-        case 'plus': r = stern(1); hinweis = L1.has('') ? 'Weil ε ∈ L₁, ist hier L₁⁺ = L₁*.' : 'Weil ε ∉ L₁, ist ε ∉ L₁⁺.'; break;
+        case 'potenz': r = potenz(k); hinweis = k === 0 ? tl('L⁰ = {ε}, und zwar für jede Sprache L, sogar für L = ∅.', 'L⁰ = {ε} for every language L, even for L = ∅.') : ''; break;
+        case 'stern': r = stern(0); hinweis = tl('L* enthält immer ε, auch für L = ∅.', 'L* always contains ε, even for L = ∅.'); break;
+        case 'plus': r = stern(1); hinweis = L1.has('') ? tl('Weil ε ∈ L₁, ist hier L₁⁺ = L₁*.', 'Since ε ∈ L₁, here L₁⁺ = L₁*.') : tl('Weil ε ∉ L₁, ist ε ∉ L₁⁺.', 'Since ε ∉ L₁, ε ∉ L₁⁺.'); break;
         case 'reverse': r = new Set([...L1].map((w) => [...w].reverse().join(''))); break;
       }
       const gekappt = ['konkat', 'konkat21', 'potenz', 'stern', 'plus'].includes(op);
       if (op === 'konkat' || op === 'konkat21') {
-        if (!L1.size || !L2.size) hinweis = 'Konkatenation mit ∅ ergibt immer ∅.';
-        else if (L2.has('') && op === 'konkat') hinweis = 'Weil ε ∈ L₂, sind alle Wörter aus L₁ auch in L₁L₂.';
+        if (!L1.size || !L2.size) hinweis = tl('Konkatenation mit ∅ ergibt immer ∅.', 'Concatenation with ∅ always yields ∅.');
+        else if (L2.has('') && op === 'konkat') hinweis = tl('Weil ε ∈ L₂, sind alle Wörter aus L₁ auch in L₁L₂.', 'Since ε ∈ L₂, all words of L₁ are also in L₁L₂.');
       }
       this.q('[data-erg]').textContent = zeige(r);
-      this.q('[data-hinweis]').textContent = [`${r.size} Wörter${gekappt ? ` (nur Wörter bis Länge ${max})` : ''}.`, hinweis].join(' ');
+      this.q('[data-hinweis]').textContent = [tl(`${r.size} Wörter${gekappt ? ` (nur Wörter bis Länge ${max})` : ''}.`, `${r.size} word${r.size === 1 ? '' : 's'}${gekappt ? ` (only words up to length ${max})` : ''}.`), hinweis].join(' ');
     }
   }
   customElements.define('ti-sprachen', TiSprachen);

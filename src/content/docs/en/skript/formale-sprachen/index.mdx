@@ -1,0 +1,48 @@
+---
+title: 3 Formal languages
+description: Words, languages and grammars – the foundation of programming languages, compilers and protocols.
+sidebar:
+  label: Overview
+  order: 0
+---
+
+import { LinkCard, CardGrid } from '@astrojs/starlight/components';
+import Wozu from '../../../../../components/Wozu.astro';
+import Selbsttest from '../../../../../components/Selbsttest.astro';
+
+In computer science, a language over a finite alphabet is simply a **set of words**, each consisting of symbols of the alphabet. We are interested in *formal* languages. Unlike spoken or written language, these are abstract languages for formal, mathematical use.
+
+Formal languages are, for example, the foundation of **programming languages**, whose program code is automatically translated by a compiler into machine-executable form. Another example are **protocols** for communication between technical systems: a client sends a request to a server, and the server reacts with a suitable response. Only messages in the right form are understood.
+
+<Wozu titel="What this chapter is about">
+- How do you describe an **infinite** language with **finitely** many rules? With a grammar.
+- How do you decide whether a word belongs to a language? That is the **word problem**, and it accompanies us through the whole course.
+- What kinds of grammars are there, and how powerful are they? The **Chomsky hierarchy** is the map for chapters 4 to 7.
+</Wozu>
+
+## Test first, then read
+
+Eight short questions across the chapter. If you know everything for sure, you can jump straight to the [playground](spielplatz/); otherwise the links lead to the matching section.
+
+<Selbsttest name="formale-sprachen" />
+
+## The sections
+
+<CardGrid>
+  <LinkCard title="Words and languages" description="Alphabet, word, concatenation, Σ*, iteration, reversal, operations on languages, standard enumeration" href="woerter-sprachen/" />
+  <LinkCard title="Introductory examples" description="A grammar for German sentences, a small programming language, Backus-Naur form" href="einfuehrende-beispiele/" />
+  <LinkCard title="Grammars" description="Definition, derivation, generated language, proofs about L(G)" href="grammatiken/" />
+  <LinkCard title="Chomsky hierarchy" description="Type 0 to type 3, language classes and their relationships" href="chomsky-hierarchie/" />
+  <LinkCard title="Outlook: Lindenmayer systems" description="Parallel rewriting, turtle graphics, fractals and plants to draw yourself" href="lindenmayer/" />
+  <LinkCard title="Grammar playground" description="Enter your own grammars, determine their type, derive step by step, calculate with languages" href="spielplatz/" />
+</CardGrid>
+
+For practice: [Exercises for chapter 3](../../uebungen/kapitel-3/), [Flashcards chapter 3](../../lernkarten/formale-sprachen/) and exam questions in the [exam simulation](../../pruefung/).
+
+## Good sources for further reading
+
+- **[FLACI](https://flaci.com/languages)**: interactive learning environment on formal languages, automata, compilers and interpreters. The module on formal languages explains alphabets, words and languages step by step (German).
+- **[ToolBox TI](http://toolboxti.hs-osnabrueck.de/)** of Osnabrück University of Applied Sciences: define grammars and try out derivations (German).
+- **J. Hromkovič: Theoretical Computer Science** (Springer), chapter on alphabets, words and languages.
+- **C. Wagenknecht, M. Hielscher: Formale Sprachen, abstrakte Automaten und Compiler** (Springer, German): source of the example of the simplified programming language, very application-oriented.
+- **M. Sipser: Introduction to the Theory of Computation** (Cengage), the standard English textbook for this course.

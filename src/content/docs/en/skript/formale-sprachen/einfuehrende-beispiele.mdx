@@ -1,0 +1,153 @@
+---
+title: Introductory examples
+description: A grammar for simple English sentences, a simplified programming language and the Backus-Naur form.
+sidebar:
+  order: 2
+---
+
+import Box from '../../../../../components/Box.astro';
+import Syntaxbaum from '../../../../../components/Syntaxbaum.astro';
+import NimmSpiel from '../../../../../components/NimmSpiel.astro';
+
+Many languages in computer science are described by **grammars**, and valid words of a language can be formed on the basis of the grammar. A grammar defines a set of rewriting rules. Starting from a start symbol, successive application of the rules produces a word consisting of **variables** and **terminals**. Terminals are not replaced any further, and rewriting ends as soon as the word consists of terminals only. The set of all words that can be produced in this way forms a language.
+
+In a natural language such as English or German, too, the grammar is the basis for forming syntactically correct sentences.
+
+<Box typ="beispiel" titel="A grammar for English sentences">
+A simplified grammar for generating some English sentences (the lecture notes use German sentences in the same way):
+
+$$
+\begin{array}{rcl}
+\langle \text{Sentence} \rangle & \rightarrow & \langle \text{Subject} \rangle \langle \text{Predicate} \rangle \langle \text{Object} \rangle \\
+\langle \text{Subject} \rangle & \rightarrow & \langle \text{Article} \rangle \langle \text{Attribute} \rangle \langle \text{Noun} \rangle \\
+\langle \text{Article} \rangle & \rightarrow & \epsilon \mid \text{the} \mid \text{a} \\
+\langle \text{Attribute} \rangle & \rightarrow & \epsilon \mid \langle \text{Adjective} \rangle \mid \langle \text{Adjective} \rangle \langle \text{Attribute} \rangle \\
+\langle \text{Adjective} \rangle & \rightarrow & \text{little} \mid \text{funny} \mid \text{sad} \\
+\langle \text{Noun} \rangle & \rightarrow & \text{boy} \mid \text{girl} \mid \text{woman} \mid \text{man} \\
+\langle \text{Predicate} \rangle & \rightarrow & \text{seeks} \\
+\langle \text{Object} \rangle & \rightarrow & \langle \text{Article} \rangle \langle \text{Attribute} \rangle \langle \text{Noun} \rangle
+\end{array}
+$$
+
+Each line describes a rule. The terms in angle brackets $\langle\ \rangle$ are **variables**, the words without brackets are **terminals**. Starting from the start variable $\langle \text{Sentence} \rangle$, variables are replaced step by step by the right-hand side of a rule. If there are several options on the right, separated by $\mid$, you may choose one of them. So an $\langle \text{Article} \rangle$ can become the empty word, *the* or *a*.
+
+In this way, for example, the sentence
+
+> *the sad man seeks the little girl*
+
+can be generated. The **syntax tree** shows which replacements were carried out. At the same time it is the proof that the sentence can be formed with the rules of the grammar.
+</Box>
+
+<Syntaxbaum
+  beschriftung="Syntax tree for generating the sentence “the sad man seeks the little girl”"
+  spalte={86}
+  baum={{ l: 'Sentence', c: [
+    { l: 'Subject', c: [
+      { l: 'Article', c: [{ l: 'the' }] },
+      { l: 'Attribute', c: [{ l: 'Adjective', c: [{ l: 'sad' }] }] },
+      { l: 'Noun', c: [{ l: 'man' }] },
+    ] },
+    { l: 'Predicate', c: [{ l: 'seeks' }] },
+    { l: 'Object', c: [
+      { l: 'Article', c: [{ l: 'the' }] },
+      { l: 'Attribute', c: [{ l: 'Adjective', c: [{ l: 'little' }] }] },
+      { l: 'Noun', c: [{ l: 'girl' }] },
+    ] },
+  ] }}
+/>
+
+:::tip[Think about it]
+Can “man seeks woman” be generated as well? And “the little funny sad boy seeks the woman”? Why is the attribute defined **recursively**?
+:::
+
+## A simplified programming language
+
+<span id="eine-vereinfachte-programmiersprache" aria-hidden="true"></span>
+
+The following example is taken from Wagenknecht/Hielscher (2014).
+
+<Box typ="beispiel" titel="Simplified programming language">
+The syntax of a simplified version of JavaScript can be described by the following rules (terminals are boxed):
+
+$$
+\begin{array}{rcl}
+\langle \text{Program} \rangle & \rightarrow & \langle \text{Statements} \rangle \\
+\langle \text{Statements} \rangle & \rightarrow & \langle \text{Statement} \rangle \mid \langle \text{Statement} \rangle\ \boxed{;}\ \langle \text{Statements} \rangle \\
+\langle \text{Statement} \rangle & \rightarrow & \langle \text{Variable} \rangle\ \boxed{=}\ \langle \text{Expression} \rangle \\
+ & \mid & \langle \text{Variable} \rangle\ \boxed{=}\ \boxed{\texttt{prompt}}\ \boxed{(}\ \boxed{,}\ \boxed{)} \\
+ & \mid & \boxed{\texttt{write}}\ \boxed{(}\ \langle \text{Expression} \rangle\ \boxed{)} \mid \boxed{\texttt{write}}\ \boxed{(}\ \langle \text{String} \rangle\ \boxed{)} \\
+ & \mid & \boxed{\texttt{writeln}}\ \boxed{(}\ \langle \text{Expression} \rangle\ \boxed{)} \mid \boxed{\texttt{writeln}}\ \boxed{(}\ \langle \text{String} \rangle\ \boxed{)} \\
+ & \mid & \boxed{\texttt{if}}\ \boxed{(}\ \langle \text{Condition} \rangle\ \boxed{)}\ \boxed{\{}\ \langle \text{Statements} \rangle\ \boxed{\}} \\
+ & \mid & \boxed{\texttt{while}}\ \boxed{(}\ \langle \text{Condition} \rangle\ \boxed{)}\ \boxed{\{}\ \langle \text{Statements} \rangle\ \boxed{\}} \\
+\langle \text{Condition} \rangle & \rightarrow & \langle \text{Expression} \rangle\ \boxed{\texttt{==}}\ \langle \text{Expression} \rangle \mid \langle \text{Expression} \rangle\ \boxed{<}\ \langle \text{Expression} \rangle \mid \langle \text{Expression} \rangle\ \boxed{>}\ \langle \text{Expression} \rangle \\
+\langle \text{Expression} \rangle & \rightarrow & \langle \text{Expression} \rangle\ \boxed{+}\ \langle \text{Expression} \rangle \mid \langle \text{Expression} \rangle\ \boxed{-}\ \langle \text{Expression} \rangle \\
+ & \mid & \langle \text{Variable} \rangle \mid \langle \text{Number} \rangle \mid \boxed{-}\ \langle \text{Number} \rangle \\
+\langle \text{Variable} \rangle & \rightarrow & \boxed{\texttt{A}} \mid \boxed{\texttt{B}} \mid \boxed{\texttt{C}} \\
+\langle \text{Number} \rangle & \rightarrow & \langle \text{Digit} \rangle \mid \langle \text{Digit} \rangle \langle \text{Number} \rangle \\
+\langle \text{Digit} \rangle & \rightarrow & \boxed{0} \mid \boxed{1} \mid \cdots \mid \boxed{9} \\
+\langle \text{String} \rangle & \rightarrow & \text{all ASCII characters except "}
+\end{array}
+$$
+</Box>
+
+Explanation of this description:
+
+- The boxed symbols are the keywords and elements of the programming language. They actually appear in the program text. They are the **terminals** of the language.
+- The terms in angle brackets such as $\langle \text{Statement} \rangle$ are auxiliary symbols with arbitrary names. They are called **variables** or **nonterminals** and are replaced step by step by applying the rules.
+- The arrow $\rightarrow$ separates the left-hand and right-hand side of a rule. Here the left-hand side is always exactly one variable; in other grammars there can also be several variables and terminals. The vertical bar $\mid$ combines several rules with the same left-hand side. So there are three rules for $\langle \text{Condition} \rangle$.
+- $\langle \text{String} \rangle$ is short for any sequence of characters without the character ".
+
+This way of presenting a syntax is itself a language, a **metalanguage**. The symbols $\rightarrow$ and $\mid$ belong to it. It goes back to John Warner Backus (1924–2007) and is called the **Backus-Naur form (BNF)**. It was introduced for languages in which the left-hand side of every rule is a single variable.
+
+With this simple language you can write quite demanding programs, for example the **take-away game** (Nim): two players alternately take 1, 2 or 3 matches from a pile. Whoever has to take the last one has lost.
+
+```js title="Take-away game in the simplified language"
+writeln(" -- Matchstick game --");
+A = 20;
+C = 1;
+while (C == 1) {
+  write("Matches left:");
+  writeln(A);
+  if (A == 0) {
+    writeln("You lost :-("); C = 0;
+  };
+  if (A > 0) {
+    writeln("How many do you want to take (1 2 3)?");
+    B = prompt("","");
+    if (B < 1) { writeln("You are cheating ..."); C = 0; B = -1 };
+    if (B > 3) { writeln("You are cheating ..."); C = 0; B = -1 };
+    if (B > A) { writeln("You are cheating ..."); C = 0; B = -1 };
+    if (B > 0) {
+      A = A - B;
+      write("You take ");
+      writeln(B);
+      write("Matches left:");
+      writeln(A);
+      B = A;
+      if (B > 10) { writeln("I take 3"); A = A-3; B = -1 };
+      if (B > 8)  { writeln("I take 2"); A = A-2; B = -1 };
+      if (B > 3)  { writeln("I take 1"); A = A-1; B = -1 };
+      if (B == 3) { writeln("I take 3"); A = A-3; B = -1 };
+      if (B == 2) { writeln("I take 2"); A = A-2; B = -1 };
+      if (B == 1) { writeln("I take 1"); A = A-1; B = -1 };
+      if (B == 0) {
+        writeln("I lost :-( "); C = 0;
+      }
+    }
+  }
+}
+```
+
+The program essentially consists of a loop that runs until the matches are used up or an invalid number is taken. The computer player is controlled by the `if` statements at the end. Since the language has no `else`, the program sets `B = -1` to prevent another move in the same round.
+
+For a break, you can play the game yourself here. The computer moves exactly according to the `if` cascade of the program, and with every move you see which line was used. Under “Settings” you will find further variants.
+
+<NimmSpiel />
+
+:::tip[Think about it]
+Check for two or three lines of the program which rules of the grammar generate them. Which rule generates the line `A = A - B;`?
+:::
+
+After these examples, the concept of a grammar is now introduced systematically and formally.
+
+**Next:** [Grammars](../grammatiken/)

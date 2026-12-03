@@ -1,0 +1,73 @@
+{
+  "fragen": [
+    {
+      "thema": "Formal languages",
+      "frage": "What is a formal language? Give some examples.",
+      "nachfragen": [
+        "What is an alphabet, what is a word?",
+        "What is the difference between $\\emptyset$ and $\\{\\epsilon\\}$?",
+        "Is $\\SigmaStar$ countable? How would you number the words?",
+        "How do you describe an infinite language with finite means?"
+      ],
+      "stichpunkte": [
+        "Alphabet $\\Sigma$: finite, non-empty set; word: finite sequence of symbols, $\\epsilon$ is the empty word",
+        "Language: subset $L \\subseteq \\SigmaStar$; formal language: describable by a grammar",
+        "Examples: $\\{a^nb^n \\mid n \\in \\No\\}$, the set of all syntactically correct Java programs, natural numbers without leading zeros",
+        "Operations: union, intersection, concatenation, Kleene star",
+        "$\\SigmaStar$ is countable (standard enumeration: by length, then lexicographically)",
+        "Grammar as a finite description, connection to compilers and protocols"
+      ]
+    },
+    {
+      "thema": "Grammars",
+      "frage": "What is a grammar, and how does it generate a language?",
+      "nachfragen": [
+        "Give the formal definition.",
+        "What is a derivation? Show a derivation of $aaabbb$ with $S \\to aSb \\mid \\epsilon$.",
+        "How would you prove that this grammar generates exactly $\\{a^nb^n \\mid n \\in \\No\\}$?",
+        "What is the word problem, and where do you encounter it in practice?"
+      ],
+      "stichpunkte": [
+        "$G = (V, T, R, S)$: variables, terminals, rules $P \\to Q$ (at least one variable on the left), start symbol",
+        "$w \\Rightarrow w'$: apply one rule at one position; $\\Rightarrow^*$: any number of steps",
+        "$L(G) = \\{w \\in T^* \\mid S \\Rightarrow^* w\\}$",
+        "Set equality in two directions: $\\subseteq$ by induction on the length of the derivation (invariant $a^nSb^n$), $\\supseteq$ by giving a derivation",
+        "Word problem: is $w \\in L(G)$? Syntax check in the compiler"
+      ]
+    },
+    {
+      "thema": "Categories of formal languages",
+      "frage": "How can formal languages be categorised?",
+      "nachfragen": [
+        "How do the types of grammars differ?",
+        "What type does $S \\to aSb \\mid \\epsilon$ have? And $S \\to aS \\mid \\epsilon$?",
+        "What is the difference between a monotone and a context-sensitive grammar?",
+        "How do you determine the type of a language if you only know one grammar?"
+      ],
+      "stichpunkte": [
+        "Classification by the form of the rules: right-linear, context-free, context-sensitive or monotone, unrestricted",
+        "Right-linear: $A \\to wB$ or $A \\to w$ with $w \\in T^*$ ($w \\neq \\epsilon$ if a variable follows)",
+        "Context-free: exactly one variable on the left",
+        "Context-sensitive: $uAv \\to u\\alpha v$ with $\\abs{\\alpha} \\ge 1$; monotone: $\\abs{P} \\le \\abs{Q}$; both generate the same language class",
+        "The type of a language is the highest type of a grammar generating it; a concrete grammar only gives an upper bound"
+      ]
+    },
+    {
+      "thema": "Chomsky hierarchy",
+      "frage": "What is meant by the term Chomsky hierarchy?",
+      "nachfragen": [
+        "Give an example language for each level.",
+        "Why does the definition of context-sensitive grammars have to be extended by $S \\to \\epsilon$?",
+        "Are the inclusions proper? How do you know?",
+        "Which machine models belong to the individual levels?"
+      ],
+      "stichpunkte": [
+        "$\\L_3 \\subset \\L_2 \\subset \\L_1 \\subset \\L_0 \\subset \\L$: regular, context-free, context-sensitive, recursively enumerable, all languages",
+        "Examples: $\\{a^n \\mid n \\in \\No\\}$ (type 3), $\\{a^nb^n\\}$ (type 2), $\\{a^nb^nc^n\\}$ (type 1)",
+        "Without $S \\to \\epsilon$, $\\L_2 \\subseteq \\L_1$ would not hold, because context-sensitive grammars could not generate $\\epsilon$",
+        "Properness is shown in later chapters, e.g. with pumping lemmas",
+        "Machines: finite automata, pushdown automata, linear bounded automata, Turing machines"
+      ]
+    }
+  ]
+}
