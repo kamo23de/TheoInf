@@ -4,6 +4,7 @@ import starlight from '@astrojs/starlight';
 import remarkMath from 'remark-math';
 import rehypeKatex from 'rehype-katex';
 import { katexMacros } from './src/katex-macros.mjs';
+import rehypeToolbox from './src/rehype-toolbox.mjs';
 
 export default defineConfig({
   // Adresse der Seite auf GitHub Pages
@@ -11,7 +12,7 @@ export default defineConfig({
   base: '/TheoInf',
   markdown: {
     remarkPlugins: [remarkMath],
-    rehypePlugins: [[rehypeKatex, { macros: katexMacros, strict: (code) => (code === 'unknownSymbol' ? 'ignore' : 'warn') }]],
+    rehypePlugins: [[rehypeKatex, { macros: katexMacros, strict: (code) => (code === 'unknownSymbol' ? 'ignore' : 'warn') }], rehypeToolbox],
   },
   integrations: [
     starlight({
