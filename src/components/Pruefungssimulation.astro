@@ -5,21 +5,25 @@
  * mögliche Nachfragen und Stichpunkte, die eine gute Antwort enthalten sollte.
  * Verwendung in .mdx:  <Pruefungssimulation pool="kapitel-3" minuten={20} />
  * Mehrere Pools mit Komma: pool="kapitel-3,kapitel-4" 
+ * Englisch: src/data/pruefung/en/<pool>.json (fehlt sie, wird der deutsche Pool genommen).
  */
+import { spracheVon, uebersetzer } from '../lib/i18n';
 interface Props { pool: string; minuten?: number }
 const { pool, minuten = 20 } = Astro.props;
-const pools = import.meta.glob('../data/pruefung/*.json', { eager: true, import: 'default' });
+const pools = import.meta.glob('../data/pruefung/**/*.json', { eager: true, import: 'default' });
+const sprache = spracheVon(Astro);
+const tx = uebersetzer(sprache);
 type Pool = { fragen: { thema: string; frage: string; nachfragen: string[]; stichpunkte: string[] }[] };
 const data: Pool = { fragen: [] };
 for (const name of pool.split(',').map((n) => n.trim())) {
-  const p = pools[`../data/pruefung/${name}.json`] as Pool | undefined;
+  const p = ((sprache === 'en' && pools[`../data/pruefung/en/${name}.json`]) || pools[`../data/pruefung/${name}.json`]) as Pool | undefined;
   if (!p) throw new Error(`Fragenpool "${name}" nicht gefunden.`);
   data.fragen.push(...p.fragen);
 }
 ---
 <ti-pruefung class="ti-card" data-fragen={JSON.stringify(data.fragen)} data-minuten={minuten}>
   <div class="ti-row" style="margin-top: 0">
-    <button class="ti-btn primary" data-start>Prüfung starten</button>
+    <button class="ti-btn primary" data-start>{tx('Prüfung starten', 'Start exam')}</button>
     <span data-timer style="font-family: var(--sl-font-mono); margin-left: auto"></span>
   </div>
   <div data-body hidden>
@@ -27,18 +31,18 @@ for (const name of pool.split(',').map((n) => n.trim())) {
     <p data-frage style="font-size: 1.2rem; font-weight: 600"></p>
     <ul data-nachfragen></ul>
     <div class="ti-row">
-      <button class="ti-btn" data-more>Nachfrage stellen</button>
-      <button class="ti-btn" data-reveal>Erwartungshorizont zeigen</button>
-      <button class="ti-btn primary" data-next>Nächste Frage</button>
+      <button class="ti-btn" data-more>{tx('Nachfrage stellen', 'Ask a follow-up question')}</button>
+      <button class="ti-btn" data-reveal>{tx('Erwartungshorizont zeigen', 'Show expected answer')}</button>
+      <button class="ti-btn primary" data-next>{tx('Nächste Frage', 'Next question')}</button>
     </div>
     <div data-stichpunkte hidden style="margin-top: 1rem">
-      <p><strong>Das sollte eine gute Antwort enthalten:</strong></p>
+      <p><strong>{tx('Das sollte eine gute Antwort enthalten:', 'A good answer should contain:')}</strong></p>
       <ul></ul>
-      <p class="ti-muted">Wie gut war deine Antwort?</p>
+      <p class="ti-muted">{tx('Wie gut war deine Antwort?', 'How good was your answer?')}</p>
       <div class="ti-row" data-rating>
-        <button class="ti-btn" data-r="2">Vollständig</button>
-        <button class="ti-btn" data-r="1">Teilweise</button>
-        <button class="ti-btn" data-r="0">Kaum</button>
+        <button class="ti-btn" data-r="2">{tx('Vollständig', 'Complete')}</button>
+        <button class="ti-btn" data-r="1">{tx('Teilweise', 'Partly')}</button>
+        <button class="ti-btn" data-r="0">{tx('Kaum', 'Hardly')}</button>
       </div>
     </div>
   </div>
@@ -49,6 +53,7 @@ for (const name of pool.split(',').map((n) => n.trim())) {
   import renderMathInElement from 'katex/contrib/auto-render';
   import { katexMacros } from '../katex-macros.mjs';
   import { meldeErgebnis } from '../lib/fortschritt';
+  import { tl } from '../lib/i18n';
 
   type Frage = { thema: string; frage: string; nachfragen: string[]; stichpunkte: string[] };
 
@@ -88,7 +93,7 @@ for (const name of pool.split(',').map((n) => n.trim())) {
       clearInterval(this.timer);
       this.timer = window.setInterval(() => this.tick(), 1000);
       this.tick();
-      this.q('[data-start]').textContent = 'Neu starten';
+      this.q('[data-start]').textContent = tl('Neu starten', 'Restart');
       this.q('[data-summary]').hidden = true;
       this.q('[data-body]').hidden = false;
       this.show();
@@ -96,12 +101,12 @@ for (const name of pool.split(',').map((n) => n.trim())) {
     tick() {
       const rest = Math.max(0, Math.round((this.endsAt - Date.now()) / 1000));
       this.q('[data-timer]').textContent = `⏱ ${Math.floor(rest / 60)}:${String(rest % 60).padStart(2, '0')}`;
-      if (rest === 0) this.finish('Die Zeit ist um.');
+      if (rest === 0) this.finish(tl('Die Zeit ist um.', 'Time is up.'));
     }
     show() {
       const f = this.fragen[this.order[this.idx]];
       this.shownFollowUps = 0;
-      this.q('[data-thema]').textContent = `Frage ${this.idx + 1} von ${this.order.length} · ${f.thema}`;
+      this.q('[data-thema]').textContent = `${tl('Frage', 'Question')} ${this.idx + 1} ${tl('von', 'of')} ${this.order.length} · ${f.thema}`;
       this.q('[data-frage]').textContent = f.frage;
       this.q('[data-nachfragen]').innerHTML = '';
       (this.q('[data-more]') as HTMLButtonElement).disabled = f.nachfragen.length === 0;
@@ -122,7 +127,7 @@ for (const name of pool.split(',').map((n) => n.trim())) {
       (this.q('[data-more]') as HTMLButtonElement).disabled = this.shownFollowUps >= f.nachfragen.length;
     }
     next() {
-      if (this.idx + 1 >= this.order.length) return this.finish('Alle Fragen beantwortet.');
+      if (this.idx + 1 >= this.order.length) return this.finish(tl('Alle Fragen beantwortet.', 'All questions answered.'));
       this.idx++;
       this.show();
     }
@@ -136,11 +141,11 @@ for (const name of pool.split(',').map((n) => n.trim())) {
       sum.hidden = false;
       sum.innerHTML = '';
       const p = document.createElement('p');
-      p.textContent = `${reason} Selbsteinschätzung: ${punkte} von ${rated.length * 2} Punkten bei ${rated.length} bewerteten Fragen.`;
+      p.textContent = reason + ' ' + tl(`Selbsteinschätzung: ${punkte} von ${rated.length * 2} Punkten bei ${rated.length} bewerteten Fragen.`, `Self-assessment: ${punkte} of ${rated.length * 2} points for ${rated.length} rated questions.`);
       sum.append(p);
       if (schwach.length) {
         const p2 = document.createElement('p');
-        p2.textContent = `Diese Themen solltest du wiederholen: ${schwach.join(', ')}.`;
+        p2.textContent = tl(`Diese Themen solltest du wiederholen: ${schwach.join(', ')}.`, `You should revise these topics: ${schwach.join(', ')}.`);
         sum.append(p2);
       }
     }

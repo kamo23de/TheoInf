@@ -1,0 +1,169 @@
+---
+title: Words and languages
+description: Alphabet, word, word length, concatenation, Σ*, iteration, reversal, operations on languages and the standard enumeration.
+sidebar:
+  order: 1
+---
+
+import Box from '../../../../../components/Box.astro';
+import Wozu from '../../../../../components/Wozu.astro';
+import Einfach from '../../../../../components/Einfach.astro';
+
+An important area of theoretical computer science is the treatment of *formal languages*, how they are generated and processed by machines. To begin with, a language is nothing but a set of words, which in turn consist of letters of an alphabet.
+
+<Box typ="definition" titel="Alphabet, word" video="LGQcEv_gDic">
+- An **alphabet** $\Sigma$ is a finite, non-empty set. We call its elements **letters** or **symbols**.
+- A **word** $w$ over $\Sigma$ is a finite, possibly empty sequence of letters from $\Sigma$. For $w = (a_1, \ldots, a_n)$ one also writes $w = a_1 \ldots a_n$.
+- The **empty word**, the word with 0 letters, is written $\epsilon$.
+- $\abs{w}$ denotes the **length** of $w$, i.e. the number of letters. $\#_a(w)$ denotes the number of occurrences of the symbol $a$ in $w$.
+
+<Einfach>
+An alphabet is the supply of symbols you may use, like the keys of a keyboard. A word is any finite sequence of these symbols, meaningful or not: $abba$ and $bbbb$ are both words. The empty word $\epsilon$ counts too; it is the text when you have not typed anything yet.
+</Einfach>
+</Box>
+
+The intuitive idea of an alphabet is our Latin alphabet with 26 letters. The definition is much broader, though: an alphabet is simply a finite, non-empty set, and its elements can be of any nature.
+
+<Box typ="beispiel" titel="Alphabets">
+1. $\Sigma_1 = \{a, b, c, \ldots, z\}$
+2. $\Sigma_2 = \{0, 1\}$
+3. $\Sigma_3 = \{(, ), +, -, *, /\}$
+4. $\Sigma_4 = \{\texttt{begin}, \texttt{end}, \texttt{if}, \texttt{then}, \texttt{else}, \texttt{while}\}$
+5. $\Sigma_5 = \{01, 11\}$
+6. $\Sigma_6 = \{\diamondsuit, \heartsuit, \spadesuit, \clubsuit\}$
+</Box>
+
+The letters are the **atoms** of an alphabet and cannot be split further. Words arise by stringing letters together: $abba$ is a word over $\Sigma_1$, $010101$ one over $\Sigma_2$, and $w = \diamondsuit\heartsuit\diamondsuit\spadesuit\diamondsuit\clubsuit$ is a word over $\Sigma_6$ with $\abs{w} = 6$.
+
+$\Sigma_4$ and $\Sigma_5$ may be confusing at first. $\Sigma_4$ consists of the **six** symbols $\texttt{begin}, \ldots, \texttt{while}$, $\Sigma_5$ of the **two** symbols $01$ and $11$. That is why it is important to know the underlying alphabet: $w = 0110$ is a word over $\Sigma_2$ (made of the letters $0, 1, 1, 0$), but **not** a word over $\Sigma_5$, because it cannot be put together from $01$ and $11$.
+
+:::tip[Think about it]
+What is the length of the word $\texttt{if}\,\texttt{then}\,\texttt{else}$ over $\Sigma_4$? And is $0111$ a word over $\Sigma_5$?
+:::
+
+On words and languages we can now define operations that form new words, and thus new languages, from words. Two important operators are concatenation $\circ$ and the Kleene star $*$.
+
+<Box typ="definition" titel="Concatenation" video="IV7DnJvsluM">
+- The **concatenation** $\circ$ of two words $v = a_1 \ldots a_n$ and $w = b_1 \ldots b_m$ is
+  $$ v \circ w = a_1 \ldots a_n b_1 \ldots b_m. $$
+  For short one also writes $vw$.
+- $\SigmaStar$ denotes the set of all words over $\Sigma$ including the empty word.
+- $\Sigma^+$ denotes the set of all words over $\Sigma$ with at least one symbol.
+
+<Einfach>
+Concatenation simply means writing one after the other, as in a compound word: “door” and “bell” gives “doorbell”. $\SigmaStar$ is the set of all texts you can type at all with the alphabet, $\Sigma^+$ the same without the empty text.
+</Einfach>
+</Box>
+
+The $*$ operator turns an alphabet into a language: $\SigmaStar$ is the set of all words over $\Sigma$, the empty word included. For example,
+
+$$ \{a,b\}^* = \{\epsilon, a, b, aa, ab, ba, bb, aaa, aab, aba, abb, \ldots\}. $$
+
+In general, for a language $L$ the set $L^*$ is the set of all strings that can be formed by concatenating **zero or more** elements of $L$. For $L = \{ab, ccc\}$,
+
+$$ L^* = \{\epsilon, ab, ccc, abccc, cccab, abab, cccccc, ababccc, abcccab, \ldots\}. $$
+
+There is also the $+$ operator: $\Sigma^+$ or $L^+$ is the concatenation of **at least one** element of $\Sigma$ or $L$.
+
+<Box typ="definition" titel="Iteration, reversal" video="E7ukn5HMiHs">
+The **iteration** $w^i$ of a word $w \in \SigmaStar$ is defined inductively:
+- $w^0 := \epsilon$
+- $w^{n+1} := w\,w^n$
+
+The **reverse** $w^R$ of a word $w \in \SigmaStar$ is defined by induction on the structure of $w$:
+- For $w = \epsilon$, $\epsilon^R := \epsilon$.
+- For $w = va$ with $v \in \SigmaStar$, $a \in \Sigma$, $(va)^R := a\,(v^R)$.
+
+<Einfach>
+**Iteration** means: the same word several times in a row. For $w = ab$, $w^3 = ababab$, and $w^0$ is the empty word. **Reverse** means: read the word backwards, $abc$ becomes $cba$. A palindrome like “anna” is a word that stays the same backwards.
+</Einfach>
+</Box>
+
+The reverse is defined by **structural induction** (see [Proof techniques](../../grundlagen/beweistechniken/#strukturelle-induktion)). We consider all cases of how a word can be built: either $w$ is empty, or $w$ has a last symbol $a$ and a piece $v$ before it. For both cases we fix what the reverse is, in the second case with the self-reference $v^R$.
+
+Words can be collected into languages. Formally, a language is at first just a subset of all possible words. Later the words of a language usually have something in common, for example “all words over $\{a, b\}$ that start with $a$”.
+
+<Box typ="definition" titel="Language, operations on languages" video="swXcACNPDRw">
+- A **language** $L$ over an alphabet $\Sigma$ is a set of words over $\Sigma$, i.e. $L \subseteq \SigmaStar$.
+- The **concatenation** of two languages is
+  $$ L_1 \circ L_2 := \{ uv \mid u \in L_1, v \in L_2 \}, $$
+  for short $L_1 L_2$.
+- The **iteration** of a language is defined inductively as $L^0 := \{\epsilon\}$, $L^{n+1} := L\,L^n$.
+- The **Kleene star closure** is $L^* := \bigcup_{i \geq 0} L^i$.
+- The **Kleene plus closure** is $L^+ := \bigcup_{i \geq 1} L^i$.
+- $\cup$ and $\cap$ are the usual union and intersection. For union we sometimes also write $\mid$.
+
+<Einfach>
+A language is simply a selection of words that “belong”, for example all valid e-mail addresses or all Java programs. You can calculate with languages as with sets. On top of that comes concatenation: take a word from $L_1$ at the front, one from $L_2$ at the back, and glue them together. The star $L^*$ means: any number of words from $L$ in a row, including none.
+</Einfach>
+</Box>
+
+:::caution[Empty language ≠ language containing the empty word]
+The **empty language** $L_\emptyset = \emptyset$ contains not a single word. The language $\{\epsilon\}$ contains exactly one word, namely the empty word. This is a popular pitfall, in the exam too.
+:::
+
+<Box typ="beispiel">
+Let $\Sigma = \{a, b\}$. The set $L_1 := \{a, aa, aab\}$ is a language over $\Sigma$. Since it is finite, it is called a **finite language**.
+
+The set $L_{ab} := \{ a^n b^n \mid n \geq 0 \}$ is also a language over $\Sigma$, namely an **infinite language**.
+</Box>
+
+<Box typ="beispiel">
+Let $L_1 = \{01, 10\}$, $L_2 = \{0, 1, 111\}$ and $L_3 = \{0, 10\}$. Then
+
+1. $L_1 \circ L_2 = \{010, 011, 01111, 100, 101, 10111\}$
+2. $\emptyset \circ L_2 = \emptyset$
+3. $\{\epsilon\} \circ L_2 = L_2$
+4. $L_3^* = \{\epsilon, 0, 10, 00, 010, 1010, \ldots\}$
+5. $L_1 \cup L_2 = L_1 \mid L_2 = \{01, 10, 0, 1, 111\}$
+6. $L_1 \cap L_2 = \{\}$
+</Box>
+
+:::tip[Try it yourself]
+In the [grammar playground](../spielplatz/#sprachen-rechner) you can have concatenation, union and star of finite languages calculated.
+:::
+
+## Countability of Σ*
+
+<span id="abzählbarkeit-von-σ" aria-hidden="true"></span>
+
+<Box typ="beispiel" titel="Countability of Σ*" video="uz7T3FQcero">
+Let $\Sigma = \{a, b, c\}$. Then $L = \SigmaStar$ is countable.
+
+To show this, the words must be arranged so that they can be numbered systematically. The usual lexicographic order (all words starting with $a$ before those starting with $b$) does not work: there are infinitely many words starting with $a$, and you would never get to $b$. Instead, one orders **by length first** and lexicographically within the same length:
+
+$$ \epsilon, a, b, c, aa, ab, ac, ba, bb, bc, ca, cb, cc, aaa, aab, \ldots $$
+</Box>
+
+This systematic enumeration can be generalised as the **standard enumeration**.
+
+<Box typ="definition" titel="Standard enumeration">
+Let $\Sigma = \{a_1, \ldots, a_n\}$ be an alphabet with $\abs{\Sigma} = n$.
+- Let $\tau: \SigmaStar \to \N$ be defined by $\tau(\epsilon) = 0$ and
+  $$ \tau(a_{i_k} a_{i_{k-1}} \cdots a_{i_1} a_{i_0}) = i_k n^k + i_{k-1} n^{k-1} + \cdots + i_1 n + i_0. $$
+- The mapping $\nu_\Sigma := \tau^{-1}: \N \to \SigmaStar$ is called the **standard enumeration** of $\Sigma$.
+
+<Einfach>
+The standard enumeration gives every word a house number: first the empty word, then all words of length 1, then all of length 2 and so on, alphabetically within one length. Like a phone book, just sorted by length first. This way every word gets exactly one number.
+</Einfach>
+</Box>
+
+The enumeration in the example above is exactly the standard enumeration with $a_1 = a$, $a_2 = b$, $a_3 = c$. So $\tau(aab) = 1 \cdot 3^2 + 1 \cdot 3 + 2 = 14$: $aab$ is word number 14 (the empty word has number 0). Conversely, $\nu_\Sigma(13) = aaa$.
+
+<Box typ="lemma">
+For a finite alphabet $\Sigma$, the set of all words $\SigmaStar$ is countable.
+
+<Einfach>
+There are infinitely many words, but you can still number them completely, with the standard enumeration just described. Since every program is a word, there are only countably many programs.
+</Einfach>
+</Box>
+
+<Wozu>
+Every program is a word over a finite alphabet (e.g. ASCII). By the lemma there are therefore only **countably many programs**. With the standard enumeration you can even give every program a number, and that is exactly what is needed in chapter 8 for the proof that the halting problem is undecidable.
+</Wozu>
+
+<Box typ="bemerkung" titel="flaci.com">
+Go to [flaci.com](https://flaci.com/languages) and work through the module on formal languages. It presents the basic concepts of alphabets, words and languages interactively.
+</Box>
+
+**Next:** [Introductory examples](../einfuehrende-beispiele/)

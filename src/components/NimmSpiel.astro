@@ -6,37 +6,39 @@
  * Gegner „Programm“ spielt exakt die if-Kaskade des Listings, „Profi“ die Gewinnstrategie.
  */
 interface Props { titel?: string; anzahl?: number }
-const { titel = 'Nimm-Spiel: Du gegen den Computer', anzahl = 20 } = Astro.props;
+import { spracheVon, uebersetzer } from '../lib/i18n';
+const tx = uebersetzer(spracheVon(Astro));
+const { titel = tx('Nimm-Spiel: Du gegen den Computer', 'Take-away game: you against the computer'), anzahl = 20 } = Astro.props;
 ---
 <ti-nimm class="ti-card ti-nimm" data-start={anzahl}>
   <p><strong>{titel}</strong></p>
-  <p class="ti-muted">Ihr nehmt abwechselnd 1, 2 oder 3 Hölzer vom Stapel. Du fängst an (wie im Programm), wenn du nichts anderes einstellst.</p>
+  <p class="ti-muted">{tx('Ihr nehmt abwechselnd 1, 2 oder 3 Hölzer vom Stapel. Du fängst an (wie im Programm), wenn du nichts anderes einstellst.', 'You take turns removing 1, 2 or 3 matches from the pile. You start (as in the program) unless you change the settings.')}</p>
   <details class="ti-nimm-optionen">
-    <summary>Einstellungen</summary>
+    <summary>{tx('Einstellungen', 'Settings')}</summary>
     <div class="ti-row">
-      <label>Hölzer am Anfang
+      <label>{tx('Hölzer am Anfang', 'Matches at the start')}
         <input type="number" data-anzahl min="4" max="40" value={anzahl} />
       </label>
-      <label>Wer beginnt?
+      <label>{tx('Wer beginnt?', 'Who starts?')}
         <select data-beginn>
-          <option value="du">Du</option>
-          <option value="pc">Computer</option>
+          <option value="du">{tx('Du', 'You')}</option>
+          <option value="pc">{tx('Computer', 'Computer')}</option>
         </select>
       </label>
     </div>
     <div class="ti-row">
-      <label>Spielregel
+      <label>{tx('Spielregel', 'Rule')}
         <select data-regel>
-          <option value="gewinnt">Wer das letzte Holz nimmt, gewinnt (wie im Programm)</option>
-          <option value="verliert">Wer das letzte Holz nehmen muss, verliert (wie im Text)</option>
+          <option value="gewinnt">{tx('Wer das letzte Holz nimmt, gewinnt (wie im Programm)', 'Whoever takes the last match wins (as in the program)')}</option>
+          <option value="verliert">{tx('Wer das letzte Holz nehmen muss, verliert (wie im Text)', 'Whoever has to take the last match loses (as in the text)')}</option>
         </select>
       </label>
     </div>
     <div class="ti-row">
-      <label>Gegner
+      <label>{tx('Gegner', 'Opponent')}
         <select data-gegner>
-          <option value="programm">Programm aus dem Skript</option>
-          <option value="profi">Profi (kennt die Gewinnstrategie)</option>
+          <option value="programm">{tx('Programm aus dem Skript', 'Program from the lecture notes')}</option>
+          <option value="profi">{tx('Profi (kennt die Gewinnstrategie)', 'Pro (knows the winning strategy)')}</option>
         </select>
       </label>
     </div>
@@ -46,31 +48,37 @@ const { titel = 'Nimm-Spiel: Du gegen den Computer', anzahl = 20 } = Astro.props
   <p class="ti-nimm-stand" data-stand aria-live="polite"></p>
 
   <div class="ti-row">
-    <button class="ti-btn primary" data-zug="1">Nimm 1</button>
-    <button class="ti-btn primary" data-zug="2">Nimm 2</button>
-    <button class="ti-btn primary" data-zug="3">Nimm 3</button>
-    <button class="ti-btn" data-tipp>Tipp</button>
-    <button class="ti-btn" data-neu>Neues Spiel</button>
+    <button class="ti-btn primary" data-zug="1">{tx('Nimm 1', 'Take 1')}</button>
+    <button class="ti-btn primary" data-zug="2">{tx('Nimm 2', 'Take 2')}</button>
+    <button class="ti-btn primary" data-zug="3">{tx('Nimm 3', 'Take 3')}</button>
+    <button class="ti-btn" data-tipp>{tx('Tipp', 'Hint')}</button>
+    <button class="ti-btn" data-neu>{tx('Neues Spiel', 'New game')}</button>
   </div>
   <p data-tipp-text class="ti-nimm-tipp" hidden></p>
 
   <div class="ti-nimm-unten">
     <div>
-      <p class="ti-muted">Ausgabe wie im Programm</p>
+      <p class="ti-muted">{tx('Ausgabe wie im Programm', 'Output as in the program')}</p>
       <pre class="ti-nimm-log" data-log></pre>
     </div>
     <div data-code-box>
-      <p class="ti-muted">Welche Zeile hat der Computer benutzt?</p>
+      <p class="ti-muted">{tx('Welche Zeile hat der Computer benutzt?', 'Which line did the computer use?')}</p>
       <pre class="ti-nimm-code" data-code></pre>
     </div>
   </div>
   <p class="ti-muted" data-bilanz></p>
 
   <details class="ti-einfach ti-nimm-erklaert">
-    <summary>Einfach erklärt: Wie gewinnt man?</summary>
+    <summary>{tx('Einfach erklärt: Wie gewinnt man?', 'Simply explained: how do you win?')}</summary>
+    {tx('de', 'en') === 'en' ? (<Fragment>
+    <p>Think backwards from the end. With the rule “whoever takes the last match wins” you want your opponent to face <strong>4</strong> matches: whether they take 1, 2 or 3, you take the rest. Facing 8 matches is just as bad for them, because you can always complete their move so that together you take 4. The “losing numbers” are therefore 4, 8, 12, 16, 20 …</p>
+    <p>With the rule “whoever has to take the last match loses” everything shifts by one: your opponent should face 1, 5, 9, 13, 17 … matches.</p>
+    <p>The program from the lecture notes does not know this trick. It only moves according to rough thresholds (more than 10, more than 8, more than 3). That is why you can beat it even if you start in a losing position. Against the pro you only win if you play the strategy without mistakes.</p>
+    </Fragment>) : (<Fragment>
     <p>Denk vom Ende her. Bei der Regel „wer das letzte Holz nimmt, gewinnt“ willst du, dass dein Gegner vor <strong>4</strong> Hölzern steht: Egal ob er 1, 2 oder 3 nimmt, du nimmst den Rest. Vor 8 Hölzern geht es ihm genauso, denn du kannst immer so ergänzen, dass ihr zusammen 4 nehmt. Die „Verliererzahlen“ sind also 4, 8, 12, 16, 20 …</p>
     <p>Bei der Regel „wer das letzte nehmen muss, verliert“ verschiebt sich alles um eins: Dein Gegner soll vor 1, 5, 9, 13, 17 … Hölzern stehen.</p>
     <p>Das Programm aus dem Skript kennt diesen Trick nicht. Es zieht nur nach groben Schwellen (mehr als 10, mehr als 8, mehr als 3). Deshalb kannst du es schlagen, selbst wenn du in einer Verliererposition anfängst. Gegen den Profi gewinnst du nur, wenn du die Strategie fehlerfrei spielst.</p>
+    </Fragment>)}
   </details>
 </ti-nimm>
 
@@ -101,18 +109,20 @@ const { titel = 'Nimm-Spiel: Du gegen den Computer', anzahl = 20 } = Astro.props
 
 <script>
   import { meldeErgebnis } from '../lib/fortschritt';
+  import { tl } from '../lib/i18n';
 
   type Regel = 'gewinnt' | 'verliert';
   type Gegner = 'programm' | 'profi';
 
   // Die if-Kaskade aus dem Listing im Skript (B = Anzahl der Hölzer vor dem Zug des Computers)
+  const ICH = tl('Ich ziehe', 'I take');
   const KASKADE: [string, (b: number) => boolean, number][] = [
-    ['if (B > 10) { writeln("Ich ziehe 3"); … };', (b) => b > 10, 3],
-    ['if (B > 8)  { writeln("Ich ziehe 2"); … };', (b) => b > 8, 2],
-    ['if (B > 3)  { writeln("Ich ziehe 1"); … };', (b) => b > 3, 1],
-    ['if (B == 3) { writeln("Ich ziehe 3"); … };', (b) => b === 3, 3],
-    ['if (B == 2) { writeln("Ich ziehe 2"); … };', (b) => b === 2, 2],
-    ['if (B == 1) { writeln("Ich ziehe 1"); … };', (b) => b === 1, 1],
+    [`if (B > 10) { writeln("${ICH} 3"); … };`, (b) => b > 10, 3],
+    [`if (B > 8)  { writeln("${ICH} 2"); … };`, (b) => b > 8, 2],
+    [`if (B > 3)  { writeln("${ICH} 1"); … };`, (b) => b > 3, 1],
+    [`if (B == 3) { writeln("${ICH} 3"); … };`, (b) => b === 3, 3],
+    [`if (B == 2) { writeln("${ICH} 2"); … };`, (b) => b === 2, 2],
+    [`if (B == 1) { writeln("${ICH} 1"); … };`, (b) => b === 1, 1],
   ];
 
   /** Gewinnzug für die Regel oder 0, wenn die Lage verloren ist. */
@@ -170,7 +180,7 @@ const { titel = 'Nimm-Spiel: Du gegen den Computer', anzahl = 20 } = Astro.props
         st.append(h);
         return h;
       });
-      this.log(' -- Streichholzspiel --');
+      this.log(tl(' -- Streichholzspiel --', ' -- Matchstick game --'));
       this.amZug = this.q<HTMLSelectElement>('[data-beginn]').value as 'du' | 'pc';
       this.anzeigen();
       if (this.amZug === 'pc') this.timer = window.setTimeout(() => this.computerZieht(), 700);
@@ -185,12 +195,12 @@ const { titel = 'Nimm-Spiel: Du gegen den Computer', anzahl = 20 } = Astro.props
     anzeigen(text?: string) {
       const stand = this.q('[data-stand]');
       if (text) stand.innerHTML = text;
-      else stand.textContent = `Es liegen noch ${this.a} ${this.a === 1 ? 'Holz' : 'Hölzer'}. ${this.amZug === 'du' ? 'Du bist dran.' : 'Der Computer überlegt …'}`;
+      else stand.textContent = tl(`Es liegen noch ${this.a} ${this.a === 1 ? 'Holz' : 'Hölzer'}. ${this.amZug === 'du' ? 'Du bist dran.' : 'Der Computer überlegt …'}`, `${this.a} ${this.a === 1 ? 'match' : 'matches'} left. ${this.amZug === 'du' ? 'Your turn.' : 'The computer is thinking …'}`);
       this.querySelectorAll<HTMLButtonElement>('[data-zug]').forEach((b) => {
         b.disabled = this.vorbei || this.amZug !== 'du' || Number(b.dataset.zug) > this.a;
       });
       (this.q('[data-tipp]') as unknown as HTMLButtonElement).disabled = this.vorbei || this.amZug !== 'du';
-      this.q('[data-bilanz]').textContent = this.siege + this.niederlagen > 0 ? `Bilanz in dieser Sitzung: du ${this.siege}, Computer ${this.niederlagen}` : '';
+      this.q('[data-bilanz]').textContent = this.siege + this.niederlagen > 0 ? tl(`Bilanz in dieser Sitzung: du ${this.siege}, Computer ${this.niederlagen}`, `Score this session: you ${this.siege}, computer ${this.niederlagen}`) : '';
     }
 
     markiere(i: number) {
@@ -201,8 +211,8 @@ const { titel = 'Nimm-Spiel: Du gegen den Computer', anzahl = 20 } = Astro.props
       if (this.vorbei || this.amZug !== 'du' || k < 1 || k > 3 || k > this.a) return;
       this.q('[data-tipp-text]').hidden = true;
       this.entferne(k, 'du');
-      this.log(`Du ziehst ${k}`);
-      this.log(`Es liegen noch: ${this.a}`);
+      this.log(tl(`Du ziehst ${k}`, `You take ${k}`));
+      this.log(tl(`Es liegen noch: ${this.a}`, `Matches left: ${this.a}`));
       if (this.a === 0) return this.ende(this.regel === 'gewinnt' ? 'du' : 'pc');
       this.amZug = 'pc';
       this.anzeigen();
@@ -220,8 +230,8 @@ const { titel = 'Nimm-Spiel: Du gegen den Computer', anzahl = 20 } = Astro.props
         k = gewinnzug(this.a, this.regel) || 1;
       }
       this.entferne(k, 'pc');
-      this.log(`Ich ziehe ${k}`);
-      this.log(`Es liegen noch: ${this.a}`);
+      this.log(`${ICH} ${k}`);
+      this.log(tl(`Es liegen noch: ${this.a}`, `Matches left: ${this.a}`));
       if (this.a === 0) return this.ende(this.regel === 'gewinnt' ? 'pc' : 'du');
       this.amZug = 'du';
       this.anzeigen();
@@ -231,22 +241,25 @@ const { titel = 'Nimm-Spiel: Du gegen den Computer', anzahl = 20 } = Astro.props
       this.vorbei = true;
       if (sieger === 'du') {
         this.siege++;
-        this.log('Ich habe verloren :-( ');
+        this.log(tl('Ich habe verloren :-( ', 'I lost :-( '));
       } else {
         this.niederlagen++;
-        this.log('Du hast verloren :-(');
+        this.log(tl('Du hast verloren :-(', 'You lost :-('));
       }
       meldeErgebnis('nimm-spiel', `${location.pathname}:${this.regel}:${this.gegner}`, sieger === 'du' ? 1 : 0);
       this.anzeigen(sieger === 'du'
-        ? '<span class="ja">Gewonnen! Der Computer hat verloren.</span>'
-        : '<span class="nein">Verloren. Versuch es noch einmal, oder hol dir einen Tipp.</span>');
+        ? tl('<span class="ja">Gewonnen! Der Computer hat verloren.</span>', '<span class="ja">You won! The computer lost.</span>')
+        : tl('<span class="nein">Verloren. Versuch es noch einmal, oder hol dir einen Tipp.</span>', '<span class="nein">You lost. Try again, or get a hint.</span>'));
     }
 
     tipp() {
       const t = this.q('[data-tipp-text]');
       const z = gewinnzug(this.a, this.regel);
-      const ziel = this.regel === 'gewinnt' ? 'ein Vielfaches von 4' : 'eins mehr als ein Vielfaches von 4 (1, 5, 9, 13 …)';
-      t.innerHTML = z
+      const ziel = this.regel === 'gewinnt' ? tl('ein Vielfaches von 4', 'a multiple of 4') : tl('eins mehr als ein Vielfaches von 4 (1, 5, 9, 13 …)', 'one more than a multiple of 4 (1, 5, 9, 13 …)');
+      t.innerHTML = tl('de', 'en') === 'en'
+        ? (z ? `Take <strong>${z}</strong>. Then ${this.a - z} matches are left, i.e. ${ziel}. The computer cannot get out of that position as long as you keep playing like this.`
+          : `Right now there is no safe winning move: ${this.a} is already ${ziel}. Take few and hope the computer makes a mistake.`)
+        : z
         ? `Nimm <strong>${z}</strong>. Dann liegen noch ${this.a - z} Hölzer da, also ${ziel}. Von dort kommt der Computer nicht mehr heraus, wenn du weiter so spielst.`
         : `Gerade gibt es keinen sicheren Gewinnzug: ${this.a} ist schon ${ziel}. Nimm wenig und hoffe, dass der Computer einen Fehler macht.`;
       t.hidden = false;

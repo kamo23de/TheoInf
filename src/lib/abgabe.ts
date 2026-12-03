@@ -125,10 +125,10 @@ export function pruefeGrammatik(text: string, spec: GrammatikSpec): { g: Grammat
   const m: Meldung[] = [];
   const fremd = g.T.filter((t) => !spec.alphabet.includes(t));
   if (fremd.length) {
-    return { g, meldungen: [fehler(`Die Grammatik enthält die Terminale ${fremd.map(w_).join(', ')}, die nicht zum Alphabet {${spec.alphabet.join(', ')}} gehören. Variablen schreibt man mit Großbuchstaben (auch mit Ziffer, z. B. «Z1»).`)] };
+    return { g, meldungen: [fehler(tl(`Die Grammatik enthält die Terminale ${fremd.map(w_).join(', ')}, die nicht zum Alphabet {${spec.alphabet.join(', ')}} gehören. Variablen schreibt man mit Großbuchstaben (auch mit Ziffer, z. B. «Z1»).`, `The grammar contains the terminals ${fremd.map(w_).join(', ')}, which do not belong to the alphabet {${spec.alphabet.join(', ')}}. Variables are written with capital letters (also with a digit, e.g. «Z1»).`))] };
   }
   const t = typ(g);
-  m.push(info(`Deine Grammatik ist ${t.name}.${t.gruende.length ? ' ' + t.gruende.join(' ') : ''}`));
+  m.push(info(tl(`Deine Grammatik ist ${t.name}.`, `Your grammar is ${t.name}.`) + (t.gruende.length ? ' ' + t.gruende.join(' ') : '')));
   if (spec.zielTyp && t.stufe < spec.zielTyp.stufe) m.push(hinweis(spec.zielTyp.text));
 
   const zuViel: string[] = [], zuWenig: string[] = [], bemerkt: string[] = [];
@@ -164,15 +164,18 @@ export function pruefeGrammatik(text: string, spec: GrammatikSpec): { g: Grammat
   }
 
   const kurz = (a: string[]) => [...new Set(a)].sort((x, y) => x.length - y.length || x.localeCompare(y)).slice(0, 3);
-  for (const w of kurz(zuViel)) m.push(fehler(`Deine Grammatik erzeugt ${w_(w)}, das gehört aber nicht zur gesuchten Sprache${spec.grund ? ': ' + spec.grund(w) : '.'}`));
-  if (zuViel.length > 3) m.push(fehler(`… und ${zuViel.length - 3} weitere solche Wörter.`));
-  for (const w of kurz(zuWenig)) m.push(fehler(`${w_(w)} gehört zur gesuchten Sprache, deine Grammatik erzeugt es aber nicht.`));
-  if (zuWenig.length > 3) m.push(fehler(`… und ${zuWenig.length - 3} weitere fehlende Wörter.`));
+  for (const w of kurz(zuViel)) m.push(fehler(tl(`Deine Grammatik erzeugt ${w_(w)}, das gehört aber nicht zur gesuchten Sprache`, `Your grammar generates ${w_(w)}, but it does not belong to the required language`) + (spec.grund ? ': ' + spec.grund(w) : '.')));
+  if (zuViel.length > 3) m.push(fehler(tl(`… und ${zuViel.length - 3} weitere solche Wörter.`, `… and ${zuViel.length - 3} more such words.`)));
+  for (const w of kurz(zuWenig)) m.push(fehler(tl(`${w_(w)} gehört zur gesuchten Sprache, deine Grammatik erzeugt es aber nicht.`, `${w_(w)} belongs to the required language, but your grammar does not generate it.`)));
+  if (zuWenig.length > 3) m.push(fehler(tl(`… und ${zuWenig.length - 3} weitere fehlende Wörter.`, `… and ${zuWenig.length - 3} more missing words.`)));
   for (const w of kurz(bemerkt).slice(0, 1)) m.push(hinweis(spec.hinweis!(w)!));
   if (!zuViel.length && !zuWenig.length) {
-    const umfang = spec.bisLaenge !== undefined ? `alle ${geprueft - (spec.positiv?.length ?? 0) - (spec.negativ?.length ?? 0)} Wörter bis Länge ${spec.bisLaenge}` : `${geprueft} Testwörter`;
-    m.push(ok(`Kein Gegenbeispiel gefunden: Geprüft wurden ${umfang}${spec.bisLaenge !== undefined && (spec.positiv || spec.negativ) ? ' und weitere Testwörter' : ''}. Das ist ein gutes Zeichen, aber noch kein Beweis. Den Nachweis L(G) = L führst du selbst.`));
-    if (unsicher) m.push(hinweis(`Bei ${unsicher} Wörtern konnte die Suche nicht sicher entscheiden, weil deine Grammatik Wörter auch verkürzen kann.`));
+    const n = geprueft - (spec.positiv?.length ?? 0) - (spec.negativ?.length ?? 0);
+    const weitere = spec.bisLaenge !== undefined && (spec.positiv || spec.negativ);
+    const umfang = spec.bisLaenge !== undefined ? tl(`alle ${n} Wörter bis Länge ${spec.bisLaenge}`, `all ${n} words up to length ${spec.bisLaenge}`) : tl(`${geprueft} Testwörter`, `${geprueft} test words`);
+    m.push(ok(tl(`Kein Gegenbeispiel gefunden: Geprüft wurden ${umfang}${weitere ? ' und weitere Testwörter' : ''}. Das ist ein gutes Zeichen, aber noch kein Beweis. Den Nachweis L(G) = L führst du selbst.`,
+      `No counterexample found: checked ${umfang}${weitere ? ' and further test words' : ''}. That is a good sign, but not yet a proof. You have to show L(G) = L yourself.`)));
+    if (unsicher) m.push(hinweis(tl(`Bei ${unsicher} Wörtern konnte die Suche nicht sicher entscheiden, weil deine Grammatik Wörter auch verkürzen kann.`, `For ${unsicher} words the search could not decide reliably, because your grammar can also shorten words.`)));
   }
   return { g, meldungen: m };
 }
@@ -188,7 +191,7 @@ export function leseAbleitung(text: string): Sym[][] {
 
 export function pruefeAbleitung(g: Grammatik, text: string, ziel: string): Meldung[] {
   const kette = leseAbleitung(text);
-  if (!kette.length) return [hinweis('Schreib die Ableitung als Folge von Satzformen, getrennt durch ⇒ (oder =>) oder eine pro Zeile.')];
+  if (!kette.length) return [hinweis(tl('Schreib die Ableitung als Folge von Satzformen, getrennt durch ⇒ (oder =>) oder eine pro Zeile.', 'Write the derivation as a sequence of sentential forms, separated by ⇒ (or =>) or one per line.'))];
   if (!gleich(kette[0], [g.S])) kette.unshift([g.S]);
   for (let i = 1; i < kette.length; i++) {
     const a = kette[i - 1], b = kette[i];
@@ -202,16 +205,16 @@ export function pruefeAbleitung(g: Grammatik, text: string, ziel: string): Meldu
         const k = s.ergebnis.join('\u0001');
         if (da.has(k) || s.ergebnis.length > b.length + 4) continue;
         da.add(k); neu.push(s.ergebnis);
-        if (gleich(s.ergebnis, b)) return [fehler(`Schritt ${i}: Von ${w_(zeige(a))} nach ${w_(zeige(b))} kommt man nicht mit einer einzigen Regel, sondern erst mit ${tiefe} Regelanwendungen. Schreib jeden Schritt einzeln auf.`)];
+        if (gleich(s.ergebnis, b)) return [fehler(tl(`Schritt ${i}: Von ${w_(zeige(a))} nach ${w_(zeige(b))} kommt man nicht mit einer einzigen Regel, sondern erst mit ${tiefe} Regelanwendungen. Schreib jeden Schritt einzeln auf.`, `Step ${i}: you cannot get from ${w_(zeige(a))} to ${w_(zeige(b))} with a single rule, only with ${tiefe} rule applications. Write down every step separately.`))];
       }
       ebene = neu.slice(0, 3000);
     }
-    return [fehler(`Schritt ${i}: Keine Regel der Grammatik führt von ${w_(zeige(a))} in einem Schritt zu ${w_(zeige(b))}.`)];
+    return [fehler(tl(`Schritt ${i}: Keine Regel der Grammatik führt von ${w_(zeige(a))} in einem Schritt zu ${w_(zeige(b))}.`, `Step ${i}: no rule of the grammar leads from ${w_(zeige(a))} to ${w_(zeige(b))} in one step.`))];
   }
   const ende = kette[kette.length - 1];
-  if (ende.some(istVariable)) return [hinweis(`Die Schritte stimmen bis hierher, aber ${w_(zeige(ende))} enthält noch Variablen. Leite weiter ab, bis nur noch Terminale dastehen.`)];
-  if (ende.join('') !== ziel) return [fehler(`Alle Schritte sind korrekt, aber am Ende steht ${w_(zeige(ende))} statt ${w_(ziel)}.`)];
-  return [ok(`Die Ableitung ist korrekt: ${kette.length - 1} Schritte von ${w_(g.S)} nach ${w_(ziel)}.`)];
+  if (ende.some(istVariable)) return [hinweis(tl(`Die Schritte stimmen bis hierher, aber ${w_(zeige(ende))} enthält noch Variablen. Leite weiter ab, bis nur noch Terminale dastehen.`, `The steps are correct so far, but ${w_(zeige(ende))} still contains variables. Keep deriving until only terminals are left.`))];
+  if (ende.join('') !== ziel) return [fehler(tl(`Alle Schritte sind korrekt, aber am Ende steht ${w_(zeige(ende))} statt ${w_(ziel)}.`, `All steps are correct, but the result is ${w_(zeige(ende))} instead of ${w_(ziel)}.`))];
+  return [ok(tl(`Die Ableitung ist korrekt: ${kette.length - 1} Schritte von ${w_(g.S)} nach ${w_(ziel)}.`, `The derivation is correct: ${kette.length - 1} steps from ${w_(g.S)} to ${w_(ziel)}.`))];
 }
 
 // ---------------------------------------------------------------------------
@@ -285,11 +288,11 @@ export function pruefeDea(text: string, spec: DeaSpec): Meldung[] {
 export function pruefePda(text: string, spec: DeaSpec): Meldung[] {
   let M: PDA;
   try { M = liesPda(text); } catch (e) { return [fehler((e as Error).message)]; }
-  if (!M.delta.length) return [hinweis('Gib mindestens einen Übergang an, z. B. «q0 a Z0 -> q0 AZ0».')];
+  if (!M.delta.length) return [hinweis(tl('Gib mindestens einen Übergang an, z. B. «q0 a Z0 -> q0 AZ0».', 'Give at least one transition, e.g. «q0 a Z0 -> q0 AZ0».'))];
   const fremd = M.delta.map((d) => d.ein).filter((c) => c && !spec.alphabet.includes(c));
-  if (fremd.length) return [fehler(`Das Zeichen ${w_(fremd[0])} gehört nicht zum Eingabealphabet {${spec.alphabet.join(', ')}}. Für ε-Übergänge schreibst du «eps».`)];
-  const m: Meldung[] = [info(`${M.zustaende.length} Zustände, ${M.delta.length} Übergänge, Akzeptanz ${M.leer ? 'über leeren Keller' : `über Endzustand (${M.F.join(', ') || 'keiner angegeben'})`}.`)];
-  if (!M.leer && !M.F.length) m.push(hinweis('Es ist kein Endzustand angegeben. Schreib «final: q2» oder «akzeptanz: leer».'));
+  if (fremd.length) return [fehler(tl(`Das Zeichen ${w_(fremd[0])} gehört nicht zum Eingabealphabet {${spec.alphabet.join(', ')}}. Für ε-Übergänge schreibst du «eps».`, `The symbol ${w_(fremd[0])} does not belong to the input alphabet {${spec.alphabet.join(', ')}}. For ε-transitions write «eps».`))];
+  const m: Meldung[] = [info(tl(`${M.zustaende.length} Zustände, ${M.delta.length} Übergänge, Akzeptanz ${M.leer ? 'über leeren Keller' : `über Endzustand (${M.F.join(', ') || 'keiner angegeben'})`}.`, `${M.zustaende.length} states, ${M.delta.length} transitions, acceptance ${M.leer ? 'by empty stack' : `by final state (${M.F.join(', ') || 'none given'})`}.`))];
+  if (!M.leer && !M.F.length) m.push(hinweis(tl('Es ist kein Endzustand angegeben. Schreib «final: q2» oder «akzeptanz: leer».', 'No final state is given. Write «final: q2» or «akzeptanz: leer».')));
   const falsch: Meldung[] = [];
   let unsicher = 0, anzahl = 0;
   const konf = (q: string, rest: string, k: string[]) => `(${q}, ${rest || 'ε'}, ${k.join('') || 'ε'})`;
@@ -301,13 +304,13 @@ export function pruefePda(text: string, spec: DeaSpec): Meldung[] {
     const grund = spec.grund ? ` (${spec.grund(w, soll)})` : '';
     if (r.akzeptiert) {
       const rechnung = r.pfad.map((k) => konf(k.q, w.slice(k.pos), k.keller)).join(' ⊢ ');
-      falsch.push(fehler(`Akzeptiert ${w_(w)}, sollte es aber nicht${grund}. Rechnung: ${rechnung}`));
-    } else falsch.push(fehler(`Akzeptiert ${w_(w)} nicht, sollte es aber${grund}. Keine der ${r.besucht} erreichbaren Konfigurationen führt zur Akzeptanz.`));
+      falsch.push(fehler(tl(`Akzeptiert ${w_(w)}, sollte es aber nicht${grund}. Rechnung: ${rechnung}`, `Accepts ${w_(w)}, but should not${grund}. Computation: ${rechnung}`)));
+    } else falsch.push(fehler(tl(`Akzeptiert ${w_(w)} nicht, sollte es aber${grund}. Keine der ${r.besucht} erreichbaren Konfigurationen führt zur Akzeptanz.`, `Does not accept ${w_(w)}, but should${grund}. None of the ${r.besucht} reachable configurations leads to acceptance.`)));
     if (falsch.length >= 3) break;
   }
   if (falsch.length) return [...m, ...falsch];
-  m.push(ok(`Dein Kellerautomat entscheidet alle ${anzahl} Wörter bis Länge ${spec.bisLaenge} richtig. Das ist ein gutes Zeichen, aber noch kein Beweis.`));
-  if (unsicher) m.push(hinweis(`Bei ${unsicher} Wörtern wurde die Suche abgebrochen, weil dein Automat den Keller sehr hoch füllen kann. Prüfe diese Fälle selbst.`));
+  m.push(ok(tl(`Dein Kellerautomat entscheidet alle ${anzahl} Wörter bis Länge ${spec.bisLaenge} richtig. Das ist ein gutes Zeichen, aber noch kein Beweis.`, `Your PDA decides all ${anzahl} words up to length ${spec.bisLaenge} correctly. That is a good sign, but not yet a proof.`)));
+  if (unsicher) m.push(hinweis(tl(`Bei ${unsicher} Wörtern wurde die Suche abgebrochen, weil dein Automat den Keller sehr hoch füllen kann. Prüfe diese Fälle selbst.`, `For ${unsicher} words the search was stopped because your automaton can fill the stack very high. Check these cases yourself.`)));
   return m;
 }
 

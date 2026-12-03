@@ -1,0 +1,60 @@
+{
+  "fragen": [
+    {
+      "frage": "Is $0110$ a word over the alphabet $\\Sigma = \\{01, 11\\}$?",
+      "optionen": ["Yes", "No"],
+      "richtig": 1,
+      "erklaerung": "The symbols of $\\Sigma$ are $01$ and $11$. $0110$ cannot be put together from these building blocks.",
+      "abschnitt": { "titel": "Words and languages", "link": "/skript/formale-sprachen/woerter-sprachen/" }
+    },
+    {
+      "frage": "How many words does $\\{a, b\\}^3$ contain?",
+      "optionen": ["3", "6", "8", "infinitely many"],
+      "richtig": 2,
+      "erklaerung": "There are two choices for each of the three positions: $2^3 = 8$.",
+      "abschnitt": { "titel": "Words and languages", "link": "/skript/formale-sprachen/woerter-sprachen/" }
+    },
+    {
+      "frage": "What is $\\{ab, c\\} \\circ \\emptyset$?",
+      "optionen": ["$\\{ab, c\\}$", "$\\emptyset$", "$\\{\\epsilon\\}$"],
+      "richtig": 1,
+      "erklaerung": "Concatenation needs one word from each of the two languages. $\\emptyset$ has none, so the result is empty.",
+      "abschnitt": { "titel": "Words and languages", "link": "/skript/formale-sprachen/woerter-sprachen/" }
+    },
+    {
+      "frage": "What is $\\emptyset^*$?",
+      "optionen": ["$\\emptyset$", "$\\{\\epsilon\\}$", "$\\SigmaStar$"],
+      "richtig": 1,
+      "erklaerung": "$L^*$ always contains $L^0 = \\{\\epsilon\\}$, even if $L$ is empty.",
+      "abschnitt": { "titel": "Words and languages", "link": "/skript/formale-sprachen/woerter-sprachen/" }
+    },
+    {
+      "frage": "Which language does $S \\to aSb \\mid \\epsilon$ generate?",
+      "optionen": ["$\\{a, b\\}^*$", "$\\{a^nb^n \\mid n \\in \\No\\}$", "$\\{(ab)^n \\mid n \\in \\No\\}$"],
+      "richtig": 1,
+      "erklaerung": "Every application of $S \\to aSb$ produces an $a$ on the left and a $b$ on the right. That is the language $L_{ab}$.",
+      "abschnitt": { "titel": "Grammars", "link": "/skript/formale-sprachen/grammatiken/" }
+    },
+    {
+      "frage": "What type does the grammar $S \\to aS \\mid bS \\mid \\epsilon$ have?",
+      "optionen": ["right-linear", "context-free, but not right-linear", "only unrestricted"],
+      "richtig": 0,
+      "erklaerung": "The left-hand side is one variable, the right-hand side contains at most one variable, at the very end after a terminal.",
+      "abschnitt": { "titel": "Chomsky hierarchy", "link": "/skript/formale-sprachen/chomsky-hierarchie/" }
+    },
+    {
+      "frage": "The rule $X_1 b \\to b X_1$ is …",
+      "optionen": ["context-free", "context-sensitive", "monotone, but not context-sensitive"],
+      "richtig": 2,
+      "erklaerung": "The rule swaps two symbols. It does not shorten anything (monotone), but it does not leave any context unchanged.",
+      "abschnitt": { "titel": "Chomsky hierarchy", "link": "/skript/formale-sprachen/chomsky-hierarchie/" }
+    },
+    {
+      "frage": "Which inclusion belongs to the Chomsky hierarchy?",
+      "optionen": ["$\\L_0 \\subset \\L_1 \\subset \\L_2 \\subset \\L_3$", "$\\L_3 \\subset \\L_2 \\subset \\L_1 \\subset \\L_0$", "$\\L_1 \\subset \\L_3 \\subset \\L_2 \\subset \\L_0$"],
+      "richtig": 1,
+      "erklaerung": "The higher the number, the stricter the rules and the smaller the class: type 3 (regular) is the smallest.",
+      "abschnitt": { "titel": "Chomsky hierarchy", "link": "/skript/formale-sprachen/chomsky-hierarchie/#sprachklassen" }
+    }
+  ]
+}

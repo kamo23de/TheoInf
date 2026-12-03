@@ -5,55 +5,57 @@
  * Verwendung: <GrammatikSpielplatz />  oder  <GrammatikSpielplatz vorlage={2} />
  */
 interface Props { vorlage?: number }
+import { spracheVon, uebersetzer } from '../lib/i18n';
 const { vorlage = 0 } = Astro.props;
+const tx = uebersetzer(spracheVon(Astro));
 const vorlagen = [
-  { name: 'aⁿbⁿ (kontextfrei)', regeln: 'S -> aSb | ε' },
+  { name: tx('aⁿbⁿ (kontextfrei)', 'aⁿbⁿ (context-free)'), regeln: 'S -> aSb | ε' },
   { name: 'aⁿbⁿ⁺¹', regeln: 'S -> Ab\nA -> aAb | ε' },
-  { name: 'aⁿ (rechtslinear)', regeln: 'S -> aS | ε' },
-  { name: 'aa(ab)ⁿc (rechtslinear)', regeln: 'S -> aaA\nA -> abA | c' },
-  { name: 'aⁿwwᴿaᵐ (kontextfrei)', regeln: 'S -> ATA\nT -> aTa | bTb | ε\nA -> aA | ε' },
-  { name: 'aⁿbⁿcⁿ (beschränkt)', regeln: 'S -> abc | aX1bc\nX1b -> bX1\nX1c -> X2bcc\nbX2 -> X2b\naX2 -> aa | aaX1' },
-  { name: 'aⁿbⁿcⁿ (kontextsensitiv)', regeln: 'S -> ABC | AX1BC\nX1B -> X1Z1\nX1Z1 -> BZ1\nBZ1 -> BX1\nX1C -> X2BCC\nBX2 -> BZ2\nBZ2 -> X2Z2\nX2Z2 -> X2B\nAX2 -> AA | AAX1\nA -> a\nB -> b\nC -> c' },
-  { name: 'aⁿbⁿcⁿ (zweite Grammatik)', regeln: 'A -> aABc | aBc\ncB -> Bc\naB -> ab\nbB -> bb' },
-  { name: 'G₄ (unbeschränkt)', regeln: 'S -> AS | ccSb\ncS -> a\nAS -> Sbb\ncSb -> c' },
-  { name: 'Natürliche Zahlen', regeln: 'Z -> D | EY\nY -> D | DY\nD -> 0|1|2|3|4|5|6|7|8|9\nE -> 1|2|3|4|5|6|7|8|9' },
-  { name: 'Eigene Grammatik', regeln: '' },
+  { name: tx('aⁿ (rechtslinear)', 'aⁿ (right-linear)'), regeln: 'S -> aS | ε' },
+  { name: tx('aa(ab)ⁿc (rechtslinear)', 'aa(ab)ⁿc (right-linear)'), regeln: 'S -> aaA\nA -> abA | c' },
+  { name: tx('aⁿwwᴿaᵐ (kontextfrei)', 'aⁿwwᴿaᵐ (context-free)'), regeln: 'S -> ATA\nT -> aTa | bTb | ε\nA -> aA | ε' },
+  { name: tx('aⁿbⁿcⁿ (beschränkt)', 'aⁿbⁿcⁿ (monotone)'), regeln: 'S -> abc | aX1bc\nX1b -> bX1\nX1c -> X2bcc\nbX2 -> X2b\naX2 -> aa | aaX1' },
+  { name: tx('aⁿbⁿcⁿ (kontextsensitiv)', 'aⁿbⁿcⁿ (context-sensitive)'), regeln: 'S -> ABC | AX1BC\nX1B -> X1Z1\nX1Z1 -> BZ1\nBZ1 -> BX1\nX1C -> X2BCC\nBX2 -> BZ2\nBZ2 -> X2Z2\nX2Z2 -> X2B\nAX2 -> AA | AAX1\nA -> a\nB -> b\nC -> c' },
+  { name: tx('aⁿbⁿcⁿ (zweite Grammatik)', 'aⁿbⁿcⁿ (second grammar)'), regeln: 'A -> aABc | aBc\ncB -> Bc\naB -> ab\nbB -> bb' },
+  { name: tx('G₄ (unbeschränkt)', 'G₄ (unrestricted)'), regeln: 'S -> AS | ccSb\ncS -> a\nAS -> Sbb\ncSb -> c' },
+  { name: tx('Natürliche Zahlen', 'Natural numbers'), regeln: 'Z -> D | EY\nY -> D | DY\nD -> 0|1|2|3|4|5|6|7|8|9\nE -> 1|2|3|4|5|6|7|8|9' },
+  { name: tx('Eigene Grammatik', 'Your own grammar'), regeln: '' },
 ];
 ---
 <ti-grammatik class="ti-card">
   <div class="ti-row" style="margin-top:0">
-    <label>Vorlage:
+    <label>{tx('Vorlage', 'Template')}:
       <select data-vorlage style="margin-left:.4rem">
         {vorlagen.map((v, i) => <option value={i} data-r={v.regeln} selected={i === vorlage}>{v.name}</option>)}
       </select>
     </label>
   </div>
-  <label style="display:block; margin-top:.75rem">Regeln (eine Zeile pro linker Seite, Alternativen mit |, ε als „ε“ oder „eps“):
+  <label style="display:block; margin-top:.75rem">{tx('Regeln (eine Zeile pro linker Seite, Alternativen mit |, ε als „ε“ oder „eps“):', 'Rules (one line per left-hand side, alternatives with |, ε as “ε” or “eps”):')}
     <textarea data-regeln rows="5" spellcheck="false" style="display:block; width:100%; margin-top:.3rem; font-family: var(--sl-font-mono); padding:.4rem"></textarea>
   </label>
-  <p class="ti-muted" style="margin-top:.3rem">Großbuchstaben (auch mit Ziffer, z. B. X1) sind Variablen, alle anderen Zeichen Terminale. Startsymbol ist die linke Seite der ersten Regel.</p>
+  <p class="ti-muted" style="margin-top:.3rem">{tx('Großbuchstaben (auch mit Ziffer, z. B. X1) sind Variablen, alle anderen Zeichen Terminale. Startsymbol ist die linke Seite der ersten Regel.', 'Capital letters (also with a digit, e.g. X1) are variables, all other characters are terminals. The start symbol is the left-hand side of the first rule.')}</p>
   <div data-info></div>
 
-  <h4>Schritt für Schritt ableiten</h4>
+  <h4>{tx('Schritt für Schritt ableiten', 'Derive step by step')}</h4>
   <p data-kette class="ti-kette"></p>
   <div data-moeglich class="ti-row"></div>
   <div class="ti-row">
-    <button class="ti-btn" data-zurueck>Schritt zurück</button>
-    <button class="ti-btn" data-neu>Neu beginnen</button>
-    <button class="ti-btn" data-zufall>Zufällig zu Ende ableiten</button>
+    <button class="ti-btn" data-zurueck>{tx('Schritt zurück', 'Step back')}</button>
+    <button class="ti-btn" data-neu>{tx('Neu beginnen', 'Start over')}</button>
+    <button class="ti-btn" data-zufall>{tx('Zufällig zu Ende ableiten', 'Finish derivation randomly')}</button>
   </div>
 
-  <h4>Wörter aufzählen</h4>
+  <h4>{tx('Wörter aufzählen', 'Enumerate words')}</h4>
   <div class="ti-row">
-    <label>alle Wörter bis Länge <input data-n type="number" min="0" max="12" value="6" style="width:3.5rem" /></label>
-    <button class="ti-btn primary" data-aufzaehlen>Aufzählen</button>
+    <label>{tx('alle Wörter bis Länge', 'all words up to length')} <input data-n type="number" min="0" max="12" value="6" style="width:3.5rem" /></label>
+    <button class="ti-btn primary" data-aufzaehlen>{tx('Aufzählen', 'Enumerate')}</button>
   </div>
   <p data-woerter class="ti-mono"></p>
 
-  <h4>Wortproblem: Gehört ein Wort zur Sprache?</h4>
+  <h4>{tx('Wortproblem: Gehört ein Wort zur Sprache?', 'Word problem: does a word belong to the language?')}</h4>
   <div class="ti-row">
     <input data-wort value="aabb" style="font-family: var(--sl-font-mono); padding:.2rem .4rem" />
-    <button class="ti-btn primary" data-pruefen>Ableitung suchen</button>
+    <button class="ti-btn primary" data-pruefen>{tx('Ableitung suchen', 'Search for a derivation')}</button>
   </div>
   <p data-wp></p>
 </ti-grammatik>
@@ -68,6 +70,7 @@ const vorlagen = [
 </style>
 
 <script>
+  import { tl } from '../lib/i18n';
   import { parse, typ, schritte, suche, tokens, istVariable, type Grammatik, type Sym } from '../lib/grammatik';
 
   const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
@@ -100,8 +103,8 @@ const vorlagen = [
       try {
         this.g = parse((this.q('[data-regeln]') as HTMLTextAreaElement).value);
         const t = typ(this.g);
-        info.innerHTML = `<p><strong>V</strong> = {${this.g.V.map(sym).join(', ')}}, <strong>T</strong> = {${this.g.T.map(esc).join(', ')}}, Startsymbol ${sym(this.g.S)}<br>
-          Typ: <strong>${t.name}</strong>${t.gruende.length ? `<br><span class="ti-muted">${t.gruende.map(esc).join(' ')}</span>` : ''}</p>`;
+        info.innerHTML = `<p><strong>V</strong> = {${this.g.V.map(sym).join(', ')}}, <strong>T</strong> = {${this.g.T.map(esc).join(', ')}}, ${tl('Startsymbol', 'start symbol')} ${sym(this.g.S)}<br>
+          ${tl('Typ', 'Type')}: <strong>${t.name}</strong>${t.gruende.length ? `<br><span class="ti-muted">${t.gruende.map(esc).join(' ')}</span>` : ''}</p>`;
         this.kette = [[this.g.S]];
       } catch (e) {
         this.g = null; this.kette = [];
@@ -121,16 +124,16 @@ const vorlagen = [
       const st = schritte(this.g, w);
       if (!st.length) {
         m.innerHTML = w.some(istVariable)
-          ? '<span class="ti-fehler">Keine Regel anwendbar: Sackgasse, hier entsteht kein Wort.</span>'
-          : `<span>Fertig: <strong>${wort(w)}</strong> ist ein Wort der Sprache.</span>`;
+          ? `<span class="ti-fehler">${tl('Keine Regel anwendbar: Sackgasse, hier entsteht kein Wort.', 'No rule applicable: dead end, no word arises here.')}</span>`
+          : tl(`<span>Fertig: <strong>${wort(w)}</strong> ist ein Wort der Sprache.</span>`, `<span>Done: <strong>${wort(w)}</strong> is a word of the language.</span>`);
         return;
       }
       for (const s of st.slice(0, 30)) {
         const b = document.createElement('button');
         b.className = 'ti-btn ti-schritt';
         const r = this.g.R[s.regel];
-        b.innerHTML = `${wort(r.l)} → ${wort(r.r)}` + (st.filter((x) => x.regel === s.regel).length > 1 ? ` <span class="ti-muted">an Stelle ${s.pos + 1}</span>` : '');
-        b.title = `ergibt ${s.ergebnis.join('') || 'ε'}`;
+        b.innerHTML = `${wort(r.l)} → ${wort(r.r)}` + (st.filter((x) => x.regel === s.regel).length > 1 ? ` <span class="ti-muted">${tl('an Stelle', 'at position')} ${s.pos + 1}</span>` : '');
+        b.title = `${tl('ergibt', 'gives')} ${s.ergebnis.join('') || 'ε'}`;
         b.addEventListener('click', () => { this.kette.push(s.ergebnis); this.zeichne(); });
         m.append(b);
       }
@@ -155,8 +158,8 @@ const vorlagen = [
       const n = Math.min(12, Math.max(0, Number((this.q('[data-n]') as HTMLInputElement).value) || 0));
       const r = suche(this.g, n);
       const out = this.q('[data-woerter]');
-      out.innerHTML = (r.woerter.length ? `{ ${r.woerter.map(wort).join(', ')} }` : 'Keine Wörter bis zu dieser Länge gefunden.')
-        + `<br><span class="ti-muted">${r.woerter.length} Wörter. ${r.exakt ? 'Die Liste ist vollständig.' : r.abgebrochen ? 'Die Suche wurde nach vielen Schritten abgebrochen, die Liste kann unvollständig sein.' : 'Gefunden per begrenzter Suche, die Liste ist sehr wahrscheinlich vollständig.'}</span>`;
+      out.innerHTML = (r.woerter.length ? `{ ${r.woerter.map(wort).join(', ')} }` : tl('Keine Wörter bis zu dieser Länge gefunden.', 'No words up to this length found.'))
+        + `<br><span class="ti-muted">${r.woerter.length} ${tl('Wörter', 'words')}. ${r.exakt ? tl('Die Liste ist vollständig.', 'The list is complete.') : r.abgebrochen ? tl('Die Suche wurde nach vielen Schritten abgebrochen, die Liste kann unvollständig sein.', 'The search was stopped after many steps, the list may be incomplete.') : tl('Gefunden per begrenzter Suche, die Liste ist sehr wahrscheinlich vollständig.', 'Found by bounded search, the list is very probably complete.')}</span>`;
     }
 
     pruefen() {
@@ -164,11 +167,12 @@ const vorlagen = [
       const z = tokens((this.q('[data-wort]') as HTMLInputElement).value);
       const out = this.q('[data-wp]');
       const fremd = z.filter((s) => !this.g!.T.includes(s));
-      if (fremd.length) { out.innerHTML = `<span class="ti-fehler">${esc(fremd.join(', '))} ist kein Terminal dieser Grammatik, also gehört das Wort nicht zur Sprache.</span>`; return; }
+      if (fremd.length) { out.innerHTML = `<span class="ti-fehler">${esc(fremd.join(', '))} ${tl('ist kein Terminal dieser Grammatik, also gehört das Wort nicht zur Sprache.', 'is not a terminal of this grammar, so the word does not belong to the language.')}</span>`; return; }
       const r = suche(this.g, z.length, z);
-      if (r.ableitung) out.innerHTML = `✓ <strong>${wort(z)}</strong> ∈ L(G). Eine Ableitung:<br><span class="ti-mono">${r.ableitung.map(wort).join(' ⇒ ')}</span>`;
-      else if (r.exakt) out.innerHTML = `✗ <strong>${wort(z)}</strong> ∉ L(G). Die Suche hat alle Satzformen bis zur Länge ${z.length} geprüft.`;
-      else out.innerHTML = `Keine Ableitung gefunden. ${r.abgebrochen ? 'Die Suche wurde allerdings abgebrochen.' : 'Weil diese Grammatik Wörter auch verkürzen kann, ist das kein Beweis.'} Für Grammatiken vom Typ 0 ist das Wortproblem im Allgemeinen nicht entscheidbar (Kapitel 8).`;
+      if (r.ableitung) out.innerHTML = `✓ <strong>${wort(z)}</strong> ∈ L(G). ${tl('Eine Ableitung', 'A derivation')}:<br><span class="ti-mono">${r.ableitung.map(wort).join(' ⇒ ')}</span>`;
+      else if (r.exakt) out.innerHTML = `✗ <strong>${wort(z)}</strong> ∉ L(G). ${tl(`Die Suche hat alle Satzformen bis zur Länge ${z.length} geprüft.`, `The search checked all sentential forms up to length ${z.length}.`)}`;
+      else out.innerHTML = tl(`Keine Ableitung gefunden. ${r.abgebrochen ? 'Die Suche wurde allerdings abgebrochen.' : 'Weil diese Grammatik Wörter auch verkürzen kann, ist das kein Beweis.'} Für Grammatiken vom Typ 0 ist das Wortproblem im Allgemeinen nicht entscheidbar (Kapitel 8).`,
+        `No derivation found. ${r.abgebrochen ? 'The search was stopped, though.' : 'Because this grammar can also shorten words, this is not a proof.'} For type-0 grammars the word problem is undecidable in general (chapter 8).`);
     }
   }
   customElements.define('ti-grammatik', TiGrammatik);

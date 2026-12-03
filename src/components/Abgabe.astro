@@ -39,7 +39,7 @@ const aufforderung = (sprache === 'en' && AUFFORDERUNG_EN[aufgabe]) || a.aufford
       'Capital letters (also with a digit, e.g. Z1) are variables, all other characters are terminals. Alternatives with |, the empty word as ε or eps. The start symbol is the left-hand side of the first rule.')}</p>
   )}
   {a.art === 'grammatik' && a.ableitung && (
-    <label style="display:block; margin-top:1rem">{a.ableitung.aufforderung}
+    <label style="display:block; margin-top:1rem">{(sprache === 'en' && AUFFORDERUNG_EN[`${aufgabe}:ableitung`]) || a.ableitung.aufforderung}
       <textarea data-ti-feld="ableitung" data-ti-gruppe="1" rows="4" spellcheck="false" placeholder="S ⇒ aS ⇒ …" style={textfeld}></textarea>
     </label>
   )}

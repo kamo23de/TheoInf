@@ -47,17 +47,17 @@ function istAusdruck(w: string): boolean {
   return ausdruck() && i === t.length;
 }
 function warumKeinAusdruck(w: string): string {
-  if (w === '') return 'Das leere Wort ist kein Ausdruck.';
+  if (w === '') return tl('Das leere Wort ist kein Ausdruck.', 'The empty word is not an expression.');
   let tiefe = 0;
-  for (const c of w) { tiefe += c === '(' ? 1 : c === ')' ? -1 : 0; if (tiefe < 0) return 'Eine Klammer wird geschlossen, bevor sie geöffnet wurde.'; }
-  if (tiefe) return 'Die Klammern sind nicht ausgeglichen.';
-  if (w.includes('()')) return 'Es kommt eine leere Klammer «()» vor.';
-  if (w[0] === '-') return 'Es beginnt mit einem Minus. Ein Vorzeichen ist bei natürlichen Zahlen nicht vorgesehen, Operatoren stehen immer zwischen zwei Ausdrücken.';
-  if (/^[+*/]|\([+\-*/]/.test(w)) return 'Ein Operator steht am Anfang, ihm fehlt der linke Operand.';
-  if (/[+\-*/]$|[+\-*/]\)/.test(w)) return 'Ein Operator steht am Ende, ihm fehlt der rechte Operand.';
-  if (/[+\-*/]{2}/.test(w)) return 'Zwei Operatoren stehen direkt hintereinander.';
-  if (/\d\(|\)\d|\)\(/.test(w)) return 'Zwischen zwei Operanden fehlt ein Operator.';
-  return 'Das ist kein korrekt aufgebauter Ausdruck.';
+  for (const c of w) { tiefe += c === '(' ? 1 : c === ')' ? -1 : 0; if (tiefe < 0) return tl('Eine Klammer wird geschlossen, bevor sie geöffnet wurde.', 'A bracket is closed before it was opened.'); }
+  if (tiefe) return tl('Die Klammern sind nicht ausgeglichen.', 'The brackets are not balanced.');
+  if (w.includes('()')) return tl('Es kommt eine leere Klammer «()» vor.', 'It contains an empty bracket «()».');
+  if (w[0] === '-') return tl('Es beginnt mit einem Minus. Ein Vorzeichen ist bei natürlichen Zahlen nicht vorgesehen, Operatoren stehen immer zwischen zwei Ausdrücken.', 'It starts with a minus. Natural numbers have no sign, operators always stand between two expressions.');
+  if (/^[+*/]|\([+\-*/]/.test(w)) return tl('Ein Operator steht am Anfang, ihm fehlt der linke Operand.', 'An operator stands at the beginning, its left operand is missing.');
+  if (/[+\-*/]$|[+\-*/]\)/.test(w)) return tl('Ein Operator steht am Ende, ihm fehlt der rechte Operand.', 'An operator stands at the end, its right operand is missing.');
+  if (/[+\-*/]{2}/.test(w)) return tl('Zwei Operatoren stehen direkt hintereinander.', 'Two operators follow each other directly.');
+  if (/\d\(|\)\d|\)\(/.test(w)) return tl('Zwischen zwei Operanden fehlt ein Operator.', 'An operator is missing between two operands.');
+  return tl('Das ist kein korrekt aufgebauter Ausdruck.', 'This is not a well-formed expression.');
 }
 
 
@@ -97,7 +97,7 @@ const gram = (alphabet: string[], gehoert: (w: string) => boolean, grund: (w: st
   spec: { alphabet, gehoert, grund, bisLaenge },
 });
 const rechtslinear = (a: Aufgabe): Aufgabe =>
-  a.art === 'grammatik' ? { ...a, spec: { ...a.spec, zielTyp: { stufe: 3, text: 'Gesucht ist eine rechtslineare Grammatik (Typ 3). Deine Grammatik ist noch nicht rechtslinear.' } } } : a;
+  a.art === 'grammatik' ? { ...a, spec: { ...a.spec, zielTyp: { stufe: 3, text: tl('Gesucht ist eine rechtslineare Grammatik (Typ 3). Deine Grammatik ist noch nicht rechtslinear.', 'A right-linear grammar (type 3) is required. Your grammar is not right-linear yet.') } } } : a;
 const pda = (alphabet: string[], gehoert: (w: string) => boolean, grund: (w: string, soll: boolean) => string, bisLaenge: number, teil = ''): Aufgabe => ({
   art: 'pda',
   aufforderung: `${teil}Gib deinen Kellerautomaten ein. Er wird mit allen Wörtern über {${alphabet.join(', ')}} bis zur Länge ${bisLaenge} getestet.`,
@@ -161,11 +161,11 @@ export const AUFGABEN: Record<string, Aufgabe> = {
       alphabet: ziffern,
       gehoert: (w) => /^(0|[1-9][0-9]*)$/.test(w),
       egal: (w) => /^0[0-9]/.test(w),
-      grund: () => 'Das leere Wort ist keine Zahl.',
-      hinweis: (w) => (/^0[0-9]/.test(w) ? `Deine Grammatik erzeugt auch Zahlwörter mit führender Null wie «${w}». Das ist hier in Ordnung, schöner ist es ohne.` : null),
+      grund: () => tl('Das leere Wort ist keine Zahl.', 'The empty word is not a number.'),
+      hinweis: (w) => (/^0[0-9]/.test(w) ? tl(`Deine Grammatik erzeugt auch Zahlwörter mit führender Null wie «${w}». Das ist hier in Ordnung, schöner ist es ohne.`, `Your grammar also generates numerals with a leading zero such as «${w}». That is fine here, but nicer without.`) : null),
       bisLaenge: 3,
       positiv: ['2026', '1000000'],
-      zielTyp: { stufe: 3, text: 'Gefragt ist, ob es auch mit einer rechtslinearen Grammatik (Typ 3) geht. Deine Grammatik ist noch nicht rechtslinear.' },
+      zielTyp: { stufe: 3, text: tl('Gefragt ist, ob es auch mit einer rechtslinearen Grammatik (Typ 3) geht. Deine Grammatik ist noch nicht rechtslinear.', 'The question is whether it also works with a right-linear grammar (type 3). Your grammar is not right-linear yet.') },
     },
   },
   C3_1A4: {
@@ -176,7 +176,7 @@ export const AUFGABEN: Record<string, Aufgabe> = {
       gehoert: istAusdruck,
       egal: (w) => /(^|\D)0\d/.test(w),
       grund: warumKeinAusdruck,
-      hinweis: (w) => (/(^|\D)0\d/.test(w) ? `Deine Grammatik erzeugt Zahlen mit führender Null, etwa in «${w}». Das ist in Ordnung, ohne wäre es eleganter.` : null),
+      hinweis: (w) => (/(^|\D)0\d/.test(w) ? tl(`Deine Grammatik erzeugt Zahlen mit führender Null, etwa in «${w}». Das ist in Ordnung, ohne wäre es eleganter.`, `Your grammar generates numbers with a leading zero, e.g. in «${w}». That is fine, but it would be more elegant without.`) : null),
       positiv: ['7', '42', '10', '4+7', '(4+7)', '3/4-(7+3)', '(4+7)*(3/4-(7+3))', '((1))', '1-2-3', '10*0', '(1)+(2)'],
       negativ: ['', '+', '4+', '*4', '(4+7', '4+7)', '()', '4(7)', '(4)7', '4++7', ')(', '(+4)', '-3'],
       stichprobe: { anzahl: 400, maxLaenge: 9 },
@@ -187,7 +187,7 @@ export const AUFGABEN: Record<string, Aufgabe> = {
     aufforderung: 'Entscheide für jedes Wort und gib bei ableitbaren Wörtern eine Ableitung an, z. B. „S ⇒ SS ⇒ (S)S ⇒ …“. Jeder Schritt muss genau eine Regel anwenden.',
     regeln: 'S -> ε | SS | [S] | (S)',
     woerter: ['()[()]()', '()()[[]]', '()([][])', '([)]', '[([()[)]]'],
-    tippNicht: 'Schau, ob jede schließende Klammer zur zuletzt geöffneten passt.',
+    tippNicht: tl('Schau, ob jede schließende Klammer zur zuletzt geöffneten passt.', 'Check whether every closing bracket matches the most recently opened one.'),
   },
   C3_1A8: {
     art: 'grammatik',
@@ -195,7 +195,7 @@ export const AUFGABEN: Record<string, Aufgabe> = {
     spec: {
       alphabet: ['a', 'b'],
       gehoert: (w) => anzahl(w, 'a') === anzahl(w, 'b'),
-      grund: (w) => `Es enthält ${anzahl(w, 'a')}-mal a und ${anzahl(w, 'b')}-mal b.`,
+      grund: (w) => tl(`Es enthält ${anzahl(w, 'a')}-mal a und ${anzahl(w, 'b')}-mal b.`, `It contains ${anzahl(w, 'a')} a's and ${anzahl(w, 'b')} b's.`),
       bisLaenge: 8,
     },
   },
@@ -205,7 +205,7 @@ export const AUFGABEN: Record<string, Aufgabe> = {
     spec: {
       alphabet: ['a', 'b'],
       gehoert: (w) => w.length >= 1 && !w.includes('bbbb'),
-      grund: (w) => (w === '' ? 'L enthält nur Wörter mit mindestens einem Zeichen.' : 'Es enthält das Teilwort bbbb.'),
+      grund: (w) => (w === '' ? tl('L enthält nur Wörter mit mindestens einem Zeichen.', 'L only contains words with at least one symbol.') : tl('Es enthält das Teilwort bbbb.', 'It contains the subword bbbb.')),
       bisLaenge: 8,
       positiv: ['aabbbaabbaaabbbaa'],
     },

@@ -2,6 +2,8 @@
 // Symbole: Großbuchstabe mit optionalen Ziffern oder Index (X, X1, Z0, V_a, A') = Variable, jedes andere Zeichen = Terminal.
 // ε schreibt man als „ε“, „eps“ oder lässt die rechte Seite leer.
 
+import { tl } from './i18n';
+
 export type Sym = string;
 export type Regel = { l: Sym[]; r: Sym[] };
 export type Grammatik = { V: Sym[]; T: Sym[]; R: Regel[]; S: Sym };
@@ -24,13 +26,13 @@ export function parse(text: string): Grammatik {
   const zeilen = text.split(/\n|;/).map((z) => z.trim()).filter((z) => z && !z.startsWith('#'));
   zeilen.forEach((z, i) => {
     const m = /^(.*?)(->|→)(.*)$/.exec(z);
-    if (!m) throw new Error(`Zeile ${i + 1}: Es fehlt der Pfeil „->“.`);
+    if (!m) throw new Error(tl(`Zeile ${i + 1}: Es fehlt der Pfeil „->“.`, `Line ${i + 1}: the arrow “->” is missing.`));
     const l = tokens(m[1]);
-    if (!l.length) throw new Error(`Zeile ${i + 1}: Die linke Seite ist leer.`);
-    if (!l.some(istVariable)) throw new Error(`Zeile ${i + 1}: Die linke Seite muss mindestens eine Variable (Großbuchstabe) enthalten.`);
+    if (!l.length) throw new Error(tl(`Zeile ${i + 1}: Die linke Seite ist leer.`, `Line ${i + 1}: the left-hand side is empty.`));
+    if (!l.some(istVariable)) throw new Error(tl(`Zeile ${i + 1}: Die linke Seite muss mindestens eine Variable (Großbuchstabe) enthalten.`, `Line ${i + 1}: the left-hand side must contain at least one variable (capital letter).`));
     for (const alt of m[3].split('|')) R.push({ l, r: tokens(alt) });
   });
-  if (!R.length) throw new Error('Bitte mindestens eine Regel eingeben, z. B. S -> aSb | ε');
+  if (!R.length) throw new Error(tl('Bitte mindestens eine Regel eingeben, z. B. S -> aSb | ε', 'Please enter at least one rule, e.g. S -> aSb | ε'));
   const V = new Set<Sym>(), T = new Set<Sym>();
   for (const { l, r } of R) for (const s of [...l, ...r]) (istVariable(s) ? V : T).add(s);
   return { V: [...V], T: [...T], R, S: R[0].l.find(istVariable)! };
@@ -50,14 +52,14 @@ export function typ(g: Grammatik): { stufe: 0 | 1 | 2 | 3; name: string; gruende
     if (v.length === 0) return true;
     return v.length === 1 && istVariable(r.r[r.r.length - 1]) && r.r.length >= 2;
   });
-  if (rl) return { stufe: 3, name: 'rechtslinear (Typ 3)', gruende };
+  if (rl) return { stufe: 3, name: tl('rechtslinear (Typ 3)', 'right-linear (type 3)'), gruende };
   if (kf) {
     const b = g.R.find((r) => { const v = r.r.filter(istVariable); return !(v.length === 0 || (v.length === 1 && istVariable(r.r[r.r.length - 1]) && r.r.length >= 2)); });
-    if (b) gruende.push(`${regelText(b)} ist nicht rechtslinear.`);
-    return { stufe: 2, name: 'kontextfrei (Typ 2)', gruende };
+    if (b) gruende.push(tl(`${regelText(b)} ist nicht rechtslinear.`, `${regelText(b)} is not right-linear.`));
+    return { stufe: 2, name: tl('kontextfrei (Typ 2)', 'context-free (type 2)'), gruende };
   }
   const nkf = g.R.find((r) => !(r.l.length === 1 && istVariable(r.l[0])));
-  if (nkf) gruende.push(`${regelText(nkf)} ist nicht kontextfrei (links steht nicht genau eine Variable).`);
+  if (nkf) gruende.push(tl(`${regelText(nkf)} ist nicht kontextfrei (links steht nicht genau eine Variable).`, `${regelText(nkf)} is not context-free (the left-hand side is not exactly one variable).`));
   const ks = (r: Regel) => {
     for (let i = 0; i < r.l.length; i++) {
       if (!istVariable(r.l[i])) continue;
@@ -67,15 +69,15 @@ export function typ(g: Grammatik): { stufe: 0 | 1 | 2 | 3; name: string; gruende
     }
     return false;
   };
-  if (g.R.every((r) => ks(r) || epsOk(r))) return { stufe: 1, name: 'kontextsensitiv (Typ 1)', gruende };
+  if (g.R.every((r) => ks(r) || epsOk(r))) return { stufe: 1, name: tl('kontextsensitiv (Typ 1)', 'context-sensitive (type 1)'), gruende };
   const nks = g.R.find((r) => !(ks(r) || epsOk(r)))!;
   if (g.R.every((r) => r.l.length <= r.r.length || epsOk(r))) {
-    gruende.push(`${regelText(nks)} ist nicht kontextsensitiv, aber keine Regel verkürzt das Wort.`);
-    return { stufe: 1, name: 'beschränkt (erzeugt eine Typ-1-Sprache)', gruende };
+    gruende.push(tl(`${regelText(nks)} ist nicht kontextsensitiv, aber keine Regel verkürzt das Wort.`, `${regelText(nks)} is not context-sensitive, but no rule shortens the word.`));
+    return { stufe: 1, name: tl('beschränkt (erzeugt eine Typ-1-Sprache)', 'monotone / non-contracting (generates a type-1 language)'), gruende };
   }
   const kurz = g.R.find((r) => !(r.l.length <= r.r.length || epsOk(r)))!;
-  gruende.push(`${regelText(kurz)} verkürzt das Wort.`);
-  return { stufe: 0, name: 'unbeschränkt (Typ 0)', gruende };
+  gruende.push(tl(`${regelText(kurz)} verkürzt das Wort.`, `${regelText(kurz)} shortens the word.`));
+  return { stufe: 0, name: tl('unbeschränkt (Typ 0)', 'unrestricted (type 0)'), gruende };
 }
 
 export type Schritt = { regel: number; pos: number; ergebnis: Sym[] };

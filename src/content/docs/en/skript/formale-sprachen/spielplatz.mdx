@@ -1,0 +1,43 @@
+---
+title: Grammar playground
+description: Enter your own grammars, determine the Chomsky type, derive step by step, enumerate words and calculate with languages.
+sidebar:
+  order: 6
+---
+
+import GrammatikSpielplatz from '../../../../../components/GrammatikSpielplatz.astro';
+import SprachenRechner from '../../../../../components/SprachenRechner.astro';
+
+The best way to understand grammars is to derive words yourself. Here you can try out every grammar from the chapter or enter your own.
+
+## Trying out grammars
+
+<span id="grammatiken-ausprobieren" aria-hidden="true"></span>
+
+<GrammatikSpielplatz />
+
+:::tip[Ideas to try]
+- Choose the template **aⁿbⁿcⁿ (monotone)** and try to derive $aabbcc$ by hand. Where do you end up in a dead end? Afterwards “Search for a derivation” shows a way.
+- For **aⁿbⁿ**, change the rule to `S -> aSb | ab`. Which word is now missing from the language? And what type does the grammar have then?
+- Take the template **aⁿ** and turn it into `S -> Sa | ε`. The language stays the same, but the type changes. Why?
+- Enter a grammar for your solution to an exercise and check whether it generates the desired words and no others.
+:::
+
+The playground also shows a limit of the theory: for grammars that may shorten words (type 0), the search for a derivation can run arbitrarily long. That this is not a flaw of the program but must be so in principle is something we will see in chapter 8.
+
+Even more options are offered by the [ToolBox TI](http://toolboxti.hs-osnabrueck.de/) of Osnabrück University of Applied Sciences (German). The examples on the pages of the lecture notes link directly to it. [FLACI](https://flaci.com/) also lets you enter grammars and look at derivation trees.
+
+## Calculating with languages
+
+<span id="mit-sprachen-rechnen" aria-hidden="true"></span>
+
+Languages are sets of words, and you can calculate with them: union, intersection, concatenation and Kleene star (see [Words and languages](../woerter-sprachen/)). Since $L^*$ is almost always infinite, the calculator only shows the words up to a chosen length.
+
+<SprachenRechner />
+
+:::tip[Ideas to try]
+- What is $\{a, bb\}\,\emptyset$? Leave $L_2$ completely empty for this.
+- Compare $L_1 L_2$ and $L_2 L_1$. When are they equal?
+- What is $\emptyset^*$, and what is $\{\epsilon\}^*$?
+- For $L_1 = \{a, ab\}$, $L_1^3$ has exactly $2^3 = 8$ words. Why does $\{a, aa\}^3$ have fewer?
+:::
