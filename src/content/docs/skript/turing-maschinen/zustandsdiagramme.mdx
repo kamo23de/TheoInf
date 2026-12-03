@@ -1,0 +1,68 @@
+---
+title: Zustandsdiagramme
+description: Turing-Maschinen als Graph mit Zuständen als Knoten und Übergängen als Kanten. Additionsmaschine und die Maschine für aⁿbⁿ als Zustandsdiagramm im Simulator.
+sidebar:
+  label: Zustandsdiagramme
+  order: 4
+---
+
+import Box from '../../../../components/Box.astro';
+import Einfach from '../../../../components/Einfach.astro';
+import Turingmaschine from '../../../../components/Turingmaschine.astro';
+
+Eine zweite grafische Darstellung ist das **Zustandsdiagramm**. Es sieht aus wie bei den [endlichen Automaten](../../endliche-automaten/dea/): Die Zustände sind Knoten, die Übergänge sind Kanten. Anders als das Flussdiagramm zeigt es jeden einzelnen Zustand und ist deshalb genauer, aber bei großen Maschinen auch unübersichtlicher.
+
+<Box typ="definition" titel="TM als Zustandsdiagramm">
+- Die Zustände der Turing-Maschine bilden die Knoten des Graphen.
+- Die Kanten stellen die Übergangsfunktion $\delta$ dar:
+  1. Ist $\delta(q, a) = (q', b)$, so gibt es eine Kante mit der Beschriftung $a, b$ von $q$ nach $q'$.
+  2. Ist $\delta(q, a) = (q', L)$, so gibt es eine Kante mit der Beschriftung $a, L$ von $q$ nach $q'$.
+  3. Ist $\delta(q, a) = (q', R)$, so gibt es eine Kante mit der Beschriftung $a, R$ von $q$ nach $q'$.
+- Der Startzustand wird mit einem kleinen Pfeil gekennzeichnet.
+- Der Haltezustand $h$ wird mit einem Doppelkreis markiert.
+
+<Einfach>
+Jeder Pfeil ist eine Zeile der Übergangstabelle: „wenn ich hier bin und $a$ lese, dann tue $b$ (schreibe $b$ oder gehe $L$/$R$) und gehe dorthin“. Vor dem Komma steht immer, was gelesen wird, dahinter, was passiert. Der Doppelkreis ist hier nicht „akzeptierend“ wie beim DEA, sondern der Haltezustand: Dort ist die Rechnung vorbei.
+</Einfach>
+</Box>
+
+<Box typ="beispiel" titel="Additionsmaschine als Zustandsdiagramm">
+Die [Additionsmaschine](../flussdiagramme/#die-additionsmaschine) $M_+$ als Zustandsdiagramm. Im Simulator siehst du bei jedem Schritt, welche Kante benutzt wird.
+</Box>
+
+<Turingmaschine titel="Addition als Zustandsdiagramm" wort="|||#||||" tm={`start: q0
+layout: q0@50,90 q1@180,90 q2@310,90 q3@440,90 q4@570,90 h@310,230
+q0 # -> q1 L
+q1 # -> h #
+q1 | -> q2 L
+q2 # -> q3 |
+q2 | -> q2 L
+q3 | -> q3 R
+q3 # -> q4 L
+q4 | -> h #`} />
+
+<Box typ="beispiel" titel="Turing-Maschine für Lab als Zustandsdiagramm">
+Die Maschine für $L_{ab} = \{a^nb^n \mid n \ge 1\}$ aus dem Abschnitt [Deterministische TM](../dtm/#erste-beispiele). Die vier Blöcke erkennt man im Diagramm wieder: $q_0, q_1$ laufen nach links (Block 1), $q_2, q_3$ ersetzen ein Paar (Block 2), $q_4$ läuft zurück (Block 3), $q_5$ prüft das Ende (Block 4).
+</Box>
+
+<Turingmaschine titel="aⁿbⁿ als Zustandsdiagramm" wort="aaabbb" tempo={350} tm={`start: q0
+layout: q0@50,80 q1@190,80 q2@330,80 q3@470,80 q4@610,80 q5@330,240 h@500,240
+q0 # -> q1 L
+q1 b -> q1 L
+q1 a -> q1 L
+q1 # -> q2 R
+q2 a -> q2 X
+q2 X -> q3 R
+q3 a -> q3 R
+q3 Y -> q3 R
+q3 b -> q4 Y
+q4 Y -> q4 L
+q4 a -> q4 L
+q4 X -> q2 R
+q2 Y -> q5 R
+q5 Y -> q5 R
+q5 # -> h #`} />
+
+:::tip[Selbst ausprobieren]
+Die Konfigurationsfolge der Addition bei Eingabe $\#|||\#||||\underline{\#}$ ist [Aufgabe C6_1A12](../../../uebungen/kapitel-6/#aufgabe-c6_1a12-). Schreib sie zuerst selbst auf und vergleiche dann mit „Die ganze Rechnung als Folge von Konfigurationen“ im Simulator oben.
+:::

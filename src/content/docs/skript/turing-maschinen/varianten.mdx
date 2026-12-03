@@ -1,0 +1,287 @@
+---
+title: Varianten von Turing-Maschinen
+description: Turing-Maschinen mit modifizierter Übergangsfunktion, mit beidseitig unbeschränktem Band und mit k Bändern. Alle Varianten können nicht mehr als die Standard-TM. Simulatoren zeigen das Umklappen des Bandes und die 2k Spuren.
+sidebar:
+  label: Varianten
+  order: 6
+---
+
+import Box from '../../../../components/Box.astro';
+import Wozu from '../../../../components/Wozu.astro';
+import Einfach from '../../../../components/Einfach.astro';
+import Beweis from '../../../../components/Beweis.astro';
+import Turingmaschine from '../../../../components/Turingmaschine.astro';
+import Flussdiagramm from '../../../../components/Flussdiagramm.astro';
+
+Die bisher definierte Turing-Maschine ist **determiniert** und hat ein **einseitig** unbeschränktes Band. In diesem Abschnitt lernst du einige Varianten kennen:
+
+- Turing-Maschinen mit leicht veränderter Übergangsfunktion,
+- Turing-Maschinen mit beidseitig unbeschränktem Band, die nicht hängen können,
+- Turing-Maschinen mit mehreren Bändern,
+- und im nächsten Abschnitt [indeterminierte Turing-Maschinen](../ntm/).
+
+Wir werden sehen: Keine dieser Varianten kann grundsätzlich mehr berechnen als die Standard-TM.
+
+<Wozu>
+In Büchern und anderen Vorlesungen sieht die Turing-Maschine oft etwas anders aus als hier. Die Sätze auf dieser Seite sagen dir: **Das ist egal.** Für die Frage, was berechenbar ist, spielt es keine Rolle, welche Variante man nimmt. Das ist sehr praktisch: Beim Konstruieren darf man die bequemste Variante verwenden (zum Beispiel mehrere Bänder), in Beweisen die einfachste (ein Band).
+</Wozu>
+
+## Modifizierte Übergangsfunktion
+
+In der [Definition](../dtm/) ist die Übergangsfunktion
+
+$$
+\delta : K \times \Sigma \to (K \cup \{h\}) \times (\Sigma \cup \{L, R\})
+$$
+
+In der Literatur, etwa bei Hopcroft/Ullman oder Sipser, wird die Turing-Maschine oft mit
+
+$$
+\delta : K \times \Sigma \to (K \cup \{h\}) \times \Sigma \times \{L, R\}
+$$
+
+eingeführt. Diese Variante **schreibt und bewegt** den Kopf in jedem Schritt. Was bei uns zwei Schritte sind, erledigt sie in einem.
+
+<Box typ="satz" titel="Modifizierte Übergangsfunktion">
+1. Zu jeder Turing-Maschine $M$ nach unserer Definition gibt es eine Turing-Maschine $M'$ mit der modifizierten Übergangsfunktion, die dasselbe leistet.
+2. Umgekehrt gibt es zu jeder Turing-Maschine mit modifizierter Übergangsfunktion eine Standard-TM, die dasselbe leistet.
+
+<Einfach>
+„Schreiben und dann gehen“ kann man in zwei Einzelschritte zerlegen: erst schreiben, dann gehen. Und „nur schreiben, nicht gehen“ kann man mit „schreiben, einen Schritt nach rechts, einen zurück“ nachmachen. Die beiden Modelle können sich also gegenseitig nachspielen, nur mit etwas mehr Schritten.
+</Einfach>
+</Box>
+
+<Beweis>
+Ein Übergang $\delta'(q, a) = (p, b, R)$ der modifizierten Maschine mit $q, p \in K$ und $a, b \in \Sigma$ wird in der Standard-TM durch zwei Schritte simuliert: $\delta(q, a) = (p', b)$ und $\delta(p', b) = (p, R)$ mit einem neuen Zustand $p'$. Dann gilt
+
+$$
+q, \#u\underline{a}cv\# \vdash_{M'} p, \#ub\underline{c}v\# \gdw q, \#u\underline{a}cv\# \vdash_M p', \#u\underline{b}cv\# \vdash_M p, \#ub\underline{c}v\#
+$$
+
+Für Bewegungen nach links argumentiert man genauso.
+
+Umgekehrt wird ein Übergang $\delta(q, a) = (p, b)$ der Standard-TM in der modifizierten TM ersetzt durch
+
+$$
+\delta'(q, a) = (p', b, R) \quad \text{und} \quad \delta'(p', c) = (p, c, L) \text{ für alle } c \in \Sigma
+$$
+
+mit einem neuen Zustand $p'$. Jeder Schritt ohne Kopfbewegung wird so durch zwei Schritte simuliert, bei denen der Kopf einmal hin und wieder zurück läuft. Ein Übergang $\delta(q, a) = (p, R)$ wird zu $\delta'(q, a) = (p, a, R)$: Das gelesene Zeichen wird einfach wieder hingeschrieben.
+</Beweis>
+
+## Beidseitig unbeschränktes Band
+
+Eine Turing-Maschine mit **zweiseitig unbeschränktem Band** hat ein Band, das in **beide** Richtungen beliebig lang ist. Links und rechts von der Eingabe stehen beliebig viele Felder zur Verfügung, die anfangs alle das Blank $\#$ enthalten. Die Maschine selbst ist genauso definiert wie die Standard-TM, nur der Begriff der Konfiguration ändert sich: Eine Konfiguration hat immer noch die Form $q, w\underline{a}u$, aber jetzt enthält auch $w$ nur die Zeichen bis zum letzten Nicht-Blank links vom Kopf.
+
+<figure class="ti-figure">
+<svg viewBox="0 0 560 120" width="560" style="max-width:100%;height:auto" role="img" aria-label="Band, das nach links und rechts unbegrenzt weitergeht, mit Kopf auf einer Zelle">
+  <g font-family="var(--sl-font-mono)" font-size="16" text-anchor="middle" fill="currentColor">
+    <text x="40" y="56">⋯</text>
+    <g stroke="currentColor" fill="none" stroke-width="1.2">
+      <rect x="64" y="32" width="36" height="36"/><rect x="100" y="32" width="36" height="36"/><rect x="136" y="32" width="36" height="36"/><rect x="172" y="32" width="36" height="36"/><rect x="208" y="32" width="36" height="36"/><rect x="244" y="32" width="36" height="36" fill="var(--sl-color-accent-low)" stroke="var(--sl-color-accent)" stroke-width="2.4"/><rect x="280" y="32" width="36" height="36"/><rect x="316" y="32" width="36" height="36"/><rect x="352" y="32" width="36" height="36"/><rect x="388" y="32" width="36" height="36"/><rect x="424" y="32" width="36" height="36"/><rect x="460" y="32" width="36" height="36"/>
+    </g>
+    <text x="82" y="56">#</text><text x="118" y="56">#</text><text x="154" y="56">a</text><text x="190" y="56">b</text><text x="226" y="56">#</text><text x="262" y="56">b</text><text x="298" y="56">a</text><text x="334" y="56">#</text><text x="370" y="56">#</text><text x="406" y="56">#</text><text x="442" y="56">#</text><text x="478" y="56">#</text>
+    <text x="520" y="56">⋯</text>
+  </g>
+  <path d="M262 100 L262 74" stroke="var(--sl-color-accent)" stroke-width="2" marker-end="url(#zwpfeil)"/>
+  <defs><marker id="zwpfeil" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--sl-color-accent)"/></marker></defs>
+  <text x="280" y="112" font-size="13" fill="currentColor">Schreib-/Lesekopf</text>
+  <text x="70" y="20" font-size="13" fill="currentColor">kein linkes Ende</text>
+  <text x="400" y="20" font-size="13" fill="currentColor">kein rechtes Ende</text>
+</svg>
+<figcaption>Turing-Maschine mit beidseitig unbeschränktem Band. Die Konfiguration ist hier $q, ab\#\underline{b}a$.</figcaption>
+</figure>
+
+<Box typ="definition" titel="zw-TM" video="OftzYR1Y5Jg">
+Für eine Turing-Maschine mit zweiseitig unbeschränktem Band, kurz **zw-TM**, sind Konfiguration und Nachfolgekonfiguration so definiert:
+
+Eine **Konfiguration** $C$ einer zw-TM $M = (K, \Sigma, \delta, s)$ ist ein Wort der Form $C = q, w\underline{a}u$. Dabei ist
+
+- $q \in K \cup \{h\}$ der aktuelle Zustand,
+- $w \in (\Sigma - \{\#\})\Sigma^* \cup \{\varepsilon\}$ der Bandinhalt links vom Kopf,
+- $a \in \Sigma$ das Zeichen unter dem Kopf,
+- $u \in \Sigma^*(\Sigma - \{\#\}) \cup \{\varepsilon\}$ der Bandinhalt rechts vom Kopf.
+
+$C_2 = q_2, w_2\underline{a_2}u_2$ heißt **Nachfolgekonfiguration** von $C_1 = q_1, w_1\underline{a_1}u_1$, in Zeichen $C_1 \vdash_M C_2$, falls es einen Übergang $\delta(q_1, a_1) = (q_2, b)$ gibt mit:
+
+- **Fall 1:** $b \in \Sigma$. Dann ist $w_1 = w_2$, $u_1 = u_2$ und $a_2 = b$.
+- **Fall 2:** $b = L$. Für $u_2$ gilt: Ist $a_1 = \#$ und $u_1 = \varepsilon$, dann ist $u_2 = \varepsilon$, sonst $u_2 = a_1u_1$. Für $a_2$ und $w_2$ gilt: Ist $w_1 = \varepsilon$, dann ist $w_2 = \varepsilon$ und $a_2 = \#$, sonst ist $w_1 = w_2a_2$.
+- **Fall 3:** $b = R$. Für $w_2$ gilt: Ist $a_1 = \#$ und $w_1 = \varepsilon$, dann ist $w_2 = \varepsilon$, sonst $w_2 = w_1a_1$. Für $a_2$ und $u_2$ gilt: Ist $u_1 = \varepsilon$, dann ist $u_2 = \varepsilon$ und $a_2 = \#$, sonst ist $u_1 = a_2u_2$.
+
+Die Begriffe [berechenbar, entscheiden und akzeptieren](../berechenbar/) überträgt man wörtlich auf zw-TM.
+
+<Einfach>
+Die Fallunterscheidungen sehen kompliziert aus, sagen aber nur: Die Blanks am Rand schreibt man nicht hin. Geht der Kopf nach links und links steht nichts mehr ($w_1 = \varepsilon$), dann liest er einfach ein neues $\#$. **Hängen** gibt es bei der zw-TM nicht mehr, denn es gibt kein linkes Ende, über das man hinauslaufen könnte.
+</Einfach>
+</Box>
+
+Die folgende Maschine schreibt $ab$ **vor** die Eingabe. Auf der zw-TM klappt das. Unter dem Band zeigt der Simulator, wie derselbe Bandinhalt auf einem Band mit zwei Spuren aussieht, wie es der Beweis unten verwendet. Auf einer Standard-TM hinge dieselbe Maschine, weil sie über das linke Bandende hinausläuft.
+
+<Turingmaschine titel="ab vor die Eingabe schreiben (zw-TM)" wort="ba" zweiseitig spuren tm={`start: q0
+layout: q0@50,80 q1@170,80 q2@290,80 q3@410,80 q4@530,80 q5@410,200 h@250,200
+q0 # -> q1 L
+q1 a -> q1 L
+q1 b -> q1 L
+q1 # -> q2 b
+q2 b -> q3 L
+q3 # -> q4 a
+q4 a -> q5 R
+q5 a -> q5 R
+q5 b -> q5 R
+q5 # -> h #`} />
+
+Diese Erweiterung macht die Turing-Maschine nicht mächtiger:
+
+<Box typ="satz" titel="zw-TM = TM" video="t9X6i03rSys">
+Zu jeder Turing-Maschine $M$ mit zweiseitig unbeschränktem Band, die eine Funktion $f$ berechnet oder eine Sprache $L$ akzeptiert, gibt es eine Standard-TM $M'$, die ebenfalls $f$ berechnet oder $L$ akzeptiert.
+
+<Einfach>
+Ein Band, das in beide Richtungen unendlich ist, passt auf ein Band, das nur nach rechts unendlich ist: Man **klappt** den linken Teil an einer Stelle um und legt ihn als zweite Spur unter den rechten Teil. Jede Zelle enthält dann zwei Zeichen übereinander. Ein Zeichen $\alpha$ markiert die Knickstelle. Läuft die simulierte Maschine nach links über den Knick, läuft die Standard-TM auf der anderen Spur einfach nach rechts weiter.
+</Einfach>
+</Box>
+
+<Beweis>
+Sei $w = a_1 \ldots a_n$ die Eingabe für $M = (K, \Sigma, \delta, s)$. Zu Beginn sieht das beidseitig unendliche Band so aus:
+
+$$
+\ldots\#\#\#a_1 \ldots a_n\underline{\#}\#\ldots
+$$
+
+Man fasst das Band als zwei aneinandergesetzte Halbbänder auf. Die Standard-TM $M'$ muss beide auf einem Band unterbringen. Dazu klappt sie den Teil des Bandes, der zwei Zellen links von $w$ beginnt, um und arbeitet auf **zwei Spuren**. Ihr Bandalphabet enthält dafür die Paare $\Sigma \times \Sigma$ (ein Zeichen oben, eines unten) und zusätzlich $\Sigma$ und ein neues Zeichen $\alpha$.
+
+**Aufbau der Spuren.** Zuerst bringt $M'$ die Eingabe in Zweispur-Darstellung und rechnet
+
+$$
+s, \#a_1 \ldots a_n\underline{\#} \vdash^*_{M'} q, \alpha{\# \atop \#}{\# \atop a_1}{\# \atop a_2}{\cdots \atop \cdots}{\# \atop \underline{a_n}}\#
+$$
+
+Die zweite Spur wird nur so weit wie nötig angelegt. Das Zeichen $\alpha$ markiert das linke Ende des Halbbandes und sorgt dafür, dass $M'$ nicht hängt. Diesen Teil kann man mit der [Shift-Right-Maschine](../flussdiagramme/#suchen-kopieren-verschieben) bauen.
+
+**Simulation.** $M'$ muss sich merken, auf welcher Spur sie gerade arbeitet. Ihre Zustandsmenge enthält deshalb $K \times \{1, 2\}$. Der Zustand $(q, i)$ bedeutet: $M$ ist im Zustand $q$, und $M'$ arbeitet auf Spur $i$. Spur 2 enthält den rechten Teil des Bandes von $M$ in normaler Reihenfolge, Spur 1 den linken Teil rückwärts. Dann gilt:
+
+- Geht $M$ nach rechts, geht $M'$ auf Spur 2 nach rechts und auf Spur 1 nach links.
+- Geht $M$ nach links, geht $M'$ auf Spur 2 nach links und auf Spur 1 nach rechts.
+- Erreicht $M'$ das Zeichen $\alpha$, wechselt sie die Spur.
+- Erreicht $M'$ ein einfaches $\#$ (den Bandteil, der noch nicht in Spuren aufgeteilt ist), macht sie daraus ${\# \atop \#}$.
+
+**Aufräumen.** Hält $M$ mit $h, u\underline{\#}$, steht $u$ in der Simulation vollständig auf Spur 2, vollständig auf Spur 1 (rückwärts) oder ist über den Knick hinweg umgeklappt. $M'$ bringt den Inhalt dann auf eine Spur zurück:
+
+- Alle ${\# \atop \#}$ im beschriebenen Bereich werden zu $\#$, ${\# \atop \#}$ links vom Bandinhalt werden gelöscht.
+- Im dritten Fall wird der Bandinhalt so verschoben, dass er vollständig auf einer Spur liegt.
+- Liegt der Inhalt rückwärts vor, wird er umgedreht und auf eine Spur gebracht.
+- Zum Schluss läuft $M'$ zum $\alpha$, löscht es und läuft nach rechts neben den Bandinhalt.
+
+So erreicht $M'$ die Konfiguration $h, \#u\underline{\#}$. Weitere Einzelheiten stehen bei Erk/Priese. $M'$ simuliert also die Arbeit der zw-TM $M$ vollständig. Hält $M$ nicht, hält auch $M'$ nicht.
+</Beweis>
+
+## Mehrere Bänder
+
+Die nächste Erweiterung ist eine Maschine mit $k$ Halbbändern, die unabhängig voneinander gelesen und beschrieben werden. Jedes Band hat dazu seinen **eigenen** Schreib-/Lesekopf.
+
+<Box typ="definition" titel="k-Band-TM" video="vTHsmwFWsv4">
+Eine Turing-Maschine $M = (K, \Sigma_1, \ldots, \Sigma_k, \delta, s)$ mit $k$ Halbbändern mit je einem Kopf ist eine Turing-Maschine mit der Übergangsfunktion
+
+$$
+\delta : K \times \Sigma_1 \times \ldots \times \Sigma_k \to (K \cup \{h\}) \times (\Sigma_1 \cup \{L, R\}) \times \ldots \times (\Sigma_k \cup \{L, R\})
+$$
+
+Abkürzend schreiben wir **$k$-TM**.
+
+<Einfach>
+Statt einem Band und einem Kopf hat die Maschine $k$ Bänder mit je einem eigenen Kopf, wie $k$ Notizzettel, auf die man gleichzeitig schauen kann. In jedem Schritt liest sie auf **jedem** Band ein Zeichen. Abhängig vom Zustand und allen $k$ Zeichen macht sie dann auf jedem Band etwas: schreiben, links oder rechts. Die Köpfe bewegen sich unabhängig voneinander.
+</Einfach>
+</Box>
+
+Wären die Köpfe aneinander gekoppelt, hätte man nur eine 1-Band-TM mit $k$ Spuren. Die Nachfolgekonfiguration definiert man ganz analog zur Standard-TM, und auch Begriffe wie **berechenbar** und **entscheidbar** überträgt man direkt. Die Eingabe steht auf Band 1, alle anderen Bänder sind anfangs leer.
+
+<Box typ="vereinbarung" titel="Notation in Flussdiagrammen">
+In Flussdiagrammen für $k$-Band-Maschinen gibt man an, auf welches Band sich ein Baustein bezieht. Dazu schreibt man eine Bandnummer $i \in \{1, \ldots, k\}$ als oberen Index:
+
+- $L^{(i)}$ geht auf Band $i$ einen Schritt nach links.
+- $R^{(i)}$ geht auf Band $i$ einen Schritt nach rechts.
+- $a^{(i)}$ schreibt das Zeichen $a \in \Sigma$ auf Band $i$. Ebenso bezieht sich ein Pfeil mit $a^{(i)}$ auf das Zeichen unter dem Kopf von Band $i$.
+- Arbeitet eine ganze Maschine $M$ nur auf Band $i$, schreibt man $M^{(i)}$.
+- Soll ein beliebiges Zeichen von Band $i$ auf Band $j$ geschrieben werden, schreibt man
+$$
+M_1 \xrightarrow{\sigma^{(i)}} \sigma^{(j)}\, M_2
+$$
+  Das Zeichen $\sigma$ wird auf Band $i$ gelesen und auf Band $j$ geschrieben. $M_1$ und $M_2$ sind beliebige Maschinen davor und danach.
+
+<Einfach>
+Der hochgestellte Index sagt nur: „auf welchem Band“. $R^{(2)}$ ist „rechts auf Band 2“, $\sigma^{(1)} \to \sigma^{(2)}$ heißt „lies auf Band 1 und schreib dasselbe auf Band 2“. Im Simulator steht dafür `R^2` und `σ^2`.
+</Einfach>
+</Box>
+
+<Box typ="beispiel" titel="2-Band-TM zum Kopieren der Eingabe" video="-r6F29N2eto">
+Im Abschnitt [Flussdiagramme](../flussdiagramme/#suchen-kopieren-verschieben) haben wir eine Maschine gesehen, die das Eingabewort $w$ einmal rechts neben sich kopiert. Mit zwei Bändern geht das einfacher. Die Maschine rechnet
+
+$$
+s, \underbrace{\#w\underline{\#}}_{\text{Band 1}}, \underbrace{\underline{\#}}_{\text{Band 2}} \vdash^*_M h, \#w\#w\underline{\#}, \underline{\#}
+$$
+
+Sie liest $w$ auf Band 1 einmal von links nach rechts und schreibt es dabei auf Band 2. Dann liest sie die Kopie auf Band 2 von links nach rechts und schreibt sie neben die Eingabe auf Band 1. Zuletzt löscht sie Band 2 wieder.
+
+<Einfach>
+Mit einem zweiten Band muss die Maschine nicht mehr für jedes Zeichen hin- und herlaufen: Band 2 ist ein Zwischenspeicher, wie die Zwischenablage beim Kopieren und Einfügen. Die 1-Band-Maschine braucht für ein Wort der Länge $n$ etwa $n^2$ Schritte, die 2-Band-Maschine nur etwa $n$.
+</Einfach>
+</Box>
+
+<Flussdiagramm titel="Kopieren mit zwei Bändern" eingabe="abc" spuren fluss={`baender: 2
+A: L_#^1 @20,50
+B: R^1 R^2 @130,50
+C: σ^2 @290,50
+D: L_#^2 @20,150
+E: R^2 R^1 @140,240
+G: σ^1 @320,240
+J: L^2 @260,340
+K: #^2 @400,340
+A -> B
+B -σ^1≠#-> C
+C -> B bogen=-40
+B -#^1-> D
+D -> E
+E -σ^2≠#-> G
+G -> E bogen=-40
+E -#^2-> J
+J -σ^2≠#-> K
+K -> J bogen=40`} />
+
+:::note[Korrektur gegenüber dem Skript]
+Im Skript steht der Kopf von Band 2 am Ende nicht wieder auf der ersten Zelle, die Endkonfiguration $\underline{\#}$ für Band 2 stimmt also nicht ganz. Die Maschine hier fährt den Kopf beim Löschen zurück und führt genau die angegebene Rechnung aus. Darunter siehst du dieselben zwei Bänder als **vier Spuren** auf einem Band, so wie im Beweis des folgenden Satzes.
+:::
+
+<Box typ="satz" titel="k-Band-TM = TM" video="uF94Z7MJoWI">
+Zu jeder $k$-Band-TM $M$, die eine Funktion $f$ berechnet oder eine Sprache $L$ akzeptiert, gibt es eine Standard-TM $M'$, die ebenfalls $f$ berechnet oder $L$ akzeptiert. Hält $M$ bei Eingabe $w$ nach $t$ Schritten, so braucht $M'$ dafür höchstens $\bigO(t(|w| + t))$ Schritte.
+
+<Einfach>
+Mehr Bänder machen eine Turing-Maschine schneller, aber nicht klüger. Alles, was eine $k$-Band-Maschine kann, kann auch eine 1-Band-Maschine. Sie braucht dafür höchstens **quadratisch** viele Schritte: Aus $t$ Schritten werden ungefähr $t^2$ (wenn $|w|$ nicht größer als $t$ ist). Dazu legt sie alle Bänder als Spuren übereinander und merkt sich die Kopfpositionen mit Pfeilen in eigenen Spuren.
+</Einfach>
+</Box>
+
+<Beweis>
+$M'$ muss den Inhalt aller $k$ Bänder auf einem Band unterbringen. Wie im Beweis von [zw-TM = TM](#beidseitig-unbeschränktes-band) verwendet sie dafür Spuren. Weil $M$ aber $k$ **unabhängige** Köpfe hat, $M'$ nur einen, nimmt man $2k$ Spuren:
+
+- Die Spuren mit **ungerader** Nummer $2i - 1$ enthalten den Inhalt von Band $i$.
+- Die Spuren mit **gerader** Nummer $2i$ enthalten genau an der Stelle ein $\uparrow$, an der der Kopf von Band $i$ steht, sonst nur Blanks.
+
+Arbeitet $M$ auf jedem Band mit dem Alphabet $\Sigma$, so verwendet $M'$ das Alphabet
+
+$$
+\Sigma' = \Sigma \cup (\Sigma \times \{\uparrow, \#\})^k \cup \{\alpha, \beta\}
+$$
+
+und arbeitet so:
+
+**Phase 1: Spuren anlegen.** Die Zelle ganz links wird mit dem Sonderzeichen $\alpha$ markiert, so kann $M'$ nicht hängen. Die Zelle rechts neben dem letzten Nicht-Blank wird mit $\beta$ markiert. Zwischen $\alpha$ und $\beta$ entstehen die $2k$ Spuren: Auf Spur 1 steht die Eingabe, die anderen Spuren mit ungerader Nummer enthalten nur Blanks (die leeren Bänder). Die Spuren mit gerader Nummer erhalten das $\uparrow$ an der Startposition des jeweiligen Kopfes. Das kostet $\bigO(|w|)$ Schritte.
+
+**Phase 2: Schritte simulieren.** Jeden Schritt von $M$ simuliert $M'$ mit zwei Durchläufen über das Band:
+
+1. Von $\beta$ nach $\alpha$: $M'$ liest auf jeder Spur das Zeichen $a_i$ unter dem Pfeil $\uparrow$ ($1 \le i \le k$) und merkt sich alle $k$ Zeichen im Zustand. Dabei wird nichts geschrieben.
+2. Von $\alpha$ nach $\beta$: $M'$ führt den Übergang $\delta_M(q, a_1, \ldots, a_k)$ aus. Für jedes Band wird das Zeichen auf der zugehörigen Spur geändert oder der Pfeil um eine Zelle verschoben. Läuft ein Kopf über $\beta$ hinaus, wird $\beta$ um eine Zelle nach rechts verschoben.
+
+**Phase 3: Aufräumen.** Hält $M$, hält auch $M'$ nach dem Aufräumen: Der Bereich zwischen $\alpha$ und $\beta$ wird von $2k$ Spuren auf eine Spur (den Inhalt von Band 1) umgeschrieben, und der Kopf wird dorthin gestellt, wo der Kopf von Band 1 stand.
+
+Das im Einzelnen auszuformulieren ist mühsam, aber reine Fleißarbeit.
+
+**Aufwand.** Zu Beginn ist der Bereich zwischen $\alpha$ und $\beta$ genau $|w| + 2$ Zellen lang. Da sich jeder Kopf von $M$ pro Schritt höchstens um eine Zelle bewegt, wächst der Bereich pro Schritt um höchstens eine Zelle. Nach $t$ Schritten ist er also höchstens $|w| + 2 + t$ lang. Jeder simulierte Schritt kostet damit $\bigO(|w| + t)$ Schritte von $M'$, alle $t$ Schritte zusammen $\bigO(t(|w| + t))$. Phase 1 kostet $\bigO(|w|)$ und Phase 3 $\bigO(|w| + t)$, beides geht in dieser Schranke auf (für $t \ge 1$).
+</Beweis>

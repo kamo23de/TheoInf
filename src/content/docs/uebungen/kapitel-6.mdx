@@ -1,0 +1,190 @@
+---
+title: Kapitel 6 – Turing-Maschinen
+description: Aufgaben zu Turing-Maschinen – Konstruktion als Übergangstabelle und Flussdiagramm, Konfigurationsfolgen, Gödelisierung, Varianten, Berechenbarkeit, Entscheidbarkeit und Akzeptierbarkeit.
+sidebar:
+  order: 6
+---
+
+import Abgabe from '../../../components/Abgabe.astro';
+
+Die Schwierigkeit ist mit Sternen markiert: ★ einfach, ★★ mittel, ★★★ anspruchsvoll. Die Aufgaben stammen aus dem Skript, Musterlösungen werden hier nicht veröffentlicht.
+
+Bei den Konstruktionsaufgaben kannst du deine **Turing-Maschine** als Übergangstabelle direkt unter der Aufgabe eingeben und prüfen lassen. Die Prüfung lässt sie auf vielen kleinen Eingaben laufen und zeigt dir die erste Stelle, an der etwas nicht stimmt. Sie kennt keine Musterlösung, und „alle Tests bestanden“ ersetzt nicht den Beweis.
+
+:::tip[So gehst du vor]
+In der [Turing-Werkstatt](../../skript/turing-maschinen/werkstatt/) kannst du deine Maschine Schritt für Schritt laufen lassen, als Übergangstabelle oder als Flussdiagramm. Konstruiere zuerst selbst auf Papier und nutze die Werkstatt danach zur Kontrolle. Für die Prüfung mit dem Werkzeug musst du ein Flussdiagramm in eine Übergangstabelle übersetzen, das ist selbst eine gute Übung.
+:::
+
+## Konstruktion von Turing-Maschinen
+
+### Aufgabe C6_1A1 ★
+
+Konstruieren Sie eine Turing-Maschine, die einen Shift nach links realisiert, die also
+
+$$
+s, w_1\#\underline{\#}w_2\#w_3 \vdash^* h, w_1\underline{\#}w_2\#\#w_3
+$$
+
+rechnet, für alle $w_1, w_3 \in \Sigma^*$ und $w_2 \in (\Sigma - \{\#\})^*$.
+
+<Abgabe aufgabe="C6_1A1" />
+
+### Aufgabe C6_1A2 ★
+
+Konstruieren Sie die drei Turing-Maschinen $\mathtt{Guess}$, $\mathtt{Mult}$ und $\mathtt{Compare}$ aus dem Beispiel [Nicht-Primzahlen](../../skript/turing-maschinen/ntm/#beispiele):
+
+- $\mathtt{Guess}$: $s, \underline{\#} \vdash^*_{\mathtt{Guess}} h, \#|^n\underline{\#}$ für ein geratenes $n \ge 2$,
+- $\mathtt{Mult}$: $s, \#|^n\#|^m\underline{\#} \vdash^*_{\mathtt{Mult}} h, \#|^{n \cdot m}\underline{\#}$,
+- $\mathtt{Compare}$: $s, \#|^n\#|^m\underline{\#} \vdash^*_{\mathtt{Compare}} h, \#|^n\#|^m\underline{\#} \gdw n = m$.
+
+<Abgabe aufgabe="C6_1A2_mult" />
+
+<Abgabe aufgabe="C6_1A2_compare" />
+
+### Aufgabe C6_1A7 ★★
+
+Gesucht ist eine Turing-Maschine $A$, die eine gegebene Eingabe $w \in \{0, 1\}^*$ um ihr binäres Komplement erweitert, d. h. $A$ rechnet
+
+$$
+s, \#w\underline{\#} \vdash^* h, \#w\overline{w}\underline{\#}
+$$
+
+wobei $\overline{w}$ das binäre Komplement von $w$ ist (jede $0$ wird zur $1$ und umgekehrt).
+
+1. Konstruieren Sie $A$ als Standard-Turing-Maschine.
+2. Konstruieren Sie $A$ als 2-Band-Turing-Maschine.
+
+<Abgabe aufgabe="C6_1A7" />
+
+### Aufgabe C6_1A8
+
+Beweisen Sie, dass die folgende Funktion berechenbar ist:
+
+$$
+f : \{a, b\}^* \times \{a, b\}^* \to \{a, b\}^*, \quad f(u, v) = v \circ u
+$$
+
+Geben Sie hierzu eine Turing-Maschine $M$ als Flussdiagramm an, die $f$ berechnet.
+
+<Abgabe aufgabe="C6_1A8" />
+
+### Aufgabe C6_1A4 ★
+
+Beschreiben Sie eine Turing-Maschine, welche die folgende Sprache akzeptiert:
+
+$$
+L = \{ |^n \mid \exists p, q \in \N : n = p^2 + q^2 \}
+$$
+
+## Rechnungen und Gödelisierung
+
+### Aufgabe C6_1A12 ★
+
+Betrachten Sie die [Additionsmaschine als Zustandsdiagramm](../../skript/turing-maschinen/zustandsdiagramme/). Beschreiben Sie die Folge der Konfigurationen, wenn die Turing-Maschine ausgehend von der Startkonfiguration
+
+$$
+q_0, \#|||\#||||\underline{\#}
+$$
+
+die Bearbeitung startet.
+
+<Abgabe aufgabe="C6_1A12" />
+
+### Aufgabe C6_1A3 ★★★
+
+Es sei $M$ die Turing-Maschine, die durch die folgende Übergangstabelle definiert ist:
+
+| | $\#$ | $a$ |
+| --- | --- | --- |
+| $q_0$ | $q_0, \#$ | $q_1, L$ |
+| $q_1$ | $h, \#$ | $q_2, \#$ |
+| $q_2$ | $q_0, L$ | $q_2, a$ |
+
+1. Zeichnen Sie ein Zustandsdiagramm für die Turing-Maschine.
+2. Bestimmen Sie das Gödelwort $g(M)$.
+3. Beschreiben Sie exakt, wie $M$ arbeitet, wenn sie mit der Konfiguration $q_0, \#a^n\underline{a}$ gestartet wird.
+
+:::note[Hinweis zur Gödelisierung]
+In der [Definition der Gödelisierung](../../skript/turing-maschinen/universelle-tm/#gödelisierung) hat der Startzustand die Nummer $1$ und der Haltezustand die Nummer $0$. Hier heißt der Startzustand aber $q_0$. Nummerieren Sie die Zustände für Teil 2 deshalb zuerst passend um und geben Sie an, welche Nummer welcher Zustand bekommt.
+:::
+
+### Aufgabe C6_1A11 ★★
+
+Begründen Sie, warum es nur abzählbar viele Turing-Maschinen gibt.
+
+## Varianten
+
+### Aufgabe C6_1A9
+
+Für die folgenden Mengen (Sprachklassen) über einem Alphabet $\Sigma$
+
+$$
+\begin{aligned}
+\L_{\text{STM}} &= \{ L \subseteq \Sigma^* \mid \text{es gibt eine Standard-TM } M, \text{ die } L \text{ akzeptiert} \} \\
+\L_{\text{KTM}} &= \{ L \subseteq \Sigma^* \mid \text{es gibt eine } k\text{-Band-TM } M, \text{ die } L \text{ akzeptiert} \} \\
+\L_{\text{NTM}} &= \{ L \subseteq \Sigma^* \mid \text{es gibt eine nichtdeterministische TM } M, \text{ die } L \text{ akzeptiert} \}
+\end{aligned}
+$$
+
+begründen Sie die Gültigkeit von:
+
+1. $\L_{\text{STM}} = \L_{\text{KTM}}$
+2. $\L_{\text{STM}} = \L_{\text{NTM}}$
+
+## Berechenbarkeit, Entscheidbarkeit, Akzeptierbarkeit
+
+### Aufgabe C6_1A5 ★★
+
+Es sei $\Sigma$ ein endliches Alphabet, und es seien $b : \Sigma^* \to \{\mathtt{true}, \mathtt{false}\}$ und $c, d : \Sigma^* \to \Sigma^*$ berechenbare Funktionen. Zeigen Sie:
+
+1. Die Hintereinanderausführung `x := c(x); x := d(x)` ist berechenbar.
+2. `if b(x) = true then x := c(x) else x := d(x)` ist berechenbar.
+3. `while b(x) = true do x := c(x)` ist berechenbar.
+4. Diskutieren Sie diese Ergebnisse.
+
+### Aufgabe C6_1A6
+
+1. Es seien $L_1, L_2$ akzeptierbare Sprachen über einem Alphabet $\Sigma$. Zeigen Sie:
+   1. $L_1 \cup L_2$ ist akzeptierbar.
+   2. $L_1 \cap L_2$ ist akzeptierbar.
+   3. $L_1 \circ L_2$ (Konkatenation) ist akzeptierbar.
+   4. $L_1^*$ ist akzeptierbar.
+2. Es seien nun $L_1, L_2$ sogar entscheidbare Sprachen. Was lässt sich dann aussagen über:
+   1. $L_1 \cup L_2$ ist entscheidbar?
+   2. $L_1 \cap L_2$ ist entscheidbar?
+
+### Aufgabe C6_1A10
+
+Zeigen Sie: Eine Sprache $L$ ist genau dann entscheidbar, wenn $L$ und auch $\overline{L}$ akzeptierbar sind.
+
+### Aufgabe C6_1A14 ★
+
+Gegeben sei eine beliebige Sprache $L$ über einem endlichen, nichtleeren Alphabet $\Sigma$. Begründen Sie, warum dann genau eine der drei folgenden Eigenschaften für $L$ gelten muss:
+
+1. $L$ und $\overline{L}$ sind entscheidbar.
+2. $L$ und $\overline{L}$ sind nicht akzeptierbar (und damit auch nicht entscheidbar).
+3. Genau eine der beiden Sprachen $L$ und $\overline{L}$ ist akzeptierbar (aber nicht entscheidbar), die andere ist nicht akzeptierbar.
+
+### Aufgabe C6_1A13 ★
+
+Neben der Turing-Maschine gibt es weitere formale Modelle, mit denen sich der Begriff der *Berechenbarkeit* beschreiben lässt, zum Beispiel Loop-Programme, While-Programme, Goto-Programme, primitiv-rekursive Funktionen oder Registermaschinen. In der Informatik gilt die Turing-Maschine aber als das Berechnungsmodell, das dem modernen Computer am nächsten kommt.
+
+Von einem formalen Standpunkt aus ist diese Sicht angreifbar: Alle heutigen und vermutlich auch alle künftigen Computer haben nur einen endlich großen Speicher, Turing-Maschinen dagegen ein unendlich langes Band. Wegen des endlichen Speichers können reale Computer nur endlich viele Zustände einnehmen. Sind sie dann nicht im Grunde nur endliche Automaten und damit weniger leistungsfähig als Turing-Maschinen?
+
+Warum gelten Turing-Maschinen dennoch als das angemessenere Modell zur Beschreibung realer Computer?
+
+*Quelle: nach Hoffmann, Theoretische Informatik, Aufgabe 6.6.*
+
+## Typische Prüfungsfragen
+
+### Aufgabe C6PF ★
+
+1. Warum ist eine $k$-Band-Turing-Maschine nicht mächtiger als eine Standard-Turing-Maschine? Wie kann man das nachweisen?
+2. Erkennen deterministische Turing-Maschinen dieselbe Sprachklasse wie nichtdeterministische Turing-Maschinen? Wie lässt sich das zeigen?
+3. Skizzieren Sie eine Turing-Maschine, die prüft, ob eine als Dualzahl eingegebene natürliche Zahl gerade ist.
+
+Zu Frage 3 kannst du eine Maschine prüfen lassen, die die Sprache der geraden Dualzahlen **entscheidet**:
+
+<Abgabe aufgabe="C6PF_3" />
+
+Weitere Leitfragen zu diesem Kapitel findest du in der [Prüfungssimulation](../../pruefung/).

@@ -1,0 +1,108 @@
+---
+title: Berechenbar, entscheidbar, akzeptierbar
+description: Was ist das Ergebnis einer Turing-Maschine? TM-berechenbare Funktionen, Unärdarstellung von Zahlen, entscheidbare und akzeptierbare Sprachen und warum der Unterschied so wichtig ist.
+sidebar:
+  label: Berechenbar, entscheidbar, akzeptierbar
+  order: 2
+---
+
+import Box from '../../../../components/Box.astro';
+import Wozu from '../../../../components/Wozu.astro';
+import Einfach from '../../../../components/Einfach.astro';
+
+Wozu konstruiert man Turing-Maschinen? Die Definition und die Arbeitsweise sagen das noch nicht. Offensichtlich ist es das Ziel, dass eine Maschine im Laufe ihrer Rechnung den Haltezustand erreicht. Was aber, wenn sie ihn nie erreicht? Wie beschreibt man dann das **Ergebnis** einer Rechnung?
+
+Dazu dienen drei Begriffe: **berechenbar**, **entscheidbar** und **akzeptierbar**. Sie sind zentral für den Rest der Vorlesung. In Kapitel 8 zeigen wir mit ihnen, dass es Probleme gibt, die prinzipiell nicht lösbar sind, weder mit einer Turing-Maschine noch mit irgendeinem anderen Rechnermodell.
+
+<Wozu>
+Ein Programm ist für uns nützlich, wenn es **anhält** und ein Ergebnis liefert. Die drei Begriffe unterscheiden genau, was man sich von einer Maschine erhoffen darf: eine Funktion ausrechnen (berechenbar), bei jeder Eingabe „ja“ oder „nein“ sagen (entscheidbar), oder wenigstens bei „ja“ irgendwann anhalten (akzeptierbar). Dass diese Unterschiede echt sind, ist eine der wichtigsten Erkenntnisse der Informatik.
+</Wozu>
+
+## Berechenbare Funktionen
+
+<Box typ="definition" titel="Berechenbare Funktion" video="bx7p0-uPJ3E">
+Sei $\Sigma_0$ ein Alphabet mit $\# \notin \Sigma_0$. Eine (eventuell nur teilweise definierte) Funktion
+
+$$
+f : (\Sigma_0^*)^m \to (\Sigma_0^*)^n
+$$
+
+heißt **TM-berechenbar**, falls es eine Turing-Maschine $M = (K, \Sigma, \delta, s)$ mit $\Sigma_0 \subseteq \Sigma$ gibt, so dass für alle $w_1, \ldots, w_m, u_1, \ldots, u_n \in \Sigma_0^*$ gilt:
+
+- $f(w_1, \ldots, w_m) = (u_1, \ldots, u_n)$ genau dann, wenn $M$ rechnet: $s, \#w_1\#\ldots\#w_m\underline{\#} \vdash_M^* h, \#u_1\#\ldots\#u_n\underline{\#}$, und
+- $f(w_1, \ldots, w_m)$ ist undefiniert genau dann, wenn $M$, gestartet mit $s, \#w_1\#\ldots\#w_m\underline{\#}$, nicht hält (also hängt oder unendlich lange rechnet).
+
+<Einfach>
+Eine Funktion ist berechenbar, wenn es eine Turing-Maschine gibt, die das Ergebnis aufs Band schreibt. Die Eingabe steht am Anfang auf dem Band (Wörter durch $\#$ getrennt), am Ende steht dort genau das Ergebnis, die Eingabe ist überschrieben, und der Kopf steht wieder rechts daneben. Wo die Funktion nicht definiert ist, darf die Maschine nicht halten. Weil $\#$ die Wörter trennt, darf $\#$ selbst nicht in den Wörtern vorkommen.
+</Einfach>
+</Box>
+
+Der Begriff formalisiert die intuitive Vorstellung einer berechenbaren Funktion: Man wendet sie auf einen oder mehrere Eingabewerte an und erhält ein Ergebnis aus einem oder mehreren Wörtern. Für jede zulässige Eingabe liefert die Maschine den Funktionswert auf dem Band. Im Abschnitt [Flussdiagramme](../flussdiagramme/#die-additionsmaschine) sehen wir zum Beispiel eine Maschine, die die Addition $(x, y) \mapsto x + y$ berechnet.
+
+Für Zahlen verwenden wir eine besonders einfache Darstellung:
+
+<Box typ="bemerkung" titel="Unärdarstellung für Zahlen" video="pDMNr2cCgZM">
+Eine Zahl $n \in \No$ wird auf dem Band durch $n$ senkrechte Striche dargestellt, $|^n$. Die Zahl $0$ ist also das leere Wort. Eine Turing-Maschine $M$ berechnet eine Funktion $f : \No^m \to \No^n$ in Unärdarstellung, wenn gilt: Ist $f(i_1, \ldots, i_m) = (j_1, \ldots, j_n)$, dann rechnet
+
+$$
+s, \#|^{i_1}\#\ldots\#|^{i_m}\underline{\#} \vdash_M^* h, \#|^{j_1}\#\ldots\#|^{j_n}\underline{\#}
+$$
+
+Ist $f(i_1, \ldots, i_m)$ undefiniert, so hält $M$ bei Eingabe $\#|^{i_1}\#\ldots\#|^{i_m}\#$ nicht.
+
+<Einfach>
+Die Zahl 3 steht als $|||$ auf dem Band, wie Striche auf einem Bierdeckel. Das ist unpraktisch lang, aber sehr leicht zu verarbeiten: Addieren heißt Striche zusammenschieben. Auf die Darstellung kommt es für die Frage, **ob** etwas berechenbar ist, nicht an. Mit Dualzahlen ginge es genauso, nur wären die Maschinen komplizierter.
+</Einfach>
+</Box>
+
+## Entscheiden und Akzeptieren
+
+Eine Turing-Maschine hält ihre Rechnung an, wenn sie den Haltezustand erreicht. Erreicht sie ihn nie, rechnet sie bei einer Eingabe womöglich unendlich lange. Den Akzeptanzbegriff der [endlichen Automaten](../../endliche-automaten/dea/) und [Kellerautomaten](../../kontextfreie-sprachen/kellerautomaten/) gibt es für Turing-Maschinen deshalb in zwei Stärken.
+
+<Box typ="definition" titel="Entscheidbarkeit und Akzeptanz" video="6wS5NztOAK0">
+Es sei $L$ eine Sprache über $\Sigma_0$ mit $\Sigma_0 \cap \{\#, N, Y\} = \emptyset$ und $M = (K, \Sigma, \delta, s)$ eine Turing-Maschine mit $\Sigma_0 \subseteq \Sigma$.
+
+- $M$ **entscheidet** $L$, falls für alle $w \in \Sigma_0^*$ gilt:
+
+$$
+s, \#w\underline{\#} \vdash_M^* \begin{cases} h, \#Y\underline{\#} & \text{falls } w \in L \\ h, \#N\underline{\#} & \text{sonst} \end{cases}
+$$
+
+- $L$ heißt **entscheidbar** (oder **rekursiv**), falls es eine Turing-Maschine gibt, die $L$ entscheidet. Gibt es keine solche Maschine, heißt $L$ **unentscheidbar**.
+- $M$ **akzeptiert** ein Wort $w \in \Sigma_0^*$, falls $M$ bei Eingabe $w$ hält.
+- $M$ **akzeptiert** die Sprache $L$, falls für alle $w \in \Sigma_0^*$ gilt: $M$ akzeptiert $w$ genau dann, wenn $w \in L$.
+- $L$ heißt **akzeptierbar**, falls es eine Turing-Maschine gibt, die $L$ akzeptiert.
+
+Entscheiden verlangt, dass die Maschine **immer** hält. Beim Akzeptieren ist das nicht nötig: Für $w \in L$ hält die Maschine irgendwann, für $w \notin L$ rechnet sie unendlich lange, hängt oder bleibt stecken.
+
+<Einfach>
+**Entscheiden** ist wie eine gute Ampel: Für jedes Wort zeigt sie nach endlicher Zeit grün ($Y$) oder rot ($N$). **Akzeptieren** ist schwächer: Bei Wörtern aus der Sprache meldet sich die Maschine irgendwann („fertig, gehört dazu“), bei allen anderen schweigt sie für immer. Das Dumme daran: Solange sie noch rechnet, weiß man nicht, ob sie nur langsam ist oder nie fertig wird.
+</Einfach>
+</Box>
+
+Jede entscheidbare Sprache ist auch akzeptierbar: Man nimmt die entscheidende Maschine und hängt an die Antwort $N$ eine Endlosschleife an. Die Umkehrung gilt nicht, das zeigen wir in Kapitel 8 mit dem **Halteproblem**. Zusammen mit dem Ergebnis vom Ende dieses Kapitels ([nicht akzeptierbare Sprachen](../universelle-tm/#es-gibt-sprachen-die-keine-turing-maschine-akzeptiert)) ergibt sich dieses Bild:
+
+<figure class="ti-figure">
+<svg viewBox="0 0 560 300" width="560" style="max-width:100%;height:auto" role="img" aria-label="Geschachtelte Mengen: entscheidbare Sprachen in akzeptierbaren Sprachen in allen Sprachen, mit Beispielen">
+  <rect x="10" y="10" width="540" height="280" rx="18" fill="none" stroke="currentColor" stroke-width="1.4"/>
+  <text x="30" y="36" font-size="15" fill="currentColor"><tspan font-weight="700">alle Sprachen</tspan> über Σ (überabzählbar viele)</text>
+  <rect x="34" y="50" width="390" height="220" rx="16" fill="var(--sl-color-accent-low)" fill-opacity=".45" stroke="var(--sl-color-accent)" stroke-width="1.4"/>
+  <text x="52" y="76" font-size="15" fill="currentColor"><tspan font-weight="700">akzeptierbar</tspan> (TM hält genau bei w ∈ L)</text>
+  <rect x="58" y="90" width="230" height="160" rx="14" fill="var(--ti-neu-bg)" stroke="var(--ti-neu)" stroke-width="1.4"/>
+  <text x="76" y="116" font-size="15" fill="currentColor"><tspan font-weight="700">entscheidbar</tspan> (TM hält immer)</text>
+  <text x="76" y="146" font-size="14" font-style="italic" fill="currentColor">reguläre Sprachen, z. B. (ab)*</text>
+  <text x="76" y="170" font-size="14" font-style="italic" fill="currentColor">kontextfreie, z. B. aⁿbⁿ</text>
+  <text x="76" y="194" font-size="14" font-style="italic" fill="currentColor">aⁿbⁿcⁿ, a^(2ⁿ), ww</text>
+  <text x="76" y="218" font-size="14" font-style="italic" fill="currentColor">Primzahlen in Unärdarstellung</text>
+  <text x="300" y="150" font-size="14" font-style="italic" fill="currentColor">Halteproblem</text>
+  <text x="300" y="170" font-size="12.5" fill="currentColor">(Kapitel 8)</text>
+  <text x="440" y="150" font-size="14" font-style="italic" fill="currentColor">Komplement</text>
+  <text x="440" y="170" font-size="14" font-style="italic" fill="currentColor">des Halte-</text>
+  <text x="440" y="190" font-size="14" font-style="italic" fill="currentColor">problems</text>
+</svg>
+<figcaption>Entscheidbar ⊂ akzeptierbar ⊂ alle Sprachen. Beide Inklusionen sind echt.</figcaption>
+</figure>
+
+:::tip[Warum Akzeptieren nicht Entscheiden ist]
+Stell dir eine Maschine vor, die ein Wort akzeptiert, indem sie systematisch nach einem „Beweis“ für $w \in L$ sucht, etwa nach einer Ableitung in einer Grammatik. Findet sie einen, hält sie. Gibt es keinen, sucht sie ewig. Von außen sieht man einer laufenden Maschine nicht an, welcher Fall vorliegt. Eine entscheidende Maschine müsste zusätzlich wissen, **wann sie aufhören darf zu suchen**. Genau dieses Wissen fehlt in manchen Fällen prinzipiell. Ist aber sowohl $L$ als auch das Komplement $\overline{L}$ akzeptierbar, kann man beide Suchen abwechselnd Schritt für Schritt laufen lassen: Eine von beiden hält sicher. Dann ist $L$ entscheidbar (siehe Aufgabe C6_1A10).
+:::

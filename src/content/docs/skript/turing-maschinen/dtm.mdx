@@ -1,0 +1,272 @@
+---
+title: Deterministische Turing-Maschinen
+description: Definition der Turing-Maschine, Arbeitsweise, Konfiguration und Nachfolgekonfiguration, halten und hängen, Rechnung. Beispiele im Simulator, darunter eine Maschine für aⁿbⁿ.
+sidebar:
+  label: Deterministische TM
+  order: 1
+---
+
+import Box from '../../../../components/Box.astro';
+import Wozu from '../../../../components/Wozu.astro';
+import Einfach from '../../../../components/Einfach.astro';
+import Turingmaschine from '../../../../components/Turingmaschine.astro';
+
+Eine Turing-Maschine oder **Standard-TM** ist ein sehr einfaches Maschinenmodell. Ihr Speicher ist ein **Band** beliebiger Länge, das in Zellen aufgeteilt ist. Jede Zelle enthält genau ein Zeichen. Anders als bei den bisherigen Automaten kann das Band **gelesen und beschrieben** werden. Dazu hat die Maschine einen **Schreib-/Lesekopf**.
+
+In einem Arbeitsschritt liest der Kopf das Zeichen in seiner Zelle. Je nach Zeichen und aktuellem Zustand bewegt er sich dann um eine Zelle nach links oder rechts **oder** schreibt ein anderes Zeichen in die Zelle. Anders als beim endlichen Automaten darf der Kopf beliebig hin und her laufen. Das Band ist **einseitig beschränkt**: Links hat es ein Ende, nach rechts geht es unbegrenzt weiter.
+
+:::note[Ein Mensch mit Papier und Bleistift]
+Turing hat seine Maschine 1936 nicht als Computer erfunden (die gab es noch nicht), sondern als Modell eines **rechnenden Menschen**. Wer rechnet, schreibt Zeichen auf Papier, schaut immer nur auf eine Stelle, und was er sich im Kopf merken kann, ist endlich. Daraus wird: ein Band mit Zeichen, ein Kopf, endlich viele Zustände. Genau deshalb glaubt man, dass das Modell alles erfasst, was man überhaupt „ausrechnen“ kann (siehe [Church-Turing-These](../universelle-tm/#die-church-turing-these)).
+:::
+
+<Box typ="definition" titel="Turing-Maschine" video="OZh5WSfqhTA">
+Eine **Turing-Maschine** (TM) ist ein Tupel $M = (K, \Sigma, \delta, s)$. Dabei ist
+
+- $K$ eine endliche Zustandsmenge mit $h \notin K$,
+- $\Sigma$ ein Alphabet mit $L, R \notin \Sigma$ und $\# \in \Sigma$,
+- $\delta : K \times \Sigma \to (K \cup \{h\}) \times (\Sigma \cup \{L, R\})$ die Übergangsfunktion und
+- $s \in K$ der Startzustand.
+
+<Einfach>
+Eine Turing-Maschine besteht aus einem Programm ($\delta$), endlich vielen Zuständen ($K$) und einem Band, auf dem Zeichen aus $\Sigma$ stehen. $\#$ ist das **Blank**, das leere Feld. Das Programm sagt für jede Kombination „ich bin im Zustand $q$ und lese $a$“, was als Nächstes passiert: neuer Zustand und **entweder** ein Schritt nach links ($L$), **oder** nach rechts ($R$), **oder** ein Zeichen schreiben. $h$ ist der besondere **Haltezustand**: Wer dort ankommt, ist fertig. Deshalb gehört $h$ nicht zu $K$ und hat selbst keine Übergänge.
+</Einfach>
+</Box>
+
+<figure class="ti-figure">
+<svg viewBox="0 0 600 250" width="600" style="max-width:100%;height:auto" role="img" aria-label="Abstraktes Modell einer Turing-Maschine: Band mit Kopf, Übergangsfunktion und endliche Zustandsmenge">
+  <text x="30" y="22" font-size="13" fill="currentColor">Ein-/Ausgabeband</text>
+  <g font-family="var(--sl-font-mono)" font-size="16" text-anchor="middle" fill="currentColor">
+    <g stroke="currentColor" fill="none" stroke-width="1.2">
+      <rect x="30" y="32" width="36" height="36"/><rect x="66" y="32" width="36" height="36"/><rect x="102" y="32" width="36" height="36"/><rect x="138" y="32" width="36" height="36"/><rect x="174" y="32" width="36" height="36" fill="var(--sl-color-accent-low)" stroke="var(--sl-color-accent)" stroke-width="2.4"/><rect x="210" y="32" width="36" height="36"/><rect x="246" y="32" width="36" height="36"/><rect x="282" y="32" width="36" height="36"/><rect x="318" y="32" width="36" height="36"/><rect x="354" y="32" width="36" height="36"/><rect x="390" y="32" width="36" height="36"/><rect x="426" y="32" width="36" height="36"/>
+    </g>
+    <path d="M30 30 L30 70" stroke="currentColor" stroke-width="5"/>
+    <text x="48" y="56">#</text><text x="84" y="56">a</text><text x="120" y="56">a</text><text x="156" y="56">b</text><text x="192" y="56">b</text><text x="228" y="56">a</text><text x="264" y="56">a</text><text x="300" y="56">b</text><text x="336" y="56">b</text><text x="372" y="56">a</text><text x="408" y="56">#</text><text x="444" y="56">#</text>
+    <text x="490" y="56">···</text>
+  </g>
+  <text x="36" y="90" font-size="12" fill="currentColor">↑ linkes Bandende</text>
+  <path d="M192 120 L192 74" stroke="var(--sl-color-accent)" stroke-width="2.2" marker-end="url(#tmA)"/>
+  <text x="200" y="104" font-size="12.5" fill="var(--sl-color-accent)">Schreib-/Lesekopf</text>
+  <rect x="110" y="124" width="165" height="62" rx="8" fill="none" stroke="currentColor" stroke-width="1.3"/>
+  <text x="192" y="148" text-anchor="middle" font-size="13.5" fill="currentColor">Übergangsfunktion δ</text>
+  <text x="192" y="170" text-anchor="middle" font-size="14" font-style="italic" fill="currentColor">δ(q, a) = (q′, b)</text>
+  <rect x="330" y="124" width="230" height="62" rx="8" fill="none" stroke="currentColor" stroke-width="1.3"/>
+  <text x="445" y="148" text-anchor="middle" font-size="13.5" fill="currentColor">endliche Zustandsmenge</text>
+  <text x="445" y="171" text-anchor="middle" font-size="14" font-style="italic" fill="currentColor">s, q₁, …, <tspan font-weight="700" fill="var(--sl-color-accent)">q</tspan>, …, qₖ und h</text>
+  <path d="M277 155 L326 155" stroke="currentColor" stroke-width="1.3" marker-end="url(#tmB)" marker-start="url(#tmB)"/>
+  <text x="192" y="212" text-anchor="middle" font-size="12" fill="currentColor">„Programm“: liest Zustand und Zeichen,</text>
+  <text x="192" y="228" text-anchor="middle" font-size="12" fill="currentColor">bestimmt neuen Zustand und Bandoperation</text>
+  <defs>
+    <marker id="tmA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--sl-color-accent)"/></marker>
+    <marker id="tmB" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker>
+  </defs>
+</svg>
+<figcaption>Abstraktes Modell einer Turing-Maschine</figcaption>
+</figure>
+
+In der Literatur gibt es leicht abgewandelte Definitionen (siehe [Varianten](../varianten/)). Im Detail unterscheiden sie sich, in ihrer Leistungsfähigkeit sind sie alle gleich. Bevor wir die Arbeitsweise formal beschreiben, zunächst anschaulich:
+
+<Box typ="bemerkung" titel="Arbeitsweise einer Turing-Maschine" video="fi65GNSRbk0">
+Die Übergangsfunktion hat die Form
+
+$$
+\delta : \underbrace{K \times \Sigma}_{\text{Zustand, Zeichen}} \to \underbrace{(K \cup \{h\}) \times (\Sigma \cup \{L, R\})}_{\text{neuer Zustand, Bandoperation}}
+$$
+
+Die Maschine ist in einem Zustand und liest ein Zeichen. Die Übergangsfunktion bringt sie in einen neuen Zustand und führt eine Operation auf dem Band aus.
+
+<figure class="ti-figure">
+<svg viewBox="0 0 640 120" width="640" style="max-width:100%;height:auto" role="img" aria-label="Drei Momentaufnahmen: Zustand q0 liest a; nach δ(q0,a)=(q0,c) steht c in der Zelle; nach δ(q0,c)=(q0,R) steht der Kopf eine Zelle weiter rechts auf b">
+  <g font-family="var(--sl-font-mono)" font-size="15" text-anchor="middle" fill="currentColor">
+    <g transform="translate(10,0)">
+      <text x="95" y="16" font-family="var(--sl-font-system)" font-size="12.5">Zustand q₀</text>
+      <g stroke="currentColor" fill="none"><rect x="5" y="26" width="30" height="30"/><rect x="35" y="26" width="30" height="30" fill="var(--sl-color-accent-low)" stroke="var(--sl-color-accent)" stroke-width="2.2"/><rect x="65" y="26" width="30" height="30"/><rect x="95" y="26" width="30" height="30"/><rect x="125" y="26" width="30" height="30"/><rect x="155" y="26" width="30" height="30"/></g>
+      <text x="20" y="46">#</text><text x="50" y="46">a</text><text x="80" y="46">b</text><text x="110" y="46">a</text><text x="140" y="46">a</text><text x="170" y="46">#</text>
+      <path d="M50 84 L50 62" stroke="var(--sl-color-accent)" stroke-width="2" marker-end="url(#awA)"/>
+    </g>
+    <g transform="translate(220,0)">
+      <text x="95" y="16" font-family="var(--sl-font-system)" font-size="12.5">nach δ(q₀, a) = (q₀, c)</text>
+      <g stroke="currentColor" fill="none"><rect x="5" y="26" width="30" height="30"/><rect x="35" y="26" width="30" height="30" fill="var(--ti-neu-bg)" stroke="var(--sl-color-accent)" stroke-width="2.2"/><rect x="65" y="26" width="30" height="30"/><rect x="95" y="26" width="30" height="30"/><rect x="125" y="26" width="30" height="30"/><rect x="155" y="26" width="30" height="30"/></g>
+      <text x="20" y="46">#</text><text x="50" y="46" font-weight="700">c</text><text x="80" y="46">b</text><text x="110" y="46">a</text><text x="140" y="46">a</text><text x="170" y="46">#</text>
+      <path d="M50 84 L50 62" stroke="var(--sl-color-accent)" stroke-width="2" marker-end="url(#awA)"/>
+      <text x="95" y="108" font-family="var(--sl-font-system)" font-size="12">Zeichen überschrieben, Kopf bleibt</text>
+    </g>
+    <g transform="translate(430,0)">
+      <text x="95" y="16" font-family="var(--sl-font-system)" font-size="12.5">nach δ(q₀, c) = (q₀, R)</text>
+      <g stroke="currentColor" fill="none"><rect x="5" y="26" width="30" height="30"/><rect x="35" y="26" width="30" height="30"/><rect x="65" y="26" width="30" height="30" fill="var(--sl-color-accent-low)" stroke="var(--sl-color-accent)" stroke-width="2.2"/><rect x="95" y="26" width="30" height="30"/><rect x="125" y="26" width="30" height="30"/><rect x="155" y="26" width="30" height="30"/></g>
+      <text x="20" y="46">#</text><text x="50" y="46">c</text><text x="80" y="46">b</text><text x="110" y="46">a</text><text x="140" y="46">a</text><text x="170" y="46">#</text>
+      <path d="M80 84 L80 62" stroke="var(--sl-color-accent)" stroke-width="2" marker-end="url(#awA)"/>
+      <text x="95" y="108" font-family="var(--sl-font-system)" font-size="12">Kopf eine Zelle nach rechts</text>
+    </g>
+  </g>
+  <defs><marker id="awA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--sl-color-accent)"/></marker></defs>
+</svg>
+</figure>
+</Box>
+
+## Konfigurationen
+
+Um die Situation einer Turing-Maschine vollständig zu beschreiben, braucht man den Zustand, den Bandinhalt und die Kopfposition. Das ist eine **Konfiguration**. Der Begriff der **Nachfolgekonfiguration** beschreibt dann, was ein einzelner Schritt bewirkt.
+
+<Box typ="definition" titel="Konfiguration einer TM" video="584gNMOJyZo">
+Eine **Konfiguration** $C$ einer Turing-Maschine $M = (K, \Sigma, \delta, s)$ ist ein Wort der Form $C = q, w\underline{a}u$. Dabei ist
+
+- $q \in K \cup \{h\}$ der aktuelle Zustand,
+- $w \in \Sigma^*$ der Bandinhalt links vom Kopf,
+- $a \in \Sigma$ das Zeichen unter dem Kopf (die Position ist durch den Unterstrich gekennzeichnet) und
+- $u \in \Sigma^*(\Sigma - \{\#\}) \cup \{\epsilon\}$ der Bandinhalt rechts vom Kopf.
+
+Eine Konfiguration $C_2$ heißt **Nachfolgekonfiguration** von $C_1$, in Zeichen $C_1 \vdash_M C_2$, falls $C_i = q_i, w_i\underline{a_i}u_i$ für $i = 1, 2$ gilt und es einen Übergang $\delta(q_1, a_1) = (q_2, b)$ gibt mit:
+
+- **Fall 1:** $b \in \Sigma$. Dann ist $w_1 = w_2$, $u_1 = u_2$ und $a_2 = b$ (das Zeichen unter dem Kopf wird überschrieben).
+- **Fall 2:** $b = L$. Dann ist $w_1 = w_2a_2$. Für $u_2$ gilt: Ist $a_1 = \#$ und $u_1 = \epsilon$, so ist $u_2 = \epsilon$, sonst ist $u_2 = a_1u_1$ (der Kopf geht eine Zelle nach links).
+- **Fall 3:** $b = R$. Dann ist $w_2 = w_1a_1$. Ist $u_1 = \epsilon$, so ist $u_2 = \epsilon$ und $a_2 = \#$, sonst ist $u_1 = a_2u_2$ (der Kopf geht eine Zelle nach rechts).
+
+Das Wort $w$ (bzw. die Wörter $w_1, \ldots, w_n$) heißt **Input** für $M$, falls $M$ in der **Startkonfiguration** $C_0 = s, \#w\underline{\#}$ (bzw. $C_0 = s, \#w_1\#w_2\#\ldots\#w_n\underline{\#}$) startet.
+
+<Einfach>
+Eine Konfiguration ist ein Foto der Maschine: Zustand, Band und wo der Kopf steht (unterstrichen). Rechts vom Kopf lässt man die unendlich vielen Blanks am Ende weg, deshalb darf $u$ nicht mit $\#$ enden. Die drei Fälle sagen genau, wie sich das Foto bei einem Schritt ändert: Zeichen tauschen, Kopf nach links, Kopf nach rechts (dort taucht am Ende ein neues Blank auf).
+
+Wichtig für alle Beispiele: In der **Startkonfiguration** steht vor der Eingabe ein Blank, und der Kopf steht auf dem Blank **rechts neben** der Eingabe. Mehrere Eingabewörter werden durch je ein Blank getrennt.
+</Einfach>
+</Box>
+
+Unter allen Zuständen spielt der **Haltezustand** $h$ eine besondere Rolle: Wird er erreicht, ist die Rechnung beendet. Versucht die Maschine dagegen, über das linke Bandende hinauszulaufen, **hängt** sie und rechnet nicht weiter.
+
+<Box typ="definition" titel="TM: halten, hängen" video="JZifzSYzzzc">
+Sei $M$ eine Turing-Maschine.
+
+- $M$ **hält** in $C = q, w\underline{a}u$ genau dann, wenn $q = h$.
+- $M$ **hängt** in $C = q, w\underline{a}u$ genau dann, wenn $w = \epsilon$ und $\delta(q, a) = (q', L)$ für ein $q'$.
+
+<Einfach>
+Halten ist das gute Ende: Die Maschine ist im Zustand $h$ und hat fertig gerechnet. Hängen ist ein Absturz: Der Kopf steht ganz links auf dem Band, und das Programm verlangt einen Schritt nach links, den es nicht gibt.
+</Einfach>
+</Box>
+
+Wie bei den anderen Automatenmodellen ist eine Rechnung eine Folge von Konfigurationen, die jeweils durch einen Schritt auseinander hervorgehen.
+
+<Box typ="definition" titel="Rechnung einer TM">
+Es sei $M$ eine Turing-Maschine. Eine **Rechnung** (oder Berechnung) von $M$ der Länge $n$ ist eine Folge von Konfigurationen $C_0, C_1, \ldots, C_n$ mit $C_i \vdash_M C_{i+1}$ für jedes $i < n$. Zur Abkürzung schreibt man
+
+$$
+C_0 \vdash_M^* C_n
+$$
+
+und nennt das auch eine Rechnung von $C_0$ nach $C_n$. $\vdash_M^*$ ist die reflexive, transitive Hülle von $\vdash_M$.
+
+- Eine Rechnung **hält**, wenn der Zustand der letzten Konfiguration der Haltezustand ist.
+- Eine Rechnung **hängt**, wenn die Maschine in der letzten Konfiguration hängt.
+
+<Einfach>
+Eine Rechnung ist der ganze Film: Foto für Foto, jedes entsteht aus dem vorigen durch genau einen Schritt. $C_0 \vdash^* C_n$ heißt einfach „man kommt von $C_0$ in null oder mehr Schritten nach $C_n$“. Eine Rechnung kann gut enden (halten), abstürzen (hängen) oder nie enden.
+</Einfach>
+</Box>
+
+## Erste Beispiele
+
+<Box typ="beispiel" titel="Aus jedem a wird ein b" video="Nmwd2FQA3vI">
+Es sei $M = (\{q_0, q_1\}, \{a, b, \#\}, \delta, q_0)$ mit
+
+| | $\#$ | $a$ | $b$ |
+| --- | --- | --- | --- |
+| $q_0$ | $(q_1, L)$ | $(q_0, a)$ | $(q_0, b)$ |
+| $q_1$ | $(h, \#)$ | $(q_1, b)$ | $(q_1, L)$ |
+
+Die Maschine liest die Eingabe einmal von rechts nach links und macht dabei jedes $a$ zu einem $b$. Bei Eingabe $w = abbab$:
+
+$$
+\begin{aligned}
+&q_0, \#abbab\underline{\#} \vdash q_1, \#abba\underline{b} \vdash q_1, \#abb\underline{a}b \vdash q_1, \#abb\underline{b}b \vdash q_1, \#ab\underline{b}bb \\
+\vdash\ &q_1, \#a\underline{b}bbb \vdash q_1, \#\underline{a}bbbb \vdash q_1, \#\underline{b}bbbb \vdash q_1, \underline{\#}bbbbb \vdash h, \underline{\#}bbbbb
+\end{aligned}
+$$
+
+Die Übergänge $\delta(q_0, a)$ und $\delta(q_0, b)$ werden nie gebraucht. Weil $\delta$ eine **Funktion** auf ganz $K \times \Sigma$ ist, müssen sie trotzdem angegeben werden.
+</Box>
+
+<Turingmaschine titel="Aus jedem a wird ein b" wort="abbab" tm={`start: q0
+layout: q0@60,70 q1@240,70 h@420,70
+q0 # -> q1 L
+q0 a -> q0 a
+q0 b -> q0 b
+q1 # -> h #
+q1 a -> q1 b
+q1 b -> q1 L`} />
+
+Probiere auch andere Eingaben. Was passiert bei der leeren Eingabe (Feld leer lassen)?
+
+### Fehlende Übergänge
+
+Bei größeren Maschinen schreibt man nicht jeden Übergang hin, sondern nur die, die bei sinnvollen Eingaben gebraucht werden. Das ist eine Abkürzung, die wir ab jetzt immer erlauben:
+
+<Box typ="vereinbarung" titel="Fehlende Übergänge">
+Ist $\delta(q, a)$ nicht angegeben, so ist $\delta(q, a) = (q_F, a)$ mit einem zusätzlichen **Fehlerzustand** $q_F$, für den $\delta(q_F, x) = (q_F, x)$ für alle $x \in \Sigma$ gilt. Erreicht die Maschine eine solche Situation, **bleibt sie stecken**: Sie rechnet endlos weiter, ohne etwas zu verändern, und hält nie.
+
+<Einfach>
+Wenn das Programm für eine Situation nichts vorsieht, tritt die Maschine für immer auf der Stelle. Das ist bequem, denn so muss man nur die „guten“ Fälle programmieren. Wichtig: Steckenbleiben ist **nicht** Halten. Eine Maschine, die steckenbleibt, hat also kein Ergebnis und akzeptiert ihre Eingabe nicht. Der Simulator zeigt diesen Fall als „bleibt stecken“ an.
+</Einfach>
+</Box>
+
+:::caution[Im Skript]
+Im Skript heißt dieses Steckenbleiben teilweise auch „hängen“. Nach der Definition oben hängt eine Maschine aber nur bei einem Linksschritt am linken Bandende. Für Akzeptieren und Berechnen ist der Unterschied egal: In beiden Fällen hält die Maschine nicht.
+:::
+
+<Box typ="beispiel" titel="Turing-Maschine für Lab" video="C0xwokiWENc">
+Es sei $\Sigma = \{a, b\}$ und gesucht ist eine Turing-Maschine für $L_{ab} = \{a^nb^n \mid n \ge 1\}$. Ein einfacher Ansatz: Man läuft auf dem Band hin und her und ersetzt in jedem Durchlauf ein $a$ durch $X$ und das passende $b$ durch $Y$, natürlich unter Beachtung der Reihenfolge. Sind am Ende alle Zeichen ersetzt, gehörte das Wort zu $L_{ab}$.
+
+Aus der Startkonfiguration $q_0, \#a\ldots ab\ldots b\underline{\#}$ wird so nach einem Durchlauf $q_4, \#Xa\ldots a\underline{Y}b\ldots b\#$. Die Übergänge kommen in vier Blöcken:
+
+- **Block 1** bringt den Kopf auf das erste $a$: $q_0, \#a\ldots ab\ldots b\underline{\#} \vdash^* q_2, \#\underline{a}\ldots ab\ldots b\#$.
+- **Block 2** ersetzt ein Paar aus $a$ und $b$: Es entsteht $q_4, \#Xa\ldots a\underline{Y}b\ldots b\#$.
+- **Block 3** läuft zurück zum nächsten $a$: $q_2, \#X\underline{a}\ldots aYb\ldots b\#$. Dann geht es mit Block 2 weiter.
+- **Block 4** greift, wenn kein $a$ mehr da ist: Er prüft, dass nur noch $Y$ folgen, sucht das rechte Ende und hält.
+
+| Block 1 | Block 2 | Block 3 | Block 4 |
+| --- | --- | --- | --- |
+| $\delta(q_0, \#) = (q_1, L)$ | $\delta(q_2, a) = (q_2, X)$ | $\delta(q_4, Y) = (q_4, L)$ | $\delta(q_2, Y) = (q_5, R)$ |
+| $\delta(q_1, b) = (q_1, L)$ | $\delta(q_2, X) = (q_3, R)$ | $\delta(q_4, a) = (q_4, L)$ | $\delta(q_5, Y) = (q_5, R)$ |
+| $\delta(q_1, a) = (q_1, L)$ | $\delta(q_3, a) = (q_3, R)$ | $\delta(q_4, X) = (q_2, R)$ | $\delta(q_5, \#) = (h, \#)$ |
+| $\delta(q_1, \#) = (q_2, R)$ | $\delta(q_3, Y) = (q_3, R)$ | | |
+| | $\delta(q_3, b) = (q_4, Y)$ | | |
+
+Für die Eingabe $aabb$ durchläuft die Maschine die Konfigurationen
+
+$$
+\begin{aligned}
+&q_0, \#aabb\underline{\#} \vdash q_1, \#aab\underline{b} \vdash q_1, \#aa\underline{b}b \vdash q_1, \#a\underline{a}bb \vdash q_1, \#\underline{a}abb \vdash q_1, \underline{\#}aabb \\
+\vdash\ &q_2, \#\underline{a}abb \vdash q_2, \#\underline{X}abb \vdash q_3, \#X\underline{a}bb \vdash q_3, \#Xa\underline{b}b \vdash q_4, \#Xa\underline{Y}b \vdash q_4, \#X\underline{a}Yb \\
+\vdash\ &q_4, \#\underline{X}aYb \vdash q_2, \#X\underline{a}Yb \vdash q_2, \#X\underline{X}Yb \vdash q_3, \#XX\underline{Y}b \vdash q_3, \#XXY\underline{b} \vdash q_4, \#XXY\underline{Y} \\
+\vdash\ &q_4, \#XX\underline{Y}Y \vdash q_4, \#X\underline{X}YY \vdash q_2, \#XX\underline{Y}Y \vdash q_5, \#XXY\underline{Y} \vdash q_5, \#XXYY\underline{\#} \vdash h, \#XXYY\underline{\#}
+\end{aligned}
+$$
+
+Für Wörter $w \notin L_{ab}$ fehlt irgendwann ein passender Übergang. Die Maschine bleibt stecken und erreicht nie den Haltezustand.
+</Box>
+
+Im Simulator kannst du die Rechnung für $aabb$ oder $aaabbb$ Schritt für Schritt verfolgen. Probiere auch Wörter, die **nicht** in $L_{ab}$ liegen, etwa $aab$, $abb$, $ba$ oder $abab$, und beobachte, an welcher Stelle die Maschine steckenbleibt.
+
+<Turingmaschine titel="Turing-Maschine für aⁿbⁿ" wort="aabb" tm={`start: q0
+layout: q0@50,80 q1@190,80 q2@330,80 q3@470,80 q4@610,80 q5@330,240 h@500,240
+q0 # -> q1 L
+q1 b -> q1 L
+q1 a -> q1 L
+q1 # -> q2 R
+q2 a -> q2 X
+q2 X -> q3 R
+q3 a -> q3 R
+q3 Y -> q3 R
+q3 b -> q4 Y
+q4 Y -> q4 L
+q4 a -> q4 L
+q4 X -> q2 R
+q2 Y -> q5 R
+q5 Y -> q5 R
+q5 # -> h #`} />
+
+<Wozu titel="Konventionen auf einen Blick">
+- **Blank** $\#$: das leere Feld. Es trennt auch mehrere Eingabewörter.
+- **Start:** $s, \#w\underline{\#}$, der Kopf steht rechts neben der Eingabe. Manche Beispiele starten zur Vereinfachung mit dem Kopf auf dem ersten Zeichen; das steht dann ausdrücklich dabei.
+- **Halten:** Zustand $h$ erreicht. Das ist das einzige „gute“ Ende.
+- **Hängen:** Linksschritt am linken Bandende. **Steckenbleiben:** kein Übergang angegeben. In beiden Fällen hält die Maschine nicht.
+- **Ein Schritt** ist entweder eine Kopfbewegung oder ein Schreibvorgang, nie beides (anders bei der [Variante](../varianten/) aus manchen Lehrbüchern).
+</Wozu>

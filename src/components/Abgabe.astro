@@ -15,14 +15,16 @@ const platzhalter: Record<string, string> = {
   dea: 'Start: q0\nEnde: q1\nq0 a q1\nq0 b q0\n…',
   partition: '{…}\n{…}',
   pda: 'start: q0\nkeller: Z0\nakzeptanz: leer\nq0 a Z0 -> q0 AZ0\n…',
+  tm: 'start: q0\nq0 # -> q1 L\n…',
+  rechnung: 'q0, #|||#||||[#]\nq1, …',
 };
 ---
 <ti-abgabe class="ti-card" data-ti-aufgabe={aufgabe}>
   <p class="ti-abgabe-kopf">Lösungsvorschlag prüfen</p>
   <p class="ti-abgabe-auf">{a.aufforderung}</p>
 
-  {(a.art === 'grammatik' || a.art === 'dea' || a.art === 'pda' || a.art === 'partition') && (
-    <textarea data-ti-feld="haupt" data-ti-gruppe="0" rows={a.art === 'partition' ? 4 : a.art === 'pda' ? 8 : 6} spellcheck="false" placeholder={platzhalter[a.art]} aria-label="Dein Lösungsvorschlag" style={textfeld}></textarea>
+  {(a.art === 'grammatik' || a.art === 'dea' || a.art === 'pda' || a.art === 'partition' || a.art === 'tm' || a.art === 'rechnung') && (
+    <textarea data-ti-feld="haupt" data-ti-gruppe="0" rows={a.art === 'partition' ? 4 : a.art === 'pda' || a.art === 'tm' ? 8 : a.art === 'rechnung' ? 12 : 6} spellcheck="false" placeholder={platzhalter[a.art]} aria-label="Dein Lösungsvorschlag" style={textfeld}></textarea>
   )}
   {a.art === 'grammatik' && (
     <p class="ti-muted" style="margin-top:.3rem">Großbuchstaben (auch mit Ziffer, z. B. Z1) sind Variablen, alle anderen Zeichen Terminale. Alternativen mit |, das leere Wort als ε oder eps. Startsymbol ist die linke Seite der ersten Regel.</p>
@@ -38,6 +40,12 @@ const platzhalter: Record<string, string> = {
 
   {a.art === 'pda' && (
     <p class="ti-muted" style="margin-top:.3rem">Pro Zeile ein Übergang «Zustand Zeichen Kellersymbol -&gt; neuer Zustand neuer Kellerinhalt», z. B. <code>q0 a Z0 -&gt; q0 AZ0</code> (oberstes Symbol links, <code>eps</code> für ε). Dazu <code>start:</code>, <code>keller:</code> und <code>akzeptanz: leer</code> oder <code>final: q2</code>. Geprüft wird mit allen kurzen Wörtern. Deinen Automaten Schritt für Schritt ansehen kannst du in der <a href="/TheoInf/skript/kontextfreie-sprachen/werkstatt/">Werkstatt</a>.</p>
+  )}
+  {a.art === 'tm' && (
+    <p class="ti-muted" style="margin-top:.3rem">Übergänge auch als <code>δ(q0, #) = (q1, L)</code> oder <code>q0, # -&gt; q1, L</code>. Der Haltezustand heißt <code>h</code>. Fehlende Übergänge bedeuten: Die Maschine bleibt stecken. Deine Maschine Schritt für Schritt ansehen kannst du in der <a href="/TheoInf/skript/turing-maschinen/werkstatt/">Werkstatt</a>.</p>
+  )}
+  {a.art === 'rechnung' && (
+    <p class="ti-muted" style="margin-top:.3rem">Eine Konfiguration pro Zeile als «Zustand, Bandinhalt». Das Zeichen unter dem Kopf setzt du in eckige Klammern oder schreibst einen Unterstrich davor: <code>q2, #|||#||_||</code>. Blanks am Ende darfst du weglassen.</p>
   )}
   {a.art === 'sprachen' && (
     <div class="ti-row">
@@ -99,6 +107,7 @@ const platzhalter: Record<string, string> = {
   import { AUFGABEN } from '../lib/aufgaben';
   import { erkennt, pruefeAbleitung, pruefeDea, pruefePda, pruefeGrammatik, leseSprache, sternZerlegbar, type Meldung } from '../lib/abgabe';
   import { parse, tokens } from '../lib/grammatik';
+  import { pruefeRechnung, pruefeTm } from '../lib/abgabe-tm';
   import { meldeErgebnis } from '../lib/fortschritt';
 
   const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
@@ -163,6 +172,12 @@ const platzhalter: Record<string, string> = {
           break;
         case 'pda':
           this.zeige(0, leer(this.feld('haupt')) ? [{ art: 'hinweis', text: 'Gib zuerst deinen Kellerautomaten ein.' }] : pruefePda(this.feld('haupt'), a.spec));
+          break;
+        case 'tm':
+          this.zeige(0, leer(this.feld('haupt')) ? [{ art: 'hinweis', text: 'Gib zuerst deine Turing-Maschine ein.' }] : pruefeTm(this.feld('haupt'), a.spec));
+          break;
+        case 'rechnung':
+          this.zeige(0, pruefeRechnung(this.feld('haupt'), a.spec));
           break;
         case 'sprachen':
           this.zeige(0, a.bewerte(a.felder.map((_, i) => leseSprache(this.feld(`s${i}`)))));

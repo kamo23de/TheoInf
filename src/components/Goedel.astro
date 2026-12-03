@@ -1,0 +1,143 @@
+---
+/**
+ * Gödelisierung einer Turing-Maschine: Tabelle der Einträge E(i,j), das Gödelwort g(M) mit farbig markierten Zeilen,
+ * Dekodieren eines Gödelworts und (optional) die universelle TM als 3-Band-Maschine Schritt für Schritt.
+ *   <Goedel tm={`…`} zeichen="# = a0, | = a1, a = a3" wort="|a|" utm />
+ */
+interface Props { tm: string; zeichen: string; wort?: string; utm?: boolean; titel?: string; editierbar?: boolean }
+const { zeichen, wort = '', utm = false, editierbar = true } = Astro.props;
+const text = Astro.props.tm.replace(/^\n+|\s+$/g, '');
+const titel = Astro.props.titel ?? 'Gödelisierung Schritt für Schritt';
+---
+<ti-goedel class="ti-card ti-algo ti-goedel" data-tm={text} data-zeichen={zeichen} data-wort={wort} data-utm={utm ? '1' : ''}>
+  <p style="margin-top:0"><strong>{titel}</strong></p>
+  {editierbar && (
+    <details>
+      <summary>Eigene Maschine kodieren</summary>
+      <textarea data-text rows="7" spellcheck="false" aria-label="Turing-Maschine als Text">{text}</textarea>
+      <label>Nummern der Zeichen <input type="text" data-zeichen value={zeichen} size="26" spellcheck="false" /></label>
+      <p class="ti-muted">Übergänge wie im Turing-Simulator (<code>q1 # -&gt; q2 L</code>). Die erste Zeile legt den Startzustand fest, er bekommt die Nummer 1. Das Blank ist immer a₀.</p>
+      <button class="ti-btn" data-laden>Kodieren</button>
+      <span data-fehler class="ti-bad" aria-live="polite"></span>
+    </details>
+  )}
+  <div class="ti-scroll"><table class="tt-tab" data-tabelle></table></div>
+  <p class="ti-muted" style="margin-top:.3rem">Fahre über einen Eintrag (oder tippe ihn an), um ihn im Gödelwort zu finden.</p>
+  <p><strong>g(M)</strong> = <span class="tt-goedel" data-wort-g></span></p>
+  <p class="ti-muted" data-laenge></p>
+  {utm && (
+    <div class="tt-utm">
+      <p style="margin-bottom:0"><strong>Die universelle Maschine U simuliert M</strong></p>
+      <div class="ti-row">
+        <label>Eingabe w <input type="text" data-utm-wort value={wort} size="8" spellcheck="false" /></label>
+        <button class="ti-btn" data-utm-start>Starten</button>
+      </div>
+      <div data-utm-baender class="ti-scroll"></div>
+      <div class="ti-row">
+        <button class="ti-btn" data-utm-zurueck>Von vorn</button>
+        <button class="ti-btn primary" data-utm-weiter>Nächster Schritt von M</button>
+        <span class="ti-schritt" data-utm-zaehler></span>
+      </div>
+      <p data-utm-info aria-live="polite"></p>
+    </div>
+  )}
+  <details>
+    <summary>Gödelwort dekodieren</summary>
+    <p class="ti-muted">Gib ein Gödelwort ein. Statt α β ρ λ darfst du A B r l tippen.</p>
+    <textarea data-dek rows="2" spellcheck="false" aria-label="Gödelwort"></textarea>
+    <button class="ti-btn" data-dek-los>Dekodieren</button>
+    <div data-dek-aus aria-live="polite"></div>
+  </details>
+</ti-goedel>
+
+<script>
+  import { lies, goedel, goedelWort, dekodiere, lauf, eingabeZeichen, konfTeile, BLANK, HALT, type TM, type Goedel, type Konf, type Ueb } from '../lib/turing';
+
+  const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+  function liesIndex(t: string): Record<string, number> {
+    const out: Record<string, number> = {};
+    for (const teil of t.split(',')) {
+      const m = /^\s*(\S+)\s*=\s*a_?(\d+)\s*$/.exec(teil);
+      if (!m) throw new Error(`„${teil.trim()}“: erwartet wird etwa „| = a1“.`);
+      out[m[1]] = +m[2];
+    }
+    return out;
+  }
+  const sub = (n: number | string) => `<sub>${n}</sub>`;
+
+  class TiGoedel extends HTMLElement {
+    M!: TM; G!: Goedel; idx: Record<string, number> = {};
+    konf: Konf[] = []; via: (Ueb | undefined)[] = []; n = 0;
+    connectedCallback() {
+      this.querySelector('[data-laden]')?.addEventListener('click', () => this.baue((this.q('[data-text]') as HTMLTextAreaElement).value, (this.q('[data-zeichen]') as HTMLInputElement).value));
+      this.q('[data-dek-los]').addEventListener('click', () => this.dek());
+      this.querySelector('[data-utm-start]')?.addEventListener('click', () => this.utmStart());
+      this.querySelector('[data-utm-weiter]')?.addEventListener('click', () => this.utmGeh(this.n + 1));
+      this.querySelector('[data-utm-zurueck]')?.addEventListener('click', () => this.utmGeh(0));
+      this.baue(this.dataset.tm!, this.dataset.zeichen!);
+    }
+    q(s: string) { return this.querySelector(s) as HTMLElement; }
+    baue(text: string, zeichen: string) {
+      const f = this.querySelector('[data-fehler]');
+      try {
+        this.M = lies(text); this.idx = liesIndex(zeichen); this.G = goedel(this.M, this.idx);
+        if (f) f.textContent = '';
+      } catch (e) { if (f) f.textContent = (e as Error).message; else throw e; return; }
+      const G = this.G, zeichenZu = new Map(Object.entries(this.idx).map(([a, j]) => [j, a]));
+      const kopf = `<tr><th></th>${Array.from({ length: G.l + 1 }, (_, j) => `<th>a${sub(j)}${zeichenZu.has(j) ? ` = ${esc(zeichenZu.get(j)!)}` : ''}</th>`).join('')}</tr>`;
+      const rumpf = G.zeilen.map((z) => `<tr><th>q${sub(z.i)}${z.q !== `q${z.i}` ? ` (${esc(z.q)})` : ''}</th>${z.eintraege.map((e) => `<td data-ij="${e.i}-${e.j}" tabindex="0" title="${e.d ? `δ(${e.d.von}, ${e.d.liest}) = (${e.d.nach}, ${e.d.tut})` : 'kein Zeichen von M: ε'}">${e.text ? esc(e.text) : 'ε'}</td>`).join('')}</tr>`).join('');
+      this.q('[data-tabelle]').innerHTML = `<caption class="ti-muted" style="caption-side:top;text-align:left">Einträge E${sub('i,j')} (Zeile q${sub('i')}, Spalte a${sub('j')}); h = q${sub(0)} hat keine Zeile</caption>${kopf}${rumpf}`;
+      this.q('[data-wort-g]').innerHTML = G.zeilen.map((z) => `<span data-z class="z${((z.i - 1) % 6) + 1}">α${z.eintraege.map((e) => `β<span data-ij="${e.i}-${e.j}">${esc(e.text)}</span>`).join('')}</span>`).join('');
+      this.q('[data-laenge]').innerHTML = `Farbig unterstrichen: die Zeilen Z${sub(1)} … Z${sub(G.zeilen.length)}, je eine pro Zustand. Länge des Gödelworts: ${G.wort.length} Zeichen.`;
+      const hl = (ij: string | undefined, an: boolean) => this.querySelectorAll(`[data-ij="${ij}"]`).forEach((x) => x.classList.toggle('hl', an));
+      this.querySelectorAll('[data-tabelle] td').forEach((td) => {
+        const ij = (td as HTMLElement).dataset.ij;
+        td.addEventListener('mouseenter', () => hl(ij, true)); td.addEventListener('mouseleave', () => hl(ij, false));
+        td.addEventListener('focus', () => hl(ij, true)); td.addEventListener('blur', () => hl(ij, false));
+      });
+      if (this.dataset.utm) this.utmStart();
+    }
+    dek() {
+      const aus = this.q('[data-dek-aus]');
+      try {
+        const r = dekodiere((this.q('[data-dek]') as HTMLTextAreaElement).value);
+        const zeichenZu = new Map(Object.entries(this.idx).map(([a, j]) => [j, a]));
+        const z = (j: number) => `a${sub(j)}${zeichenZu.has(j) ? ` (${esc(zeichenZu.get(j)!)})` : ''}`;
+        aus.innerHTML = `<ul>${r.map((e) => `<li>δ(q${sub(e.i)}, ${z(e.j)}) = (${e.t === 0 ? 'h' : `q${sub(e.t)}`}, ${e.op === 'L' || e.op === 'R' ? e.op : z(+e.op)})</li>`).join('')}</ul>`;
+      } catch (e) { aus.innerHTML = `<p class="ti-bad">${esc((e as Error).message)}</p>`; }
+    }
+    utmStart() {
+      const inp = this.querySelector('[data-utm-wort]') as HTMLInputElement | null;
+      if (!inp) return;
+      const w = eingabeZeichen(inp.value, this.M.alphabet);
+      const r = lauf(this.M, w, { max: 200 });
+      this.konf = r.konf; this.via = r.via;
+      this.utmGeh(0);
+    }
+    utmGeh(n: number) {
+      this.n = Math.max(0, Math.min(n, this.konf.length - 1));
+      const k = this.konf[this.n], t = konfTeile(k), G = this.G;
+      // Band 1: g(Bandinhalt) mit dem Kopf auf dem a des aktuellen Zeichens
+      const vor = goedelWort(t.w, this.idx), akt = goedelWort([t.a], this.idx), nach = goedelWort(t.u, this.idx);
+      const band1 = `#${vor}<u class="tt-kopf"><strong>a</strong></u>${akt.slice(1)}${nach}#`;
+      // Band 2: g(M) mit dem gesuchten Eintrag E(i,j)
+      const i = G.nummer[k.q], j = this.idx[t.a];
+      const band2 = G.zeilen.map((z) => `α${z.eintraege.map((e) => `β${e.i === i && e.j === j && k.q !== HALT ? `<mark>${esc(e.text) || 'ε'}</mark>` : esc(e.text)}`).join('')}`).join('');
+      const band3 = k.q === HALT ? '(leer: h = q₀)' : '|'.repeat(i);
+      this.q('[data-utm-baender]').innerHTML = `<table class="tt-tab" style="text-align:left"><tr><th>Band 1: g(Band von M)</th><td class="tt-goedel" style="text-align:left">${band1}</td></tr><tr><th>Band 2: g(M)</th><td class="tt-goedel" style="text-align:left">${band2}</td></tr><tr><th>Band 3: g(Zustand)</th><td class="tt-goedel" style="text-align:left">${band3}</td></tr></table>`;
+      this.q('[data-utm-zaehler]').textContent = `Schritt ${this.n} von ${this.konf.length - 1}`;
+      const ende = this.n === this.konf.length - 1;
+      let info = `M ist in q${sub(i)}${k.q !== `q${i}` ? ` (${esc(k.q)})` : ''} und liest ${esc(t.a)} = a${sub(j)}.`;
+      if (k.q === HALT) info = 'Auf Band 3 steht h = q₀ (kein Strich): U hält ebenfalls. Das Ergebnis steht gödelisiert auf Band 1.';
+      else {
+        const e = G.zeilen[i - 1]?.eintraege[j];
+        info += e?.text ? ` U sucht auf Band 2 in Zeile Z${sub(i)} den Eintrag E${sub(`${i},${j}`)} = ${esc(e.text)} (markiert) und führt ihn aus: Band 3 bekommt ${e.text.match(/^\|*/)![0].length} Striche, auf Band 1 ${/λ$/.test(e.text) ? 'läuft der Kopf zum vorigen a' : /ρ$/.test(e.text) ? 'läuft der Kopf zum nächsten a' : 'wird das Zeichen ersetzt'}.` : ' Dazu gibt es keinen Eintrag: U bricht ab.';
+        if (ende) info += ' (Die Simulation endet hier.)';
+      }
+      this.q('[data-utm-info]').innerHTML = info;
+      (this.q('[data-utm-weiter]') as HTMLButtonElement).disabled = ende;
+      void BLANK;
+    }
+  }
+  customElements.define('ti-goedel', TiGoedel);
+</script>

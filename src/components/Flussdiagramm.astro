@@ -1,0 +1,161 @@
+---
+/**
+ * Flussdiagramm einer Turing-Maschine ausführen: Maschine für Maschine (Makroschritte) oder Kopfbewegung für Kopfbewegung.
+ *   <Flussdiagramm fluss={`A: L_# R @20,40\n…`} eingabe="abc" />
+ *   Mehrere Bänder: Zeile „baender: 2“ im Diagramm; eingabe für Band 1 (die anderen Bänder starten leer).
+ *   spuren: zusätzlich die Darstellung aller k Bänder als 2k Spuren auf einem Band.
+ *   statisch: nur das Bild, ohne Ausführung.
+ */
+import { liesFluss, flussSvg } from '../lib/fluss';
+interface Props { fluss: string; eingabe?: string; titel?: string; spuren?: boolean; statisch?: boolean; editierbar?: boolean; beschriftung?: string; kopf?: 'rechts' | 'erstes' | number }
+const { eingabe = '', spuren = false, statisch = false, editierbar = false, beschriftung, kopf = 'rechts' } = Astro.props;
+const text = Astro.props.fluss.replace(/^\n+|\s+$/g, '');
+const F = liesFluss(text);
+const titel = Astro.props.titel ?? 'Flussdiagramm ausführen';
+const bild = flussSvg(F, { beschriftung });
+---
+{statisch ? (
+  <figure class="ti-figure" set:html={bild} />
+) : (
+<ti-fluss class="ti-card ti-algo ti-fluss" data-fluss={text} data-eingabe={eingabe} data-spuren={spuren ? '1' : ''} data-kopf={String(kopf)}>
+  <p style="margin-top:0"><strong>{titel}</strong></p>
+  {editierbar && (
+    <details>
+      <summary>Diagramm bearbeiten</summary>
+      <textarea data-text rows="9" spellcheck="false" aria-label="Flussdiagramm als Text">{text}</textarea>
+      <p class="ti-muted">Knoten: <code>A: L_# R @20,40</code> (Name, Maschinenfolge, Position). Pfeile: <code>A -σ≠#-&gt; B</code>, <code>A -a,b-&gt; B</code> oder unbedingt <code>A -&gt; B</code>; dazu optional <code>bogen=-40</code> (Rückpfeil oben), <code>zu=1</code> (Ziel ist die Maschine Nr. 1 des Knotens, gezählt ab 0). Maschinen: <code>L R L_# R_a L_!# σ</code> oder ein Zeichen, das geschrieben wird.</p>
+      <button class="ti-btn" data-laden>Übernehmen</button>
+      <span data-fehler class="ti-bad" aria-live="polite"></span>
+    </details>
+  )}
+  <figure class="ti-figure" data-graph set:html={bild} />
+  <div class="ti-row">
+    <label>Eingabe <input type="text" data-wort value={eingabe} spellcheck="false" autocomplete="off" size="14" /></label>
+    <button class="ti-btn" data-start>Starten</button>
+    <span class="tt-modus" role="radiogroup" aria-label="Schrittweite">
+      <label><input type="radio" name="m" value="makro" checked /> ganze Maschinen</label>
+      <label><input type="radio" name="m" value="einzel" /> Einzelschritte</label>
+    </span>
+  </div>
+  <p data-ergebnis aria-live="polite" class="ti-muted" style="margin:.4rem 0 0"></p>
+  <div class="tt-band-rahmen" data-band-rahmen><div data-baender></div></div>
+  {spuren && (
+    <div class="tt-spuren-rahmen">
+      <div class="ti-muted">Dieselben Bänder als ein Band mit 2k Spuren (so simuliert eine Standard-TM die k-Band-TM)</div>
+      <div data-spuren></div>
+    </div>
+  )}
+  <div class="ti-row">
+    <button class="ti-btn" data-zurueck>Von vorn</button>
+    <button class="ti-btn" data-vor aria-label="Einen Schritt zurück">◀</button>
+    <button class="ti-btn primary" data-weiter>Nächster Schritt</button>
+    <button class="ti-btn" data-play>Abspielen</button>
+    <button class="ti-btn" data-alles>Ans Ende</button>
+    <span class="ti-schritt" data-zaehler></span>
+  </div>
+  <p data-info aria-live="polite"></p>
+  <details>
+    <summary>Die Bandinhalte der ganzen Rechnung</summary>
+    <div data-rechnung class="ti-scroll"></div>
+  </details>
+</ti-fluss>
+)}
+
+<script>
+  import { liesFluss, startZustand, ausfuehren, flussSvg, zeichenHtml, bandText, BLANK, type Fluss, type FZustand } from '../lib/fluss';
+  import { eingabeZeichen } from '../lib/turing';
+
+  class TiFluss extends HTMLElement {
+    F!: Fluss;
+    lauf: FZustand[] = [];
+    n = 0;
+    timer = 0;
+    connectedCallback() {
+      this.F = liesFluss(this.dataset.fluss!);
+      this.q('[data-start]').addEventListener('click', () => this.rechne());
+      this.q('[data-wort]').addEventListener('keydown', (e) => { if ((e as KeyboardEvent).key === 'Enter') this.rechne(); });
+      this.querySelectorAll('input[name="m"]').forEach((r) => r.addEventListener('change', () => this.rechne()));
+      this.q('[data-weiter]').addEventListener('click', () => { this.stop(); this.geh(this.n + 1); });
+      this.q('[data-vor]').addEventListener('click', () => { this.stop(); this.geh(this.n - 1); });
+      this.q('[data-zurueck]').addEventListener('click', () => { this.stop(); this.geh(0); });
+      this.q('[data-alles]').addEventListener('click', () => { this.stop(); this.geh(this.lauf.length - 1); });
+      this.q('[data-play]').addEventListener('click', () => this.spiel());
+      this.querySelector('[data-laden]')?.addEventListener('click', () => {
+        const f = this.q('[data-fehler]');
+        try { this.F = liesFluss((this.q('[data-text]') as HTMLTextAreaElement).value); f.textContent = ''; this.rechne(); }
+        catch (e) { f.textContent = (e as Error).message; }
+      });
+      // eindeutige Namen der Radiogruppe je Element
+      const name = `m${Math.random().toString(36).slice(2, 7)}`;
+      this.querySelectorAll('input[name="m"]').forEach((r) => ((r as HTMLInputElement).name = name));
+      this.rechne();
+    }
+    q(s: string) { return this.querySelector(s) as HTMLElement; }
+    get modus() { return ((this.querySelector('.tt-modus input:checked') as HTMLInputElement)?.value ?? 'makro') as 'makro' | 'einzel'; }
+    stop() { if (this.timer) { clearInterval(this.timer); this.timer = 0; this.q('[data-play]').textContent = 'Abspielen'; } }
+    spiel() {
+      if (this.timer) return this.stop();
+      if (this.n >= this.lauf.length - 1) this.geh(0);
+      this.q('[data-play]').textContent = 'Anhalten';
+      this.timer = window.setInterval(() => { if (this.n >= this.lauf.length - 1) this.stop(); else this.geh(this.n + 1); }, this.modus === 'makro' ? 900 : 450);
+    }
+    rechne() {
+      this.stop();
+      const w = eingabeZeichen((this.q('[data-wort]') as HTMLInputElement).value, ['x_a', 'x_b', 'x_c']);
+      const k = this.dataset.kopf!;
+      this.lauf = ausfuehren(this.F, startZustand(this.F, [w], /^\d+$/.test(k) ? +k : (k as 'rechts' | 'erstes')), this.modus);
+      const e = this.lauf[this.lauf.length - 1];
+      const ende = { halt: '<span class="ti-ok">Die Maschine hält</span>', haengt: '<span class="ti-bad">Die Maschine hängt</span>', grenze: '<span class="ti-bad">Abgebrochen, die Maschine hält (noch) nicht</span>', schleife: '<span class="ti-bad">Die Maschine läuft endlos</span>' }[e.ende ?? 'grenze'];
+      this.q('[data-ergebnis]').innerHTML = `${ende}, nach ${e.schritte} Einzelschritt${e.schritte === 1 ? '' : 'en'} (Kopfbewegungen und Schreibvorgänge).`;
+      const pfeil = this.modus === 'makro' ? ' ⊢<sup>*</sup> ' : ' ⊢ ';
+      const zeilen = this.lauf.filter((s, i) => i === 0 || !s.kante).map((s) => s.baender.map(bandText).join(', '));
+      this.q('[data-rechnung]').innerHTML = `<p class="tt-folge">${zeilen.map((z, i) => (i ? pfeil : '') + z).join('')}</p><p class="ti-muted">Wie im Skript nur die Bandinhalte, ohne Zustände.</p>`;
+      this.geh(0);
+    }
+    bandZeile(s: FZustand) {
+      const bis = Math.max(...this.lauf.map((x) => Math.max(...x.baender.map((b) => b.z.length)))) + 1;
+      return s.baender.map((b, i) => {
+        const zellen: string[] = [];
+        for (let p = 0; p <= bis; p++) {
+          const c = b.z[p] ?? BLANK;
+          zellen.push(`<span class="tt-zelle${p === b.kopf ? ' kopf' : ''}${c === BLANK ? ' blank' : ''}${p === 0 ? ' rand' : ''}"><span class="tt-z">${zeichenHtml(c)}</span><span class="tt-nr">${p}</span></span>`);
+        }
+        return `<div class="tt-spur">${s.baender.length > 1 ? `<span class="tt-spurname">Band ${i + 1}</span>` : ''}${zellen.join('')}</div>`;
+      }).join('');
+    }
+    spurenHtml(s: FZustand) {
+      const bis = Math.max(...this.lauf.map((x) => Math.max(...x.baender.map((b) => b.z.length)))) + 1;
+      const zeilen: string[] = [];
+      s.baender.forEach((b, i) => {
+        const inhalt: string[] = ['<span class="tt-zelle alpha">α</span>'], marke: string[] = ['<span class="tt-zelle alpha">α</span>'];
+        for (let p = 0; p <= bis; p++) {
+          const c = b.z[p] ?? BLANK;
+          inhalt.push(`<span class="tt-zelle${c === BLANK ? ' blank' : ''}"><span class="tt-z">${zeichenHtml(c)}</span></span>`);
+          marke.push(`<span class="tt-zelle${p === b.kopf ? ' neu' : ' blank'}"><span class="tt-z">${p === b.kopf ? '↑' : '#'}</span></span>`);
+        }
+        zeilen.push(`<div class="tt-spur"><span class="tt-spurname">Spur ${2 * i + 1}</span>${inhalt.join('')}</div><div class="tt-spur"><span class="tt-spurname">Spur ${2 * i + 2}</span>${marke.join('')}</div>`);
+      });
+      return zeilen.join('') + '<p class="ti-muted" style="margin:0">Die Standard-TM hat nur einen Kopf. Sie merkt sich die Köpfe der k Bänder als Pfeile ↑ in den Spuren mit gerader Nummer und sucht sie bei jedem Schritt auf.</p>';
+    }
+    geh(n: number) {
+      this.n = Math.max(0, Math.min(n, this.lauf.length - 1));
+      const s = this.lauf[this.n];
+      const k = this.F.knoten.find((x) => x.name === s.knoten)!;
+      const aktiv: [string, number] | undefined = s.m < k.m.length ? [s.knoten, s.m] : undefined;
+      // Hervorheben: die Maschine, die gerade gearbeitet hat (bzw. als Nächstes arbeitet)
+      const vorher = this.n ? this.lauf[this.n - 1] : undefined;
+      const zuletzt: [string, number] | undefined = vorher && !s.kante && vorher.knoten === s.knoten ? [s.knoten, Math.min(vorher.m, k.m.length - 1)] : aktiv;
+      this.q('[data-graph]').innerHTML = flussSvg(this.F, { aktiv: zuletzt, kante: s.kante });
+      this.q('[data-baender]').innerHTML = this.bandZeile(s);
+      if (this.dataset.spuren) this.q('[data-spuren]').innerHTML = this.spurenHtml(s);
+      this.q('[data-zaehler]').textContent = `Schritt ${this.n} von ${this.lauf.length - 1}`;
+      let info = this.n === 0 ? (this.dataset.kopf === 'rechts' ? 'Start in der Standard-Startkonfiguration: Der Kopf steht rechts neben der Eingabe.' : `Start: Der Kopf steht auf Zelle ${s.baender[0].kopf}.`) : s.info;
+      if (s.sigma) info += ` <span class="ti-muted">(gemerkt: σ = ${zeichenHtml(s.sigma)})</span>`;
+      if (this.n === this.lauf.length - 1 && s.ende === 'halt') info += ` <strong>Ergebnis: ${s.baender.map(bandText).join(', ')}</strong>`;
+      this.q('[data-info]').innerHTML = info;
+      (this.q('[data-weiter]') as HTMLButtonElement).disabled = this.n === this.lauf.length - 1;
+      (this.q('[data-vor]') as HTMLButtonElement).disabled = this.n === 0;
+    }
+  }
+  customElements.define('ti-fluss', TiFluss);
+</script>

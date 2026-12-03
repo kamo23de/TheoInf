@@ -1,0 +1,241 @@
+---
+title: Universelle Turing-Maschinen
+description: Gödelisierung von Turing-Maschinen, die universelle Turing-Maschine als 3-Band-Maschine, die Abzählbarkeit aller Turing-Maschinen und die Existenz von Sprachen, die keine Turing-Maschine akzeptiert. Mit Church-Turing-These und einem Vergleich der Maschinenmodelle.
+sidebar:
+  label: Universelle TM
+  order: 8
+---
+
+import Box from '../../../../components/Box.astro';
+import Wozu from '../../../../components/Wozu.astro';
+import Einfach from '../../../../components/Einfach.astro';
+import Beweis from '../../../../components/Beweis.astro';
+import YouTube from '../../../../components/YouTube.astro';
+import Goedel from '../../../../components/Goedel.astro';
+
+Die bisherigen Turing-Maschinen hatten jeweils ein **festes Programm**: Jede kann genau eine bestimmte Funktion berechnen. Heutige Computer sind dagegen **universell**, sie führen ganz verschiedene Programme aus. In diesem Abschnitt bauen wir eine Turing-Maschine $U$, die als Eingabe das Programm einer **beliebigen** anderen Turing-Maschine $M$ bekommt, dazu ein Eingabewort $w$, und dann die Arbeit von $M$ auf $w$ simuliert. So eine Maschine heißt **universelle Turing-Maschine**.
+
+<YouTube id="L3ynv2wvjyM" title="Universelle Turing-Maschine" />
+
+<figure class="ti-figure">
+<svg viewBox="0 0 520 150" width="520" style="max-width:100%;height:auto" role="img" aria-label="Universelle Turing-Maschine U bekommt das Programm g(M) und die Eingabe w und liefert, was M auf w liefert">
+  <defs><marker id="utmpf" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="currentColor"/></marker></defs>
+  <rect x="190" y="35" width="140" height="80" rx="14" fill="var(--sl-color-accent-low)" stroke="var(--sl-color-accent)" stroke-width="1.6"/>
+  <text x="260" y="70" font-size="20" text-anchor="middle" fill="currentColor" font-style="italic">U</text>
+  <text x="260" y="95" font-size="13" text-anchor="middle" fill="currentColor">universelle TM</text>
+  <g stroke="currentColor" stroke-width="1.4" fill="none" marker-end="url(#utmpf)">
+    <line x1="110" y1="55" x2="186" y2="60"/><line x1="110" y1="100" x2="186" y2="92"/><line x1="334" y1="75" x2="400" y2="75"/>
+  </g>
+  <g font-size="14" fill="currentColor">
+    <text x="10" y="50">Programm g(M)</text>
+    <text x="10" y="70" font-size="12" class="ti-muted">„Software“</text>
+    <text x="10" y="106">Eingabe w</text>
+    <text x="408" y="70">Ergebnis von</text>
+    <text x="408" y="88">M auf w</text>
+  </g>
+</svg>
+<figcaption>Die universelle Turing-Maschine bekommt eine Maschine als Daten und führt sie aus.</figcaption>
+</figure>
+
+<Wozu>
+Die universelle Turing-Maschine ist die Idee hinter jedem Computer: **Programme sind auch nur Daten.** Ein Interpreter für Python, eine virtuelle Maschine für Java oder ein Emulator für alte Spielkonsolen machen genau das, was $U$ macht. Für die Theorie ist sie noch wichtiger: Weil man Maschinen als Wörter schreiben kann, darf man Maschinen über **andere Maschinen** Fragen stellen, etwa „hält $M$ bei Eingabe $w$?“. Daraus entsteht in Kapitel 8 das Halteproblem.
+</Wozu>
+
+## Gödelisierung
+
+Damit eine Turing-Maschine das Programm einer anderen als Eingabe lesen kann, muss man das Programm geeignet **kodieren**, so dass sich die einzelnen Übergänge von $\delta$ leicht nachschlagen lassen. Ein solches Verfahren heißt **Gödelisierung** (nach dem Mathematiker Kurt Gödel, 1906–1978). Es ordnet jeder Turing-Maschine ein Wort (**Gödelwort**) oder eine Zahl (**Gödelnummer**) zu, aus dem man die Maschine wieder eindeutig zurückgewinnen kann.
+
+Jede Turing-Maschine $M$ hat ihr eigenes Alphabet $\Sigma$ und ihre eigene Zustandsmenge $K$. Diese kann $U$ nicht einfach übernehmen: $U$ ist selbst eine Turing-Maschine und darf nur ein **festes, endliches** Alphabet und endlich viele Zustände haben, muss aber Maschinen mit beliebig großen Alphabeten und Zustandsmengen simulieren. Deshalb kodiert man Zustände und Zeichen **unär** durch Striche $|^n$:
+
+- Die Zustände werden durchnummeriert. Der Startzustand bekommt die Nummer $1$, der Haltezustand $h$ die Nummer $0$.
+- Alle Alphabete sind Teilmengen eines festen unendlichen Alphabets $\Sigma_\infty = \{a_0, a_1, \ldots\}$ mit $a_0 = \#$. Ein Zeichen $a_j$ wird als $|^{j+1}$ kodiert, das Blank also als $|$.
+
+Wir nehmen an, dass die Eingabe von $M$ aus nur einem Wort besteht. Bei mehreren Wörtern (wie bei der Addition) ersetzt man das Trennzeichen $\#$ durch ein eigenes Sonderzeichen.
+
+<Box typ="definition" titel="Gödelisierung einer TM" video="x4FLBu0lEgM">
+Sei $M = (K, \Sigma, \delta, s_M)$ eine Standard-TM mit $K = \{q_1, \ldots, q_n\}$, $s_M = q_1$ und $h = q_0$. Sei $\Sigma_\infty = \{a_0, a_1, \ldots\}$ mit $\# = a_0$ und $\Sigma = \{a_{i_1}, \ldots, a_{i_s}\} \subseteq \Sigma_\infty$ mit $0 = i_1 < \ldots < i_s = l$.
+
+- Der **Eintrag** $E_{i,j}$ für $1 \le i \le n$ und $0 \le j \le l$ ist
+$$
+E_{i,j} := \begin{cases}
+\varepsilon & \text{falls } a_j \notin \Sigma \\
+|^t\, a\, |^{r+1} & \text{falls } \delta(q_i, a_j) = (q_t, a_r) \\
+|^t\, \rho & \text{falls } \delta(q_i, a_j) = (q_t, R) \\
+|^t\, \lambda & \text{falls } \delta(q_i, a_j) = (q_t, L)
+\end{cases}
+$$
+- Die **Zeile** $i$ für $1 \le i \le n$ kodiert alle Übergänge aus dem Zustand $q_i$:
+$$
+Z_i := \alpha\beta E_{i,0}\,\beta E_{i,1}\,\beta \ldots \beta E_{i,l}
+$$
+- Das **Gödelwort** von $M$ ist
+$$
+g(M) := Z_1 Z_2 \ldots Z_n \in \{\alpha, \beta, \rho, \lambda, a, |\}^*
+$$
+- Für ein Wort $w = a_{j_1} \ldots a_{j_m} \in \Sigma_\infty^*$ ist $g(w) := a|^{j_1+1}\, a|^{j_2+1} \ldots a|^{j_m+1} \in \{a, |\}^*$.
+- Für einen Zustand $q_i \in K \cup \{h\}$ ist $g(q_i) := |^i$.
+
+<Einfach>
+Die Gödelisierung schreibt die Übergangstabelle von $M$ in **ein** langes Wort aus nur sechs Zeichen. Jede Zeile der Tabelle (ein Zustand) beginnt mit $\alpha$, jeder Eintrag (ein gelesenes Zeichen) mit $\beta$. Ein Eintrag sagt mit Strichen, in welchen Zustand es geht, und dann mit $a|^{\ldots}$, $\rho$ oder $\lambda$, ob ein Zeichen geschrieben wird oder der Kopf nach rechts oder links geht. Zahlen werden einfach als Striche gezählt. So passt **jede** Maschine, egal wie groß, in dasselbe kleine Alphabet.
+</Einfach>
+</Box>
+
+Die Gödelisierung von Wörtern ist mit der Verkettung verträglich, sie ist ein **Homomorphismus**: Für alle Wörter $w, v$ gilt $g(wv) = g(w)g(v)$.
+
+<Box typ="beispiel" titel="Gödelisierung" video="p9lFIZr-f3E">
+Die folgende Maschine $M$ macht mindestens einen Schritt nach links und läuft dann weiter nach links, bis sie auf ein Blank trifft. Dabei macht sie aus jedem $|$ ein $a$ und umgekehrt. Es ist $M = (\{q_1, q_2, q_3\}, \{\#, |, a\}, \delta, q_1)$ mit
+
+| | $\#$ | $\vert$ | $a$ |
+| --- | --- | --- | --- |
+| $q_1$ | $q_2, L$ | $q_2, L$ | $q_2, L$ |
+| $q_2$ | $h, \#$ | $q_3, a$ | $q_3, \vert$ |
+| $q_3$ | $q_3, \#$ | $q_2, L$ | $q_2, L$ |
+
+Mit $\# = a_0$, $| = a_1$ und $a = a_3$ ergibt sich zum Beispiel $E_{2,1} = |||a||||$, denn $\delta(q_2, a_1) = (q_3, a_3)$: drei Striche für $q_3$, dann $a$ und vier Striche für $a_3$. Weil $a_2$ nicht in $\Sigma$ vorkommt, ist $E_{1,2} = E_{2,2} = E_{3,2} = \varepsilon$, deshalb stehen in jeder Zeile zwei $\beta$ direkt hintereinander. Insgesamt ist
+
+$$
+g(M) = \alpha\beta||\lambda\beta||\lambda\beta\beta||\lambda\;\alpha\beta a|\beta|||a||||\beta\beta|||a||\;\alpha\beta|||a|\beta||\lambda\beta\beta||\lambda
+$$
+
+Beim **Dekodieren** liest man: $\alpha$ beginnt eine neue Zeile, $\beta$ einen neuen Eintrag, $\rho$ heißt $R$, $\lambda$ heißt $L$, und nach $a$ folgt ein zu schreibendes Zeichen.
+
+$$
+\underbrace{\alpha\beta\overbrace{\underbrace{||}_{q_2}\underbrace{\lambda}_{L}}^{E_{1,0}}\beta\overbrace{||\lambda}^{E_{1,1}}\beta\beta\overbrace{||\lambda}^{E_{1,3}}}_{Z_1}\underbrace{\alpha\beta a|\beta|||a||||\beta\beta|||a||}_{Z_2}\underbrace{\alpha\beta|||a|\beta||\lambda\beta\beta||\lambda}_{Z_3}
+$$
+</Box>
+
+Im folgenden Baustein siehst du die Tabelle der Einträge $E_{i,j}$ und das Gödelwort. Fahre über einen Eintrag, dann wird er im Gödelwort markiert. Unten kannst du ein Gödelwort dekodieren und eigene Maschinen kodieren.
+
+<Goedel titel="Gödelisierung der Beispielmaschine" zeichen="# = a0, | = a1, a = a3" wort="|a|" utm tm={`q1 # -> q2 L
+q1 | -> q2 L
+q1 a -> q2 L
+q2 # -> h #
+q2 | -> q3 a
+q2 a -> q3 |
+q3 # -> q3 #
+q3 | -> q2 L
+q3 a -> q2 L`} />
+
+## Die universelle Turing-Maschine
+
+Mit dieser Kodierung kann man eine universelle Turing-Maschine $U$ konkret bauen. Am einfachsten ist eine **3-Band-Maschine**, bei der die Eingabe auf zwei Bänder verteilt ist. Das ist nur eine Vereinfachung: Stünde alles auf einem Band, könnte $U$ es im ersten Schritt auf die Bänder verteilen.
+
+- **Band 1** enthält den Bandinhalt von $M$ in gödelisierter Form, anfangs also $g(w)$ für das Eingabewort $w$.
+- **Band 2** enthält das Gödelwort $g(M)$, also das Programm von $M$. Es wird nie verändert.
+- **Band 3** enthält den aktuellen Zustand von $M$ in gödelisierter Form, anfangs $g(q_1) = |$.
+
+<YouTube id="D_4EhoqmCbo" title="Universelle TM als 3-Band-Maschine" />
+
+Steht $M$ auf einem Zeichen $a_j$, so steht der Kopf von $U$ auf Band 1 auf dem $a$ von $g(a_j) = a|^{j+1}$. Einen Schritt von $M$ simuliert $U$ so:
+
+1. Sie liest auf Band 1 das aktuelle Zeichen $a_j$ (sie zählt die Striche hinter dem $a$) und auf Band 3 den aktuellen Zustand $q_i$.
+2. Sie sucht auf Band 2 den Eintrag $E_{i,j}$: $i$-tes $\alpha$, dann $(j+1)$-tes $\beta$.
+3. Sie schreibt den Folgezustand aus $E_{i,j}$ auf Band 3.
+4. Sie führt die Bandaktion aus $E_{i,j}$ auf Band 1 aus. Beim Schreiben ersetzt sie $a|^{j+1}$ durch $a|^{r+1}$ (dazu muss sie eventuell den Rest des Bandes verschieben). Bei einer Kopfbewegung läuft sie zum nächsten $a$ links oder rechts. Läuft $M$ rechts über das beschriebene Band hinaus, hängt $U$ ein neues $g(\#) = a|$ an.
+
+Steht auf Band 3 der Zustand $q_0 = h$, hält auch $U$. Das Ergebnis steht dann gödelisiert auf Band 1. Ist $E_{i,j}$ leer, weil das gelesene Zeichen gar nicht zu $\Sigma$ gehört, gibt es für $M$ keinen Übergang. Dann bleibt $U$ [stecken](../dtm/#fehlende-übergänge) und hält ebenfalls nicht.
+
+Für alle Eingabewörter $w \in (\Sigma_\infty - \{\#\})^*$ gilt damit:
+
+$$
+\begin{aligned}
+& M \text{ rechnet } s_M, \#w\underline{\#} \vdash^*_M h, u\underline{a_i}v \\
+\gdw\; & U \text{ rechnet } s_U, \#g(\#w)\underline{a}|, \#g(M)\underline{\#}, \underline{\#} \vdash^*_U h, \#g(u)\underline{a}|^{i+1}g(v), \#g(M)\underline{\#}, \underline{\#}
+\end{aligned}
+$$
+
+und $M$, gestartet mit $s_M, \#w\underline{\#}$, hält nie $\gdw$ $U$, gestartet mit $s_U, \#g(\#w)\underline{a}|, \#g(M)\underline{\#}, \underline{\#}$, hält nie.
+
+<Einfach>
+$U$ arbeitet wie jemand, der eine Maschine „von Hand“ ausführt: Auf Zettel 1 steht das Band, auf Zettel 2 die Programmtabelle, auf Zettel 3 der aktuelle Zustand. In jedem Schritt schaut $U$ nach, was unter dem Kopf steht, sucht in der Tabelle die passende Zeile und Spalte, und tut, was dort steht. Weil alles mit Strichen kodiert ist, braucht $U$ selbst nur ein kleines festes Alphabet, egal wie groß $M$ ist.
+</Einfach>
+
+:::note[Korrektur gegenüber dem Skript]
+Im Skript stehen zwei verschiedene Startkonfigurationen für $U$ ($\#g(\#w\#)\underline{\#}$ und $\#\#g(\#w\#)\underline{\#}$). Weil der Kopf von $U$ immer auf dem $a$ eines kodierten Zeichens stehen soll, nehmen wir hier einheitlich $\#g(\#w)\underline{a}|$: Der Kopf steht auf dem $a$ von $g(\#)$, dem Blank rechts von $w$. Das passt genau zu $M$s Startkonfiguration $s_M, \#w\underline{\#}$.
+:::
+
+Den Ablauf siehst du im Baustein oben unter „Die universelle Maschine U simuliert M“: Für die Beispielmaschine und die Eingabe $|a|$ zeigt er die drei Bänder von $U$ und markiert auf Band 2 den Eintrag $E_{i,j}$, der gerade gebraucht wird.
+
+Eine vollständige Konstruktion von $U$ als Flussdiagramm ist sehr umfangreich. Sie steht zum Beispiel bei Erk/Priese.
+
+## Es gibt Sprachen, die keine Turing-Maschine akzeptiert
+
+Da jede Turing-Maschine eine Gödelnummer hat, gibt es nur **abzählbar viele** Turing-Maschinen.
+
+<Box typ="satz" titel="Die Menge der Turing-Maschinen ist abzählbar" video="bHhDpEtrUrg">
+Die Menge $\mathcal{M}_{TM} = \{ M \mid M \text{ ist Turing-Maschine} \}$ aller Turing-Maschinen ist abzählbar.
+
+<Einfach>
+Jede Turing-Maschine ist ein endlicher Text, und alle endlichen Texte kann man der Reihe nach aufzählen: erst die kurzen, dann die längeren. Deshalb kann man auch alle Turing-Maschinen durchnummerieren: $M_1, M_2, M_3, \ldots$. Jede kommt in dieser Liste irgendwo vor.
+</Einfach>
+</Box>
+
+<Beweis>
+Nach der [Gödelisierung](#gödelisierung) hat jede Turing-Maschine $M \in \mathcal{M}_{TM}$ ein Gödelwort $g(M)$ über $\{\alpha, \beta, \lambda, \rho, a, |\}$. Ordnet man diesen sechs Zeichen die Ziffern $1, \ldots, 6$ zu und ersetzt das Gödelwort Zeichen für Zeichen, so wird es zu einer eindeutig bestimmten natürlichen Zahl, der **Gödelnummer** von $M$. Verschiedene Gödelwörter ergeben verschiedene Zahlen.
+
+Umgekehrt kann man jede Zahl $n \in \N$ als Gödelnummer einer Maschine lesen. Dazu vereinbaren wir
+
+$$
+M_n := \begin{cases} M & \text{falls } g(M) = n \\ > \# & \text{falls es kein } M \text{ mit } g(M) = n \text{ gibt} \end{cases}
+$$
+
+Dabei ist $>\#$ die triviale Maschine, die ein $\#$ schreibt und hält. Ob es zu $n$ eine Maschine gibt, kann man leicht prüfen: Man schaut nach, ob $n$, als Wort über $\{\alpha, \beta, \lambda, \rho, a, |\}$ gelesen, eine Übergangsfunktion beschreibt.
+
+Die Abbildung $\N \to \mathcal{M}_{TM}$, $n \mapsto M_n$, ist **surjektiv**: Jede Maschine $M$ ist $M_{g(M)}$. Also ist $\mathcal{M}_{TM}$ abzählbar.
+</Beweis>
+
+:::note[Korrektur gegenüber dem Skript]
+Im Skript heißt es, die Gödelnummer sei eine surjektive Abbildung „zwischen $L_{TM}$ und $\N$“. Die Gödelnummer $M \mapsto g(M)$ ist aber **injektiv** in $\N$ hinein. Surjektiv ist die Abbildung in die andere Richtung, $n \mapsto M_n$. Außerdem heißt die Menge der Maschinen hier $\mathcal{M}_{TM}$, damit sie nicht mit der Menge der Sprachen $\L_{TM}$ verwechselt wird.
+:::
+
+Daraus folgt sofort: Es muss Sprachen geben, die **keine** Turing-Maschine akzeptiert.
+
+<Box typ="satz" titel="Existenz nicht akzeptierbarer Sprachen" video="bHhDpEtrUrg">
+Sei $\Sigma$ ein nichtleeres Alphabet. Dann gibt es unendlich viele (sogar überabzählbar viele) Sprachen über $\Sigma$, die von keiner Turing-Maschine akzeptiert werden.
+
+<Einfach>
+Es gibt abzählbar viele Turing-Maschinen, aber überabzählbar viele Sprachen. Es gibt also viel mehr Probleme als Programme. Fast alle Sprachen haben keine Maschine, die sie akzeptiert. Wie bei den reellen Zahlen, von denen man nur abzählbar viele mit einer endlichen Formel aufschreiben kann.
+</Einfach>
+</Box>
+
+<Beweis>
+Sei $\Sigma$ ein nichtleeres, endliches Alphabet. $\Sigma^*$ ist [abzählbar](../../grundlagen/abbildungen/#abzählbarkeit). Jede Sprache $L$ über $\Sigma$ ist eine Teilmenge $L \subseteq \Sigma^*$, also ein Element der Potenzmenge $2^{\Sigma^*}$. Diese ist nach dem [Diagonalisierungsargument](../../grundlagen/beweistechniken/#diagonalisierung) überabzählbar.
+
+Die Menge der Turing-Maschinen ist nach dem vorigen Satz abzählbar. Damit ist auch die Menge
+
+$$
+\L_{TM} = \{ L \subseteq \Sigma^* \mid \text{es gibt eine TM } M \text{ mit } L = L(M) \} \subset 2^{\Sigma^*}
+$$
+
+der von Turing-Maschinen akzeptierten Sprachen abzählbar, denn jede solche Sprache gehört zu mindestens einer Maschine.
+
+Ist $A$ abzählbar und $B$ überabzählbar mit $A \subset B$, dann ist $B - A$ überabzählbar, insbesondere unendlich. Wäre $B - A$ nämlich abzählbar, so wäre auch $B = A \cup (B - A)$ als Vereinigung zweier abzählbarer Mengen abzählbar. Mit $A = \L_{TM}$ und $B = 2^{\Sigma^*}$ folgt: Es gibt überabzählbar viele Sprachen, die von keiner Turing-Maschine akzeptiert werden.
+</Beweis>
+
+Der Beweis ist kurz und elegant, aber auch unbefriedigend: Er sagt nicht, wie eine solche Sprache **aussieht**. Konkrete Beispiele lernst du in Kapitel 8 kennen. Das bekannteste ist das Komplement des Halteproblems.
+
+## Die Church-Turing-These
+
+Wir haben gesehen, dass zweiseitige Bänder, mehrere Bänder und Nichtdeterminismus die Turing-Maschine nicht stärker machen. Das gilt auch für alle anderen bekannten Rechenmodelle: Registermaschinen, $\lambda$-Kalkül, $\mu$-rekursive Funktionen, Programmiersprachen wie Java oder Python. Sie alle berechnen **genau dieselben** Funktionen wie Turing-Maschinen.
+
+<Box typ="bemerkung" titel="Church-Turing-These">
+Jede Funktion, die im intuitiven Sinne **berechenbar** ist (für die es also ein mechanisches Rechenverfahren gibt), ist auch **Turing-berechenbar**.
+
+<Einfach>
+Die These sagt: Turing-Maschinen können **alles** ausrechnen, was man überhaupt ausrechnen kann. Beweisen kann man das nicht, denn „intuitiv berechenbar“ ist kein mathematischer Begriff. Aber in über 80 Jahren hat niemand ein Rechenverfahren gefunden, das eine Turing-Maschine nicht nachmachen kann. Deshalb darf man in Beweisen sagen: „Man kann eine TM bauen, die …“, sobald man ein Verfahren klar beschrieben hat.
+</Einfach>
+</Box>
+
+Damit gewinnen die Ergebnisse aus Kapitel 8 ihre Bedeutung: Was keine Turing-Maschine kann, kann auch kein Computer, egal wie schnell, mit welcher Programmiersprache und mit wie viel Speicher.
+
+## Die Maschinenmodelle im Vergleich
+
+| | Endlicher Automat | Kellerautomat | Turing-Maschine |
+| --- | --- | --- | --- |
+| Speicher | nur der Zustand (endlich) | Zustand und ein Keller (unbegrenzt, nur oben zugänglich) | Zustand und ein Band (unbegrenzt, überall lesbar und beschreibbar) |
+| Kopf | liest einmal von links nach rechts | liest einmal von links nach rechts | läuft beliebig hin und her |
+| Ende der Rechnung | nach dem letzten Zeichen | nach dem letzten Zeichen | wenn $h$ erreicht ist (vielleicht nie) |
+| Akzeptieren | Endzustand erreicht | Endzustand oder leerer Keller | Maschine hält |
+| Nichtdeterminismus | gleich stark wie deterministisch | **stärker** als deterministisch | gleich stark wie deterministisch |
+| Sprachklasse | reguläre Sprachen (Typ 3) | kontextfreie Sprachen (Typ 2) | akzeptierbare Sprachen (Typ 0, Kapitel 7) |
+| Beispiel | $(ab)^*$ | $a^nb^n$ | $a^nb^nc^n$, $a^{2^n}$, $wcw$ |

@@ -1,0 +1,123 @@
+{
+  "fragen": [
+    {
+      "thema": "Turing-Maschine",
+      "frage": "Was ist eine Turing-Maschine? Erklären Sie Aufbau und Arbeitsweise.",
+      "nachfragen": [
+        "Was ist eine Konfiguration, und wie sieht die Startkonfiguration aus?",
+        "Was ist der Unterschied zwischen Halten und Hängen?",
+        "Worin unterscheidet sich die TM von einem Kellerautomaten?"
+      ],
+      "stichpunkte": [
+        "$M = (K, \\Sigma, \\delta, s)$, $\\delta : K \\times \\Sigma \\to (K \\cup \\{h\\}) \\times (\\Sigma \\cup \\{L, R\\})$",
+        "Einseitig unbeschränktes Band, Kopf liest und schreibt, darf hin und her laufen",
+        "Konfiguration $q, w\\underline{a}u$; Start $s, \\#w\\underline{\\#}$",
+        "Halten = $h$ erreicht; Hängen = Linksschritt am linken Bandende"
+      ]
+    },
+    {
+      "thema": "Entscheidbar und akzeptierbar",
+      "frage": "Was bedeutet es, dass eine Turing-Maschine eine Sprache entscheidet bzw. akzeptiert? Wie hängen die beiden Begriffe zusammen?",
+      "nachfragen": [
+        "Warum ist jede entscheidbare Sprache akzeptierbar?",
+        "Kennen Sie eine akzeptierbare, aber nicht entscheidbare Sprache?",
+        "Was gilt, wenn $L$ und $\\overline{L}$ beide akzeptierbar sind?"
+      ],
+      "stichpunkte": [
+        "Entscheiden: hält immer, Ausgabe $\\#Y\\underline{\\#}$ oder $\\#N\\underline{\\#}$",
+        "Akzeptieren: hält genau für $w \\in L$",
+        "Entscheidbar ⊂ akzeptierbar ⊂ alle Sprachen, beide Inklusionen echt (Halteproblem)",
+        "$L$ und $\\overline{L}$ akzeptierbar ⇒ beide Maschinen abwechselnd schrittweise laufen lassen ⇒ $L$ entscheidbar"
+      ]
+    },
+    {
+      "thema": "Flussdiagramme",
+      "frage": "Wie beschreibt man Turing-Maschinen mit Flussdiagrammen? Erklären Sie die Bausteine an einem Beispiel.",
+      "nachfragen": [
+        "Was machen $R_\\#$ und $L_{\\overline{\\#}}$?",
+        "Was bedeutet $\\sigma$ an einem Pfeil?",
+        "Wie würden Sie die Addition zweier Unärzahlen realisieren?"
+      ],
+      "stichpunkte": [
+        "Knoten = kleine Maschinen ($L$, $R$, Zeichen schreiben), hintereinander ausgeführt",
+        "Beschriftete Pfeile = Verzweigung nach dem Zeichen unter dem Kopf, Rückwärtspfeile = Schleifen",
+        "$R_\\#$: rechts bis zum nächsten $\\#$; $\\sigma$: gemerktes Zeichen, Abkürzung für einen Zweig je Zeichen",
+        "Addition: Lücke zwischen den Zahlen mit $|$ füllen, letzten Strich löschen"
+      ]
+    },
+    {
+      "thema": "k-Band-TM",
+      "frage": "Warum ist eine $k$-Band-Turing-Maschine nicht mächtiger als eine Standard-Turing-Maschine? Wie kann man das nachweisen?",
+      "nachfragen": [
+        "Wie viele Spuren braucht man, und wofür?",
+        "Was kostet die Simulation an Laufzeit?",
+        "Wozu verwendet man dann überhaupt mehrere Bänder?"
+      ],
+      "stichpunkte": [
+        "Simulation auf einem Band mit $2k$ Spuren: ungerade Spuren = Bandinhalte, gerade Spuren = Kopfmarke $\\uparrow$",
+        "Randmarken $\\alpha$, $\\beta$; pro Schritt zwei Durchläufe (lesen, dann ausführen)",
+        "Aufwand $\\mathcal{O}(t(|w| + t))$, also höchstens quadratisch",
+        "Mehrere Bänder machen Konstruktionen einfacher und schneller (z. B. Kopieren in linearer Zeit)"
+      ]
+    },
+    {
+      "thema": "Beidseitig unbeschränktes Band",
+      "frage": "Wie simuliert man eine Turing-Maschine mit beidseitig unbeschränktem Band durch eine Standard-TM?",
+      "nachfragen": [
+        "Warum kann die zw-TM nicht hängen?",
+        "Was passiert, wenn die simulierte Maschine über die Knickstelle läuft?"
+      ],
+      "stichpunkte": [
+        "Band links der Eingabe umklappen, zwei Spuren, Knickstelle mit $\\alpha$ markieren",
+        "Zustände $K \\times \\{1, 2\\}$ merken die aktuelle Spur",
+        "Auf der umgeklappten Spur sind $L$ und $R$ vertauscht, bei $\\alpha$ Spurwechsel",
+        "Am Ende Ergebnis wieder auf eine Spur bringen"
+      ]
+    },
+    {
+      "thema": "Nichtdeterministische TM",
+      "frage": "Erkennen deterministische Turing-Maschinen dieselbe Sprachklasse wie nichtdeterministische Turing-Maschinen? Wie lässt sich das zeigen?",
+      "nachfragen": [
+        "Wann akzeptiert eine NTM ein Wort?",
+        "Warum Breitensuche und nicht Tiefensuche?",
+        "Gilt das auch, wenn man auf die Laufzeit achtet?"
+      ],
+      "stichpunkte": [
+        "Ja. NTM akzeptiert $w$, wenn eine Rechnung hält",
+        "Konfigurationsbaum mit Verzweigungsgrad höchstens $r$",
+        "Deterministische 3-Band-TM: Eingabe, Arbeitsband, Wegwort; Wegwörter längenlexikographisch $1, 2, \\ldots, r, 11, \\ldots$",
+        "Tiefensuche könnte in einem unendlichen Weg stecken bleiben; Laufzeit exponentiell, ob es schneller geht, ist die Frage $P = NP$"
+      ]
+    },
+    {
+      "thema": "Universelle TM und Gödelisierung",
+      "frage": "Was ist eine universelle Turing-Maschine? Wie kann eine Turing-Maschine das Programm einer anderen als Eingabe bekommen?",
+      "nachfragen": [
+        "Wie ist das Gödelwort aufgebaut?",
+        "Warum werden Zustände und Zeichen unär kodiert?",
+        "Wie arbeitet die universelle TM mit drei Bändern?"
+      ],
+      "stichpunkte": [
+        "$U$ bekommt $g(M)$ und $w$, simuliert $M$ auf $w$, hält genau dann, wenn $M$ hält",
+        "$g(M) = Z_1 \\ldots Z_n$, $Z_i = \\alpha\\beta E_{i,0}\\beta\\ldots$, Einträge $|^t a|^{r+1}$, $|^t\\rho$, $|^t\\lambda$",
+        "Unär, weil $U$ ein festes endliches Alphabet hat",
+        "Band 1: $g$(Band von $M$), Band 2: $g(M)$, Band 3: Zustand"
+      ]
+    },
+    {
+      "thema": "Grenzen von Turing-Maschinen",
+      "frage": "Gibt es Sprachen, die keine Turing-Maschine akzeptiert? Begründen Sie Ihre Antwort.",
+      "nachfragen": [
+        "Warum ist die Menge der Turing-Maschinen abzählbar?",
+        "Warum ist die Menge aller Sprachen überabzählbar?",
+        "Was sagt die Church-Turing-These dazu?"
+      ],
+      "stichpunkte": [
+        "Jede TM hat eine Gödelnummer, also abzählbar viele TMs und akzeptierbare Sprachen",
+        "$2^{\\Sigma^*}$ ist überabzählbar (Diagonalisierung)",
+        "Differenz überabzählbar: fast alle Sprachen sind nicht akzeptierbar",
+        "Church-Turing-These: Was keine TM kann, kann kein Rechenverfahren"
+      ]
+    }
+  ]
+}

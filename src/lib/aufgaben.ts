@@ -8,6 +8,7 @@
 import { akzeptiert, maschine, parse as parseAutomat } from './automat';
 import automaten4 from '../data/kreuzwort/kapitel-4-automaten.json';
 import { konkat, type DeaSpec, type GrammatikSpec, type Meldung, zeigeSprache } from './abgabe';
+import { standardFall, type RechnungSpec, type TmFall, type TmSpec } from './abgabe-tm';
 
 export type Aufgabe =
   | { art: 'grammatik'; aufforderung: string; spec: GrammatikSpec; ableitung?: { wort: string; aufforderung: string } }
@@ -16,7 +17,9 @@ export type Aufgabe =
   | { art: 'ableitbar'; aufforderung: string; regeln: string; woerter: string[]; tippNicht?: string }
   | { art: 'zerlegung'; aufforderung: string; L: string[]; woerter: string[] }
   | { art: 'partition'; aufforderung: string; menge: number[]; klasse: (x: number) => number; erklaere: (x: number) => string }
-  | { art: 'sprachen'; aufforderung: string; felder: string[]; bewerte: (s: Set<string>[]) => Meldung[] };
+  | { art: 'sprachen'; aufforderung: string; felder: string[]; bewerte: (s: Set<string>[]) => Meldung[] }
+  | { art: 'tm'; aufforderung: string; spec: TmSpec }
+  | { art: 'rechnung'; aufforderung: string; spec: RechnungSpec };
 
 export type KreuzwortSprachen = Record<string, { regeln?: string; gehoert?: (w: string) => boolean }>;
 
@@ -97,6 +100,20 @@ const pda = (alphabet: string[], gehoert: (w: string) => boolean, grund: (w: str
   aufforderung: `${teil}Gib deinen Kellerautomaten ein. Er wird mit allen Wörtern über {${alphabet.join(', ')}} bis zur Länge ${bisLaenge} getestet.`,
   spec: { alphabet, gehoert, grund, bisLaenge },
 });
+
+// --- Kapitel 6: Turing-Maschinen. Testfälle direkt aus der geforderten Funktion bzw. Sprache ---
+const strich = (n: number) => '|'.repeat(n).split('').filter(Boolean);
+const tm = (aufforderung: string, faelle: () => TmFall[], erlaubt?: string[]): Aufgabe => ({
+  art: 'tm',
+  aufforderung: `${aufforderung} Gib deine Maschine als Übergangstabelle ein, eine Zeile pro Übergang wie im Turing-Simulator: «q0 # -> q1 L» (Zustand, gelesenes Zeichen -> neuer Zustand, L, R oder zu schreibendes Zeichen). Der Startzustand ist der Zustand der ersten Zeile oder steht in einer Zeile «start: q0».`,
+  spec: { faelle, erlaubt },
+});
+const woerterBis = (alphabet: string[], n: number, ab = 0) => {
+  const r: string[] = [''];
+  for (let i = 0; i < r.length; i++) if (r[i].length < n) for (const a of alphabet) r.push(r[i] + a);
+  return r.filter((w) => w.length >= ab);
+};
+const paare = (n: number) => Array.from({ length: (n + 1) ** 2 }, (_, i) => [Math.floor(i / (n + 1)), i % (n + 1)] as [number, number]);
 
 export const AUFGABEN: Record<string, Aufgabe> = {
   // ------------------------------------------------------------------ Kapitel 2
@@ -237,6 +254,38 @@ export const AUFGABEN: Record<string, Aufgabe> = {
     },
   },
 
+  // ------------------------------------------------------------------ Kapitel 6
+  C6_1A1: tm('Gesucht ist eine Maschine, die s, w₁#[#]w₂#w₃ ⊢* h, w₁[#]w₂##w₃ rechnet (der Kopf steht auf dem Zeichen in [ ]). Getestet wird mit verschiedenen w₁, w₃ ∈ {a, b, #}* und w₂ ∈ {a, b}*.', () => {
+    const f: TmFall[] = [];
+    for (const w1 of ['', 'a', 'b#a']) for (const w2 of ['', 'a', 'ab', 'bba']) for (const w3 of ['', 'b', 'a#b']) {
+      const band = [...w1, '#', '#', ...w2, '#', ...w3];
+      const ziel = [...w1, '#', ...w2, '#', '#', ...w3];
+      while (ziel.length && ziel[ziel.length - 1] === '#') ziel.pop();
+      f.push({ band, kopf: w1.length + 1, soll: { halt: true, band: ziel, kopf: w1.length }, text: `w₁ = ${w1 || 'ε'}, w₂ = ${w2 || 'ε'}, w₃ = ${w3 || 'ε'}` });
+    }
+    return f;
+  }, ['#', 'a', 'b']),
+  C6_1A2_mult: tm('Teil Mult: s, #|ⁿ#|ᵐ[#] ⊢* h, #|ⁿ·ᵐ[#]. Getestet wird mit allen n, m von 0 bis 3.',
+    () => paare(3).map(([n, m]) => standardFall([strich(n), strich(m)], [strich(n * m)], `n = ${n}, m = ${m}`)), ['#', '|']),
+  C6_1A2_compare: tm('Teil Compare: s, #|ⁿ#|ᵐ[#] ⊢* h, #|ⁿ#|ᵐ[#] genau dann, wenn n = m. Für n ≠ m darf die Maschine nicht halten. Getestet wird mit allen n, m von 0 bis 3.',
+    () => paare(3).map(([n, m]) => standardFall([strich(n), strich(m)], n === m ? [strich(n), strich(m)] : null, `n = ${n}, m = ${m}`)), ['#', '|']),
+  C6_1A7: tm('Teil 1 (Standard-TM): s, #w[#] ⊢* h, #ww̄[#], dabei ist w̄ das binäre Komplement von w. Getestet wird mit allen w ∈ {0, 1}* bis zur Länge 4.',
+    () => woerterBis(['0', '1'], 4).map((w) => standardFall([[...w]], [[...w, ...[...w].map((c) => (c === '0' ? '1' : '0'))]], `w = ${w || 'ε'}`)), ['#', '0', '1']),
+  C6_1A8: tm('Gesucht ist eine Maschine, die f(u, v) = v∘u berechnet, also s, #u#v[#] ⊢* h, #vu[#]. Getestet wird mit allen u, v ∈ {a, b}* bis zur Länge 2.', () => {
+    const w = woerterBis(['a', 'b'], 2);
+    return w.flatMap((u) => w.map((v) => standardFall([[...u], [...v]], [[...v, ...u]], `u = ${u || 'ε'}, v = ${v || 'ε'}`)));
+  }, ['#', 'a', 'b']),
+  C6_1A12: {
+    art: 'rechnung',
+    aufforderung: 'Schreib die Konfigurationsfolge auf, eine Konfiguration pro Zeile, den Kopf in eckigen Klammern. Die erste Zeile ist die Startkonfiguration «q0, #|||#||||[#]».',
+    spec: {
+      wort: '|||#||||',
+      startText: 'q0, #|||#||||[#]',
+      tm: 'start: q0\nq0 # -> q1 L\nq1 # -> h #\nq1 | -> q2 L\nq2 # -> q3 |\nq2 | -> q2 L\nq3 | -> q3 R\nq3 # -> q4 L\nq4 | -> h #',
+    },
+  },
+  C6PF_3: tm('Frage 3 als Maschine: Sie soll die Sprache der geraden Dualzahlen entscheiden, also s, #w[#] ⊢* h, #Y[#] für gerade und h, #N[#] für ungerade Dualzahlen w. Getestet wird mit allen w ∈ {0, 1}* der Länge 1 bis 5 (führende Nullen sind erlaubt).',
+    () => woerterBis(['0', '1'], 5, 1).map((w) => standardFall([[...w]], [[w.endsWith('0') ? 'Y' : 'N']], `w = ${w}`)), ['#', '0', '1', 'Y', 'N']),
   // ------------------------------------------------------------------ Kapitel 5
   C5_1A2: gram(ab, (w) => w.length > 0 && anzahl(w, 'b') === 2 * anzahl(w, 'a'),
     (w) => (w === '' ? 'L enthält nur Wörter mit mindestens einem Zeichen' : `es enthält ${anzahl(w, 'a')}-mal a und ${anzahl(w, 'b')}-mal b`), 9),

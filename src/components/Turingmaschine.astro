@@ -1,0 +1,202 @@
+---
+/**
+ * Turing-Maschine Schritt für Schritt: Zustandsdiagramm, Band mit Kopf, Konfiguration in Skriptschreibweise.
+ *   <Turingmaschine tm={`start: q0\nq0 # -> q1 L\n…`} wort="aabb" />
+ *   kopf="erstes"     Start mit dem Kopf auf dem ersten Eingabezeichen statt rechts neben der Eingabe
+ *   zweiseitig        beidseitig unendliches Band (zw-TM); mit spuren zusätzlich die umgeklappte Zweispur-Darstellung
+ *   editierbar        Übergänge selbst eingeben
+ * Nichtdeterministische Maschinen: Das Programm sucht per Breitensuche eine haltende Rechnung und spielt sie ab.
+ */
+import { lies, tmSvg } from '../lib/turing';
+interface Props { tm: string; wort?: string; titel?: string; kopf?: 'rechts' | 'erstes'; zweiseitig?: boolean; spuren?: boolean; editierbar?: boolean; beschriftung?: string; diagramm?: boolean; tempo?: number }
+const { wort = '', kopf = 'rechts', zweiseitig = false, spuren = false, editierbar = false, beschriftung, diagramm = true, tempo = 650 } = Astro.props;
+const text = Astro.props.tm.replace(/^\n+|\s+$/g, '');
+const M = lies(text);
+const titel = Astro.props.titel ?? (M.det ? 'Turing-Maschine Schritt für Schritt' : 'Nichtdeterministische Turing-Maschine');
+const bild = diagramm ? tmSvg(M, { beschriftung }) : '';
+---
+<ti-turing class="ti-card ti-algo ti-turing" data-tm={text} data-wort={wort} data-kopf={kopf} data-zw={zweiseitig ? '1' : ''} data-spuren={spuren ? '1' : ''} data-diagramm={diagramm ? '1' : ''} data-tempo={tempo}>
+  <p style="margin-top:0"><strong>{titel}</strong></p>
+  {editierbar && (
+    <details class="tt-edit">
+      <summary>Maschine bearbeiten</summary>
+      <textarea data-text rows="9" spellcheck="false" aria-label="Turing-Maschine als Text">{text}</textarea>
+      <p class="ti-muted">Pro Zeile ein Übergang <code>q0 a -&gt; q1 R</code>: Zustand und gelesenes Zeichen, dann neuer Zustand und L, R oder das Zeichen, das geschrieben wird. Der Haltezustand heißt <code>h</code>, das Blank <code>#</code>. Optional <code>start: q0</code> und <code>layout: q0@60,80 q1@220,80</code>. Kommentare mit <code>//</code>.</p>
+      <button class="ti-btn" data-laden>Übernehmen</button>
+      <span data-fehler class="ti-bad" aria-live="polite"></span>
+    </details>
+  )}
+  {diagramm && <figure class="ti-figure" data-graph set:html={bild} />}
+  <div class="ti-row">
+    <label>Eingabe <input type="text" data-wort value={wort} spellcheck="false" autocomplete="off" size="14" /></label>
+    <button class="ti-btn" data-start>Starten</button>
+    <span data-ergebnis aria-live="polite"></span>
+  </div>
+  <div class="tt-band-rahmen" data-band-rahmen>
+    <div class="tt-band" data-band></div>
+  </div>
+  {spuren && (
+    <div class="tt-spuren-rahmen">
+      <div class="ti-muted">Dasselbe Band umgeklappt auf zwei Spuren (so simuliert eine Standard-TM die zw-TM)</div>
+      <div class="tt-spuren" data-spuren></div>
+    </div>
+  )}
+  <p class="tt-konf" data-konf></p>
+  <div class="ti-row">
+    <button class="ti-btn" data-zurueck>Von vorn</button>
+    <button class="ti-btn" data-vor aria-label="Einen Schritt zurück">◀</button>
+    <button class="ti-btn primary" data-weiter>Nächster Schritt</button>
+    <button class="ti-btn" data-play>Abspielen</button>
+    <button class="ti-btn" data-alles>Ans Ende</button>
+    <span class="ti-schritt" data-zaehler></span>
+  </div>
+  <p data-info aria-live="polite"></p>
+  <details class="tt-rechnung">
+    <summary>Die ganze Rechnung als Folge von Konfigurationen</summary>
+    <div data-rechnung class="ti-scroll"></div>
+  </details>
+</ti-turing>
+
+<script>
+  import { lies, lauf, baum, passende, tmSvg, eingabeZeichen, konfHtml, uebHtml, zeichen, bandHtml, HALT, BLANK, type TM, type Konf, type Ueb, type Ende } from '../lib/turing';
+
+  const ENDE: Record<Ende, string> = {
+    halt: '<span class="ti-ok">hält</span>',
+    haengt: '<span class="ti-bad">hängt</span> (Linksschritt am linken Bandende)',
+    stecken: '<span class="ti-bad">bleibt stecken</span> (kein Übergang)',
+    schleife: '<span class="ti-bad">läuft endlos</span> (eine Konfiguration wiederholt sich)',
+    grenze: '<span class="ti-bad">hat nach 3000 Schritten noch nicht gehalten</span>',
+  };
+
+  class TiTuring extends HTMLElement {
+    M!: TM;
+    konf: Konf[] = [];
+    via: (Ueb | undefined)[] = [];
+    ende: Ende = 'halt';
+    n = 0;
+    timer = 0;
+    get zw() { return !!this.dataset.zw; }
+    connectedCallback() {
+      this.M = lies(this.dataset.tm!);
+      this.q('[data-start]').addEventListener('click', () => this.rechne());
+      this.q('[data-wort]').addEventListener('keydown', (e) => { if ((e as KeyboardEvent).key === 'Enter') this.rechne(); });
+      this.q('[data-weiter]').addEventListener('click', () => { this.stop(); this.geh(this.n + 1); });
+      this.q('[data-vor]').addEventListener('click', () => { this.stop(); this.geh(this.n - 1); });
+      this.q('[data-zurueck]').addEventListener('click', () => { this.stop(); this.geh(0); });
+      this.q('[data-alles]').addEventListener('click', () => { this.stop(); this.geh(this.konf.length - 1); });
+      this.q('[data-play]').addEventListener('click', () => this.spiel());
+      this.querySelector('[data-laden]')?.addEventListener('click', () => {
+        const f = this.q('[data-fehler]');
+        try { this.M = lies((this.q('[data-text]') as HTMLTextAreaElement).value); f.textContent = ''; this.rechne(); }
+        catch (e) { f.textContent = (e as Error).message; }
+      });
+      this.rechne();
+    }
+    q(s: string) { return this.querySelector(s) as HTMLElement; }
+    stop() { if (this.timer) { clearInterval(this.timer); this.timer = 0; this.q('[data-play]').textContent = 'Abspielen'; } }
+    spiel() {
+      if (this.timer) return this.stop();
+      if (this.n >= this.konf.length - 1) this.geh(0);
+      this.q('[data-play]').textContent = 'Anhalten';
+      this.timer = window.setInterval(() => { if (this.n >= this.konf.length - 1) this.stop(); else this.geh(this.n + 1); }, +(this.dataset.tempo ?? 650));
+    }
+    rechne() {
+      this.stop();
+      const w = eingabeZeichen((this.q('[data-wort]') as HTMLInputElement).value, this.M.alphabet);
+      const kopf = this.dataset.kopf as 'rechts' | 'erstes';
+      if (this.M.det) {
+        const r = lauf(this.M, w, { kopf, zweiseitig: this.zw });
+        this.konf = r.konf; this.via = r.via; this.ende = r.ende;
+      } else {
+        // Breitensuche nach einer haltenden Rechnung
+        const B = baum(this.M, w, 400, { kopf, maxKnoten: 4000 });
+        const ziel = B.findIndex((k) => k.ende === 'halt');
+        if (ziel >= 0) {
+          const pfad: number[] = [];
+          for (let i: number | undefined = ziel; i !== undefined; i = B[i].eltern) pfad.unshift(i);
+          this.konf = pfad.map((i) => B[i].k); this.via = pfad.map((i) => B[i].via); this.ende = 'halt';
+        } else {
+          const pfad: number[] = [];
+          for (let j: number | undefined = B.length - 1; j !== undefined; j = B[j].eltern) pfad.unshift(j);
+          this.konf = pfad.map((j) => B[j].k); this.via = pfad.map((j) => B[j].via); this.ende = 'grenze';
+        }
+        (this as any).untersucht = B.length;
+      }
+      const e = this.q('[data-ergebnis]');
+      const schritte = this.konf.length - 1;
+      e.innerHTML = this.M.det
+        ? `Die Maschine ${ENDE[this.ende]} nach ${schritte} Schritt${schritte === 1 ? '' : 'en'}.`
+        : this.ende === 'halt'
+          ? `<span class="ti-ok">Es gibt eine haltende Rechnung</span> mit ${schritte} Schritten <span class="ti-muted">(gefunden per Breitensuche, ${(this as any).untersucht} Konfigurationen erzeugt)</span>.`
+          : `<span class="ti-bad">Keine haltende Rechnung gefunden</span> <span class="ti-muted">(${(this as any).untersucht} Konfigurationen untersucht)</span>.`;
+      this.q('[data-rechnung]').innerHTML = `<p class="tt-folge">${this.konf.map((k, i) => (i ? ' ⊢ ' : '') + `<span data-i="${i}">${konfHtml(k, this.zw)}</span>`).join('')}</p>`;
+      this.geh(0);
+    }
+    bandZeile(k: Konf, d?: Ueb) {
+      // sichtbarer Bereich: alle benutzten Zellen plus zwei Blanks rechts (und links beim zweiseitigen Band)
+      const von = Math.min(k.basis, ...this.konf.map((x) => x.basis)) - (this.zw ? 1 : 0);
+      const bis = Math.max(...this.konf.map((x) => x.basis + x.band.length - 1)) + 2;
+      const zellen: string[] = [];
+      for (let p = von; p <= bis; p++) {
+        const c = zeichen(k, p);
+        const kl = ['tt-zelle'];
+        if (p === k.kopf) kl.push('kopf');
+        if (d && d.tut !== 'L' && d.tut !== 'R' && p === k.kopf) kl.push('neu');
+        if (c === BLANK) kl.push('blank');
+        if (p === 0 && !this.zw) kl.push('rand');
+        zellen.push(`<span class="${kl.join(' ')}"><span class="tt-z">${bandHtml([c])}</span><span class="tt-nr">${p}</span></span>`);
+      }
+      return zellen.join('');
+    }
+    spurenHtml(k: Konf) {
+      // Spalte i (i ≥ 0): unten Zelle i, oben Zelle -(i+1). Links das Randzeichen α.
+      const bis = Math.max(...this.konf.map((x) => Math.max(x.basis + x.band.length - 1, -x.basis))) + 1;
+      const oben: string[] = ['<span class="tt-zelle alpha">α</span>'], unten: string[] = ['<span class="tt-zelle alpha">α</span>'];
+      for (let i = 0; i <= bis; i++) {
+        const po = -(i + 1), pu = i;
+        oben.push(`<span class="tt-zelle${k.kopf === po ? ' kopf' : ''}${zeichen(k, po) === BLANK ? ' blank' : ''}"><span class="tt-z">${bandHtml([zeichen(k, po)])}</span><span class="tt-nr">${po}</span></span>`);
+        unten.push(`<span class="tt-zelle${k.kopf === pu ? ' kopf' : ''}${zeichen(k, pu) === BLANK ? ' blank' : ''}"><span class="tt-z">${bandHtml([zeichen(k, pu)])}</span><span class="tt-nr">${pu}</span></span>`);
+      }
+      const spur = k.kopf < 0 ? 1 : 2;
+      return `<div class="tt-spur"><span class="tt-spurname">Spur 1</span>${oben.join('')}</div><div class="tt-spur"><span class="tt-spurname">Spur 2</span>${unten.join('')}</div>` +
+        `<p class="ti-muted" style="margin:.3rem 0 0">Die simulierende Maschine arbeitet gerade auf <strong>Spur ${spur}</strong>. Auf Spur 1 bedeutet ein Linksschritt der zw-TM einen Rechtsschritt.</p>`;
+    }
+    geh(n: number) {
+      this.n = Math.max(0, Math.min(n, this.konf.length - 1));
+      const k = this.konf[this.n], d = this.via[this.n];
+      if (this.dataset.diagramm) {
+        this.q('[data-graph]').innerHTML = tmSvg(this.M, { aktiv: k.q, kante: d });
+      }
+      this.q('[data-band]').innerHTML = this.bandZeile(k, d);
+      const kopf = this.querySelector('[data-band] .kopf') as HTMLElement | null;
+      if (kopf) { const r = this.q('[data-band-rahmen]'); const x = kopf.offsetLeft - r.clientWidth / 2 + kopf.clientWidth / 2; r.scrollLeft = Math.max(0, x); }
+      if (this.dataset.spuren) this.q('[data-spuren]').innerHTML = this.spurenHtml(k);
+      this.q('[data-konf]').innerHTML = `Konfiguration: ${konfHtml(k, this.zw)}`;
+      const fertig = this.n === this.konf.length - 1;
+      this.q('[data-zaehler]').textContent = `Schritt ${this.n} von ${this.konf.length - 1}`;
+      let info = '';
+      if (!d) info = this.dataset.kopf === 'erstes'
+        ? 'Start: Der Kopf steht auf dem ersten Zeichen der Eingabe (abweichend von der Standard-Startkonfiguration).'
+        : 'Start in der Standard-Startkonfiguration s, #w<u>#</u>: Der Kopf steht auf dem Blank rechts neben der Eingabe.';
+      else {
+        const was = d.tut === 'L' ? 'geht einen Schritt nach links' : d.tut === 'R' ? 'geht einen Schritt nach rechts' : `schreibt ${bandHtml([d.tut])}`;
+        info = `${uebHtml(d)}: Die Maschine liest ${bandHtml([d.liest])}, ${was} und wechselt in den Zustand ${d.nach === HALT ? '<strong>h</strong> (Haltezustand)' : d.nach}.`;
+        const alt = passende(this.M, this.konf[this.n - 1]);
+        if (alt.length > 1) info += ` <span class="ti-muted">Hier gab es ${alt.length} mögliche Übergänge; gewählt wurde der, der zum Halten führt.</span>`;
+      }
+      if (fertig) {
+        const ende = this.ende;
+        if (ende === 'halt') info += ' <strong>Die Maschine hat den Haltezustand erreicht.</strong>';
+        else if (ende === 'haengt') info += ` <strong>Der nächste Übergang wäre ein Linksschritt am linken Bandende: Die Maschine hängt.</strong>`;
+        else if (ende === 'stecken') info += ` <strong>Für (${k.q}, ${bandHtml([zeichen(k)])}) gibt es keinen Übergang.</strong> Nach unserer Vereinbarung geht die Maschine dann in einen Fehlerzustand, in dem sie für immer auf der Stelle tritt. Sie hält also nie.`;
+        else if (ende === 'schleife') info += ' <strong>Diese Konfiguration gab es schon einmal.</strong> Weil die Maschine deterministisch ist, wiederholt sie sich ab hier für immer und hält nie.';
+        else info += ' <strong>Abgebrochen.</strong>';
+      }
+      this.q('[data-info]').innerHTML = info;
+      this.querySelectorAll('[data-rechnung] [data-i]').forEach((x) => x.classList.toggle('hl', (x as HTMLElement).dataset.i === String(this.n)));
+      (this.q('[data-weiter]') as HTMLButtonElement).disabled = fertig;
+      (this.q('[data-vor]') as HTMLButtonElement).disabled = this.n === 0;
+    }
+  }
+  customElements.define('ti-turing', TiTuring);
+</script>
