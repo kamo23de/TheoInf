@@ -2,7 +2,7 @@
   "fragen": [
     {
       "thema": "Turing-Maschine",
-      "frage": "Was ist eine Turing-Maschine? Erklären Sie Aufbau und Arbeitsweise.",
+      "frage": "Was ist eine Turing-Maschine? Erkläre Aufbau und Arbeitsweise.",
       "nachfragen": [
         "Was ist eine Konfiguration, und wie sieht die Startkonfiguration aus?",
         "Was ist der Unterschied zwischen Halten und Hängen?",
@@ -20,7 +20,7 @@
       "frage": "Was bedeutet es, dass eine Turing-Maschine eine Sprache entscheidet bzw. akzeptiert? Wie hängen die beiden Begriffe zusammen?",
       "nachfragen": [
         "Warum ist jede entscheidbare Sprache akzeptierbar?",
-        "Kennen Sie eine akzeptierbare, aber nicht entscheidbare Sprache?",
+        "Kennst du eine akzeptierbare, aber nicht entscheidbare Sprache?",
         "Was gilt, wenn $L$ und $\\overline{L}$ beide akzeptierbar sind?"
       ],
       "stichpunkte": [
@@ -32,11 +32,11 @@
     },
     {
       "thema": "Flussdiagramme",
-      "frage": "Wie beschreibt man Turing-Maschinen mit Flussdiagrammen? Erklären Sie die Bausteine an einem Beispiel.",
+      "frage": "Wie beschreibt man Turing-Maschinen mit Flussdiagrammen? Erkläre die Bausteine an einem Beispiel.",
       "nachfragen": [
         "Was machen $R_\\#$ und $L_{\\overline{\\#}}$?",
         "Was bedeutet $\\sigma$ an einem Pfeil?",
-        "Wie würden Sie die Addition zweier Unärzahlen realisieren?"
+        "Wie würdest du die Addition zweier Unärzahlen realisieren?"
       ],
       "stichpunkte": [
         "Knoten = kleine Maschinen ($L$, $R$, Zeichen schreiben), hintereinander ausgeführt",
@@ -106,7 +106,7 @@
     },
     {
       "thema": "Grenzen von Turing-Maschinen",
-      "frage": "Gibt es Sprachen, die keine Turing-Maschine akzeptiert? Begründen Sie Ihre Antwort.",
+      "frage": "Gibt es Sprachen, die keine Turing-Maschine akzeptiert? Begründe deine Antwort.",
       "nachfragen": [
         "Warum ist die Menge der Turing-Maschinen abzählbar?",
         "Warum ist die Menge aller Sprachen überabzählbar?",

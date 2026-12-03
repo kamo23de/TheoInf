@@ -16,7 +16,7 @@
     },
     {
       "thema": "Endliche Automaten",
-      "frage": "Was ist ein endlicher Automat? Erklären Sie die Definition eines DEA und die akzeptierte Sprache.",
+      "frage": "Was ist ein endlicher Automat? Erkläre die Definition eines DEA und die akzeptierte Sprache.",
       "nachfragen": [
         "Was ist $\\delta^*$ und wie ist sie definiert?",
         "Wie sieht das Zustandsdiagramm aus, und wie hängt es mit $\\delta$ zusammen?",
@@ -35,7 +35,7 @@
       "nachfragen": [
         "Wie wird der Nichtdeterminismus formal beschrieben?",
         "Kann ein NDEA mehr als ein DEA?",
-        "Geben Sie ein Beispiel, bei dem ein NDEA viel kleiner ist als jeder DEA."
+        "Gib ein Beispiel, bei dem ein NDEA viel kleiner ist als jeder DEA."
       ],
       "stichpunkte": [
         "$A = (K, \\Sigma, \\Delta, I, F)$, Übergangsrelation $\\Delta \\subseteq (K \\times \\Sigma) \\times K$, mehrere Startzustände möglich",
@@ -64,7 +64,7 @@
       "frage": "Was ist ein regulärer Ausdruck, und durch welche Grundoperationen wird er definiert?",
       "nachfragen": [
         "Welche Operationen bewirken, dass es unendliche Sprachen gibt?",
-        "Geben Sie ein Beispiel für einen regulären Ausdruck mit endlicher und einen mit unendlicher Sprache an.",
+        "Gib ein Beispiel für einen regulären Ausdruck mit endlicher und einen mit unendlicher Sprache an.",
         "Was sagt der Satz von Kleene, und wie geht der Beweis grob?"
       ],
       "stichpunkte": [
@@ -75,10 +75,10 @@
     },
     {
       "thema": "Pumping-Lemma",
-      "frage": "Was ist die Aussage des Pumping-Lemmas, und was lässt sich damit zeigen? Skizzieren Sie die Beweisidee.",
+      "frage": "Was ist die Aussage des Pumping-Lemmas, und was lässt sich damit zeigen? Skizziere die Beweisidee.",
       "nachfragen": [
         "Kann man mit dem Pumping-Lemma zeigen, dass eine Sprache regulär ist?",
-        "Zeigen Sie, dass $\\{a^nb^n \\mid n \\in \\N\\}$ nicht regulär ist.",
+        "Zeige, dass $\\{a^nb^n \\mid n \\in \\N\\}$ nicht regulär ist.",
         "Welches Automatenmodell erkennt $\\{a^nb^n \\mid n \\in \\N\\}$, und wie geht es dabei vor?"
       ],
       "stichpunkte": [
@@ -91,7 +91,7 @@
     },
     {
       "thema": "Abschlusseigenschaften",
-      "frage": "Zeigen Sie, dass die regulären Sprachen unter Durchschnitt und Konkatenation abgeschlossen sind.",
+      "frage": "Zeige, dass die regulären Sprachen unter Durchschnitt und Konkatenation abgeschlossen sind.",
       "nachfragen": [
         "Ist das Komplement einer regulären Sprache wieder regulär? Wie zeigt man das formal?",
         "Warum muss der Automat für das Komplement deterministisch und vollständig sein?",
@@ -207,7 +207,7 @@
       "frage": "Welche Sprache beschreibt der reguläre Ausdruck $(ab + ba)^*$? Und welche beschreibt $\\epsilon + a(a + b)^*$?",
       "nachfragen": [
         "Wie unterscheiden sich Konkatenation, Vereinigung und Kleene-Stern?",
-        "Geben Sie einen regulären Ausdruck für alle Binärwörter gerader Länge an.",
+        "Gib einen regulären Ausdruck für alle Binärwörter gerader Länge an.",
         "Und für alle Wörter über $\\{0, 1\\}$, die mit $1$ enden?",
         "Ist $(a + b)^*abb(a + b)^*$ ein regulärer Ausdruck? Welche Sprache beschreibt er?"
       ],
@@ -221,7 +221,7 @@
     },
     {
       "thema": "Endliche Automaten",
-      "frage": "Wie konstruieren Sie einen DEA, der genau die Wörter über $\\{a, b\\}$ akzeptiert, die auf $ab$ enden?",
+      "frage": "Wie konstruierst du einen DEA, der genau die Wörter über $\\{a, b\\}$ akzeptiert, die auf $ab$ enden?",
       "nachfragen": [
         "Was merkt sich jeder Zustand?",
         "Und ein DEA für alle Binärwörter, die das Teilwort $101$ nicht enthalten?",

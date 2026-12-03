@@ -9,7 +9,7 @@ import Abgabe from '../../../components/Abgabe.astro';
 
 Die Schwierigkeit ist mit Sternen markiert: ★ einfach, ★★ mittel, ★★★ anspruchsvoll. Die Aufgaben C8_… stammen aus dem Skript, die Aufgaben Z8_… sind Zusatzaufgaben zu den Ergänzungen auf der Website. Musterlösungen werden hier nicht veröffentlicht.
 
-:::tip[So geht man bei „Zeigen Sie, dass … unentscheidbar ist“ vor]
+:::tip[So geht man bei „Zeige, dass … unentscheidbar ist“ vor]
 1. Wähle ein bekanntes unentscheidbares Problem $H$, meist $H_0$, $H_h$ oder $H_i$.
 2. Beschreibe eine **berechenbare** Umformung $f$: Aus einer Instanz von $H$ (etwa der Gödelnummer $n$ einer Maschine) wird eine Instanz des neuen Problems $X$, oft eine neu gebaute Maschine.
 3. Zeige $n \in H \Leftrightarrow f(n) \in X$, **beide** Richtungen.
@@ -32,7 +32,7 @@ Welche der folgenden Funktionen sind berechenbar, welche möglicherweise nicht?
 
 ### Aufgabe C8_2A2 ★★★
 
-Zeigen Sie, dass
+Zeige, dass
 
 $$
 H_{\Sigma^*} = \{ n \mid \text{die Turing-Maschine mit Gödelnummer } n \text{ hält bei jeder Eingabe} \}
@@ -41,12 +41,12 @@ $$
 unentscheidbar ist.
 
 :::note[Hinweis]
-Dieser Satz wird im Skript bewiesen (mit der Reduktion $H_0 \le H_{\Sigma^*}$). Versuchen Sie es zuerst selbst. Als Erweiterung: Zeigen Sie $H_h \le H_{\Sigma^*}$ direkt, ohne den Umweg über $H_0$.
+Dieser Satz wird im Skript bewiesen (mit der Reduktion $H_0 \le H_{\Sigma^*}$). Versuche es zuerst selbst. Als Erweiterung: Zeige $H_h \le H_{\Sigma^*}$ direkt, ohne den Umweg über $H_0$.
 :::
 
 ### Aufgabe C8_2A3 ★★★
 
-Es sei $L_{ab} = \{a^nb^n \mid n \in \N\}$. Zeigen Sie, dass
+Es sei $L_{ab} = \{a^nb^n \mid n \in \N\}$. Zeige, dass
 
 $$
 H_{L_{ab}} = \{ n \mid \text{für die Turing-Maschine } M \text{ mit Gödelnummer } n \text{ gilt } L(M) = L_{ab} \}
@@ -56,7 +56,7 @@ unentscheidbar ist.
 
 ### Aufgabe C8_2A4 ★★★
 
-Es sei $M = (K, \Sigma, \delta, s)$ eine Turing-Maschine, $q \in K$ und $w \in \Sigma^+$. Zeigen Sie durch geeignete Reduktion eines als unentscheidbar bekannten Problems, dass es unentscheidbar ist, ob der Zustand $q$ jemals erreicht wird, wenn $M$ auf die Eingabe $w$ angewendet wird.
+Es sei $M = (K, \Sigma, \delta, s)$ eine Turing-Maschine, $q \in K$ und $w \in \Sigma^+$. Zeige durch geeignete Reduktion eines als unentscheidbar bekannten Problems, dass es unentscheidbar ist, ob der Zustand $q$ jemals erreicht wird, wenn $M$ auf die Eingabe $w$ angewendet wird.
 
 ### Aufgabe C8_2A5 ★★
 
@@ -77,11 +77,11 @@ Die Software-Firma *Verify* bietet die folgenden Produkte zur Software-Verifikat
 3. Produkt $P_3$ überprüft, ob ein gegebenes Programm auf einer gegebenen Eingabe höchstens 5 GB Speicher benötigt.
 4. Produkt $P_4$ überprüft, ob ein gegebenes Programm niemals die Ausgabe 42 produziert.
 
-Welche dieser Produkte kann es tatsächlich geben und welche nicht? Begründen Sie Ihre Antwort.
+Welche dieser Produkte kann es tatsächlich geben und welche nicht? Begründe deine Antwort.
 
 ### Aufgabe C8_2A7 ★★★
 
-Es sei $M = (K, \Sigma, \delta, s)$ eine Turing-Maschine. Zeigen Sie durch geeignete Reduktion eines als unentscheidbar bekannten Problems, dass es unentscheidbar ist, ob die von $M$ akzeptierte Sprache leer ist:
+Es sei $M = (K, \Sigma, \delta, s)$ eine Turing-Maschine. Zeige durch geeignete Reduktion eines als unentscheidbar bekannten Problems, dass es unentscheidbar ist, ob die von $M$ akzeptierte Sprache leer ist:
 
 $$
 H_\emptyset = \{ n \mid \text{für die Turing-Maschine } M \text{ mit Gödelnummer } g(M) = n \text{ ist } L(M) = \emptyset \}
@@ -107,7 +107,7 @@ Dabei ist $a$ ein beliebiges, aber fest gewähltes Zeichen aus der Menge der zul
 
 ### Aufgabe C8_2A10 ★★★
 
-Sind die folgenden Sprachen entscheidbar? Geben Sie jeweils eine Begründung an.
+Sind die folgenden Sprachen entscheidbar? Gib jeweils eine Begründung an.
 
 - $L_1$ ist die Menge der Gödelnummern $g(M)$ aller Turing-Maschinen $M$, die bei Eingabe $\varepsilon$ nach **höchstens** 100 Schritten halten.
 - $L_2$ ist die Menge der Gödelnummern $g(M)$ aller Turing-Maschinen $M$, die bei Eingabe $\varepsilon$ nach **mindestens** 100 Schritten halten.
@@ -122,7 +122,7 @@ Sind die folgenden Sprachen entscheidbar? Geben Sie jeweils eine Begründung an.
 
 ### Aufgabe C8_2A13 ★★
 
-Welche der folgenden Fragen sind entscheidbar? Geben Sie jeweils eine Begründung an.
+Welche der folgenden Fragen sind entscheidbar? Gib jeweils eine Begründung an.
 
 1. Gegeben drei Zahlen $a, b, c$. Ist $a + b = c$?
 2. Gegeben zwei kontextfreie Grammatiken $G, G'$. Gilt $L(G) = L(G')$?
@@ -137,19 +137,19 @@ Welche der folgenden Fragen sind entscheidbar? Geben Sie jeweils eine Begründun
 
 ### Aufgabe Z8_1 ★
 
-Finden Sie eine Lösung für das PCP mit den Steinen
+Finde eine Lösung für das PCP mit den Steinen
 
 $$
 \left\{ \pcpstein{a}{aa},\ \pcpstein{aaa}{abb},\ \pcpstein{abb}{b} \right\}
 $$
 
-(Stein 1, 2 und 3 in dieser Reihenfolge). Lösen Sie die Aufgabe ohne den Löser im [Dominospiel](../../skript/berechenbarkeit/pcp/#ein-dominospiel): Mit welchem Stein muss eine Lösung beginnen, und warum?
+(Stein 1, 2 und 3 in dieser Reihenfolge). Löse die Aufgabe ohne den Löser im [Dominospiel](../../skript/berechenbarkeit/pcp/#ein-dominospiel): Mit welchem Stein muss eine Lösung beginnen, und warum?
 
 <Abgabe aufgabe="Z8_1" />
 
 ### Aufgabe Z8_2 ★★
 
-Zeigen Sie, dass das PCP mit den Steinen
+Zeige, dass das PCP mit den Steinen
 
 $$
 \left\{ \pcpstein{ab}{a},\ \pcpstein{b}{ba},\ \pcpstein{aa}{bba} \right\}
@@ -167,17 +167,17 @@ Im Beweis „akzeptierbar ⇒ rekursiv aufzählbar“ werden die Rechnungen in D
 
 ### Aufgabe Z8_4 ★★
 
-Zeigen Sie mit einer Reduktion (nicht mit dem Satz von Rice), dass
+Zeige mit einer Reduktion (nicht mit dem Satz von Rice), dass
 
 $$
 H_{ab} = \{ g(M) \mid \text{die Turing-Maschine } M \text{ hält bei Eingabe } ab \}
 $$
 
-unentscheidbar ist. Zeichnen Sie die Reduktion als Schaubild wie auf der Seite [Reduktion](../../skript/berechenbarkeit/reduktion/).
+unentscheidbar ist. Zeichne die Reduktion als Schaubild wie auf der Seite [Reduktion](../../skript/berechenbarkeit/reduktion/).
 
 ### Aufgabe Z8_5 ★★
 
-Entscheiden Sie jeweils, ob der Satz von Rice anwendbar ist. Wenn ja, was folgt? Wenn nein, welche Voraussetzung fehlt, und ist die Frage trotzdem entscheidbar?
+Entscheide jeweils, ob der Satz von Rice anwendbar ist. Wenn ja, was folgt? Wenn nein, welche Voraussetzung fehlt, und ist die Frage trotzdem entscheidbar?
 
 1. $L(M)$ enthält ein Palindrom.
 2. $M$ hat eine gerade Anzahl von Zuständen.
@@ -191,7 +191,7 @@ Entscheiden Sie jeweils, ob der Satz von Rice anwendbar ist. Wenn ja, was folgt?
 
 1. Was bedeuten die Begriffe „entscheidbar“ und „akzeptierbar“? Worin unterscheiden sie sich? Wie hängen sie zusammen?
 2. Was besagt der Begriff Berechenbarkeit?
-3. Was heißt es, dass eine Funktion $f(n)$ berechenbar ist? Nehmen Sie als Beispiel die Funktion $f(n) = n^2 + 4n - 2$.
+3. Was heißt es, dass eine Funktion $f(n)$ berechenbar ist? Nimm als Beispiel die Funktion $f(n) = n^2 + 4n - 2$.
 4. Wo liegen die Grenzen der Berechenbarkeit?
 5. Was bedeutet die Reduktion einer Sprache auf eine andere, und wozu wird diese Reduktion angewendet?
 6. Ist das Null-Halteproblem entscheidbar?
