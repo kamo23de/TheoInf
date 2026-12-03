@@ -2,11 +2,11 @@
   "fragen": [
     {
       "thema": "Formale Sprachen",
-      "frage": "Was ist eine formale Sprache? Nennen Sie einige Beispiele.",
+      "frage": "Was ist eine formale Sprache? Nenne einige Beispiele.",
       "nachfragen": [
         "Was ist ein Alphabet, was ein Wort?",
         "Was ist der Unterschied zwischen $\\emptyset$ und $\\{\\epsilon\\}$?",
-        "Ist $\\SigmaStar$ abzählbar? Wie würden Sie die Wörter durchnummerieren?",
+        "Ist $\\SigmaStar$ abzählbar? Wie würdest du die Wörter durchnummerieren?",
         "Wie beschreibt man eine unendliche Sprache mit endlichen Mitteln?"
       ],
       "stichpunkte": [
@@ -22,10 +22,10 @@
       "thema": "Grammatiken",
       "frage": "Was ist eine Grammatik, und wie erzeugt sie eine Sprache?",
       "nachfragen": [
-        "Geben Sie die formale Definition an.",
-        "Was ist eine Ableitung? Zeigen Sie eine Ableitung für $aaabbb$ mit $S \\to aSb \\mid \\epsilon$.",
-        "Wie würden Sie beweisen, dass diese Grammatik genau $\\{a^nb^n \\mid n \\in \\No\\}$ erzeugt?",
-        "Was ist das Wortproblem, und wo begegnet es Ihnen in der Praxis?"
+        "Gib die formale Definition an.",
+        "Was ist eine Ableitung? Zeige eine Ableitung für $aaabbb$ mit $S \\to aSb \\mid \\epsilon$.",
+        "Wie würdest du beweisen, dass diese Grammatik genau $\\{a^nb^n \\mid n \\in \\No\\}$ erzeugt?",
+        "Was ist das Wortproblem, und wo begegnet es dir in der Praxis?"
       ],
       "stichpunkte": [
         "$G = (V, T, R, S)$: Variablen, Terminale, Regeln $P \\to Q$ (links mindestens eine Variable), Startsymbol",
@@ -56,9 +56,9 @@
       "thema": "Chomsky-Hierarchie",
       "frage": "Was versteht man unter dem Begriff Chomsky-Hierarchie?",
       "nachfragen": [
-        "Nennen Sie für jede Stufe eine Beispielsprache.",
+        "Nenne für jede Stufe eine Beispielsprache.",
         "Warum muss man die Definition für kontextsensitive Grammatiken um $S \\to \\epsilon$ ergänzen?",
-        "Sind die Inklusionen echt? Woher wissen Sie das?",
+        "Sind die Inklusionen echt? Woher weißt du das?",
         "Welche Maschinenmodelle gehören zu den einzelnen Stufen?"
       ],
       "stichpunkte": [

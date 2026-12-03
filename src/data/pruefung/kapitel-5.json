@@ -2,11 +2,11 @@
   "fragen": [
     {
       "thema": "Pumping-Lemma",
-      "frage": "Was ist die Aussage des Pumping-Lemmas für kontextfreie Sprachen, und was lässt sich damit zeigen? Skizzieren Sie die Beweisidee.",
+      "frage": "Was ist die Aussage des Pumping-Lemmas für kontextfreie Sprachen, und was lässt sich damit zeigen? Skizziere die Beweisidee.",
       "nachfragen": [
         "Worin unterscheidet es sich vom Pumping-Lemma für reguläre Sprachen?",
         "Warum ist $\\abs{vwx} < n$ wichtig?",
-        "Zeigen Sie damit, dass $\\{a^nb^nc^n\\}$ nicht kontextfrei ist."
+        "Zeige damit, dass $\\{a^nb^nc^n\\}$ nicht kontextfrei ist."
       ],
       "stichpunkte": [
         "$z = uvwxy$, $vx \\neq \\epsilon$, $\\abs{vwx} < n$, $uv^iwx^iy \\in L$ für alle $i \\in \\No$",
@@ -32,7 +32,7 @@
     },
     {
       "thema": "Entscheidbarkeit",
-      "frage": "Wie kann man das Wortproblem für kontextfreie Sprachen entscheiden? Beschreiben Sie kurz das Verfahren, auf dem es beruht.",
+      "frage": "Wie kann man das Wortproblem für kontextfreie Sprachen entscheiden? Beschreibe kurz das Verfahren, auf dem es beruht.",
       "nachfragen": [
         "Warum braucht der Algorithmus die Chomsky-Normalform?",
         "Was steht in $N_{i,j}$, und wie wird es berechnet?",
@@ -65,7 +65,7 @@
       "frage": "Wie lässt sich zeigen, dass die regulären Sprachen echt in den kontextfreien Sprachen liegen?",
       "nachfragen": [
         "Warum ist jede reguläre Sprache kontextfrei?",
-        "Nennen Sie eine kontextfreie, nicht reguläre Sprache und begründen Sie."
+        "Nenne eine kontextfreie, nicht reguläre Sprache und begründe."
       ],
       "stichpunkte": [
         "$\\L_3 \\subseteq \\L_2$: jede rechtslineare Grammatik ist kontextfrei",
@@ -88,7 +88,7 @@
       "thema": "Abschlusseigenschaften",
       "frage": "Sind die kontextfreien Sprachen unter Durchschnitt abgeschlossen?",
       "nachfragen": [
-        "Geben Sie ein Gegenbeispiel an.",
+        "Gib ein Gegenbeispiel an.",
         "Was folgt daraus für das Komplement?",
         "Gibt es einen Sonderfall, in dem der Durchschnitt doch kontextfrei bleibt?"
       ],
@@ -100,7 +100,7 @@
     },
     {
       "thema": "Normalformen",
-      "frage": "Betrachten Sie die Grammatik $G$ mit den Regeln $S \\to AB$, $A \\to AA$, $A \\to a$, $B \\to b$. Ist $G$ kontextfrei? Besitzt $G$ irgendeine Normalform? Leiten Sie mindestens drei Wörter von $G$ ab.",
+      "frage": "Betrachte die Grammatik $G$ mit den Regeln $S \\to AB$, $A \\to AA$, $A \\to a$, $B \\to b$. Ist $G$ kontextfrei? Besitzt $G$ irgendeine Normalform? Leite mindestens drei Wörter von $G$ ab.",
       "nachfragen": [
         "Welche Sprache erzeugt $G$?",
         "Wie sähe eine Grammatik in Greibach-Normalform für diese Sprache aus?",
@@ -134,7 +134,7 @@
       "nachfragen": [
         "Was ist eine Ableitung, was eine Links- bzw. Rechtsableitung?",
         "Was ist ein Ableitungsbaum, und wie hängt er mit den Ableitungen zusammen?",
-        "Geben Sie eine Grammatik für $\\{a^nb^n \\mid n \\in \\No\\}$ an.",
+        "Gib eine Grammatik für $\\{a^nb^n \\mid n \\in \\No\\}$ an.",
         "Wie sieht eine Grammatik für die Palindrome über $\\{a, b\\}$ aus?"
       ],
       "stichpunkte": [
@@ -149,7 +149,7 @@
       "thema": "Kontextfreie Grammatiken",
       "frage": "Wann heißt eine kontextfreie Grammatik mehrdeutig, und warum ist das für Programmiersprachen ein Problem?",
       "nachfragen": [
-        "Geben Sie ein Beispiel für eine mehrdeutige Grammatik an.",
+        "Gib ein Beispiel für eine mehrdeutige Grammatik an.",
         "Welche Rolle spielen kontextfreie Grammatiken bei der Syntaxanalyse?",
         "Wie modelliert man verschachtelte Strukturen wie if-then-else oder Klammern?"
       ],

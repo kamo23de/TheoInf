@@ -36,7 +36,7 @@ Im Bereich der fehlererkennenden Datenübertragung spielt der Paritätscode eine
 | 0 | 1 | 1 | 0 | 0 | | 1 | 1 | 1 | 0 | 1 |
 | 0 | 1 | 1 | 1 | 1 | | 1 | 1 | 1 | 1 | 0 |
 
-1. Erzeugen Sie einen endlichen Automaten, der die Integrität eines empfangenen Datenpakets überprüft und alle korrekt übertragenen Wörter akzeptiert. Wurde ein einzelnes Bit während der Übertragung verfälscht, soll der Automat das Eingabewort zurückweisen.
+1. Erzeuge einen endlichen Automaten, der die Integrität eines empfangenen Datenpakets überprüft und alle korrekt übertragenen Wörter akzeptiert. Wurde ein einzelnes Bit während der Übertragung verfälscht, soll der Automat das Eingabewort zurückweisen.
 2. Wie verhält sich der Automat, falls zwei Bits während der Übertragung verfälscht werden?
 
 <Abgabe aufgabe="C4_1A1" />
@@ -47,20 +47,20 @@ Der endliche Automat $A = (\{s_0, s_1, s_2, s_3\}, \{a, b, c\}, \delta, s_0, \{s
 
 <Automat zustaende="s0|s_0@50,50 s; s1|s_1@160,50; s2|s_2@270,50; s3|s_3@380,50 e" kanten="s0 >a> s1; s1 >b> s2; s2 >c> s3" beschriftung="Automat zu Aufgabe C4_1A2" />
 
-$A$ akzeptiert die Sprache $L = \{abc\}$. Handelt es sich um einen DEA oder um einen NDEA? Begründen Sie die Antwort.
+$A$ akzeptiert die Sprache $L = \{abc\}$. Handelt es sich um einen DEA oder um einen NDEA? Begründe die Antwort.
 
 ### Aufgabe C4_1A3 ★★
 
 Das Wolf-Ziege-Kohlkopf-Problem (WZK-Problem) besteht aus der folgenden Situation: Eine Person soll einen Wolf, eine Ziege und einen Kohlkopf über einen Fluss bringen. Sie hat nur ein kleines Boot, mit dem sie jeweils nur eines der drei transportieren kann. Lässt sie die beiden Tiere allein, frisst der Wolf die Ziege. Bleibt die Ziege mit dem Kohlkopf zurück, frisst sie den Kohlkopf.
 
-Modellieren Sie das WZK-Problem mit einem endlichen Automaten. Jeder Zustand soll eindeutig eine bestimmte Position der Beteiligten codieren. Beschriften Sie die Übergänge mit einem Symbol aus $\{P, PW, PZ, PK\}$, je nachdem, ob die Person allein, mit dem Wolf, mit der Ziege oder mit dem Kohlkopf fährt.
+Modelliere das WZK-Problem mit einem endlichen Automaten. Jeder Zustand soll eindeutig eine bestimmte Position der Beteiligten codieren. Beschrifte die Übergänge mit einem Symbol aus $\{P, PW, PZ, PK\}$, je nachdem, ob die Person allein, mit dem Wolf, mit der Ziege oder mit dem Kohlkopf fährt.
 
 1. Wie muss die Person die Überfahrt durchführen, damit alle wohlbehalten am anderen Ufer ankommen?
-2. Lassen sich die Lösungen des WZK-Problems direkt aus der Menge der akzeptierten Wörter Ihres Automaten ableiten?
+2. Lassen sich die Lösungen des WZK-Problems direkt aus der Menge der akzeptierten Wörter deines Automaten ableiten?
 
 ### Aufgabe C4_1A4 ★
 
-Es sei $\Sigma = \{0, 1\}$. Konstruieren Sie jeweils endliche Automaten, die die folgenden Sprachen akzeptieren:
+Es sei $\Sigma = \{0, 1\}$. Konstruiere jeweils endliche Automaten, die die folgenden Sprachen akzeptieren:
 
 1. $L = \{0, 11, 0011\}$
 2. $L = \{w \in \Sigma^* \mid w \text{ enthält } 10\}$
@@ -70,25 +70,25 @@ Es sei $\Sigma = \{0, 1\}$. Konstruieren Sie jeweils endliche Automaten, die die
 
 ### Aufgabe C4_1A5 ★
 
-Konstruieren Sie über dem Eingabealphabet $\Sigma = \{A, a, B, b, \ldots, Z, z\}$ einen endlichen Automaten, der nur „Bahnhof“ versteht. Dabei darf das Zeichen „o“ beliebig oft vorkommen. Geben Sie die Übergangsfunktion an und konstruieren Sie den Automaten so, dass er minimal ist. Begründen Sie die Minimalität.
+Konstruiere über dem Eingabealphabet $\Sigma = \{A, a, B, b, \ldots, Z, z\}$ einen endlichen Automaten, der nur „Bahnhof“ versteht. Dabei darf das Zeichen „o“ beliebig oft vorkommen. Gib die Übergangsfunktion an und konstruiere den Automaten so, dass er minimal ist. Begründe die Minimalität.
 
 ### Aufgabe C4_1A6 ★
 
-Es sei $L$ eine rationale Sprache über dem Alphabet $\Sigma$. Zeigen Sie, dass auch die Sprache $L^R = \{w \in \SigmaStar \mid \exists v \in L : w = v^R\}$ rational ist.
+Es sei $L$ eine rationale Sprache über dem Alphabet $\Sigma$. Zeige, dass auch die Sprache $L^R = \{w \in \SigmaStar \mid \exists v \in L : w = v^R\}$ rational ist.
 
 ### Aufgabe C4_1A7 ★★
 
-Zeigen Sie, dass jede endliche Sprache rational ist.
+Zeige, dass jede endliche Sprache rational ist.
 
 ### Aufgabe C4_1A8 ★
 
-Es sei $L \subseteq \{0, 1\}^*$ die Sprache aller Wörter mit gerade vielen Einsen und gerade vielen Nullen. Konstruieren Sie einen endlichen Automaten $A$ mit $L(A) = L$.
+Es sei $L \subseteq \{0, 1\}^*$ die Sprache aller Wörter mit gerade vielen Einsen und gerade vielen Nullen. Konstruiere einen endlichen Automaten $A$ mit $L(A) = L$.
 
 <Abgabe aufgabe="C4_1A8" />
 
 ### Aufgabe C4_1A9 ★
 
-Konstruieren Sie zum folgenden Automaten einen vollständigen deterministischen Automaten, der dieselbe Sprache akzeptiert.
+Konstruiere zum folgenden Automaten einen vollständigen deterministischen Automaten, der dieselbe Sprache akzeptiert.
 
 <Automat zustaende="q0@60,130 s; q1@190,40; q2@190,220; q3@320,130 e" kanten="q0 >a> q1; q0 >b> q2; q1 >a> q2; q1 >a> q3; q2 >b> q0; q2 >b> q3; q3 >b> q3 | loop=rechts" beschriftung="Automat zu Aufgabe C4_1A9" />
 
@@ -98,8 +98,8 @@ Konstruieren Sie zum folgenden Automaten einen vollständigen deterministischen 
 
 Für ein Wort $w \in \{0, 1\}^+$ bezeichne $bin(w)$ den Zahlenwert des Binärstrings, interpretiert als Dualzahl.
 
-1. Konstruieren Sie einen DEA $A_2$, der alle Wörter akzeptiert, deren Dualzahl durch $2$ teilbar ist, also $L_2 = \{w \in \{0, 1\}^+ \mid bin(w) \bmod 2 = 0\}$.
-2. Konstruieren Sie einen DEA $A_4$ für $L_4 = \{w \in \{0, 1\}^+ \mid bin(w) \bmod 4 = 0\}$.
+1. Konstruiere einen DEA $A_2$, der alle Wörter akzeptiert, deren Dualzahl durch $2$ teilbar ist, also $L_2 = \{w \in \{0, 1\}^+ \mid bin(w) \bmod 2 = 0\}$.
+2. Konstruiere einen DEA $A_4$ für $L_4 = \{w \in \{0, 1\}^+ \mid bin(w) \bmod 4 = 0\}$.
 
 <Abgabe aufgabe="C4_1A10_A2" />
 
@@ -107,7 +107,7 @@ Für ein Wort $w \in \{0, 1\}^+$ bezeichne $bin(w)$ den Zahlenwert des Binärstr
 
 ### Aufgabe C4_1A10a ★★
 
-Für ein Wort $w \in \{0, 1\}^+$ bezeichne $bin(w)$ den Zahlenwert des Binärstrings, interpretiert als Dualzahl. Konstruieren Sie einen DEA $A_5$, der alle Wörter akzeptiert, deren Dualzahl durch $5$ teilbar ist:
+Für ein Wort $w \in \{0, 1\}^+$ bezeichne $bin(w)$ den Zahlenwert des Binärstrings, interpretiert als Dualzahl. Konstruiere einen DEA $A_5$, der alle Wörter akzeptiert, deren Dualzahl durch $5$ teilbar ist:
 
 $$L_5 = \{w \in \{0, 1\}^+ \mid bin(w) \bmod 5 = 0\}$$
 
@@ -115,12 +115,12 @@ $$L_5 = \{w \in \{0, 1\}^+ \mid bin(w) \bmod 5 = 0\}$$
 
 ### Aufgabe C4_1A11 ★★
 
-Konstruieren Sie einen Automaten für die Sprache aller Wörter $w \in \{a, b\}^*$, die entweder von der Form $w = (ab)^naa^m$ oder $w = bab$ oder $w = (ba)^naab^m$ sind, wobei $n, m \in \N_0$.
+Konstruiere einen Automaten für die Sprache aller Wörter $w \in \{a, b\}^*$, die entweder von der Form $w = (ab)^naa^m$ oder $w = bab$ oder $w = (ba)^naab^m$ sind, wobei $n, m \in \N_0$.
 
-1. Konstruieren Sie zunächst einen Automaten mit $\epsilon$-Kanten.
-2. Überführen Sie den Automaten dann in zwei Schritten in einen DEA:
-   1. Konstruieren Sie einen NDEA.
-   2. Konstruieren Sie einen DEA.
+1. Konstruiere zunächst einen Automaten mit $\epsilon$-Kanten.
+2. Überführe den Automaten dann in zwei Schritten in einen DEA:
+   1. Konstruiere einen NDEA.
+   2. Konstruiere einen DEA.
 
 ### Aufgabe C4_1A12 ★
 
@@ -128,9 +128,9 @@ Gegeben sei der folgende Automat $A$.
 
 <Automat zustaende="q0@60,60 s; q2@190,60; q6@320,60; q8@450,60; q4@60,190; q3@190,190 e; q5@320,190; q7@450,190 e" kanten="q0 >a> q2; q0 >b> q4; q4 >b> q2; q4 >a> q3; q2 >a> q3; q2 >b> q5; q5 >a> q3; q6 >a> q5; q6 >b> q8; q8 >a> q7; q7 >a> q8; q7 >a> q5; q7 >b> q6" beschriftung="Automat zu Aufgabe C4_1A12" />
 
-1. Benennen Sie die erreichbaren Zustände und geben Sie den Automaten $A^{err}$ an.
-2. Benennen Sie die co-erreichbaren Zustände und geben Sie den Automaten $A^{co\text{-}e}$ an.
-3. Benennen Sie die trimmen Zustände und geben Sie den Automaten $A^{trim}$ an.
+1. Benenne die erreichbaren Zustände und gib den Automaten $A^{err}$ an.
+2. Benenne die co-erreichbaren Zustände und gib den Automaten $A^{co\text{-}e}$ an.
+3. Benenne die trimmen Zustände und gib den Automaten $A^{trim}$ an.
 
 ### Aufgabe C4_1A13 ★★
 
@@ -142,7 +142,7 @@ Gegeben sei der nichtdeterministische Automat $A = (\{q_0, q_1, q_2, q_3, q_4\},
 | $1$ | $\varnothing$ | $\{q_1, q_2\}$ | $q_3$ | $q_4$ | $\varnothing$ |
 
 1. Die obige Beschreibung des Automaten ist formal nicht ganz korrekt. Wo liegt die Ungenauigkeit?
-2. Konstruieren Sie einen äquivalenten deterministischen Automaten $A'$ mit $L(A) = L(A')$.
+2. Konstruiere einen äquivalenten deterministischen Automaten $A'$ mit $L(A) = L(A')$.
 
 [In der ToolBox TI öffnen](http://toolboxti.hs-osnabrueck.de/machine/finitestatemachine/definition/(q0,q1,q2,q3,q4)(0,1)((q0,0,q1),(q1,0,q1),(q1,1,q1),(q1,1,q2),(q2,1,q3),(q3,1,q4)),(q0),(q4))
 
@@ -150,13 +150,13 @@ Gegeben sei der nichtdeterministische Automat $A = (\{q_0, q_1, q_2, q_3, q_4\},
 
 Es sei $L_0 = \{w \in \{0, 1\}^* \mid w \text{ enthält } 0\}$ und $L_1 = \{w \in \{0, 1\}^* \mid w \text{ enthält } 1\}$.
 
-1. Konstruieren Sie zwei Automaten $A_0$ und $A_1$ mit $L(A_0) = L_0$ und $L(A_1) = L_1$.
-2. Konstruieren Sie den Produktautomaten $A_{0 \times 1}$ zu $A_0$ und $A_1$.
+1. Konstruiere zwei Automaten $A_0$ und $A_1$ mit $L(A_0) = L_0$ und $L(A_1) = L_1$.
+2. Konstruiere den Produktautomaten $A_{0 \times 1}$ zu $A_0$ und $A_1$.
 3. Welche Sprache akzeptiert der Automat $A_{0 \times 1}$?
 
 ### Aufgabe C4_1A51 ★★
 
-Konstruieren Sie jeweils einen vollständigen DEA (als Zustandsdiagramm) für die folgenden Sprachen über $\Sigma = \{a, b\}$. Begründen Sie jeweils, warum Ihr Automat die Sprache akzeptiert.
+Konstruiere jeweils einen vollständigen DEA (als Zustandsdiagramm) für die folgenden Sprachen über $\Sigma = \{a, b\}$. Begründe jeweils, warum dein Automat die Sprache akzeptiert.
 
 1. $L_1 = \{w \in \Sigma^* \mid \abs{w} = 3k + 1, k \in \N_0\}$
 2. $L_2 = \{w \in \Sigma^* \mid \exists n, m \in \N_0 : \#_a(w) = 2n, \#_b(w) = 2m\}$
@@ -170,7 +170,7 @@ Konstruieren Sie jeweils einen vollständigen DEA (als Zustandsdiagramm) für di
 
 ### Aufgabe C4_1A52 ★★
 
-Konstruieren Sie einen vollständigen DEA (als Zustandsdiagramm) für die folgende Sprache über $\Sigma = \{a, b, c\}$ und begründen Sie die Konstruktion:
+Konstruiere einen vollständigen DEA (als Zustandsdiagramm) für die folgende Sprache über $\Sigma = \{a, b, c\}$ und begründe die Konstruktion:
 
 $$L = \{w \in \Sigma^* \mid \#_a(w) = 2i, \#_b(w) = 3j, \#_c(w) = 2k;\ i, j, k \in \N_0\}$$
 
@@ -178,7 +178,7 @@ $$L = \{w \in \Sigma^* \mid \#_a(w) = 2i, \#_b(w) = 3j, \#_c(w) = 2k;\ i, j, k \
 
 ### Aufgabe C4_1A53 ★
 
-Es stehen drei Gefäße $A, B, C$ mit einem Fassungsvermögen von 8, 5 und 3 Litern zur Verfügung. Das Gefäß $A$ ist vollständig mit Wasser gefüllt. Ziel ist es, genau 4 Liter durch Umfüllen abzumessen. Es gibt keine weiteren Hilfsmittel, die Gefäße können nur vollständig geleert oder gefüllt werden, und es darf nichts verschüttet werden. Lösen Sie das Problem durch Modellierung als endlicher Automat.
+Es stehen drei Gefäße $A, B, C$ mit einem Fassungsvermögen von 8, 5 und 3 Litern zur Verfügung. Das Gefäß $A$ ist vollständig mit Wasser gefüllt. Ziel ist es, genau 4 Liter durch Umfüllen abzumessen. Es gibt keine weiteren Hilfsmittel, die Gefäße können nur vollständig geleert oder gefüllt werden, und es darf nichts verschüttet werden. Löse das Problem durch Modellierung als endlicher Automat.
 
 1. Welche Bedeutung haben die Zustände und die Kanten des Automaten?
 2. Mit welcher Markierung ist der Startknoten versehen?
@@ -187,7 +187,7 @@ Es stehen drei Gefäße $A, B, C$ mit einem Fassungsvermögen von 8, 5 und 3 Lit
 
 ### Aufgabe C4_1A54 ★★
 
-Lösen Sie die folgenden Kreuzworträtsel. Jedes gesuchte Wort ist Element der vom entsprechenden Automaten akzeptierten Sprache über $\Sigma = \{a, b, c\}$. Tragen Sie die Wörter in die Zeilen und Spalten ein und begründen Sie außerdem, dass das Rätsel eindeutig lösbar ist. Die Automaten $L_1$ bis $L_9$ gelten für beide Rätsel.
+Löse die folgenden Kreuzworträtsel. Jedes gesuchte Wort ist Element der vom entsprechenden Automaten akzeptierten Sprache über $\Sigma = \{a, b, c\}$. Trage die Wörter in die Zeilen und Spalten ein und begründe außerdem, dass das Rätsel eindeutig lösbar ist. Die Automaten $L_1$ bis $L_9$ gelten für beide Rätsel.
 
 **Rätsel 1**
 
@@ -232,17 +232,17 @@ C & \to & aB
 \end{array}
 $$
 
-Geben Sie einen Automaten $A$ mit $L(A) = L(G)$ an.
+Gib einen Automaten $A$ mit $L(A) = L(G)$ an.
 
 [In der ToolBox TI öffnen](http://toolboxti.hs-osnabrueck.de/formallanguage/grammar/definition/(S,A,B,C)(a,b,c)(S--aS:bS:cS:aA,A--bB:cC,B--aB:bB:cB:e_,C--aB)(S))
 
 ### Aufgabe C4_2A2 ★★
 
-Es sei $L = \{w \in \{a, b\}^* \mid \#_a(w) = \#_b(w)\}$. Geben Sie eine Grammatik $G$ mit $L = L(G)$ an und beweisen Sie, dass dies auch tatsächlich gilt.
+Es sei $L = \{w \in \{a, b\}^* \mid \#_a(w) = \#_b(w)\}$. Gib eine Grammatik $G$ mit $L = L(G)$ an und beweise, dass dies auch tatsächlich gilt.
 
 ### Aufgabe C4_2A3 ★
 
-Geben Sie eine Grammatik mit maximalem Chomsky-Typ für die Sprache $L = \{x \in \{a, b, c\}^* \mid x \text{ enthält nicht } ab\}$ an.
+Gib eine Grammatik mit maximalem Chomsky-Typ für die Sprache $L = \{x \in \{a, b, c\}^* \mid x \text{ enthält nicht } ab\}$ an.
 
 ### Aufgabe C4_2A4 ★★
 
@@ -252,24 +252,24 @@ Gegeben sei der folgende endliche Automat $A$.
 
 1. Um welchen Automatentyp (DEA oder NDEA) handelt es sich?
 2. Welche Sprache $L(A)$ akzeptiert der Automat?
-3. Geben Sie eine rechtslineare Grammatik $G$ mit $L(G) = L(A)$ an.
+3. Gib eine rechtslineare Grammatik $G$ mit $L(G) = L(A)$ an.
 
 ### Aufgabe C4_2A5 ★★
 
 Gegeben sei die Sprache $L = \{w \in \{0, 1\}^* \mid \exists v \in \{0, 1\}^* : w = 01v01\}$. Sie enthält also alle Wörter, die mit der Zeichenfolge $01$ beginnen und enden.
 
-1. Erstellen Sie eine rechtslineare Grammatik, die $L$ erzeugt. Erzeugen Sie in der [ToolBox TI](http://toolboxti.hs-osnabrueck.de/) eine Ableitung des Wortes $0100110001$.
-2. Gegeben sei der folgende NDEA $A = (\{q_0, q_1, q_2, q_3, q_4\}, \{0, 1\}, \Delta, q_0, \{q_4\})$. Begründen Sie, warum $L(A) = L$ gilt.
+1. Erstelle eine rechtslineare Grammatik, die $L$ erzeugt. Erzeuge in der [ToolBox TI](http://toolboxti.hs-osnabrueck.de/) eine Ableitung des Wortes $0100110001$.
+2. Gegeben sei der folgende NDEA $A = (\{q_0, q_1, q_2, q_3, q_4\}, \{0, 1\}, \Delta, q_0, \{q_4\})$. Begründe, warum $L(A) = L$ gilt.
 
 <Automat zustaende="q0@50,60 s; q1@160,60; q2@270,60; q3@380,60; q4@490,60 e" kanten="q0 >0> q1; q1 >1> q2; q2 >0,1> q2 | loop=oben; q2 >0> q3; q3 >1> q4" beschriftung="Automat zu Aufgabe C4_2A5" />
 
-3. Konstruieren Sie einen DEA $A'$ mit $L(A') = L(A)$ und begründen Sie die Korrektheit.
+3. Konstruiere einen DEA $A'$ mit $L(A') = L(A)$ und begründe die Korrektheit.
 
 ## Reguläre Ausdrücke
 
 ### Aufgabe C4_3A1 ★
 
-Vereinfachen Sie die folgenden regulären Ausdrücke über $\Sigma = \{0, 1\}$:
+Vereinfache die folgenden regulären Ausdrücke über $\Sigma = \{0, 1\}$:
 
 1. $0(10)^*1 + \epsilon$
 2. $(00)^* + 0(00)^*$
@@ -278,7 +278,7 @@ Vereinfachen Sie die folgenden regulären Ausdrücke über $\Sigma = \{0, 1\}$:
 
 ### Aufgabe C4_3A2 ★★
 
-Welche Sprachen über $\Sigma = \{a, b\}$ akzeptieren die folgenden Automaten? Geben Sie jeweils reguläre Ausdrücke für die Sprachen an. Sind die beiden Automaten minimal?
+Welche Sprachen über $\Sigma = \{a, b\}$ akzeptieren die folgenden Automaten? Gib jeweils reguläre Ausdrücke für die Sprachen an. Sind die beiden Automaten minimal?
 
 <Automat zustaende="q1@60,60 s; q2@200,60 e" kanten="q1 >b> q1 | loop=oben; q1 >a> q2; q2 >a> q2 | loop=oben; q2 >b> q1" beschriftung="Automat a" />
 
@@ -290,18 +290,18 @@ Welche Sprachen über $\Sigma = \{a, b\}$ akzeptieren die folgenden Automaten? G
 
 ### Aufgabe C4_3A3 ★★
 
-Bilden Sie über $\Sigma = \{a, b, c\}$ einen nichtdeterministischen Automaten, der die durch den regulären Ausdruck $(ab^*c) + ((ab)^*c)$ definierte Sprache akzeptiert. Wandeln Sie diesen Automaten anschließend in einen deterministischen Automaten um.
+Bilde über $\Sigma = \{a, b, c\}$ einen nichtdeterministischen Automaten, der die durch den regulären Ausdruck $(ab^*c) + ((ab)^*c)$ definierte Sprache akzeptiert. Wandle diesen Automaten anschließend in einen deterministischen Automaten um.
 
 <Abgabe aufgabe="C4_3A3" />
 
 ### Aufgabe C4_3A4 ★★★
 
-Betrachten Sie den regulären Ausdruck $\alpha = a(ab)^*ba^*b^*$.
+Betrachte den regulären Ausdruck $\alpha = a(ab)^*ba^*b^*$.
 
-1. Geben Sie einen zugehörigen DEA $M$ mit $L(M) = L(\alpha)$ an.
-2. Wie lang muss ein Wort $w \in L(\alpha)$ mindestens sein, damit es gemäß dem Pumping-Lemma aufpumpbar ist? Geben Sie ein Beispiel für ein aufpumpbares Wort an.
-3. Was ist das Merkmal einer rechtslinearen Grammatik? Beschreiben Sie $L(\alpha)$ durch eine rechtslineare Grammatik.
-4. Bestimmen Sie einen endlichen Automaten für die komplementäre Sprache $\overline{L(\alpha)}$.
+1. Gib einen zugehörigen DEA $M$ mit $L(M) = L(\alpha)$ an.
+2. Wie lang muss ein Wort $w \in L(\alpha)$ mindestens sein, damit es gemäß dem Pumping-Lemma aufpumpbar ist? Gib ein Beispiel für ein aufpumpbares Wort an.
+3. Was ist das Merkmal einer rechtslinearen Grammatik? Beschreibe $L(\alpha)$ durch eine rechtslineare Grammatik.
+4. Bestimme einen endlichen Automaten für die komplementäre Sprache $\overline{L(\alpha)}$.
 
 <Abgabe aufgabe="C4_3A4_1" />
 
@@ -311,9 +311,9 @@ Betrachten Sie den regulären Ausdruck $\alpha = a(ab)^*ba^*b^*$.
 
 Gegeben sei der reguläre Ausdruck $\alpha = (b + ab)^*aa(abb + b)^*$.
 
-1. Konstruieren Sie einen DEA $A$ mit $L(A) = L(\alpha)$. Geben Sie $A$ vollständig an.
+1. Konstruiere einen DEA $A$ mit $L(A) = L(\alpha)$. Gib $A$ vollständig an.
 2. Wie sieht ein DEA $A'$ aus, wenn zusätzlich das leere Wort in der Sprache enthalten sein soll (sich sonst aber nichts ändert)?
-3. Geben Sie einen DEA für die Sprache $L(\alpha)^R := \{w^R \mid w \in L(\alpha)\}$ an, wobei $w^R$ das Reverse eines Wortes $w$ bezeichnet.
+3. Gib einen DEA für die Sprache $L(\alpha)^R := \{w^R \mid w \in L(\alpha)\}$ an, wobei $w^R$ das Reverse eines Wortes $w$ bezeichnet.
 
 <Abgabe aufgabe="C4_3A5_1" />
 
@@ -325,9 +325,9 @@ Gegeben sei der reguläre Ausdruck $\alpha = (b + ab)^*aa(abb + b)^*$.
 
 Gegeben sei der reguläre Ausdruck $r = (0 + 1)^*101$.
 
-1. Konstruieren Sie einen endlichen Automaten $A$ mit $L(A) = L(r)$.
-2. Konstruieren Sie einen endlichen Automaten, der das Komplement von $L(r)$ akzeptiert.
-3. Beschreiben Sie einen Algorithmus, der zu einem beliebigen regulären Ausdruck $s$ einen komplementären regulären Ausdruck $\overline{s}$ bestimmt, d. h. mit $\overline{L(s)} = L(\overline{s})$.
+1. Konstruiere einen endlichen Automaten $A$ mit $L(A) = L(r)$.
+2. Konstruiere einen endlichen Automaten, der das Komplement von $L(r)$ akzeptiert.
+3. Beschreibe einen Algorithmus, der zu einem beliebigen regulären Ausdruck $s$ einen komplementären regulären Ausdruck $\overline{s}$ bestimmt, d. h. mit $\overline{L(s)} = L(\overline{s})$.
 
 <Abgabe aufgabe="C4_3A6_1" />
 
@@ -335,7 +335,7 @@ Gegeben sei der reguläre Ausdruck $r = (0 + 1)^*101$.
 
 ### Aufgabe C4_3A7 ★★
 
-Geben Sie zu den folgenden Sprachen jeweils einen regulären Ausdruck $r_i$ mit $L(r_i) = L_i$ an.
+Gib zu den folgenden Sprachen jeweils einen regulären Ausdruck $r_i$ mit $L(r_i) = L_i$ an.
 
 1. Wörter mit höchstens 5 Zeichen: $L_1 = \{w \in \{0, 1\}^* \mid \abs{w} \le 5\}$
 2. Wörter, die niemals zwei oder mehr Nullen hintereinander enthalten: $L_2 = \{w \in \{0, 1\}^* \mid \forall u, v \in \{0, 1\}^* : w \ne u00v\}$
@@ -346,15 +346,15 @@ Geben Sie zu den folgenden Sprachen jeweils einen regulären Ausdruck $r_i$ mit 
 
 ### Aufgabe C4_4A1 ★
 
-Zeigen Sie, dass die Sprache $L = \{a^{(2^n)} \mid n \in \N\}$ nicht rational ist.
+Zeige, dass die Sprache $L = \{a^{(2^n)} \mid n \in \N\}$ nicht rational ist.
 
 ### Aufgabe C4_4A2 ★★★
 
-Formulieren Sie einen Algorithmus, der mithilfe des Pumping-Lemmas überprüft, ob eine reguläre Sprache $L$ unendlich ist.
+Formuliere einen Algorithmus, der mithilfe des Pumping-Lemmas überprüft, ob eine reguläre Sprache $L$ unendlich ist.
 
 ### Aufgabe C4_4A3 ★★★
 
-Zeigen Sie mit dem Pumping-Lemma oder dem Satz von Myhill-Nerode, dass die folgenden Sprachen über $\{0, 1\}$ nicht rational sind:
+Zeige mit dem Pumping-Lemma oder dem Satz von Myhill-Nerode, dass die folgenden Sprachen über $\{0, 1\}$ nicht rational sind:
 
 1. $L = \{0^n1^m \mid n, m \ge 0, n > m\}$
 2. $L = \{0^n1^m \mid n, m \ge 0, n < m\}$
@@ -364,11 +364,11 @@ Zeigen Sie mit dem Pumping-Lemma oder dem Satz von Myhill-Nerode, dass die folge
 
 ### Aufgabe C4_4A4 ★★
 
-Zeigen Sie mit dem Pumping-Lemma, dass die Sprache $L = \{w \in \{0, 1\}^* \mid \#_0(w) = \#_1(w)\}$ nicht rational ist. Ist eine der beiden Fassungen des Pumping-Lemmas besser geeignet?
+Zeige mit dem Pumping-Lemma, dass die Sprache $L = \{w \in \{0, 1\}^* \mid \#_0(w) = \#_1(w)\}$ nicht rational ist. Ist eine der beiden Fassungen des Pumping-Lemmas besser geeignet?
 
 ### Aufgabe C4_4A5 ★★★
 
-Beweisen Sie die [Variante des Pumping-Lemmas](../../skript/endliche-automaten/pumping-lemma/): Ist $L \in \RAT$ eine unendliche Sprache, dann existiert ein $n \in \N$, so dass gilt: Für alle $x \in L$ mit $\abs{x} \ge n$ existieren $u, v, w \in \SigmaStar$ mit
+Beweise die [Variante des Pumping-Lemmas](../../skript/endliche-automaten/pumping-lemma/): Ist $L \in \RAT$ eine unendliche Sprache, dann existiert ein $n \in \N$, so dass gilt: Für alle $x \in L$ mit $\abs{x} \ge n$ existieren $u, v, w \in \SigmaStar$ mit
 
 - $x = uvw$,
 - $\abs{uv} \le n$,
@@ -379,12 +379,12 @@ Beweisen Sie die [Variante des Pumping-Lemmas](../../skript/endliche-automaten/p
 
 Es sei $L$ eine Sprache über einem endlichen Alphabet $\Sigma$.
 
-1. Beschreiben Sie kurz, wie sich ganz allgemein der Nachweis $L \in \L_2 \setminus \L_3$ führen lässt.
-2. Zeigen Sie dies am Beispiel der Sprache $L = \{a^nb^{2n} \mid n \ge 0\}$.
+1. Beschreibe kurz, wie sich ganz allgemein der Nachweis $L \in \L_2 \setminus \L_3$ führen lässt.
+2. Zeige dies am Beispiel der Sprache $L = \{a^nb^{2n} \mid n \ge 0\}$.
 
 ### Aufgabe C4_4A7 ★
 
-Zeigen Sie, dass die Sprache $L = \{a^{(n^3)} \mid n \in \N\}$ nicht rational ist.
+Zeige, dass die Sprache $L = \{a^{(n^3)} \mid n \in \N\}$ nicht rational ist.
 
 :::note[Pumping-Spiel]
 Mit dem [Pumping-Spiel](../../skript/endliche-automaten/pumping-lemma/#das-pumping-lemma-anwenden) kannst du prüfen, ob dein gewähltes Wort wirklich jeder Zerlegung standhält. Den Beweis musst du trotzdem für alle $n$ allgemein führen.
@@ -394,15 +394,15 @@ Mit dem [Pumping-Spiel](../../skript/endliche-automaten/pumping-lemma/#das-pumpi
 
 ### Aufgabe C4_5A1 ★★
 
-Formulieren Sie einen Algorithmus, mit dem sich bestimmen lässt, ob zwei reguläre Sprachen $L_1$ und $L_2$ mindestens eine gemeinsame Zeichenreihe enthalten.
+Formuliere einen Algorithmus, mit dem sich bestimmen lässt, ob zwei reguläre Sprachen $L_1$ und $L_2$ mindestens eine gemeinsame Zeichenreihe enthalten.
 
 ### Aufgabe C4_5A2 ★★
 
-Es sei $L$ eine reguläre Sprache über dem endlichen Alphabet $\Sigma$. Formulieren Sie einen Algorithmus, mit dem sich prüfen lässt, ob $L = \SigmaStar$ ist, ob $L$ also alle Zeichenreihen über $\Sigma$ enthält.
+Es sei $L$ eine reguläre Sprache über dem endlichen Alphabet $\Sigma$. Formuliere einen Algorithmus, mit dem sich prüfen lässt, ob $L = \SigmaStar$ ist, ob $L$ also alle Zeichenreihen über $\Sigma$ enthält.
 
 ### Aufgabe C4_5A3 ★★★
 
-Es sei $M$ ein NDEA. Geben Sie ein Verfahren an, das entscheidet, ob Folgendes gilt:
+Es sei $M$ ein NDEA. Gib ein Verfahren an, das entscheidet, ob Folgendes gilt:
 
 1. $L(M) = \SigmaStar$
 2. $L(M)$ enthält kein Wort, das aus einer geraden Anzahl von Buchstaben $a$ besteht.
@@ -410,7 +410,7 @@ Es sei $M$ ein NDEA. Geben Sie ein Verfahren an, das entscheidet, ob Folgendes g
 
 ### Aufgabe C4_5A4 ★★
 
-Welche der folgenden Behauptungen sind richtig, welche falsch? Begründen Sie Ihre Antwort.
+Welche der folgenden Behauptungen sind richtig, welche falsch? Begründe deine Antwort.
 
 1. Jede Teilmenge einer regulären Sprache ist regulär.
 2. Jede Obermenge einer regulären Sprache ist regulär.
@@ -419,7 +419,7 @@ Welche der folgenden Behauptungen sind richtig, welche falsch? Begründen Sie Ih
 
 ### Aufgabe C4_5A5 ★★
 
-Es sei $L_{a \ne b} = \{w \in \{a, b\}^* \mid \#_a(w) \ne \#_b(w)\}$, wobei $\#_a(w)$ die Anzahl der $a$ in $w$ bezeichnet. Überlegen Sie, warum $L_{a \ne b}$ keine rationale Sprache sein kann.
+Es sei $L_{a \ne b} = \{w \in \{a, b\}^* \mid \#_a(w) \ne \#_b(w)\}$, wobei $\#_a(w)$ die Anzahl der $a$ in $w$ bezeichnet. Überlege, warum $L_{a \ne b}$ keine rationale Sprache sein kann.
 
 ### Aufgabe C4_5A6 ★★★
 
@@ -436,7 +436,7 @@ Der folgende Automat $A$ akzeptiert kein Wort der Länge 0, kein Wort der Länge
 
 <Automat zustaende="q0@60,120 s; q1@190,40; q2@190,200; q4@320,120 e" kanten="q0 >0> q1; q0 >1> q2; q1 >1> q4; q2 >0> q4; q4 >0> q0; q4 >1> q1" beschriftung="Automat A zu Aufgabe C4_5A7" />
 
-Es sei $N(k)$ die Anzahl der von $A$ akzeptierten Wörter der Länge $k$. Ermitteln Sie, welche der folgenden Aussagen korrekt ist, und entwickeln Sie dabei eine Rekursionsgleichung für $N(k)$:
+Es sei $N(k)$ die Anzahl der von $A$ akzeptierten Wörter der Länge $k$. Ermittle, welche der folgenden Aussagen korrekt ist, und entwickle dabei eine Rekursionsgleichung für $N(k)$:
 
 - $N(12) = 1366$
 - $N(11) = 32$
@@ -453,11 +453,11 @@ Was ist das Eingabealphabet des folgenden Automaten? Ist dieser Automat minimal?
 
 ### Aufgabe C4_6A2 ★
 
-Es sei $A = (K, \Sigma, \delta, s_0, F)$ ein endlicher Automat. Zwei Zustände $q_1, q_2 \in K$ heißen äquivalent ($q_1 \sim q_2$), wenn für alle $w \in \SigmaStar$ gilt: $\delta^*(q_1, w) \in F \Leftrightarrow \delta^*(q_2, w) \in F$. Zeigen Sie, dass $\sim$ eine Äquivalenzrelation auf $K$ ist (vergleiche den Äquivalenzbegriff auf der Seite [Minimierung](../../skript/endliche-automaten/minimierung/)).
+Es sei $A = (K, \Sigma, \delta, s_0, F)$ ein endlicher Automat. Zwei Zustände $q_1, q_2 \in K$ heißen äquivalent ($q_1 \sim q_2$), wenn für alle $w \in \SigmaStar$ gilt: $\delta^*(q_1, w) \in F \Leftrightarrow \delta^*(q_2, w) \in F$. Zeige, dass $\sim$ eine Äquivalenzrelation auf $K$ ist (vergleiche den Äquivalenzbegriff auf der Seite [Minimierung](../../skript/endliche-automaten/minimierung/)).
 
 ### Aufgabe C4_6A3 ★
 
-Minimieren Sie den folgenden Automaten.
+Minimiere den folgenden Automaten.
 
 <Automat zustaende="q0@50,190 s; q3@170,30; q1@170,120; q6@300,120 e; q2@170,260; q4@300,260; q5@170,350 e" kanten="q0 >b> q1; q0 >a> q2; q1 >a> q3; q1 >b> q6; q3 >a> q3 | loop=oben; q3 >b> q6; q6 >a> q6 | loop=rechts; q6 >b> q1; q2 >a> q4; q2 >b> q5; q4 >a> q4 | loop=rechts; q4 >b> q5; q5 >a> q5 | loop=unten; q5 >b> q2" beschriftung="Automat zu Aufgabe C4_6A3" />
 
@@ -465,8 +465,8 @@ Minimieren Sie den folgenden Automaten.
 
 Es sei $L = \{0w \mid w \in \{0, 1\}^*\}$.
 
-1. Zeigen Sie mit dem Satz von Myhill-Nerode, dass $L$ regulär ist.
-2. Konstruieren Sie einen minimalen Automaten $M$ mit $L(M) = L$.
+1. Zeige mit dem Satz von Myhill-Nerode, dass $L$ regulär ist.
+2. Konstruiere einen minimalen Automaten $M$ mit $L(M) = L$.
 
 ### Aufgabe C4_6A5 ★★
 
@@ -474,57 +474,57 @@ Es sei $A$ der folgende deterministische endliche Automat.
 
 <Automat zustaende="q0@50,130 s; q1@170,60; q2@170,210; q3@300,30; q4@300,130; q5@300,240 e; q7@430,30; q6@430,140" kanten="q0 >a> q1; q0 >b> q2; q1 >a> q2; q1 >b> q4; q2 >a,b> q5; q3 >a> q2; q3 >b> q7; q4 >a> q3; q4 >b> q6; q5 >a> q4; q5 >b> q5 | loop=unten; q6 >a,b> q5; q7 >a> q3; q7 >b> q6" beschriftung="Automat zu Aufgabe C4_6A5" />
 
-1. Konstruieren Sie den Minimalautomaten zu $A$ und geben Sie ihn vollständig an.
-2. Begründen Sie kurz Ihre Konstruktion.
+1. Konstruiere den Minimalautomaten zu $A$ und gib ihn vollständig an.
+2. Begründe kurz deine Konstruktion.
 
 ### Aufgabe C4_6A6 ★★
 
 Es sei $L = \{0w0 \mid w \in \{0, 1\}^*\}$.
 
-1. Konstruieren Sie einen vollständigen DEA $A$ mit $L = L(A)$.
-2. Begründen Sie mit dem Satz von Myhill-Nerode, dass $L$ regulär ist.
-3. Konstruieren Sie mithilfe des Satzes von Myhill-Nerode einen minimalen Automaten $M$ mit $L(M) = L$.
-4. Zeigen Sie, dass die Sprache $L_n = \{0^nw0^n \mid w \in \{0, 1\}^*, n \in \N\}$ nicht rational ist.
+1. Konstruiere einen vollständigen DEA $A$ mit $L = L(A)$.
+2. Begründe mit dem Satz von Myhill-Nerode, dass $L$ regulär ist.
+3. Konstruiere mithilfe des Satzes von Myhill-Nerode einen minimalen Automaten $M$ mit $L(M) = L$.
+4. Zeige, dass die Sprache $L_n = \{0^nw0^n \mid w \in \{0, 1\}^*, n \in \N\}$ nicht rational ist.
 
 <Abgabe aufgabe="C4_6A6_1" />
 
 ### Aufgabe C4_6A7 ★★
 
-Zeigen Sie, dass die Äquivalenzrelation $\sim_L$ für die Sprache $L = \{w \in \{a, b\}^* \mid \#_a(w) \equiv 1 \bmod 3\}$ aus dem [Beispiel zu Myhill-Nerode](../../skript/endliche-automaten/myhill-nerode/) tatsächlich genau die drei angegebenen Äquivalenzklassen besitzt.
+Zeige, dass die Äquivalenzrelation $\sim_L$ für die Sprache $L = \{w \in \{a, b\}^* \mid \#_a(w) \equiv 1 \bmod 3\}$ aus dem [Beispiel zu Myhill-Nerode](../../skript/endliche-automaten/myhill-nerode/) tatsächlich genau die drei angegebenen Äquivalenzklassen besitzt.
 
 ### Aufgabe C4_6A8 ★★
 
 Es sei $L = \{0x1 \mid x \in \{0, 1\}^*\}$.
 
-- Zeigen Sie mit dem Satz von Myhill-Nerode, dass $L$ eine rationale Sprache ist.
-- Konstruieren Sie einen Minimalautomaten $M_L$ für $L$ und begründen Sie, warum $M_L$ minimal ist.
+- Zeige mit dem Satz von Myhill-Nerode, dass $L$ eine rationale Sprache ist.
+- Konstruiere einen Minimalautomaten $M_L$ für $L$ und begründe, warum $M_L$ minimal ist.
 
 ### Aufgabe C4_6A9 ★★★
 
-Es seien $A_1$ und $A_2$ Minimalautomaten für die Sprachen $L(A_1)$ beziehungsweise $L(A_2)$. Zeigen Sie, dass dann auch der Produktautomat $A_1 \times A_2$ minimal für die Sprache $L(A_1 \times A_2)$ ist.
+Es seien $A_1$ und $A_2$ Minimalautomaten für die Sprachen $L(A_1)$ beziehungsweise $L(A_2)$. Zeige, dass dann auch der Produktautomat $A_1 \times A_2$ minimal für die Sprache $L(A_1 \times A_2)$ ist.
 
 ### Aufgabe C4_6A10 ★★
 
 Es sei $L = \{w \in \{a, b\}^* \mid \#_b(w) > 3 \cdot \#_a(w)\}$.
 
-1. Zeigen Sie mit dem Satz von Myhill-Nerode, dass $L$ keine rationale Sprache ist.
-2. Führen Sie den Nachweis mit dem Pumping-Lemma.
+1. Zeige mit dem Satz von Myhill-Nerode, dass $L$ keine rationale Sprache ist.
+2. Führe den Nachweis mit dem Pumping-Lemma.
 
 ### Aufgabe C4_6A11 ★★
 
 Ein Spiel bestehe aus zwei aufeinanderfolgenden Würfen mit einem Würfel mit den Zahlen 1 bis 6. Das Spiel ist gewonnen, wenn die Summe der Augenzahlen durch 3 teilbar ist. Ein Spielablauf wird als Wort $w \in \{1, \ldots, 6\}^2$ codiert: Das erste Zeichen steht für den ersten, das zweite für den zweiten Wurf.
 
-1. Entwickeln Sie einen DEA $A$, der die Codierung eines Spielablaufs genau dann akzeptiert, wenn das Spiel gewonnen ist. Geben Sie den Automaten vollständig an.
-2. Minimieren Sie $A$ und geben Sie den minimierten Automaten $A'$ vollständig an.
-3. Verallgemeinern Sie $A$ bzw. $A'$, so dass er bei einem beliebig langen Würfelspiel genau dann akzeptiert, wenn die Summe aller Würfe durch 3 teilbar ist. Geben Sie den verallgemeinerten Automaten $A_{all}$ ebenfalls vollständig an.
+1. Entwickle einen DEA $A$, der die Codierung eines Spielablaufs genau dann akzeptiert, wenn das Spiel gewonnen ist. Gib den Automaten vollständig an.
+2. Minimiere $A$ und gib den minimierten Automaten $A'$ vollständig an.
+3. Verallgemeinere $A$ bzw. $A'$, so dass er bei einem beliebig langen Würfelspiel genau dann akzeptiert, wenn die Summe aller Würfe durch 3 teilbar ist. Gib den verallgemeinerten Automaten $A_{all}$ ebenfalls vollständig an.
 
 ## Simulationsumgebungen
 
 ### Aufgabe C4_7A1 ★
 
-Arbeiten Sie mit [FLACI](https://flaci.com/) oder der [Automaten-Werkstatt](../../skript/endliche-automaten/werkstatt/).
+Arbeite mit [FLACI](https://flaci.com/) oder der [Automaten-Werkstatt](../../skript/endliche-automaten/werkstatt/).
 
-1. Warum kann FLACI die verschiedenen Darstellungsformen regulärer Sprachen ineinander umwandeln? Begründen Sie kurz.
+1. Warum kann FLACI die verschiedenen Darstellungsformen regulärer Sprachen ineinander umwandeln? Begründe kurz.
 2. Könnte FLACI prinzipiell automatisch eine Grammatik aus einer Liste eingegebener Wörter ableiten? Welche Fälle lassen sich dabei unterscheiden?
 3. NDEA und DEA lassen sich ineinander umwandeln und beschreiben dasselbe. Warum gibt es dann keinen nichtdeterministischen Computer?
 4. Warum sehen reguläre Ausdrücke auch bei „gleichen“ Sprachen unterschiedlich aus, obwohl sie dasselbe beschreiben?
@@ -537,10 +537,10 @@ Diese Aufgaben greifen Fragen aus dem Prüfungsdialog auf. Sie sind kurz, eignen
 
 Es sei $\Sigma = \{0, 1\}$.
 
-1. Konstruieren Sie einen DEA für $L_1 = \{w \in \Sigma^* \mid w \text{ enthält das Teilwort } 101 \text{ nicht}\}$.
-2. Konstruieren Sie einen DEA für $L_2 = \{w \in \Sigma^* \mid w \text{ endet auf } 1\}$.
-3. Welche Sprachen kann ein vollständiger DEA mit genau einem Zustand akzeptieren? Begründen Sie.
-4. Zeigen Sie durch schrittweise Simulation Ihres Automaten aus Teil 1, dass das Wort $11010$ nicht akzeptiert wird.
+1. Konstruiere einen DEA für $L_1 = \{w \in \Sigma^* \mid w \text{ enthält das Teilwort } 101 \text{ nicht}\}$.
+2. Konstruiere einen DEA für $L_2 = \{w \in \Sigma^* \mid w \text{ endet auf } 1\}$.
+3. Welche Sprachen kann ein vollständiger DEA mit genau einem Zustand akzeptieren? Begründe.
+4. Zeige durch schrittweise Simulation deines Automaten aus Teil 1, dass das Wort $11010$ nicht akzeptiert wird.
 
 <Abgabe aufgabe="P4_1_1" />
 
@@ -548,7 +548,7 @@ Es sei $\Sigma = \{0, 1\}$.
 
 ### Aufgabe P4_2 ★
 
-Beschreiben Sie die folgenden Sprachen in eigenen Worten. Geben Sie jeweils drei Wörter an, die zur Sprache gehören, und eines über demselben Alphabet, das nicht dazugehört.
+Beschreibe die folgenden Sprachen in eigenen Worten. Gib jeweils drei Wörter an, die zur Sprache gehören, und eines über demselben Alphabet, das nicht dazugehört.
 
 1. $(ab + ba)^*$
 2. $\epsilon + a(a + b)^*$
@@ -558,21 +558,21 @@ Beschreiben Sie die folgenden Sprachen in eigenen Worten. Geben Sie jeweils drei
 
 ### Aufgabe P4_3 ★★
 
-Geben Sie reguläre Ausdrücke über $\Sigma = \{0, 1\}$ für die folgenden Sprachen an:
+Gib reguläre Ausdrücke über $\Sigma = \{0, 1\}$ für die folgenden Sprachen an:
 
 1. alle Wörter gerader Länge
 2. alle Wörter, die mit $1$ enden
 3. alle Wörter, in denen nie zwei gleiche Zeichen direkt aufeinander folgen (vergleiche Aufgabe C4_3A7, hier ohne Bedingung an die Länge)
-4. alle Wörter, die das Teilwort $101$ nicht enthalten (Tipp: Gehen Sie von Ihrem Automaten aus Aufgabe P4_1 aus.)
+4. alle Wörter, die das Teilwort $101$ nicht enthalten (Tipp: Gehe von deinem Automaten aus Aufgabe P4_1 aus.)
 
-Ihre Ausdrücke können Sie in der [Automaten-Werkstatt](../../skript/endliche-automaten/werkstatt/) in Automaten umwandeln und mit Ihren DEA vergleichen.
+Deine Ausdrücke kannst du in der [Automaten-Werkstatt](../../skript/endliche-automaten/werkstatt/) in Automaten umwandeln und mit deinen DEA vergleichen.
 
 ### Aufgabe P4_4 ★
 
-1. Geben Sie eine rechtslineare Grammatik für $L = \{a^nb \mid n \in \No\}$ an.
-2. Geben Sie eine rechtslineare Grammatik für alle Wörter über $\{a, b, c\}$ an, die auf $abc$ enden.
-3. Welche Sprache erzeugt die Grammatik mit den Regeln $S \to aA$, $A \to bS \mid \epsilon$? Konstruieren Sie einen endlichen Automaten dazu.
-4. Ist die Grammatik $S \to aSb \mid \epsilon$ rechtslinear? Ist die erzeugte Sprache regulär? Erklären Sie, warum das zwei verschiedene Fragen sind.
+1. Gib eine rechtslineare Grammatik für $L = \{a^nb \mid n \in \No\}$ an.
+2. Gib eine rechtslineare Grammatik für alle Wörter über $\{a, b, c\}$ an, die auf $abc$ enden.
+3. Welche Sprache erzeugt die Grammatik mit den Regeln $S \to aA$, $A \to bS \mid \epsilon$? Konstruiere einen endlichen Automaten dazu.
+4. Ist die Grammatik $S \to aSb \mid \epsilon$ rechtslinear? Ist die erzeugte Sprache regulär? Erkläre, warum das zwei verschiedene Fragen sind.
 
 <Abgabe aufgabe="P4_4_1" />
 

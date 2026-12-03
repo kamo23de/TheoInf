@@ -19,7 +19,7 @@ In der [Turing-Werkstatt](../../skript/turing-maschinen/werkstatt/) kannst du de
 
 ### Aufgabe C6_1A1 ★
 
-Konstruieren Sie eine Turing-Maschine, die einen Shift nach links realisiert, die also
+Konstruiere eine Turing-Maschine, die einen Shift nach links realisiert, die also
 
 $$
 s, w_1\#\underline{\#}w_2\#w_3 \vdash^* h, w_1\underline{\#}w_2\#\#w_3
@@ -31,7 +31,7 @@ rechnet, für alle $w_1, w_3 \in \Sigma^*$ und $w_2 \in (\Sigma - \{\#\})^*$.
 
 ### Aufgabe C6_1A2 ★
 
-Konstruieren Sie die drei Turing-Maschinen $\mathtt{Guess}$, $\mathtt{Mult}$ und $\mathtt{Compare}$ aus dem Beispiel [Nicht-Primzahlen](../../skript/turing-maschinen/ntm/#beispiele):
+Konstruiere die drei Turing-Maschinen $\mathtt{Guess}$, $\mathtt{Mult}$ und $\mathtt{Compare}$ aus dem Beispiel [Nicht-Primzahlen](../../skript/turing-maschinen/ntm/#beispiele):
 
 - $\mathtt{Guess}$: $s, \underline{\#} \vdash^*_{\mathtt{Guess}} h, \#|^n\underline{\#}$ für ein geratenes $n \ge 2$,
 - $\mathtt{Mult}$: $s, \#|^n\#|^m\underline{\#} \vdash^*_{\mathtt{Mult}} h, \#|^{n \cdot m}\underline{\#}$,
@@ -51,26 +51,26 @@ $$
 
 wobei $\overline{w}$ das binäre Komplement von $w$ ist (jede $0$ wird zur $1$ und umgekehrt).
 
-1. Konstruieren Sie $A$ als Standard-Turing-Maschine.
-2. Konstruieren Sie $A$ als 2-Band-Turing-Maschine.
+1. Konstruiere $A$ als Standard-Turing-Maschine.
+2. Konstruiere $A$ als 2-Band-Turing-Maschine.
 
 <Abgabe aufgabe="C6_1A7" />
 
 ### Aufgabe C6_1A8
 
-Beweisen Sie, dass die folgende Funktion berechenbar ist:
+Beweise, dass die folgende Funktion berechenbar ist:
 
 $$
 f : \{a, b\}^* \times \{a, b\}^* \to \{a, b\}^*, \quad f(u, v) = v \circ u
 $$
 
-Geben Sie hierzu eine Turing-Maschine $M$ als Flussdiagramm an, die $f$ berechnet.
+Gib hierzu eine Turing-Maschine $M$ als Flussdiagramm an, die $f$ berechnet.
 
 <Abgabe aufgabe="C6_1A8" />
 
 ### Aufgabe C6_1A4 ★
 
-Beschreiben Sie eine Turing-Maschine, welche die folgende Sprache akzeptiert:
+Beschreibe eine Turing-Maschine, welche die folgende Sprache akzeptiert:
 
 $$
 L = \{ |^n \mid \exists p, q \in \N : n = p^2 + q^2 \}
@@ -80,7 +80,7 @@ $$
 
 ### Aufgabe C6_1A12 ★
 
-Betrachten Sie die [Additionsmaschine als Zustandsdiagramm](../../skript/turing-maschinen/zustandsdiagramme/). Beschreiben Sie die Folge der Konfigurationen, wenn die Turing-Maschine ausgehend von der Startkonfiguration
+Betrachte die [Additionsmaschine als Zustandsdiagramm](../../skript/turing-maschinen/zustandsdiagramme/). Beschreibe die Folge der Konfigurationen, wenn die Turing-Maschine ausgehend von der Startkonfiguration
 
 $$
 q_0, \#|||\#||||\underline{\#}
@@ -100,17 +100,17 @@ Es sei $M$ die Turing-Maschine, die durch die folgende Übergangstabelle definie
 | $q_1$ | $h, \#$ | $q_2, \#$ |
 | $q_2$ | $q_0, L$ | $q_2, a$ |
 
-1. Zeichnen Sie ein Zustandsdiagramm für die Turing-Maschine.
-2. Bestimmen Sie das Gödelwort $g(M)$.
-3. Beschreiben Sie exakt, wie $M$ arbeitet, wenn sie mit der Konfiguration $q_0, \#a^n\underline{a}$ gestartet wird.
+1. Zeichne ein Zustandsdiagramm für die Turing-Maschine.
+2. Bestimme das Gödelwort $g(M)$.
+3. Beschreibe exakt, wie $M$ arbeitet, wenn sie mit der Konfiguration $q_0, \#a^n\underline{a}$ gestartet wird.
 
 :::note[Hinweis zur Gödelisierung]
-In der [Definition der Gödelisierung](../../skript/turing-maschinen/universelle-tm/#gödelisierung) hat der Startzustand die Nummer $1$ und der Haltezustand die Nummer $0$. Hier heißt der Startzustand aber $q_0$. Nummerieren Sie die Zustände für Teil 2 deshalb zuerst passend um und geben Sie an, welche Nummer welcher Zustand bekommt.
+In der [Definition der Gödelisierung](../../skript/turing-maschinen/universelle-tm/#gödelisierung) hat der Startzustand die Nummer $1$ und der Haltezustand die Nummer $0$. Hier heißt der Startzustand aber $q_0$. Nummeriere die Zustände für Teil 2 deshalb zuerst passend um und gib an, welche Nummer welcher Zustand bekommt.
 :::
 
 ### Aufgabe C6_1A11 ★★
 
-Begründen Sie, warum es nur abzählbar viele Turing-Maschinen gibt.
+Begründe, warum es nur abzählbar viele Turing-Maschinen gibt.
 
 ## Varianten
 
@@ -126,7 +126,7 @@ $$
 \end{aligned}
 $$
 
-begründen Sie die Gültigkeit von:
+begründe die Gültigkeit von:
 
 1. $\L_{\text{STM}} = \L_{\text{KTM}}$
 2. $\L_{\text{STM}} = \L_{\text{NTM}}$
@@ -135,16 +135,16 @@ begründen Sie die Gültigkeit von:
 
 ### Aufgabe C6_1A5 ★★
 
-Es sei $\Sigma$ ein endliches Alphabet, und es seien $b : \Sigma^* \to \{\mathtt{true}, \mathtt{false}\}$ und $c, d : \Sigma^* \to \Sigma^*$ berechenbare Funktionen. Zeigen Sie:
+Es sei $\Sigma$ ein endliches Alphabet, und es seien $b : \Sigma^* \to \{\mathtt{true}, \mathtt{false}\}$ und $c, d : \Sigma^* \to \Sigma^*$ berechenbare Funktionen. Zeige:
 
 1. Die Hintereinanderausführung `x := c(x); x := d(x)` ist berechenbar.
 2. `if b(x) = true then x := c(x) else x := d(x)` ist berechenbar.
 3. `while b(x) = true do x := c(x)` ist berechenbar.
-4. Diskutieren Sie diese Ergebnisse.
+4. Diskutiere diese Ergebnisse.
 
 ### Aufgabe C6_1A6
 
-1. Es seien $L_1, L_2$ akzeptierbare Sprachen über einem Alphabet $\Sigma$. Zeigen Sie:
+1. Es seien $L_1, L_2$ akzeptierbare Sprachen über einem Alphabet $\Sigma$. Zeige:
    1. $L_1 \cup L_2$ ist akzeptierbar.
    2. $L_1 \cap L_2$ ist akzeptierbar.
    3. $L_1 \circ L_2$ (Konkatenation) ist akzeptierbar.
@@ -155,11 +155,11 @@ Es sei $\Sigma$ ein endliches Alphabet, und es seien $b : \Sigma^* \to \{\mathtt
 
 ### Aufgabe C6_1A10
 
-Zeigen Sie: Eine Sprache $L$ ist genau dann entscheidbar, wenn $L$ und auch $\overline{L}$ akzeptierbar sind.
+Zeige: Eine Sprache $L$ ist genau dann entscheidbar, wenn $L$ und auch $\overline{L}$ akzeptierbar sind.
 
 ### Aufgabe C6_1A14 ★
 
-Gegeben sei eine beliebige Sprache $L$ über einem endlichen, nichtleeren Alphabet $\Sigma$. Begründen Sie, warum dann genau eine der drei folgenden Eigenschaften für $L$ gelten muss:
+Gegeben sei eine beliebige Sprache $L$ über einem endlichen, nichtleeren Alphabet $\Sigma$. Begründe, warum dann genau eine der drei folgenden Eigenschaften für $L$ gelten muss:
 
 1. $L$ und $\overline{L}$ sind entscheidbar.
 2. $L$ und $\overline{L}$ sind nicht akzeptierbar (und damit auch nicht entscheidbar).
@@ -181,7 +181,7 @@ Warum gelten Turing-Maschinen dennoch als das angemessenere Modell zur Beschreib
 
 1. Warum ist eine $k$-Band-Turing-Maschine nicht mächtiger als eine Standard-Turing-Maschine? Wie kann man das nachweisen?
 2. Erkennen deterministische Turing-Maschinen dieselbe Sprachklasse wie nichtdeterministische Turing-Maschinen? Wie lässt sich das zeigen?
-3. Skizzieren Sie eine Turing-Maschine, die prüft, ob eine als Dualzahl eingegebene natürliche Zahl gerade ist.
+3. Skizziere eine Turing-Maschine, die prüft, ob eine als Dualzahl eingegebene natürliche Zahl gerade ist.
 
 Zu Frage 3 kannst du eine Maschine prüfen lassen, die die Sprache der geraden Dualzahlen **entscheidet**:
 

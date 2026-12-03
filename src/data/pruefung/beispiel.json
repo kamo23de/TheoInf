@@ -2,10 +2,10 @@
   "fragen": [
     {
       "thema": "Endliche Automaten",
-      "frage": "Erklären Sie, was ein deterministischer endlicher Automat ist.",
+      "frage": "Erkläre, was ein deterministischer endlicher Automat ist.",
       "nachfragen": [
         "Worin unterscheidet sich ein NEA davon?",
-        "Sind NEAs mächtiger als DEAs? Begründen Sie.",
+        "Sind NEAs mächtiger als DEAs? Begründe.",
         "Wie viele Zustände kann die Potenzmengenkonstruktion im schlimmsten Fall erzeugen?"
       ],
       "stichpunkte": [
@@ -19,8 +19,8 @@
       "thema": "Pumping-Lemma",
       "frage": "Wozu dient das Pumping-Lemma für reguläre Sprachen?",
       "nachfragen": [
-        "Formulieren Sie die Aussage.",
-        "Zeigen Sie damit, dass $\\{a^n b^n \\mid n \\ge 0\\}$ nicht regulär ist.",
+        "Formuliere die Aussage.",
+        "Zeige damit, dass $\\{a^n b^n \\mid n \\ge 0\\}$ nicht regulär ist.",
         "Kann man mit dem Pumping-Lemma Regularität beweisen?"
       ],
       "stichpunkte": [
@@ -35,8 +35,8 @@
       "frage": "Was besagt die Church-Turing-These?",
       "nachfragen": [
         "Warum ist sie kein mathematischer Satz?",
-        "Nennen Sie ein unentscheidbares Problem.",
-        "Skizzieren Sie die Beweisidee für dessen Unentscheidbarkeit."
+        "Nenne ein unentscheidbares Problem.",
+        "Skizziere die Beweisidee für dessen Unentscheidbarkeit."
       ],
       "stichpunkte": [
         "Intuitiv berechenbar = Turing-berechenbar",

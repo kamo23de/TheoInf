@@ -2,10 +2,10 @@
   "fragen": [
     {
       "thema": "Chomsky-Hierarchie",
-      "frage": "Erläutern Sie die Chomsky-Hierarchie.",
+      "frage": "Erläutere die Chomsky-Hierarchie.",
       "nachfragen": [
         "Welche Grammatik und welcher Automat gehören zu jeder Stufe?",
-        "Sind die Inklusionen echt? Nennen Sie trennende Beispiele.",
+        "Sind die Inklusionen echt? Nenne trennende Beispiele.",
         "Wie zeigt man, dass aⁿbⁿcⁿ nicht kontextfrei ist?"
       ],
       "stichpunkte": [
@@ -17,7 +17,7 @@
     },
     {
       "thema": "Grenzen des Kellerautomaten",
-      "frage": "Geben Sie eine Sprache an, die ein Kellerautomat nicht erkennen kann, und begründen Sie das.",
+      "frage": "Gib eine Sprache an, die ein Kellerautomat nicht erkennen kann, und begründe das.",
       "nachfragen": [
         "Welche Maschine erkennt diese Sprache?",
         "Woran scheitert der Kellerautomat anschaulich?"
@@ -31,7 +31,7 @@
     },
     {
       "thema": "Typ-0-Sprachen und Turing-Maschinen",
-      "frage": "Wie hängen die Typ-0-Sprachen mit Turing-Maschinen zusammen? Skizzieren Sie beide Beweisrichtungen.",
+      "frage": "Wie hängen die Typ-0-Sprachen mit Turing-Maschinen zusammen? Skizziere beide Beweisrichtungen.",
       "nachfragen": [
         "Warum ist die Maschine nichtdeterministisch, und ist das schlimm?",
         "Wozu braucht die Grammatik zwei Spuren?"
@@ -87,10 +87,10 @@
     },
     {
       "thema": "Entscheidbar, aber nicht kontextsensitiv",
-      "frage": "Gibt es entscheidbare Sprachen, die nicht kontextsensitiv sind? Skizzieren Sie den Beweis.",
+      "frage": "Gibt es entscheidbare Sprachen, die nicht kontextsensitiv sind? Skizziere den Beweis.",
       "nachfragen": [
         "Wozu braucht man die Gödelisierung von Grammatiken?",
-        "Wo kennen Sie dieselbe Beweisidee noch?"
+        "Wo kennst du dieselbe Beweisidee noch?"
       ],
       "stichpunkte": [
         "Gödelnummern: alle beschränkten Grammatiken über $\\{|\\}$ als $G_0, G_1, \\ldots$",
@@ -101,7 +101,7 @@
     },
     {
       "thema": "Abschlusseigenschaften",
-      "frage": "Vergleichen Sie die Abschlusseigenschaften der Sprachklassen $\\L_3$ bis $\\L_0$.",
+      "frage": "Vergleiche die Abschlusseigenschaften der Sprachklassen $\\L_3$ bis $\\L_0$.",
       "nachfragen": [
         "Warum ist $\\L_0$ nicht unter Komplement abgeschlossen?",
         "Wie zeigt man, dass $\\L_0$ unter Vereinigung abgeschlossen ist?"

@@ -6,7 +6,7 @@
       "nachfragen": [
         "Ist jede entscheidbare Sprache akzeptierbar? Wie baut man die Maschine um?",
         "Was gilt, wenn L und ihr Komplement akzeptierbar sind?",
-        "Nennen Sie eine akzeptierbare, aber nicht entscheidbare Sprache."
+        "Nenne eine akzeptierbare, aber nicht entscheidbare Sprache."
       ],
       "stichpunkte": [
         "Entscheiden: TM hält immer mit $Y$ oder $N$; akzeptieren: TM hält genau bei $w \\in L$",
@@ -35,7 +35,7 @@
       "frage": "Was bedeutet die Church'sche These?",
       "nachfragen": [
         "Warum kann man sie nicht beweisen?",
-        "Welche anderen Rechenmodelle kennen Sie, und wie verhalten sie sich zur TM?",
+        "Welche anderen Rechenmodelle kennst du, und wie verhalten sie sich zur TM?",
         "Was sagt die These über Quantencomputer?"
       ],
       "stichpunkte": [
@@ -49,7 +49,7 @@
       "thema": "Halteproblem",
       "frage": "Was ist das Halteproblem? Welche Konsequenz hat es für die Informatik?",
       "nachfragen": [
-        "Skizzieren Sie den Beweis der Unentscheidbarkeit.",
+        "Skizziere den Beweis der Unentscheidbarkeit.",
         "Ist das Halteproblem akzeptierbar?",
         "Was heißt das für Compiler, Testwerkzeuge oder Virenscanner?"
       ],
@@ -62,7 +62,7 @@
     },
     {
       "thema": "Null-Halteproblem",
-      "frage": "Ist das Null-Halteproblem entscheidbar? Begründen Sie.",
+      "frage": "Ist das Null-Halteproblem entscheidbar? Begründe.",
       "nachfragen": [
         "Welche Reduktion verwendet man?",
         "Wie sieht die Funktion f aus, und warum ist sie berechenbar?",
@@ -79,9 +79,9 @@
       "thema": "Reduktion",
       "frage": "Was bedeutet die Reduktion einer Sprache auf eine andere, und wozu wird sie angewendet?",
       "nachfragen": [
-        "Formulieren Sie das Reduktionslemma.",
+        "Formuliere das Reduktionslemma.",
         "In welche Richtung muss man reduzieren, um Unentscheidbarkeit zu zeigen?",
-        "Nennen Sie eine Kette von Reduktionen aus der Vorlesung."
+        "Nenne eine Kette von Reduktionen aus der Vorlesung."
       ],
       "stichpunkte": [
         "$L_1 \\le L_2$: berechenbares $f$ mit $n \\in L_1 \\Leftrightarrow f(n) \\in L_2$",
@@ -96,7 +96,7 @@
       "nachfragen": [
         "Warum muss es überhaupt nicht berechenbare Funktionen geben?",
         "Was sagt der Satz von Rice?",
-        "Nennen Sie ein unentscheidbares Problem, das nicht nach Turing-Maschinen aussieht."
+        "Nenne ein unentscheidbares Problem, das nicht nach Turing-Maschinen aussieht."
       ],
       "stichpunkte": [
         "Abzählbar viele TM, überabzählbar viele Sprachen",
@@ -107,10 +107,10 @@
     },
     {
       "thema": "Satz von Rice",
-      "frage": "Formulieren Sie den Satz von Rice und erklären Sie seine Voraussetzungen.",
+      "frage": "Formuliere den Satz von Rice und erkläre seine Voraussetzungen.",
       "nachfragen": [
         "Warum ist „M hat mehr als 5 Zustände“ kein Gegenbeispiel?",
-        "Skizzieren Sie die Beweisidee.",
+        "Skizziere die Beweisidee.",
         "Welche Bedeutung hat der Satz für die Software-Verifikation?"
       ],
       "stichpunkte": [
@@ -122,7 +122,7 @@
     },
     {
       "thema": "Post'sches Korrespondenzproblem",
-      "frage": "Erklären Sie das Post'sche Korrespondenzproblem an einem Beispiel. Ist es entscheidbar?",
+      "frage": "Erkläre das Post'sche Korrespondenzproblem an einem Beispiel. Ist es entscheidbar?",
       "nachfragen": [
         "Warum ist es akzeptierbar?",
         "Wie zeigt man, dass es keine Lösung gibt, in einem einfachen Fall?",
