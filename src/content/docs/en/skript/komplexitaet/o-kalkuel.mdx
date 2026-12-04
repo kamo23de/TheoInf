@@ -1,0 +1,247 @@
+---
+title: Big-O notation
+description: Estimating running times with O, Ω and Θ, choosing the constants c and n₀ explicitly, rules of calculation, the limit criterion, typical mistakes and why every exponential function overtakes every polynomial.
+sidebar:
+  label: Big-O notation
+  order: 2
+---
+
+import Box from '../../../../../components/Box.astro';
+import Wozu from '../../../../../components/Wozu.astro';
+import Einfach from '../../../../../components/Einfach.astro';
+import Beweis from '../../../../../components/Beweis.astro';
+import OKalkuel from '../../../../../components/OKalkuel.astro';
+
+The standard tool in computer science for estimating the running time of algorithms is **big-O notation** (Landau notation). What matters is the running time in the **worst case**, always as a function of the size of the input. To be independent of a particular computer, one counts the **computation steps** needed to execute the algorithm.
+
+<Wozu>
+With big-O notation you compare algorithms without having to measure them on a particular computer. It is the common language in which computer scientists talk about running times: “this is $\bigO(n \log n)$” says in one sentence how well a sorting method copes with large amounts of data. In the following sections we need it to define the classes $\P$ and $\NP$.
+</Wozu>
+
+## The definition
+
+<span id="die-definition" aria-hidden="true"></span>
+
+<Box typ="definition" titel="Big-O notation">
+Let $f, g: \N \to \R$ be functions. We say $f$ is **of order** $\bigO(g)$ if
+
+$$
+\exists c \in \R_+ \ \exists n_0 \in \N: \forall n \geq n_0: \ |f(n)| \leq c\,|g(n)|.
+$$
+
+We also write $f = \bigO(g)$ and say that $f$ lies in the class $\bigO(g)$.
+
+<Einfach>
+$f = \bigO(g)$ means: “$f$ grows **at most as fast** as $g$”. From some point $n_0$ on, $f$ always lies below a fixed multiple of $g$.
+</Einfach>
+</Box>
+
+So from some point on ($\forall n \geq n_0$) the function $f$ is bounded from above by a multiple $c \cdot g$: the curve of $c \cdot g$ always runs above the curve of $f$.
+
+From the point of view of $g$, $\bigO(g)$ describes a **set of functions**, namely all $f$ for which $f = \bigO(g)$:
+
+$$
+\bigO(g) = \{ f \mid \exists c \in \R_+ \ \exists n_0 \in \N: \forall n \geq n_0: \ |f(n)| \leq c\,|g(n)| \}
+$$
+
+Each of the two freedoms in the definition has a good reason:
+
+- The constant $c$ makes **constant factors** irrelevant. Whether a computation step takes one or three nanoseconds depends on the computer. It does not change the **order of magnitude**.
+- The threshold $n_0$ makes **small inputs** irrelevant. We are interested in how an algorithm behaves on large inputs. What happens up to $n_0$ may look like anything.
+
+Try it out: choose a claim and move $c$ and $n_0$ until $c \cdot g$ lies above $f$ everywhere from $n_0$ on.
+
+<OKalkuel />
+
+## Examples
+
+<span id="beispiele" aria-hidden="true"></span>
+
+The aim is always an estimate that is as good **and** as simple as possible.
+
+<Box typ="beispiel" titel="Simple estimates">
+1. We have $\frac{n(n-1)}{2} = \bigO(n^2)$, since $\frac{n(n-1)}{2} = \frac{1}{2}(n^2 - n) \leq n^2$ for all $n \in \N$. Of course $\frac{n(n-1)}{2} = \bigO(n^3)$ or $\bigO(n^{27})$ or $\bigO(\frac{1}{2}n^2)$ also hold. But with big-O notation one always wants to give an estimate that is as good and simple as possible.
+2. We have $(3n^2 + 6n + 9)\log(1+2n) = \bigO(n^2 \log n)$, since for $n \geq 3$
+   $(3n^2 + 6n + 9)\log(1+2n) \leq 18n^2 \log(3n) \leq 18 n^2 \log n^2 = 36 n^2 \log n$.
+3. An algorithm searches a list of $n$ numbers for a particular value, say zero. To do so it accesses the list at most $n$ times. If an access counts as an elementary operation, the running time is in $\bigO(n)$.
+</Box>
+
+<Box typ="beispiel" titel="Choosing the constants c and n₀ explicitly">
+We show in detail that $f(n) = 3n^2 + 5n + 7 = \bigO(n^2)$. So we have to give concrete values for $c$ and $n_0$ such that $3n^2 + 5n + 7 \leq c \cdot n^2$ for all $n \geq n_0$.
+
+**First option:** for $n \geq 1$ we have $n \leq n^2$ and $1 \leq n^2$. So we estimate each summand separately from above:
+
+$$
+3n^2 + 5n + 7 \ \leq\ 3n^2 + 5n^2 + 7n^2 \ =\ 15 n^2 \quad \text{for all } n \geq 1.
+$$
+
+So $c = 15$ and $n_0 = 1$ work.
+
+**Second option:** if we choose $n_0$ larger, a smaller $c$ suffices. For $n \geq 7$ we have $5n + 7 \leq n^2$ (for $n = 7$: $42 \leq 49$, and after that $n^2$ grows faster than $5n + 7$). So
+
+$$
+3n^2 + 5n + 7 \ \leq\ 3n^2 + n^2 \ =\ 4 n^2 \quad \text{for all } n \geq 7,
+$$
+
+so $c = 4$ and $n_0 = 7$ work as well. For $n = 6$ we would have $5n + 7 = 37 > 36 = n^2$, so there it does not yet work with $c = 4$.
+
+<Einfach>
+The values $c$ and $n_0$ are not unique. To prove $f = \bigO(g)$ it is enough to give **any** suitable pair. A generous $c$ often makes the calculation easier.
+</Einfach>
+</Box>
+
+Polynomials are particularly easy to handle with big-O notation: they belong to the class of their degree.
+
+<Box typ="satz" titel="Complexity of polynomials">
+Let $p$ be a polynomial of degree $m$. Then $p = \bigO(n^m)$.
+
+<Beweis>
+Let $p(n) = a_m n^m + a_{m-1} n^{m-1} + \ldots + a_1 n + a_0$ with $a_0, \ldots, a_m \in \R$. For $n \geq 1$
+
+$$
+|p(n)| \ \leq\ \Big(\sum_{i=0}^m \frac{|a_i|}{n^{m-i}}\Big)\, n^m \ \leq\ \underbrace{\Big(\sum_{i=0}^m |a_i|\Big)}_{=:\, c}\, n^m .
+$$
+
+So $p = \bigO(n^m)$.
+</Beweis>
+
+<Einfach>
+For a polynomial only the **highest exponent** counts. All other summands and all coefficients disappear into the constant $c$.
+</Einfach>
+</Box>
+
+<Box typ="beispiel" titel="The CYK algorithm">
+In the section on the [word problem for context-free languages](../../kontextfreie-sprachen/entscheidbarkeit/#wortproblem) we met the CYK algorithm. It is given a context-free grammar $G$ in Chomsky normal form and a word $w$ and checks whether $w \in L(G)$.
+
+For the cost analysis we treat the grammar $G$ as a **constant**, since typically one checks very many words with a fixed grammar. So the effort depends only on $n = |w|$. Computing a single $N_{i,1}$ means reading through the set of rules once. That costs a constant amount, as does the work in the innermost loop.
+
+| Part | | Effort |
+| --- | --- | :---: |
+| initialisation $N_{i,1}$ | | $\leq n$ |
+| computing all $N_{i,j}$ | outer loop ($j$) | $\leq n$ |
+| | middle loop ($i$) | $\leq n$ |
+| | inner loop ($k$) | $\leq n$ |
+| output of the result | | constant |
+
+The three nested loops give an effort of $n \cdot n \cdot n = n^3$. So the CYK algorithm is in $\bigO(n^3)$.
+
+<Einfach>
+Nested loops **multiply**, loops one after the other **add up**. Three loops up to $n$ nested inside each other give $n^3$.
+</Einfach>
+</Box>
+
+## Rules of calculation
+
+<span id="rechenregeln" aria-hidden="true"></span>
+
+<Box typ="satz" titel="Rules of calculation for O">
+The following rules hold:
+
+- $f = \bigO(f)$
+- $c \cdot \bigO(f) = \bigO(f)$
+- $\bigO(\bigO(f)) = \bigO(f)$
+- $\bigO(f) \cdot \bigO(g) = \bigO(f \cdot g)$
+- $\bigO(f \cdot g) = |f| \cdot \bigO(g)$
+- $|f| \leq |g| \Longrightarrow \bigO(f) \subseteq \bigO(g)$
+
+<Einfach>
+With these rules you calculate with $\bigO$ almost as with numbers: constant factors disappear, and products may be pulled into the bracket.
+</Einfach>
+</Box>
+
+## Lower bounds: Ω and Θ
+
+<span id="untere-schranken-ω-und-θ" aria-hidden="true"></span>
+
+Big-O notation gives an **upper** bound: “it gets no worse than $g$.” Often, though, you also want to say that an algorithm needs **at least** a certain effort, or that $f$ and $g$ grow **equally fast**. There are two further notations for this.
+
+<Box typ="definition" titel="Ω and Θ">
+Let $f, g: \N \to \R$ be functions.
+
+1. $f = \Omega(g)$ if
+   $\exists c \in \R_+ \ \exists n_0 \in \N: \forall n \geq n_0: \ |f(n)| \geq c\,|g(n)|$.
+2. $f = \Theta(g)$ if $f = \bigO(g)$ and $f = \Omega(g)$.
+
+<Einfach>
+$\bigO$ is “at most as fast as”, $\Omega$ is “at least as fast as”, $\Theta$ is “just as fast as”, each up to constant factors. Like $\leq$, $\geq$ and $=$, but for growth.
+</Einfach>
+</Box>
+
+Incidentally, $f = \Omega(g)$ holds if and only if $g = \bigO(f)$.
+
+<Box typ="beispiel" titel="Ω and Θ">
+1. $\frac{n(n-1)}{2} = \Omega(n^2)$, since for $n \geq 2$ we have $n - 1 \geq \frac{n}{2}$ and hence $\frac{n(n-1)}{2} \geq \frac{1}{4} n^2$. So choose $c = \frac{1}{4}$ and $n_0 = 2$. Together with the example above, even $\frac{n(n-1)}{2} = \Theta(n^2)$.
+2. $3n^2 + 5n + 7 = \Theta(n^2)$: we showed the upper bound above, the lower one is clear because $3n^2 + 5n + 7 \geq 1 \cdot n^2$ for all $n$.
+3. Every sorting method that works only by comparing two elements needs $\Omega(n \log n)$ comparisons in the worst case. In this sense Mergesort, with $\bigO(n \log n)$, is optimal. Such lower bounds for **all** algorithms of a problem are very valuable, but unfortunately usually very hard to prove. This is exactly where the question whether $\P = \NP$ has failed so far.
+</Box>
+
+## The limit criterion
+
+<span id="das-grenzwertkriterium" aria-hidden="true"></span>
+
+Whether $f = \bigO(g)$ holds can often be decided conveniently with a limit.
+
+<Box typ="satz" titel="Limit criterion">
+Let $f, g: \N \to \R$ with $g(n) \neq 0$ for all sufficiently large $n$, and suppose the limit $L = \lim\limits_{n \to \infty} \left| \frac{f(n)}{g(n)} \right|$ exists ($L = \infty$ is allowed). Then:
+
+1. If $L < \infty$, then $f = \bigO(g)$.
+2. If $0 < L < \infty$, then even $f = \Theta(g)$.
+3. If $L = 0$, then $f = \bigO(g)$, but $g \neq \bigO(f)$.
+
+<Beweis>
+We only show (1); the other parts are similar. By convergence there is, for $\varepsilon = 1$, an $n_0$ such that $\left| \frac{f(n)}{g(n)} \right| \leq L + 1$ for all $n \geq n_0$. So $|f(n)| \leq (L+1)\,|g(n)|$ for $n \geq n_0$, that is, $c = L + 1$ and this $n_0$ satisfy the definition of $\bigO$.
+</Beweis>
+
+<Einfach>
+Divide $f$ by $g$ and look at what remains for large $n$. If a fixed number remains, both grow equally fast. If the quotient tends to $0$, $g$ is clearly faster.
+</Einfach>
+</Box>
+
+<Box typ="beispiel" titel="Limit criterion">
+1. $\lim\limits_{n \to \infty} \frac{3n^2 + 5n + 7}{n^2} = \lim\limits_{n \to \infty} \left(3 + \frac{5}{n} + \frac{7}{n^2}\right) = 3$, so $3n^2 + 5n + 7 = \Theta(n^2)$.
+2. $\lim\limits_{n \to \infty} \frac{n^{10}}{2^n} = 0$ (for example by applying l'Hôpital's rule ten times), so $n^{10} = \bigO(2^n)$, but $2^n \neq \bigO(n^{10})$.
+3. $\lim\limits_{n \to \infty} \frac{\log_2 n}{\sqrt{n}} = 0$. So the logarithm grows more slowly than any root.
+</Box>
+
+## Typical mistakes
+
+<span id="typische-fehler" aria-hidden="true"></span>
+
+<Box typ="bemerkung" titel="Typical mistakes with O">
+- The equals sign in $f = \bigO(g)$ is really an “$\in$”: $f$ is an **element** of the set $\bigO(g)$. That is why the equation must not be reversed. From $n = \bigO(n^2)$ and $n^2 = \bigO(n^2)$ it of course does **not** follow that $n = n^2$. And “$\bigO(n^2) = n$” is simply meaningless.
+- Constants in the **exponent** must not be dropped: $2^{2n} = 4^n$, and $\frac{4^n}{2^n} = 2^n$ grows without bound. So $2^{2n} \neq \bigO(2^n)$. On the other hand $2^{n+5} = 32 \cdot 2^n = \bigO(2^n)$.
+- The **base of the logarithm** does not matter, since $\log_b n = \log_b 2 \cdot \log_2 n$ differs only by a constant factor. That is why one simply writes $\bigO(\log n)$. The **base of a power**, however, does matter: $3^n \neq \bigO(2^n)$, since $\frac{3^n}{2^n} = 1.5^n \to \infty$.
+- $\bigO$ is only an upper bound. “Bubblesort is in $\bigO(n^3)$” is correct but not very helpful. Make sure to give a bound that is as good as possible.
+
+<Einfach>
+You may drop coefficients and smaller summands, but not numbers **in the exponent** or the base of a power.
+</Einfach>
+</Box>
+
+## Polynomials versus exponential functions
+
+<span id="polynome-gegen-exponentialfunktionen" aria-hidden="true"></span>
+
+<Box typ="lemma" titel="Polynomials and exponential functions">
+1. For all $d > 0$, $n^{d+1} \neq \bigO(n^d)$.
+2. For all $r > 1$ and all $d$: $r^n \neq \bigO(n^d)$, but $n^d = \bigO(r^n)$.
+
+<Beweis titel="Proof sketch">
+1. Suppose there were $c$ and $n_0$ with $n^{d+1} \leq c \cdot n^d$ for all $n \geq n_0$. Dividing by $n^d$ gives $n \leq c$ for all $n \geq n_0$. This is false for $n > \max\{n_0, c\}$.
+2. First we show $n^d = \bigO(r^n)$. To do so we compare by which factor both sides grow when $n$ is increased by one:
+
+   $$
+   \frac{(n+1)^d}{n^d} = \Big(1 + \frac{1}{n}\Big)^d \qquad \text{and} \qquad \frac{r^{n+1}}{r^n} = r.
+   $$
+
+   The left factor becomes smaller and smaller as $n$ grows and tends to $1$. Since $r > 1$, there is an $n_0$ from which on $(1 + \frac{1}{n})^d \leq r$. From $n_0$ on, $n^d$ therefore grows by at most the factor $r$ in each step, while $r^n$ grows by exactly the factor $r$. With $c := \frac{n_0^d}{r^{n_0}}$ we then have $n^d \leq c \cdot r^n$ for all $n \geq n_0$ (induction on $n$).
+
+   Now $r^n \neq \bigO(n^d)$ follows by contradiction: if $r^n = \bigO(n^d)$, then by what we just showed (for $d+1$ instead of $d$) and the rules of calculation, $n^{d+1} = \bigO(r^n) = \bigO(\bigO(n^d)) = \bigO(n^d)$, contradicting (1).
+</Beweis>
+
+<Einfach>
+For large $n$ a polynomial grows in each step only by a factor close to $1$, an exponential function always by the same fixed factor $r > 1$. That is why the exponential function eventually leaves every polynomial behind, however high its degree.
+</Einfach>
+</Box>
+
+Exactly this difference lies behind the table in the [previous section](../einfuehrung/): polynomial running times are “tame”, exponential ones explode. The classes $\P$ and $\NP$ are built on this dividing line.

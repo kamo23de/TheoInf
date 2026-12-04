@@ -23,6 +23,7 @@ const platzhalter: Record<string, string> = {
   rechnung: 'q0, #|||#||||[#]\nq1, …',
   goedelg: '4136…',
   pcp: '1 3 2 …',
+  zertifikat: 'A B C …',
 };
 if (sprache === 'en') platzhalter.dea = 'Start: q0\nEnd: q1\nq0 a q1\nq0 b q0\n…';
 const aufforderung = (sprache === 'en' && (AUFFORDERUNG_EN[aufgabe] || a.aufforderungEn)) || a.aufforderung;
@@ -62,6 +63,9 @@ const aufforderung = (sprache === 'en' && (AUFFORDERUNG_EN[aufgabe] || a.aufford
   )}
   {a.art === 'pcp' && (
     <input data-ti-feld="haupt" data-ti-gruppe="0" placeholder={platzhalter.pcp} aria-label={tx('Deine Indexfolge', 'Your index sequence')} spellcheck="false" autocomplete="off" style="font-family: var(--sl-font-mono); width: 100%; padding: .3rem .4rem" />
+  )}
+  {a.art === 'zertifikat' && (
+    <input data-ti-feld="haupt" data-ti-gruppe="0" placeholder={a.spec.problem === 'sat' ? 'x1=1, x2=0, …' : a.spec.problem === 'subsetsum' ? '12 + 30 + …' : a.spec.problem === 'faerbung' ? 'A=1, B=2, …' : platzhalter.zertifikat} aria-label={tx('Dein Zertifikat', 'Your certificate')} spellcheck="false" autocomplete="off" style="font-family: var(--sl-font-mono); width: 100%; padding: .3rem .4rem" />
   )}
   {a.art === 'goedelg' && (
     <input data-ti-feld="haupt" data-ti-gruppe="0" placeholder={platzhalter.goedelg} aria-label={tx('Deine Gödelnummer', 'Your Gödel number')} spellcheck="false" autocomplete="off" style="font-family: var(--sl-font-mono); width: 100%; padding: .3rem .4rem" />
@@ -129,6 +133,7 @@ const aufforderung = (sprache === 'en' && (AUFFORDERUNG_EN[aufgabe] || a.aufford
   import { pruefeRechnung, pruefeTm } from '../lib/abgabe-tm';
   import { pruefeGoedel } from '../lib/sprachklassen';
   import { pruefePcp } from '../lib/berechenbarkeit';
+  import { pruefeZertifikat } from '../lib/komplexitaet';
   import { meldeErgebnis } from '../lib/fortschritt';
   import { tl } from '../lib/i18n';
 
@@ -203,6 +208,9 @@ const aufforderung = (sprache === 'en' && (AUFFORDERUNG_EN[aufgabe] || a.aufford
           break;
         case 'pcp':
           this.zeige(0, pruefePcp(this.feld('haupt'), a.steine));
+          break;
+        case 'zertifikat':
+          this.zeige(0, pruefeZertifikat(this.feld('haupt'), a.spec));
           break;
         case 'rechnung':
           this.zeige(0, pruefeRechnung(this.feld('haupt'), a.spec));

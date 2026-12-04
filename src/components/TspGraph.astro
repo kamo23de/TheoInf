@@ -1,0 +1,36 @@
+---
+/**
+ * Kantengewichteter Graph aus dem TSP-Beispiel im Skript (A, B, C, D; keine Kante A–D).
+ *   <TspGraph />   <TspGraph tour />  (Rundreise A, B, D, C hervorgehoben)
+ */
+import { spracheVon as __sv, uebersetzer as __ue } from '../lib/i18n';
+const tx = __ue(__sv(Astro));
+interface Props { tour?: boolean }
+const { tour = false } = Astro.props;
+const P: Record<string, [number, number]> = { A: [60, 50], B: [260, 50], C: [60, 210], D: [260, 210] };
+const E: [string, string, number][] = [['A', 'B', 15], ['A', 'C', 10], ['B', 'D', 20], ['C', 'D', 18], ['B', 'C', 12]];
+const TOUR = new Set(['A-B', 'B-D', 'C-D', 'A-C']);
+---
+<figure class="ti-figure">
+  <svg viewBox="0 0 320 260" width="320" style="max-width:100%;height:auto" role="img" aria-label={tx('Graph mit Kanten A–B 15, A–C 10, B–D 20, C–D 18, B–C 12', 'Graph with edges A–B 15, A–C 10, B–D 20, C–D 18, B–C 12')}>
+    {E.map(([a, b, w]) => {
+      const [x1, y1] = P[a], [x2, y2] = P[b];
+      const hl = tour && TOUR.has(`${a}-${b}`);
+      const bogen = a === 'B' && b === 'C';
+      const mx = bogen ? 175 : (x1 + x2) / 2, my = bogen ? 115 : (y1 + y2) / 2;
+      return (
+        <g>
+          {bogen
+            ? <path d={`M ${x1} ${y1} Q 200 150 ${x2} ${y2}`} fill="none" stroke={hl ? 'var(--sl-color-accent)' : 'currentColor'} stroke-width={hl ? 4 : 1.6} />
+            : <line x1={x1} y1={y1} x2={x2} y2={y2} stroke={hl ? 'var(--sl-color-accent)' : 'currentColor'} stroke-width={hl ? 4 : 1.6} />}
+          <rect x={mx - 13} y={my - 10} width="26" height="20" rx="4" fill="var(--sl-color-bg)" />
+          <text x={mx} y={my + 5} text-anchor="middle" font-size="14" font-weight="700" fill="currentColor">{w}</text>
+        </g>
+      );
+    })}
+    {Object.entries(P).map(([k, [x, y]]) => (
+      <g><circle cx={x} cy={y} r="17" fill="var(--sl-color-gray-6)" stroke="currentColor" stroke-width="1.6" /><text x={x} y={y + 5} text-anchor="middle" font-size="15" font-weight="700" fill="currentColor">{k}</text></g>
+    ))}
+  </svg>
+  <figcaption>{tour ? tx('Der einzige Hamilton-Kreis (A, B, D, C, A) mit Gewicht 15 + 20 + 18 + 10 = 63', 'The only Hamiltonian cycle (A, B, D, C, A) with weight 15 + 20 + 18 + 10 = 63') : tx('Kantengewichteter Graph für das TSP', 'Edge-weighted graph for the TSP')}</figcaption>
+</figure>

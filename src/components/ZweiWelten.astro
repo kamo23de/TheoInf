@@ -1,0 +1,99 @@
+---
+/**
+ * Zwei Welten: Was würde sich in einzelnen Lebensbereichen ändern, wenn P = NP (mit schnellem Algorithmus) bzw. P ≠ NP gilt?
+ *   <ZweiWelten />
+ */
+import { spracheVon as __sv, uebersetzer as __ue } from '../lib/i18n';
+const tx = __ue(__sv(Astro));
+type B = { icon: string; name: string; alltag: string; gleich: string; ungleich: string };
+const BEREICHE: B[] = [
+  {
+    icon: '🔐', name: tx('Verschlüsselung', 'Encryption'),
+    alltag: tx('Online-Banking, HTTPS, Messenger, digitale Signaturen, Kryptowährungen', 'online banking, HTTPS, messengers, digital signatures, cryptocurrencies'),
+    gleich: tx('Fast alle heutigen Verfahren fallen. Einen Schlüssel zu finden ist ein NP-Problem: Einen geratenen Schlüssel kann man schnell ausprobieren. Das betrifft RSA und elliptische Kurven, aber auch die neuen Post-Quanten-Verfahren und sogar AES.', 'Almost all current schemes fall. Finding a key is an NP problem: a guessed key can be tried out quickly. This affects RSA and elliptic curves, but also the new post-quantum schemes and even AES.'),
+    ungleich: tx('Notwendig, aber nicht ausreichend für Sicherheit. Kryptographie braucht Probleme, die für fast alle Eingaben schwer sind, nicht nur im schlimmsten Fall. Und Quantenrechner bedrohen RSA unabhängig von P = NP.', 'Necessary but not sufficient for security. Cryptography needs problems that are hard for almost all inputs, not just in the worst case. And quantum computers threaten RSA regardless of P = NP.'),
+  },
+  {
+    icon: '🚚', name: tx('Logistik und Planung', 'Logistics and planning'),
+    alltag: tx('Paketrouten, Stunden- und Klausurpläne, Dienstpläne im Krankenhaus, Fahrpläne', 'parcel routes, timetables and exam schedules, hospital rosters, train timetables'),
+    gleich: tx('Optimale Pläne auf Knopfdruck: weniger Kilometer, weniger Leerlauf, weniger CO₂, keine Klausurkollisionen.', 'Optimal plans at the push of a button: fewer kilometres, less idle time, less CO₂, no exam clashes.'),
+    ungleich: tx('Wir bleiben bei guten statt optimalen Plänen. Das klappt oft erstaunlich gut: Heuristiken und Solver liefern in der Praxis meist Lösungen nahe am Optimum.', 'We stick with good rather than optimal plans. That often works surprisingly well: heuristics and solvers usually deliver solutions close to the optimum in practice.'),
+  },
+  {
+    icon: '🏭', name: tx('Industrie', 'Industry'),
+    alltag: tx('Chip-Layout, Container packen, Blech zuschneiden, Fertigungsreihenfolgen', 'chip layout, packing containers, cutting sheet metal, production sequences'),
+    gleich: tx('Exakt optimale Entwürfe statt Näherungen.', 'Exactly optimal designs instead of approximations.'),
+    ungleich: tx('Näherungsverfahren mit Garantie („höchstens 50 % schlechter als optimal“) bleiben das Werkzeug.', 'Approximation algorithms with a guarantee (“at most 50 % worse than optimal”) remain the tool.'),
+  },
+  {
+    icon: '💊', name: tx('Medizin und Biologie', 'Medicine and biology'),
+    alltag: tx('Proteinfaltung, Wirkstoffdesign, Abgleich von Erbgut', 'protein folding, drug design, genome alignment'),
+    gleich: tx('Die beste Lösung im Rechenmodell wäre schnell findbar. Aber das Modell bleibt eine Vereinfachung der Wirklichkeit; das Labor bleibt nötig.', 'The best solution within the computational model could be found quickly. But the model remains a simplification of reality; the lab is still needed.'),
+    ungleich: tx('Fortschritt kommt über Heuristiken und maschinelles Lernen (zum Beispiel AlphaFold), ohne Garantie für die beste Lösung.', 'Progress comes via heuristics and machine learning (for example AlphaFold), without a guarantee of the best solution.'),
+  },
+  {
+    icon: '🤖', name: tx('Künstliche Intelligenz', 'Artificial intelligence'),
+    alltag: tx('aus Daten lernen, Roboter planen lassen', 'learning from data, letting robots plan'),
+    gleich: tx('Das kleinste Modell, das alle Daten erklärt, wäre schnell findbar. Lernen würde „perfekt“ im Sinne von Ockhams Rasiermesser.', 'The smallest model that explains all the data could be found quickly. Learning would become “perfect” in the sense of Occam’s razor.'),
+    ungleich: tx('Schon das Training kleiner neuronaler Netze ist im allgemeinen Fall NP-schwer. Man arbeitet mit Verfahren, die meist gute, aber nicht beste Lösungen finden.', 'Even training small neural networks is NP-hard in general. One works with methods that usually find good but not the best solutions.'),
+  },
+  {
+    icon: '📐', name: tx('Mathematik', 'Mathematics'),
+    alltag: tx('Beweise finden', 'finding proofs'),
+    gleich: tx('Ein Beweis lässt sich schnell prüfen, heute schon mit Programmen wie Lean. Bei P = NP fände ein Rechner jeden Beweis vernünftiger Länge selbst. Genau das fragte Gödel 1956 in einem Brief an von Neumann.', 'A proof can be checked quickly, today already with programs like Lean. With P = NP a computer would find every proof of reasonable length by itself. Gödel asked exactly this in a letter to von Neumann in 1956.'),
+    ungleich: tx('Kreativität beim Beweisen bleibt nicht vollständig automatisierbar.', 'Creativity in proving remains not fully automatable.'),
+  },
+  {
+    icon: '🧩', name: tx('Spiele und Rätsel', 'Games and puzzles'),
+    alltag: tx('Sudoku (beliebig groß), Minesweeper, Tetris, Candy Crush', 'Sudoku (any size), Minesweeper, Tetris, Candy Crush'),
+    gleich: tx('Jedes dieser Rätsel wäre in jeder Größe schnell lösbar.', 'Each of these puzzles could be solved quickly at any size.'),
+    ungleich: tx('Große Rätsel bleiben schwer. Deshalb machen sie Spaß.', 'Large puzzles remain hard. That is why they are fun.'),
+  },
+];
+---
+<ti-welten class="ti-card ti-welten">
+  <div class="ti-row" style="margin-top:0">
+    <strong>{tx('Angenommen, es gilt', 'Suppose that')}</strong>
+    <button class="ti-btn" data-w="gleich" aria-pressed="false">{tx('P = NP (mit schnellem Algorithmus)', 'P = NP (with a fast algorithm)')}</button>
+    <button class="ti-btn primary" data-w="ungleich" aria-pressed="true">P ≠ NP</button>
+  </div>
+  <div class="zw-raster">
+    {BEREICHE.map((b) => (
+      <section class="zw-karte">
+        <p class="zw-kopf"><span aria-hidden="true">{b.icon}</span> {b.name}</p>
+        <p class="ti-muted">{b.alltag}</p>
+        <p class="zw-gleich" hidden>{b.gleich}</p>
+        <p class="zw-ungleich">{b.ungleich}</p>
+      </section>
+    ))}
+  </div>
+  <p class="ti-muted" data-fuss>{tx('Fast alle Fachleute vermuten P ≠ NP. Bewiesen ist es nicht.', 'Almost all experts believe P ≠ NP. It has not been proven.')}</p>
+</ti-welten>
+
+<style is:global>
+  .ti-welten .zw-raster { display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: .75rem; margin-top: .75rem; }
+  .ti-welten .zw-karte { border: 1px solid var(--sl-color-gray-5); border-radius: .5rem; padding: .6rem .8rem; margin: 0; }
+  .ti-welten .zw-karte p { margin: .3rem 0 0; }
+  .ti-welten .zw-kopf { font-weight: 700; margin-top: 0 !important; }
+  .ti-welten .zw-gleich { border-left: 3px solid var(--ti-neu); padding-left: .5rem; }
+  .ti-welten .zw-ungleich { border-left: 3px solid var(--sl-color-accent); padding-left: .5rem; }
+</style>
+
+<script>
+  import { tl } from '../lib/i18n';
+  class TiWelten extends HTMLElement {
+    connectedCallback() {
+      const fuss = this.querySelector('[data-fuss]') as HTMLElement;
+      this.querySelectorAll<HTMLButtonElement>('[data-w]').forEach((b) => b.addEventListener('click', () => {
+        const g = b.dataset.w === 'gleich';
+        this.querySelectorAll<HTMLButtonElement>('[data-w]').forEach((x) => { const an = x === b; x.classList.toggle('primary', an); x.setAttribute('aria-pressed', String(an)); });
+        this.querySelectorAll<HTMLElement>('.zw-gleich').forEach((p) => { p.hidden = !g; });
+        this.querySelectorAll<HTMLElement>('.zw-ungleich').forEach((p) => { p.hidden = g; });
+        fuss.textContent = g
+          ? tl('Achtung: Das gilt nur, wenn der Algorithmus auch praktisch schnell ist. Ein Beweis von P = NP mit einem n¹⁰⁰⁰-Algorithmus oder ganz ohne Algorithmus würde im Alltag zunächst wenig ändern.', 'Caution: this only holds if the algorithm is also fast in practice. A proof of P = NP with an n¹⁰⁰⁰ algorithm, or without any algorithm at all, would change little in everyday life at first.')
+          : tl('Fast alle Fachleute vermuten P ≠ NP. Bewiesen ist es nicht.', 'Almost all experts believe P ≠ NP. It has not been proven.');
+      }));
+    }
+  }
+  customElements.define('ti-welten', TiWelten);
+</script>

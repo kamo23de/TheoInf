@@ -1,0 +1,220 @@
+{
+  "titel": "Chapter 9: Complexity",
+  "karten": [
+    {
+      "frage": "What is a worst-case analysis, and why is it used in complexity theory?",
+      "antwort": "One considers the running time in the least favourable case among all inputs of size n. It is a guarantee: it cannot get worse. Average case needs assumptions about the distribution of inputs, best case is almost worthless.",
+      "abschnitt": "einfuehrung"
+    },
+    {
+      "frage": "How many comparisons does binary search in a sorted list of length N need at most?",
+      "antwort": "About log₂ N, since the search range halves in every step. With a million entries that is only 20 comparisons.",
+      "abschnitt": "einfuehrung"
+    },
+    {
+      "frage": "How many moves do the towers of Hanoi with n discs need?",
+      "antwort": "Exactly 2ⁿ − 1 moves. The running time is exponential: with 64 discs and one move per second it takes about 585 billion years.",
+      "abschnitt": "einfuehrung"
+    },
+    {
+      "frage": "What does a computer 1000 times faster achieve for running time n, n² and 2ⁿ?",
+      "antwort": "For n the input solvable in the same time becomes 1000 times as large, for n² about 31.6 times, for 2ⁿ it grows only by about 10 (a summand). With exponential running time faster hardware hardly helps.",
+      "abschnitt": "einfuehrung"
+    },
+    {
+      "frage": "What does f = O(g) mean?",
+      "antwort": "There are c > 0 and n₀ such that |f(n)| ≤ c·|g(n)| for all n ≥ n₀. Intuitively: f grows at most as fast as g, up to constant factors and small inputs.",
+      "abschnitt": "o-kalkuel"
+    },
+    {
+      "frage": "What are the constants c and n₀ in the definition of O for?",
+      "antwort": "c makes constant factors (such as the speed of the computer) irrelevant. n₀ makes small inputs irrelevant.",
+      "abschnitt": "o-kalkuel"
+    },
+    {
+      "frage": "Give c and n₀ that show 3n² + 5n + 7 = O(n²).",
+      "antwort": "For example c = 15 and n₀ = 1, since every summand is at most a multiple of n². Or c = 4 and n₀ = 7, since 5n + 7 ≤ n² for n ≥ 7.",
+      "abschnitt": "o-kalkuel"
+    },
+    {
+      "frage": "In which O class is a polynomial of degree m?",
+      "antwort": "In O(nᵐ). Only the highest exponent counts.",
+      "abschnitt": "o-kalkuel"
+    },
+    {
+      "frage": "What do f = Ω(g) and f = Θ(g) mean?",
+      "antwort": "Ω: there are c > 0 and n₀ with |f(n)| ≥ c·|g(n)| from n₀ on (f grows at least as fast as g). Θ: f = O(g) and f = Ω(g), i.e. equally fast up to constant factors.",
+      "abschnitt": "o-kalkuel"
+    },
+    {
+      "frage": "What is the limit criterion?",
+      "antwort": "If L = lim |f(n)/g(n)| < ∞, then f = O(g). If 0 < L < ∞, then f = Θ(g). If L = 0, then f = O(g) but not g = O(f).",
+      "abschnitt": "o-kalkuel"
+    },
+    {
+      "frage": "Does 2²ⁿ = O(2ⁿ) hold? Does 2ⁿ⁺⁵ = O(2ⁿ) hold?",
+      "antwort": "2²ⁿ = 4ⁿ is not O(2ⁿ), since 4ⁿ/2ⁿ = 2ⁿ grows without bound. 2ⁿ⁺⁵ = 32·2ⁿ is O(2ⁿ). Constants in the exponent must not be dropped, coefficients may.",
+      "abschnitt": "o-kalkuel"
+    },
+    {
+      "frage": "Does the base of the logarithm matter in big-O notation? And the base of a power?",
+      "antwort": "The base of the logarithm does not, since log_b n and log₂ n differ only by a constant factor. The base of a power does: 3ⁿ is not O(2ⁿ).",
+      "abschnitt": "o-kalkuel"
+    },
+    {
+      "frage": "Why does every exponential function rⁿ (r > 1) overtake every polynomial nᵈ?",
+      "antwort": "From n to n+1 a polynomial grows by the factor (1 + 1/n)ᵈ, which tends to 1. The exponential function always grows by the fixed factor r > 1.",
+      "abschnitt": "o-kalkuel"
+    },
+    {
+      "frage": "When does an NTM accept a word w in at most f(|w|) steps?",
+      "antwort": "If among its possible computations there is one that reaches a halting configuration after at most f(|w|) steps. So the shortest accepting path counts.",
+      "abschnitt": "aufwand"
+    },
+    {
+      "frage": "What is the input size when the input is a number N?",
+      "antwort": "The length of its encoding, i.e. about log₂ N bits, not N itself. A procedure with O(N) steps is therefore exponential in the input length.",
+      "abschnitt": "aufwand"
+    },
+    {
+      "frage": "What does pseudo-polynomial mean? Give an example.",
+      "antwort": "The running time is polynomial in the numerical value of the input but not in its length. Example: the knapsack problem with dynamic programming in O(n·W).",
+      "abschnitt": "aufwand"
+    },
+    {
+      "frage": "What does simulating a k-tape TM, a two-way TM and an NTM by a standard TM cost?",
+      "antwort": "k-tape: O(f²). Two-way TM: O(f). NTM: 2^O(f), because in the worst case all guess sequences have to be tried.",
+      "abschnitt": "aufwand"
+    },
+    {
+      "frage": "How are P and NP defined?",
+      "antwort": "P is the union of all DTIME(p) for polynomials p, i.e. everything a deterministic TM decides in polynomial time. NP is the union of all NTIME(p), i.e. everything an NTM accepts in polynomial time.",
+      "abschnitt": "klassen"
+    },
+    {
+      "frage": "What is a polynomial-time verifier?",
+      "antwort": "A deterministic TM V that halts on input x#c after polynomially many steps, such that: x ∈ L if and only if there is a certificate c of polynomial length that V accepts.",
+      "abschnitt": "klassen"
+    },
+    {
+      "frage": "How can NP be described without nondeterminism?",
+      "antwort": "NP is the class of languages with a polynomial-time verifier: solutions can be checked in polynomial time. P: solutions can be found in polynomial time.",
+      "abschnitt": "klassen"
+    },
+    {
+      "frage": "What does the N in NP stand for?",
+      "antwort": "For “nondeterministic”, not for “non-polynomial”. Every problem in P is also in NP.",
+      "abschnitt": "klassen"
+    },
+    {
+      "frage": "Why does NP ⊆ DTIME(2^O(nᵈ)) hold?",
+      "antwort": "One can try all certificates of length ≤ p(n) one after another and check each with the verifier. That is exponentially many candidates.",
+      "abschnitt": "klassen"
+    },
+    {
+      "frage": "What is the TSP as a decision problem, and what is a certificate?",
+      "antwort": "Input: edge-weighted graph and bound W. Question: is there a Hamiltonian cycle with weight ≤ W? Certificate: the tour itself.",
+      "abschnitt": "klassen"
+    },
+    {
+      "frage": "How many different tours are there in the complete graph with n cities?",
+      "antwort": "(n − 1)!/2, since starting point and direction do not matter. With 20 cities that is already about 6·10¹⁶.",
+      "abschnitt": "klassen"
+    },
+    {
+      "frage": "Why is it enough to consider decision problems, although in practice one wants to optimise?",
+      "antwort": "With a fast decision procedure one finds the optimum by binary search over W and the optimal tour by tentatively removing edge after edge. Both need only polynomially many calls.",
+      "abschnitt": "klassen"
+    },
+    {
+      "frage": "What does L₁ ≤p L₂ mean?",
+      "antwort": "There is a function f computable in polynomial time with x ∈ L₁ if and only if f(x) ∈ L₂. L₂ is then at least as hard as L₁.",
+      "abschnitt": "klassen"
+    },
+    {
+      "frage": "What follows from L₁ ≤p L₂ and L₂ ∈ P?",
+      "antwort": "L₁ ∈ P: first translate with f, then apply the polynomial-time algorithm for L₂. A polynomial substituted into a polynomial remains a polynomial.",
+      "abschnitt": "klassen"
+    },
+    {
+      "frage": "What distinguishes NP-hard from NP-complete?",
+      "antwort": "NP-hard: every language in NP can be reduced in polynomial time to U. NP-complete: additionally U ∈ NP. An NP-hard problem need not be in NP; it may even be undecidable.",
+      "abschnitt": "klassen"
+    },
+    {
+      "frage": "What follows if a single NP-complete problem is in P?",
+      "antwort": "P = NP, since every problem in NP can be reduced to it.",
+      "abschnitt": "klassen"
+    },
+    {
+      "frage": "What does Ladner's theorem say?",
+      "antwort": "If P ≠ NP, there are problems in NP that are neither in P nor NP-complete. Candidates are factoring and graph isomorphism.",
+      "abschnitt": "klassen"
+    },
+    {
+      "frage": "How are P, NP, PSPACE and EXPTIME related?",
+      "antwort": "P ⊆ NP ⊆ PSPACE ⊆ EXPTIME. By the time hierarchy theorem P ≠ EXPTIME, so at least one inclusion is proper. Which one, nobody knows.",
+      "abschnitt": "klassen"
+    },
+    {
+      "frage": "How does one show that a new problem L is NP-complete?",
+      "antwort": "1. Show L ∈ NP (certificate). 2. Reduce a known NP-complete problem U to L: U ≤p L, not the other way round.",
+      "abschnitt": "np-vollstaendig"
+    },
+    {
+      "frage": "What does the Cook–Levin theorem say?",
+      "antwort": "SAT is NP-complete. It was the first problem proved to be NP-complete.",
+      "abschnitt": "np-vollstaendig"
+    },
+    {
+      "frage": "What is the proof idea of the Cook–Levin theorem?",
+      "antwort": "An accepting computation of an NTM is described as a table (rows = configurations) using propositional variables. Short clauses for every 2×3 window ensure correct transitions. The formula is satisfiable if and only if there is an accepting computation.",
+      "abschnitt": "np-vollstaendig"
+    },
+    {
+      "frage": "How does one reduce HAMILTONIAN CYCLE to TSP?",
+      "antwort": "G with n vertices becomes a complete graph: existing edges weight 1, new edges weight 2, W = n. A tour with weight ≤ n uses only edges of weight 1, i.e. only edges of G.",
+      "abschnitt": "np-vollstaendig"
+    },
+    {
+      "frage": "Name three NP-complete problems with an everyday example.",
+      "antwort": "For example: graph colouring (exam scheduling), VERTEX COVER (cameras at crossroads), BIN PACKING (loading lorries), SUBSET SUM (using up a budget exactly), TSP (parcel delivery).",
+      "abschnitt": "np-vollstaendig"
+    },
+    {
+      "frage": "Name two pairs of an easy and a hard twin.",
+      "antwort": "2-SAT (in P) and 3-SAT (NP-complete); Eulerian circuit (in P) and Hamiltonian cycle; shortest path and longest simple path; 2-colouring and 3-colouring.",
+      "abschnitt": "np-vollstaendig"
+    },
+    {
+      "frage": "What can you do if a problem is NP-complete?",
+      "antwort": "Solve small inputs exactly (backtracking, branch and bound), exploit special structure, approximation with a performance guarantee, heuristics, use ready-made SAT or ILP solvers.",
+      "abschnitt": "np-vollstaendig"
+    },
+    {
+      "frage": "What performance guarantee does the spanning-tree method have for the metric TSP?",
+      "antwort": "The tour is at most twice as long as the optimal one. Christofides even achieves 1.5 times.",
+      "abschnitt": "np-vollstaendig"
+    },
+    {
+      "frage": "Which three scenarios must be distinguished for the question P = NP?",
+      "antwort": "1. P = NP with a practically fast algorithm (revolution). 2. P = NP, but not constructive or e.g. n¹⁰⁰⁰ (hardly any practical consequences). 3. P ≠ NP (conjectured by almost everyone).",
+      "abschnitt": "p-np-alltag"
+    },
+    {
+      "frage": "Why would online banking not automatically be secure after a proof of P ≠ NP?",
+      "antwort": "Cryptography needs hardness for typical, random inputs, not just in the worst case. RSA is based on factoring, which is presumably not NP-complete. And quantum computers break RSA with Shor's algorithm.",
+      "abschnitt": "p-np-alltag"
+    },
+    {
+      "frage": "What does not change even if P = NP?",
+      "antwort": "Undecidable problems such as the halting problem stay undecidable, problems outside NP (such as generalised chess, EXPTIME-complete) stay hard, and bad models stay bad.",
+      "abschnitt": "p-np-alltag"
+    },
+    {
+      "frage": "What are Algorithmica and Cryptomania?",
+      "antwort": "Two of Impagliazzo's five worlds (1995). Algorithmica: P = NP, almost all optimisation easy, but no secure public-key cryptography. Cryptomania: there are hard problems that can be used for secure encryption.",
+      "abschnitt": "p-np-alltag"
+    }
+  ]
+}

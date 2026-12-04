@@ -1,0 +1,220 @@
+{
+  "titel": "Kapitel 9: Komplexität",
+  "karten": [
+    {
+      "frage": "Was ist eine Worst-Case-Analyse, und warum verwendet man sie in der Komplexitätstheorie?",
+      "antwort": "Man betrachtet die Laufzeit im ungünstigsten Fall unter allen Eingaben der Größe n. Sie ist eine Garantie: Schlechter kann es nicht werden. Average Case braucht Annahmen über die Verteilung der Eingaben, Best Case ist fast wertlos.",
+      "abschnitt": "einfuehrung"
+    },
+    {
+      "frage": "Wie viele Vergleiche braucht die binäre Suche in einer sortierten Liste der Länge N höchstens?",
+      "antwort": "Etwa log₂ N, denn in jedem Schritt halbiert sich der Suchbereich. Bei einer Million Einträgen sind das nur 20 Vergleiche.",
+      "abschnitt": "einfuehrung"
+    },
+    {
+      "frage": "Wie viele Züge braucht man bei den Türmen von Hanoi mit n Scheiben?",
+      "antwort": "Genau 2ⁿ − 1 Züge. Die Laufzeit ist exponentiell: Mit 64 Scheiben und einem Zug pro Sekunde dauert es rund 585 Milliarden Jahre.",
+      "abschnitt": "einfuehrung"
+    },
+    {
+      "frage": "Was bringt ein 1000-mal schnellerer Rechner bei Laufzeit n, n² und 2ⁿ?",
+      "antwort": "Bei n wird die in gleicher Zeit lösbare Eingabe 1000-mal so groß, bei n² etwa 31,6-mal, bei 2ⁿ wächst sie nur um etwa 10 (einen Summanden). Bei exponentieller Laufzeit hilft schnellere Hardware kaum.",
+      "abschnitt": "einfuehrung"
+    },
+    {
+      "frage": "Was bedeutet f = O(g)?",
+      "antwort": "Es gibt c > 0 und n₀, sodass |f(n)| ≤ c·|g(n)| für alle n ≥ n₀ gilt. Anschaulich: f wächst höchstens so schnell wie g, bis auf konstante Faktoren und kleine Eingaben.",
+      "abschnitt": "o-kalkuel"
+    },
+    {
+      "frage": "Wozu dienen die Konstanten c und n₀ in der Definition von O?",
+      "antwort": "c sorgt dafür, dass konstante Faktoren (etwa die Geschwindigkeit des Rechners) keine Rolle spielen. n₀ sorgt dafür, dass kleine Eingaben keine Rolle spielen.",
+      "abschnitt": "o-kalkuel"
+    },
+    {
+      "frage": "Gib c und n₀ an, die 3n² + 5n + 7 = O(n²) zeigen.",
+      "antwort": "Zum Beispiel c = 15 und n₀ = 1, weil jeder Summand höchstens ein Vielfaches von n² ist. Oder c = 4 und n₀ = 7, weil 5n + 7 ≤ n² für n ≥ 7.",
+      "abschnitt": "o-kalkuel"
+    },
+    {
+      "frage": "In welcher O-Klasse liegt ein Polynom vom Grad m?",
+      "antwort": "In O(nᵐ). Es zählt nur der höchste Exponent.",
+      "abschnitt": "o-kalkuel"
+    },
+    {
+      "frage": "Was bedeuten f = Ω(g) und f = Θ(g)?",
+      "antwort": "Ω: Es gibt c > 0 und n₀ mit |f(n)| ≥ c·|g(n)| ab n₀ (f wächst mindestens so schnell wie g). Θ: f = O(g) und f = Ω(g), also gleich schnell bis auf konstante Faktoren.",
+      "abschnitt": "o-kalkuel"
+    },
+    {
+      "frage": "Wie lautet das Grenzwertkriterium?",
+      "antwort": "Ist L = lim |f(n)/g(n)| < ∞, so gilt f = O(g). Ist 0 < L < ∞, gilt f = Θ(g). Ist L = 0, gilt f = O(g), aber nicht g = O(f).",
+      "abschnitt": "o-kalkuel"
+    },
+    {
+      "frage": "Gilt 2²ⁿ = O(2ⁿ)? Gilt 2ⁿ⁺⁵ = O(2ⁿ)?",
+      "antwort": "2²ⁿ = 4ⁿ ist nicht O(2ⁿ), denn 4ⁿ/2ⁿ = 2ⁿ wächst unbeschränkt. 2ⁿ⁺⁵ = 32·2ⁿ ist O(2ⁿ). Konstanten im Exponenten darf man nicht weglassen, Vorfaktoren schon.",
+      "abschnitt": "o-kalkuel"
+    },
+    {
+      "frage": "Spielt die Basis des Logarithmus im O-Kalkül eine Rolle? Und die Basis einer Potenz?",
+      "antwort": "Die Basis des Logarithmus nicht, denn log_b n und log₂ n unterscheiden sich nur um einen konstanten Faktor. Die Basis einer Potenz schon: 3ⁿ ist nicht O(2ⁿ).",
+      "abschnitt": "o-kalkuel"
+    },
+    {
+      "frage": "Warum überholt jede Exponentialfunktion rⁿ (r > 1) jedes Polynom nᵈ?",
+      "antwort": "Ein Polynom wächst beim Schritt von n zu n+1 um den Faktor (1 + 1/n)ᵈ, der gegen 1 geht. Die Exponentialfunktion wächst immer um den festen Faktor r > 1.",
+      "abschnitt": "o-kalkuel"
+    },
+    {
+      "frage": "Wann akzeptiert eine NTM ein Wort w in höchstens f(|w|) Schritten?",
+      "antwort": "Wenn es unter ihren möglichen Rechnungen eine gibt, die nach höchstens f(|w|) Schritten eine Haltekonfiguration erreicht. Gezählt wird also der kürzeste akzeptierende Weg.",
+      "abschnitt": "aufwand"
+    },
+    {
+      "frage": "Was ist die Eingabegröße, wenn die Eingabe eine Zahl N ist?",
+      "antwort": "Die Länge ihrer Kodierung, also etwa log₂ N Bits, nicht N selbst. Ein Verfahren mit O(N) Schritten ist deshalb exponentiell in der Eingabelänge.",
+      "abschnitt": "aufwand"
+    },
+    {
+      "frage": "Was heißt pseudopolynomiell? Nenne ein Beispiel.",
+      "antwort": "Die Laufzeit ist polynomiell im Zahlenwert der Eingabe, aber nicht in ihrer Länge. Beispiel: Rucksackproblem mit dynamischer Programmierung in O(n·W).",
+      "abschnitt": "aufwand"
+    },
+    {
+      "frage": "Was kostet die Simulation einer k-Band-TM, einer zw-TM und einer NTM durch eine Standard-TM?",
+      "antwort": "k-Band: O(f²). zw-TM: O(f). NTM: 2^O(f), weil im schlimmsten Fall alle Ratefolgen durchprobiert werden müssen.",
+      "abschnitt": "aufwand"
+    },
+    {
+      "frage": "Wie sind P und NP definiert?",
+      "antwort": "P ist die Vereinigung aller DTIME(p) für Polynome p, also alles, was eine determinierte TM in Polynomialzeit entscheidet. NP ist die Vereinigung aller NTIME(p), also alles, was eine NTM in Polynomialzeit akzeptiert.",
+      "abschnitt": "klassen"
+    },
+    {
+      "frage": "Was ist ein polynomieller Verifizierer?",
+      "antwort": "Eine determinierte TM V, die bei Eingabe x#c nach polynomiell vielen Schritten hält, sodass gilt: x ∈ L genau dann, wenn es ein Zertifikat c polynomieller Länge gibt, das V akzeptiert.",
+      "abschnitt": "klassen"
+    },
+    {
+      "frage": "Wie lässt sich NP ohne Nichtdeterminismus beschreiben?",
+      "antwort": "NP ist die Klasse der Sprachen mit polynomiellem Verifizierer: Lösungen lassen sich in Polynomialzeit prüfen. P: Lösungen lassen sich in Polynomialzeit finden.",
+      "abschnitt": "klassen"
+    },
+    {
+      "frage": "Wofür steht das N in NP?",
+      "antwort": "Für „nichtdeterministisch“, nicht für „nicht polynomiell“. Jedes Problem aus P liegt auch in NP.",
+      "abschnitt": "klassen"
+    },
+    {
+      "frage": "Warum gilt NP ⊆ DTIME(2^O(nᵈ))?",
+      "antwort": "Man kann alle Zertifikate der Länge ≤ p(n) der Reihe nach durchprobieren und jedes mit dem Verifizierer prüfen. Das sind exponentiell viele Kandidaten.",
+      "abschnitt": "klassen"
+    },
+    {
+      "frage": "Was ist das TSP als Entscheidungsproblem, und was ist ein Zertifikat?",
+      "antwort": "Eingabe: kantengewichteter Graph und Grenze W. Frage: Gibt es einen Hamiltonschen Kreis mit Gewicht ≤ W? Zertifikat: die Rundreise selbst.",
+      "abschnitt": "klassen"
+    },
+    {
+      "frage": "Wie viele verschiedene Rundreisen gibt es im vollständigen Graphen mit n Städten?",
+      "antwort": "(n − 1)!/2, weil Startpunkt und Richtung egal sind. Bei 20 Städten sind das schon etwa 6·10¹⁶.",
+      "abschnitt": "klassen"
+    },
+    {
+      "frage": "Warum genügt es, Entscheidungsprobleme zu betrachten, obwohl man in der Praxis optimieren will?",
+      "antwort": "Mit einem schnellen Entscheidungsverfahren findet man das Optimum per binärer Suche über W und die optimale Tour, indem man Kante für Kante probeweise entfernt. Beides braucht nur polynomiell viele Aufrufe.",
+      "abschnitt": "klassen"
+    },
+    {
+      "frage": "Was bedeutet L₁ ≤p L₂?",
+      "antwort": "Es gibt eine in Polynomialzeit berechenbare Funktion f mit x ∈ L₁ genau dann, wenn f(x) ∈ L₂. L₂ ist dann mindestens so schwer wie L₁.",
+      "abschnitt": "klassen"
+    },
+    {
+      "frage": "Was folgt aus L₁ ≤p L₂ und L₂ ∈ P?",
+      "antwort": "L₁ ∈ P: erst mit f übersetzen, dann den Polynomialzeit-Algorithmus für L₂ anwenden. Polynom eingesetzt in Polynom bleibt ein Polynom.",
+      "abschnitt": "klassen"
+    },
+    {
+      "frage": "Was unterscheidet NP-hart von NP-vollständig?",
+      "antwort": "NP-hart: Jede Sprache aus NP lässt sich polynomiell auf U reduzieren. NP-vollständig: zusätzlich U ∈ NP. Ein NP-hartes Problem muss nicht in NP liegen, es kann sogar unentscheidbar sein.",
+      "abschnitt": "klassen"
+    },
+    {
+      "frage": "Was folgt, wenn ein einziges NP-vollständiges Problem in P liegt?",
+      "antwort": "P = NP, denn jedes Problem aus NP lässt sich darauf reduzieren.",
+      "abschnitt": "klassen"
+    },
+    {
+      "frage": "Was sagt der Satz von Ladner?",
+      "antwort": "Falls P ≠ NP, gibt es Probleme in NP, die weder in P liegen noch NP-vollständig sind. Kandidaten sind Faktorisierung und Graphisomorphie.",
+      "abschnitt": "klassen"
+    },
+    {
+      "frage": "Wie liegen P, NP, PSPACE und EXPTIME zueinander?",
+      "antwort": "P ⊆ NP ⊆ PSPACE ⊆ EXPTIME. Nach dem Zeithierarchiesatz ist P ≠ EXPTIME, also ist mindestens eine Inklusion echt. Welche, weiß niemand.",
+      "abschnitt": "klassen"
+    },
+    {
+      "frage": "Wie zeigt man, dass ein neues Problem L NP-vollständig ist?",
+      "antwort": "1. L ∈ NP zeigen (Zertifikat). 2. Ein bekanntes NP-vollständiges Problem U auf L reduzieren: U ≤p L, nicht umgekehrt.",
+      "abschnitt": "np-vollstaendig"
+    },
+    {
+      "frage": "Was besagt der Satz von Cook und Levin?",
+      "antwort": "SAT ist NP-vollständig. Es war das erste als NP-vollständig bewiesene Problem.",
+      "abschnitt": "np-vollstaendig"
+    },
+    {
+      "frage": "Was ist die Beweisidee des Satzes von Cook und Levin?",
+      "antwort": "Eine akzeptierende Rechnung einer NTM wird als Tabelle (Zeilen = Konfigurationen) mit aussagenlogischen Variablen beschrieben. Kurze Klauseln für jedes 2×3-Fenster sichern korrekte Übergänge. Die Formel ist genau dann erfüllbar, wenn es eine akzeptierende Rechnung gibt.",
+      "abschnitt": "np-vollstaendig"
+    },
+    {
+      "frage": "Wie reduziert man HAMILTON-KREIS auf TSP?",
+      "antwort": "Aus G mit n Knoten wird ein vollständiger Graph: vorhandene Kanten Gewicht 1, neue Kanten Gewicht 2, W = n. Eine Rundreise mit Gewicht ≤ n benutzt nur Kanten mit Gewicht 1, also nur Kanten aus G.",
+      "abschnitt": "np-vollstaendig"
+    },
+    {
+      "frage": "Nenne drei NP-vollständige Probleme mit einem Alltagsbeispiel.",
+      "antwort": "Zum Beispiel: Graphfärbung (Klausurplanung), VERTEX COVER (Kameras an Kreuzungen), BIN PACKING (LKW beladen), SUBSET SUM (Budget genau ausschöpfen), TSP (Paketzustellung).",
+      "abschnitt": "np-vollstaendig"
+    },
+    {
+      "frage": "Nenne zwei Paare aus leichtem und schwerem Zwilling.",
+      "antwort": "2-SAT (in P) und 3-SAT (NP-vollständig); Euler-Kreis (in P) und Hamilton-Kreis; kürzester Weg und längster kreisfreier Weg; 2-Färbung und 3-Färbung.",
+      "abschnitt": "np-vollstaendig"
+    },
+    {
+      "frage": "Was kann man tun, wenn ein Problem NP-vollständig ist?",
+      "antwort": "Kleine Eingaben exakt lösen (Backtracking, Branch and Bound), Spezialstruktur ausnutzen, Approximation mit Gütegarantie, Heuristiken, fertige SAT- oder ILP-Solver verwenden.",
+      "abschnitt": "np-vollstaendig"
+    },
+    {
+      "frage": "Welche Gütegarantie hat die Spannbaum-Methode für das metrische TSP?",
+      "antwort": "Die Tour ist höchstens doppelt so lang wie die optimale. Christofides erreicht sogar das 1,5-Fache.",
+      "abschnitt": "np-vollstaendig"
+    },
+    {
+      "frage": "Welche drei Szenarien muss man bei der Frage P = NP unterscheiden?",
+      "antwort": "1. P = NP mit praktisch schnellem Algorithmus (Revolution). 2. P = NP, aber nicht konstruktiv oder z. B. n¹⁰⁰⁰ (kaum praktische Folgen). 3. P ≠ NP (vermutet von fast allen).",
+      "abschnitt": "p-np-alltag"
+    },
+    {
+      "frage": "Warum wäre Online-Banking bei einem Beweis von P ≠ NP nicht automatisch sicher?",
+      "antwort": "Kryptographie braucht Schwere für typische, zufällige Eingaben, nicht nur im schlechtesten Fall. RSA beruht auf Faktorisierung, die vermutlich nicht NP-vollständig ist. Und Quantenrechner brechen RSA mit dem Algorithmus von Shor.",
+      "abschnitt": "p-np-alltag"
+    },
+    {
+      "frage": "Was ändert sich auch bei P = NP nicht?",
+      "antwort": "Unentscheidbare Probleme wie das Halteproblem bleiben unentscheidbar, Probleme außerhalb von NP (etwa verallgemeinertes Schach, EXPTIME-vollständig) bleiben schwer, und schlechte Modelle bleiben schlecht.",
+      "abschnitt": "p-np-alltag"
+    },
+    {
+      "frage": "Was sind Algorithmica und Cryptomania?",
+      "antwort": "Zwei der fünf Welten von Impagliazzo (1995). Algorithmica: P = NP, fast alle Optimierung leicht, aber keine sichere Public-Key-Kryptographie. Cryptomania: Es gibt schwere Probleme, die sich für sichere Verschlüsselung nutzen lassen.",
+      "abschnitt": "p-np-alltag"
+    }
+  ]
+}

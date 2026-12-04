@@ -1,0 +1,151 @@
+---
+/**
+ * TSP-Labor: Städte setzen, dann alle Rundreisen durchprobieren (Brute Force) oder Heuristiken vergleichen.
+ *   <TspLabor staedte={8} />
+ */
+import { spracheVon as __sv, uebersetzer as __ue } from '../lib/i18n';
+const tx = __ue(__sv(Astro));
+interface Props { staedte?: number }
+const { staedte = 8 } = Astro.props;
+---
+<ti-tsp class="ti-card ti-algo ti-tsp" data-n={staedte}>
+  <p style="margin-top:0"><strong>{tx('TSP-Labor: die kürzeste Rundreise', 'TSP lab: the shortest round trip')}</strong></p>
+  <p class="ti-muted" style="margin-top:0">{tx('Klicke in die Karte, um Städte hinzuzufügen (höchstens 30). Die Rundreise startet und endet in der dunklen Stadt.', 'Click on the map to add cities (at most 30). The round trip starts and ends in the dark city.')}</p>
+  <svg class="tsp-svg" data-svg viewBox="0 0 600 340" role="img" aria-label={tx('Karte mit Städten und Rundreise', 'Map with cities and round trip')}></svg>
+  <div class="ti-row">
+    <button class="ti-btn" data-zufall>{tx('Zufällige Städte', 'Random cities')}</button>
+    <button class="ti-btn" data-leer>{tx('Karte leeren', 'Clear map')}</button>
+    <span class="ti-schritt" data-anzahl></span>
+  </div>
+  <div class="ti-row">
+    <button class="ti-btn primary" data-brute>{tx('Alle Rundreisen probieren', 'Try all round trips')}</button>
+    <button class="ti-btn" data-nn>{tx('Nächster Nachbar', 'Nearest neighbour')}</button>
+    <button class="ti-btn" data-opt>{tx('2-opt verbessern', 'Improve with 2-opt')}</button>
+    <button class="ti-btn" data-mst>{tx('Spannbaum-Verfahren', 'Spanning tree method')}</button>
+  </div>
+  <p data-info aria-live="polite"></p>
+  <table class="tsp-tab" data-tab hidden><thead><tr><th>{tx('Verfahren', 'Method')}</th><th>{tx('Länge', 'Length')}</th><th>{tx('geprüfte Rundreisen', 'tours checked')}</th></tr></thead><tbody></tbody></table>
+</ti-tsp>
+
+<style is:global>
+  .ti-tsp .tsp-svg { width: 100%; display: block; margin-top: .5rem; border: 1px solid var(--sl-color-gray-5); border-radius: .4rem; cursor: crosshair; background: var(--sl-color-bg); }
+  .ti-tsp .tsp-tab { margin-top: .5rem; }
+</style>
+
+<script>
+  import { tl } from '../lib/i18n';
+  import { alleRundreisen, anzahlRundreisen, naechsterNachbar, spannbaumTour, tourLaenge, zweiOpt, type Punkt, type Tour } from '../lib/komplexitaet';
+  import { meldeErgebnis } from '../lib/fortschritt';
+
+  const MAX_BRUTE = 11;
+  const fmt = (x: number, d = 0) => x.toLocaleString(tl('de-DE', 'en-GB'), { maximumFractionDigits: d });
+
+  class TiTsp extends HTMLElement {
+    p: Punkt[] = []; tour: Tour | null = null; extra: [number, number][] = []; laeuft = 0; ergebnisse = new Map<string, [number, string]>(); opt: number | null = null; stufen: Tour[] = []; stufe = 0;
+    connectedCallback() {
+      const svg = this.querySelector('[data-svg]') as SVGSVGElement;
+      svg.addEventListener('click', (e) => {
+        if (this.p.length >= 30) return;
+        const r = svg.getBoundingClientRect();
+        this.p.push({ x: ((e.clientX - r.left) / r.width) * 600, y: ((e.clientY - r.top) / r.height) * 340 });
+        this.zuruecksetzen();
+      });
+      this.querySelector('[data-zufall]')!.addEventListener('click', () => this.zufall(Number(this.dataset.n)));
+      this.querySelector('[data-leer]')!.addEventListener('click', () => { this.p = []; this.zuruecksetzen(); });
+      this.querySelector('[data-brute]')!.addEventListener('click', () => this.brute());
+      this.querySelector('[data-nn]')!.addEventListener('click', () => this.setze(tl('Nächster Nachbar', 'Nearest neighbour'), naechsterNachbar(this.p), 1));
+      this.querySelector('[data-opt]')!.addEventListener('click', () => this.zweiOptSchritt());
+      this.querySelector('[data-mst]')!.addEventListener('click', () => {
+        const r = spannbaumTour(this.p);
+        this.extra = r.kanten;
+        this.setze(tl('Spannbaum-Verfahren', 'Spanning tree method'), r.tour, 1, tl('Gestrichelt: der minimale Spannbaum. Die Rundreise besucht die Städte in der Reihenfolge eines Durchlaufs durch den Baum und ist höchstens doppelt so lang wie die optimale (bei Luftlinien-Entfernungen garantiert).', 'Dashed: the minimum spanning tree. The round trip visits the cities in the order of a walk through the tree and is at most twice as long as the optimal one (guaranteed for straight-line distances).'));
+      });
+      this.zufall(Number(this.dataset.n));
+    }
+    zufall(n: number) {
+      this.p = Array.from({ length: n }, () => ({ x: 30 + Math.random() * 540, y: 25 + Math.random() * 290 }));
+      this.zuruecksetzen();
+    }
+    zuruecksetzen() {
+      this.laeuft++; this.tour = null; this.extra = []; this.ergebnisse.clear(); this.opt = null; this.stufen = []; this.stufe = 0;
+      (this.querySelector('[data-info]') as HTMLElement).textContent = '';
+      this.zeige();
+    }
+    setze(name: string, t: Tour, geprueft: number, text = '') {
+      this.laeuft++;
+      if (!text) this.extra = [];
+      this.tour = t;
+      const L = tourLaenge(this.p, t);
+      this.ergebnisse.set(name, [L, fmt(geprueft)]);
+      this.stufen = []; this.stufe = 0;
+      (this.querySelector('[data-info]') as HTMLElement).innerHTML = text || tl(`${name}: Länge ${fmt(L)}${this.opt ? `, ${fmt((L / this.opt - 1) * 100, 1)} % länger als optimal` : ''}.`, `${name}: length ${fmt(L)}${this.opt ? `, ${fmt((L / this.opt - 1) * 100, 1)} % longer than optimal` : ''}.`);
+      this.zeige();
+    }
+    zweiOptSchritt() {
+      if (this.p.length < 4) return;
+      if (!this.stufen.length) { this.stufen = zweiOpt(this.p, this.tour ?? naechsterNachbar(this.p)); this.stufe = 0; }
+      this.stufe = Math.min(this.stufe + 1, this.stufen.length - 1);
+      this.laeuft++; this.extra = [];
+      this.tour = this.stufen[this.stufe];
+      const L = tourLaenge(this.p, this.tour);
+      const fertig = this.stufe === this.stufen.length - 1;
+      if (fertig) this.ergebnisse.set('2-opt', [L, '–']);
+      (this.querySelector('[data-info]') as HTMLElement).innerHTML = fertig
+        ? tl(`2-opt fertig nach ${this.stufen.length - 1} Verbesserungen: Länge ${fmt(L)}. Keine zwei Kanten lassen sich mehr gewinnbringend über Kreuz tauschen. Optimal ist das nicht garantiert.`, `2-opt finished after ${this.stufen.length - 1} improvements: length ${fmt(L)}. No two edges can be swapped profitably any more. That is not guaranteed to be optimal.`)
+        : tl(`2-opt, Verbesserung ${this.stufe}: Zwei sich kreuzende Kanten werden umgehängt. Länge jetzt ${fmt(L)}. Weiter mit demselben Knopf.`, `2-opt, improvement ${this.stufe}: two crossing edges are reconnected. Length now ${fmt(L)}. Continue with the same button.`);
+      this.zeige();
+    }
+    brute() {
+      const n = this.p.length;
+      const info = this.querySelector('[data-info]') as HTMLElement;
+      const gesamt = anzahlRundreisen(n);
+      if (n < 3) { info.textContent = tl('Setze mindestens drei Städte.', 'Place at least three cities.'); return; }
+      if (n > MAX_BRUTE) {
+        const sek = gesamt / 1e8;
+        info.innerHTML = tl(`Bei ${n} Städten gibt es (n − 1)!/2 = ${gesamt < 1e15 ? fmt(gesamt) : gesamt.toExponential(1)} verschiedene Rundreisen. Selbst bei 10<sup>8</sup> Rundreisen pro Sekunde dauerte das ${sek < 86400 * 365 ? fmt(sek / 3600, 1) + ' Stunden' : fmt(sek / (86400 * 365)) + ' Jahre'}. Hier probiere ich deshalb nur bis ${MAX_BRUTE} Städte alles durch.`,
+          `With ${n} cities there are (n − 1)!/2 = ${gesamt < 1e15 ? fmt(gesamt) : gesamt.toExponential(1)} different round trips. Even at 10<sup>8</sup> round trips per second this would take ${sek < 86400 * 365 ? fmt(sek / 3600, 1) + ' hours' : fmt(sek / (86400 * 365)) + ' years'}. So here I only try everything up to ${MAX_BRUTE} cities.`);
+        return;
+      }
+      const lauf = ++this.laeuft;
+      const gen = alleRundreisen(n);
+      let best: Tour | null = null, bl = Infinity, k = 0;
+      const t0 = performance.now();
+      const portion = () => {
+        if (lauf !== this.laeuft) return;
+        const ende = performance.now() + 30;
+        while (performance.now() < ende) {
+          const r = gen.next();
+          if (r.done) {
+            this.opt = bl;
+            const ms = performance.now() - t0;
+            this.setze(tl('Alle Rundreisen', 'All round trips'), best!, k);
+            info.innerHTML = tl(`Fertig: ${fmt(k)} Rundreisen geprüft in ${fmt(ms / 1000, 1)} s. Die kürzeste hat die Länge ${fmt(bl)}. Mit jeder weiteren Stadt wird die Arbeit etwa n-mal so groß.`, `Done: ${fmt(k)} round trips checked in ${fmt(ms / 1000, 1)} s. The shortest has length ${fmt(bl)}. Every additional city multiplies the work by about n.`);
+            meldeErgebnis('tsp-labor', 'brute', 1);
+            return;
+          }
+          k++;
+          const L = tourLaenge(this.p, r.value);
+          if (L < bl) { bl = L; best = [...r.value]; }
+        }
+        this.tour = best; this.zeige();
+        info.textContent = tl(`Probiere … ${fmt(k)} von ${fmt(gesamt)} Rundreisen, beste bisher ${fmt(bl)}`, `Trying … ${fmt(k)} of ${fmt(gesamt)} round trips, best so far ${fmt(bl)}`);
+        setTimeout(portion, 0);
+      };
+      portion();
+    }
+    zeige() {
+      const svg = this.querySelector('[data-svg]') as SVGSVGElement;
+      let s = '';
+      this.extra.forEach(([a, b]) => { s += `<line x1="${this.p[a].x}" y1="${this.p[a].y}" x2="${this.p[b].x}" y2="${this.p[b].y}" stroke="var(--sl-color-gray-3)" stroke-width="2" stroke-dasharray="5 4"/>`; });
+      if (this.tour) s += `<polygon points="${this.tour.map((i) => `${this.p[i].x},${this.p[i].y}`).join(' ')}" fill="none" stroke="var(--sl-color-accent)" stroke-width="2.5"/>`;
+      this.p.forEach((q, i) => { s += `<circle cx="${q.x}" cy="${q.y}" r="${i === 0 ? 7 : 5.5}" fill="${i === 0 ? 'var(--sl-color-text)' : 'var(--sl-color-bg)'}" stroke="var(--sl-color-text)" stroke-width="2"/>`; });
+      svg.innerHTML = s;
+      const n = this.p.length;
+      (this.querySelector('[data-anzahl]') as HTMLElement).textContent = tl(`${n} Städte, ${n >= 3 ? fmt(anzahlRundreisen(n)) : 0} verschiedene Rundreisen`, `${n} cities, ${n >= 3 ? fmt(anzahlRundreisen(n)) : 0} different round trips`);
+      const tab = this.querySelector('[data-tab]') as HTMLTableElement;
+      tab.hidden = !this.ergebnisse.size;
+      tab.tBodies[0].innerHTML = [...this.ergebnisse].map(([name, [L, g]]) => `<tr><td>${name}</td><td>${fmt(L)}${this.opt ? ` (+${fmt((L / this.opt - 1) * 100, 1)} %)` : ''}</td><td>${g}</td></tr>`).join('');
+    }
+  }
+  customElements.define('ti-tsp', TiTsp);
+</script>

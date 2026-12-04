@@ -1,0 +1,123 @@
+---
+/**
+ * Wachstumsrechner: Wie lange brauchen Algorithmen mit log n … n! Schritten? Und was bringt ein schnellerer Rechner?
+ *   <Wachstum />            Eingabegröße und Rechner frei wählbar
+ *   <Wachstum modus="hardware" />   nur der Vergleich alter/neuer Rechner
+ */
+import { spracheVon as __sv, uebersetzer as __ue } from '../lib/i18n';
+const tx = __ue(__sv(Astro));
+interface Props { modus?: 'zeit' | 'hardware' }
+const { modus = 'zeit' } = Astro.props;
+---
+<ti-wachstum class="ti-card ti-wachstum" data-modus={modus}>
+  {modus === 'zeit' ? (
+    <>
+      <p style="margin-top:0"><strong>{tx('Wie lange dauert das?', 'How long does it take?')}</strong></p>
+      <div class="ti-row" style="margin-top:0">
+        <label>{tx('Eingabegröße', 'Input size')} n = <input type="range" min="1" max="120" value="20" data-n /> <output data-n-wert>20</output></label>
+        <label>{tx('Rechner', 'Computer')}
+          <select data-ops>
+            <option value="6">{tx('10⁶ Schritte/s (Taschenrechner)', '10⁶ steps/s (pocket calculator)')}</option>
+            <option value="8" selected>{tx('10⁸ Schritte/s (wie im Skript)', '10⁸ steps/s (as in the lecture notes)')}</option>
+            <option value="10">{tx('10¹⁰ Schritte/s (schneller PC)', '10¹⁰ steps/s (fast PC)')}</option>
+            <option value="18">{tx('10¹⁸ Schritte/s (Supercomputer)', '10¹⁸ steps/s (supercomputer)')}</option>
+          </select>
+        </label>
+      </div>
+      <table class="tw-tab">
+        <thead><tr><th>{tx('Laufzeit', 'Running time')}</th><th>{tx('Schritte', 'Steps')}</th><th>{tx('Dauer', 'Duration')}</th><th class="tw-balken-kopf"></th></tr></thead>
+        <tbody data-zeilen></tbody>
+      </table>
+      <p class="ti-muted" data-hinweis></p>
+    </>
+  ) : (
+    <>
+      <p style="margin-top:0"><strong>{tx('Hilft ein schnellerer Rechner?', 'Does a faster computer help?')}</strong></p>
+      <div class="ti-row" style="margin-top:0">
+        <label>{tx('Neuer Rechner ist', 'New computer is')}
+          <select data-faktor>
+            <option value="2">{tx('2-mal', '2 times')}</option>
+            <option value="10">{tx('10-mal', '10 times')}</option>
+            <option value="1000" selected>{tx('1000-mal', '1000 times')}</option>
+            <option value="1000000">{tx('1 Million mal', '1 million times')}</option>
+          </select> {tx('so schnell', 'as fast')}
+        </label>
+      </div>
+      <p class="ti-muted">{tx('Der alte Rechner schafft 10⁸ Schritte pro Sekunde. Die Tabelle zeigt, wie groß die Eingabe in einer Stunde sein darf.', 'The old computer manages 10⁸ steps per second. The table shows how large the input may be within one hour.')}</p>
+      <table class="tw-tab">
+        <thead><tr><th>{tx('Laufzeit', 'Running time')}</th><th>{tx('alter Rechner', 'old computer')}</th><th>{tx('neuer Rechner', 'new computer')}</th><th>{tx('Gewinn', 'Gain')}</th></tr></thead>
+        <tbody data-hw></tbody>
+      </table>
+      <p data-hw-fazit></p>
+    </>
+  )}
+</ti-wachstum>
+
+<style is:global>
+  .ti-wachstum table.tw-tab { width: 100%; display: table; }
+  .ti-wachstum .tw-tab td, .ti-wachstum .tw-tab th { font-size: .88rem; padding: .25rem .5rem; }
+  .ti-wachstum .tw-tab td:nth-child(2), .ti-wachstum .tw-tab td:nth-child(3) { font-family: var(--sl-font-mono); white-space: nowrap; }
+  .ti-wachstum .tw-balken { height: .7rem; border-radius: .2rem; background: var(--sl-color-accent); min-width: 2px; }
+  .ti-wachstum .tw-balken.zu-lang { background: var(--ti-neu); }
+  .ti-wachstum td.tw-b { width: 35%; }
+  .ti-wachstum input[type='range'] { vertical-align: middle; width: 10rem; }
+  @media (max-width: 40rem) { .ti-wachstum td.tw-b, .ti-wachstum .tw-balken-kopf { display: none; } }
+</style>
+
+<script>
+  import { tl } from '../lib/i18n';
+  import { LAUFZEITEN, dauerText, groesstesN, WELTALTER_S } from '../lib/komplexitaet';
+
+  const zahl = (log10: number) => {
+    if (log10 < 6) return Math.round(10 ** log10).toLocaleString(tl('de-DE', 'en-GB'));
+    const e = Math.floor(log10), m = 10 ** (log10 - e);
+    return `${m.toFixed(1).replace('.', tl(',', '.'))} · 10<sup>${e}</sup>`;
+  };
+
+  class TiWachstum extends HTMLElement {
+    connectedCallback() {
+      if (this.dataset.modus === 'hardware') return this.hardware();
+      const n = this.querySelector('[data-n]') as HTMLInputElement;
+      const nWert = this.querySelector('[data-n-wert]') as HTMLElement;
+      const ops = this.querySelector('[data-ops]') as HTMLSelectElement;
+      const zeilen = this.querySelector('[data-zeilen]') as HTMLElement;
+      const hinweis = this.querySelector('[data-hinweis]') as HTMLElement;
+      const zeige = () => {
+        const N = Number(n.value), o = Number(ops.value);
+        nWert.textContent = String(N);
+        const max = Math.log10(WELTALTER_S);
+        zeilen.innerHTML = LAUFZEITEN.map((l) => {
+          const s = l.log10(N), sek = s - o;
+          const breite = Math.max(0, Math.min(100, ((sek + 9) / (max + 9)) * 100));
+          return `<tr><td>${l.name}</td><td>${zahl(s)}</td><td>${dauerText(sek)}</td><td class="tw-b"><div class="tw-balken${sek > Math.log10(86400 * 365) ? ' zu-lang' : ''}" style="width:${breite}%"></div></td></tr>`;
+        }).join('');
+        hinweis.textContent = tl('Der Balken ist logarithmisch und endet beim Alter des Universums. Orange: länger als ein Jahr.', 'The bar is logarithmic and ends at the age of the universe. Orange: longer than a year.');
+      };
+      n.addEventListener('input', zeige);
+      ops.addEventListener('change', zeige);
+      zeige();
+    }
+    hardware() {
+      const faktor = this.querySelector('[data-faktor]') as HTMLSelectElement;
+      const tbody = this.querySelector('[data-hw]') as HTMLElement;
+      const fazit = this.querySelector('[data-hw-fazit]') as HTMLElement;
+      const fmt = (x: number) => x >= 1e7 ? zahl(Math.log10(x)) : x.toLocaleString(tl('de-DE', 'en-GB'));
+      const zeige = () => {
+        const k = Number(faktor.value);
+        const zwei = LAUFZEITEN.find((l) => l.id === '2n')!;
+        const plus = groesstesN(zwei, Math.log10(3600 * 1e8) + Math.log10(k)) - groesstesN(zwei, Math.log10(3600 * 1e8));
+        const alt = Math.log10(3600 * 1e8), neu = alt + Math.log10(k);
+        tbody.innerHTML = LAUFZEITEN.filter((l) => l.id !== 'log').map((l) => {
+          const a = groesstesN(l, alt), b = groesstesN(l, neu);
+          const gewinn = l.id !== '2n' && l.id !== 'fak' ? tl(`× ${(b / a).toLocaleString('de-DE', { maximumFractionDigits: 1 })}`, `× ${(b / a).toLocaleString('en-GB', { maximumFractionDigits: 1 })}`) : `+ ${b - a}`;
+          return `<tr><td>${l.name}</td><td>${fmt(a)}</td><td>${fmt(b)}</td><td>${gewinn}</td></tr>`;
+        }).join('');
+        fazit.innerHTML = tl(`Bei Polynomen wächst die schaffbare Eingabe um einen <strong>Faktor</strong>, bei 2ⁿ und n! nur um einen kleinen <strong>Summanden</strong>. Ein ${Number(k).toLocaleString('de-DE')}-mal schnellerer Rechner schafft bei 2ⁿ gerade einmal ${plus} Element${plus === 1 ? '' : 'e'} mehr.`,
+          `For polynomials the manageable input grows by a <strong>factor</strong>, for 2ⁿ and n! only by a small <strong>summand</strong>. A computer that is ${Number(k).toLocaleString('en-GB')} times faster manages just ${plus} more element${plus === 1 ? '' : 's'} for 2ⁿ.`);
+      };
+      faktor.addEventListener('change', zeige);
+      zeige();
+    }
+  }
+  customElements.define('ti-wachstum', TiWachstum);
+</script>

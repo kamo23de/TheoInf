@@ -93,6 +93,12 @@ export default defineConfig({
               collapsed: false,
               items: [{ autogenerate: { directory: 'skript/berechenbarkeit' } }],
             },
+            {
+              label: '9 Komplexität',
+              translations: { en: '9 Complexity' },
+              collapsed: false,
+              items: [{ autogenerate: { directory: 'skript/komplexitaet' } }],
+            },
           ],
         },
         { label: 'Lernkarten', translations: { en: 'Flashcards' }, items: [{ autogenerate: { directory: 'lernkarten' } }] },

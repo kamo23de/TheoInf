@@ -1,0 +1,200 @@
+---
+title: Einführende Überlegungen
+description: Lineare und binäre Suche, Worst Case und Average Case, die Türme von Hanoi mit exponentieller Laufzeit, Laufzeitklassen im Vergleich und warum schnellere Hardware bei exponentieller Laufzeit kaum hilft.
+sidebar:
+  label: Einführende Überlegungen
+  order: 1
+---
+
+import Box from '../../../../components/Box.astro';
+import Wozu from '../../../../components/Wozu.astro';
+import Einfach from '../../../../components/Einfach.astro';
+import Hanoi from '../../../../components/Hanoi.astro';
+import Wachstum from '../../../../components/Wachstum.astro';
+import WeltProbleme from '../../../../components/WeltProbleme.astro';
+
+Bevor es formal wird, schauen wir uns einige elementare Beispiele an und beschreiben ihre Laufzeit erst einmal informell. So bekommst du ein Gefühl für die Fragestellung. Die genauen Definitionen folgen in den nächsten Abschnitten.
+
+<Wozu>
+Ob ein Programm nach einer Sekunde oder erst nach dem Ende des Universums fertig ist, hängt oft nicht an der Hardware und nicht an geschickter Programmierung, sondern an der **Größenordnung** der Laufzeit. Wer diese Größenordnungen kennt, erkennt früh, ob ein Lösungsansatz überhaupt eine Chance hat.
+</Wozu>
+
+## Einführende Beispiele
+
+<Box typ="beispiel" titel="Lineare Suche">
+Gegeben ist eine **unsortierte** Liste von Objekten (etwa mit einem Namen und weiteren Eigenschaften) sowie ein einzelner Name. Ist ein Objekt mit diesem Namen in der Liste?
+
+Ein mögliches Vorgehen: Man geht die Listenelemente nacheinander durch und vergleicht jedes mit dem gesuchten Namen. Vor dem nächsten Element muss man außerdem prüfen, ob das Listenende erreicht ist. In jedem Schleifendurchlauf gibt es also **zwei** Vergleiche, bei einer Liste der Länge $N$ insgesamt $2N$ Operationen.
+
+Ein einfacher Trick halbiert das: Man hängt den gesuchten Namen zu Beginn ans Listenende an (ein sogenannter **Wächter**). Dann wird der Name auf jeden Fall gefunden, und der Test auf das Listenende entfällt in jedem Durchlauf. Erst wenn der Name gefunden ist, prüft man einmal, ob man am Ende steht. Wenn nicht, war der Name in der ursprünglichen Liste. Jetzt braucht jeder Durchlauf nur noch einen Vergleich, die Laufzeit ist etwa $N$.
+</Box>
+
+Die Laufzeiten $2N$ und $N$ beschreiben den schlechtesten möglichen Fall: Der Name steht gar nicht in der Liste, und man muss sie ganz durchlaufen. Man spricht von einer **Worst-Case-Analyse**. Sie ist eine Garantie: Schlechter als dieser Fall kann es nicht werden.
+
+<Box typ="bemerkung" titel="Worst Case, Average Case, Best Case">
+Neben dem schlechtesten Fall kann man auch andere Fälle betrachten:
+
+- Bei der **Best-Case-Analyse** fragst du nach dem günstigsten Fall. Bei der linearen Suche steht der gesuchte Name dann gleich an erster Stelle, und ein Vergleich genügt. Für die Bewertung eines Algorithmus ist das fast wertlos, denn auf den günstigsten Fall kannst du dich nicht verlassen.
+- Bei der **Average-Case-Analyse** fragst du nach der durchschnittlichen Laufzeit über alle Eingaben einer Größe $N$. Dafür musst du festlegen, wie wahrscheinlich die einzelnen Eingaben sind, und genau diese Annahme ist in der Praxis oft unsicher.
+
+Ein bekanntes Beispiel, bei dem die Fälle weit auseinanderliegen, ist **Quicksort**: Im Durchschnitt sortiert es $N$ Zahlen mit etwa $N \log_2 N$ Vergleichen und ist damit eines der schnellsten Sortierverfahren. Im schlechtesten Fall, etwa bei einer schon sortierten Liste, wenn immer das erste Element als Pivotelement gewählt wird, sind aber etwa $N^2/2$ Vergleiche nötig.
+
+<Einfach>
+Die Worst-Case-Analyse ist eine **Garantie**, die Average-Case-Analyse eine **Erfahrung**. In der Komplexitätstheorie arbeiten wir immer mit der Garantie, also mit dem schlechtesten Fall.
+</Einfach>
+</Box>
+
+Obwohl die beiden Varianten der linearen Suche sich um fast 50 % unterscheiden, wachsen beide **proportional** zur Länge $N$ der Eingabe. Ist die Laufzeit im schlechtesten Fall proportional zur Eingabelänge, läuft ein Verfahren in **Linearzeit**. Diese Sprechweise verwischt den Unterschied zwischen $N$ und $2N$ ganz bewusst.
+
+Lässt sich die Laufzeit durch ein Polynom in der Eingabegröße beschreiben, etwa $n^2$ oder $n^3$, spricht man von **polynomieller Laufzeit**, bei $n^2$ von quadratischer und bei $n^3$ von kubischer Laufzeit. Wer einen Algorithmus verbessern will, ist meist nicht an einem konstanten Faktor interessiert, sondern an einer besseren **Größenordnung**.
+
+<Box typ="beispiel" titel="Binäre Suche">
+Ist die Liste **sortiert**, geht es viel schneller: Wie beim Suchen im Telefonbuch schlägt man ungefähr in der Mitte auf und prüft, ob der gesuchte Name in der ersten oder zweiten Hälfte liegt. Mit dieser Hälfte macht man genauso weiter. In jedem Schritt halbiert sich der Suchbereich. Im schlechtesten Fall, wenn der Name nicht vorkommt, sind das genau $\log_2 N$ Halbierungen. Man spricht von **logarithmischer Laufzeit**.
+</Box>
+
+| Länge der Liste $N$ | Anzahl Vergleiche $\log_2 N$ |
+| ---: | ---: |
+| 10 | 4 |
+| 100 | 7 |
+| 1.000 | 10 |
+| 1.000.000 | 20 |
+| 1.000.000.000 | 30 |
+| $10^{18}$ | 60 |
+
+Wegen
+
+$$
+\log_b x = \log_b g \cdot \log_g x
+$$
+
+unterscheiden sich Logarithmen zu verschiedenen Basen nur um einen konstanten Faktor. Deshalb ist es für die Größenordnung egal, welchen Logarithmus man verwendet: Logarithmische Laufzeit ist logarithmische Laufzeit.
+
+## Die Türme von Hanoi
+
+<Box typ="beispiel" titel="Türme von Hanoi">
+Auf Turm A liegt ein Stapel Scheiben, der Größe nach geordnet. Die Scheiben sollen mit Hilfe von Turm B auf Turm C gebracht werden. Dabei gilt:
+
+1. Es darf immer nur eine Scheibe bewegt werden.
+2. Nie darf eine größere auf einer kleineren Scheibe liegen.
+
+Es gibt einen einfachen rekursiven Lösungsansatz. Angenommen, man kann das Problem für $N-1$ Scheiben lösen. Dann geht es für $N$ Scheiben so:
+
+- Ist $N = 1$, bewege die Scheibe direkt von A nach C.
+- Sonst:
+  - bringe die obersten $N-1$ Scheiben von A nach B (mit Hilfe von C),
+  - bewege die unterste Scheibe von A nach C,
+  - bringe die $N-1$ Scheiben von B nach C (mit Hilfe von A).
+
+Wie viele Züge sind das? Für die Anzahl $f(N)$ gilt
+
+$$
+\begin{array}{lcl}
+f(1) & = & 1\\
+f(N) & = & f(N-1) + 1 + f(N-1) \;=\; 2 f(N-1) + 1
+\end{array}
+$$
+
+und mit einer einfachen Induktion folgt
+
+$$
+f(N) = 2^N - 1.
+$$
+
+Die Anzahl der Züge wächst also **exponentiell** mit der Anzahl der Scheiben. Der Algorithmus hat **exponentielle Laufzeit**.
+</Box>
+
+Probier es aus: Spiel selbst (Turm anklicken, dann den Zielturm) oder lass den Algorithmus Zug für Zug laufen. Mit 4 Scheiben sind es 15 Züge, mit 8 schon 255.
+
+<Hanoi scheiben={4} />
+
+Wie groß $2^N - 1$ für ein harmlos aussehendes $N$ wird, zeigt die Legende zu diesem Rätsel: In einem Tempel sollen Mönche einen Turm aus **64** goldenen Scheiben umschichten, und wenn sie fertig sind, geht die Welt unter. Bei einem Zug pro Sekunde und ohne jeden Fehler brauchen sie
+
+$$
+2^{64} - 1 \approx 1{,}8 \cdot 10^{19} \text{ Sekunden} \approx 585 \text{ Milliarden Jahre}.
+$$
+
+Das ist etwa das Vierzigfache des heutigen Alters des Universums, du musst dir also keine Sorgen machen. Wichtig ist die Beobachtung dahinter: **Jede zusätzliche Scheibe verdoppelt die Arbeit.** Bei 63 Scheiben wären es „nur“ knapp 300 Milliarden Jahre.
+
+## Laufzeitklassen im Vergleich
+
+Algorithmen mit exponentieller Laufzeit brauchen schon bei kleinen Eingaben unvorstellbar lange. Die folgende Tabelle aus dem Skript nimmt einen Rechner an, der $10^8$ Instruktionen pro Sekunde ausführt (s = Sekunden, T = Tage, J = Jahre; zum Vergleich: Der Urknall war vor ungefähr 14 Milliarden Jahren).
+
+| $f(n)$ | $n = 10$ | $n = 20$ | $n = 50$ | $n = 100$ |
+| --- | --- | --- | --- | --- |
+| $n$ | $10^{-7}$ s | $2 \cdot 10^{-7}$ s | $5 \cdot 10^{-7}$ s | $10^{-6}$ s |
+| $n^2$ | $10^{-6}$ s | $4 \cdot 10^{-6}$ s | $2{,}5 \cdot 10^{-5}$ s | $10^{-4}$ s |
+| $n^3$ | $10^{-5}$ s | $8 \cdot 10^{-5}$ s | $0{,}001$ s | $0{,}01$ s |
+| $n^5$ | $10^{-3}$ s | $0{,}032$ s | $3{,}125$ s | $100$ s |
+| $2^n$ | $10^{-5}$ s | $0{,}01$ s | $130$ T | $4 \cdot 10^{14}$ J |
+| $n!$ | $0{,}03$ s | $771$ J | $10^{49}$ J | $3 \cdot 10^{142}$ J |
+
+Mit dem Rechner unten kannst du selbst Eingabegröße und Rechnergeschwindigkeit verändern:
+
+<Wachstum />
+
+Exponentielle Laufzeiten sind also so viel schlechter als polynomielle, dass eine praktische Anwendung kaum möglich ist. Damit du die Klassen besser einordnen kannst, hier für jede ein typischer Algorithmus. Die Schreibweise $\bigO(\ldots)$ führen wir im [nächsten Abschnitt](../o-kalkuel/) genau ein; für den Moment kannst du sie lesen als „wächst höchstens so schnell wie …, wenn man konstante Faktoren ignoriert“.
+
+| Klasse | Bezeichnung | Typisches Beispiel |
+| --- | --- | --- |
+| $\bigO(1)$ | konstant | Zugriff auf ein Array-Element über seinen Index |
+| $\bigO(\log n)$ | logarithmisch | binäre Suche in einer sortierten Liste |
+| $\bigO(n)$ | linear | lineare Suche in einer unsortierten Liste |
+| $\bigO(n \log n)$ | „$n \log n$“ | Sortieren mit Mergesort |
+| $\bigO(n^2)$ | quadratisch | Sortieren mit Bubblesort |
+| $\bigO(n^3)$ | kubisch | [CYK-Algorithmus](../../kontextfreie-sprachen/entscheidbarkeit/#wortproblem) für das Wortproblem in $\L_2$ |
+| $\bigO(2^n)$ | exponentiell | alle Teilmengen einer $n$-elementigen Menge durchprobieren |
+| $\bigO(n!)$ | faktoriell | TSP durch Ausprobieren aller Rundreisen ([Abschnitt 9.4](../klassen/#tsp-ein-problem-aus-np)) |
+
+Die ersten sechs Zeilen sind polynomiell beschränkt, die letzten beiden exponentiell oder schlechter. Als Faustregel: Alles bis einschließlich $\bigO(n^3)$ ist auch für große Eingaben meist gut handhabbar. Bei $\bigO(2^n)$ und $\bigO(n!)$ ist dagegen oft schon bei wenigen Dutzend Elementen Schluss.
+
+## Hilft schnellere Hardware?
+
+Wenn sich die Rechengeschwindigkeit verdoppelt, kann man dann nicht einfach größere Eingaben verarbeiten? Betrachte zwei Algorithmen auf einer Maschine $M_1$:
+
+- Algorithmus A mit polynomieller Laufzeit $n^k$ für ein $k \in \N$,
+- Algorithmus B mit exponentieller Laufzeit $2^n$.
+
+Eine Maschine $M_2$ ist doppelt so schnell. Wie groß darf die Eingabe $n_2$ auf $M_2$ sein, damit die Rechnung genauso lange dauert wie mit Eingabegröße $n$ auf $M_1$?
+
+**Algorithmus A:** Auf $M_2$ darf die Laufzeit $2n^k$ betragen, denn das entspricht der Zeit $n^k$ auf $M_1$. Also
+
+$$
+\tfrac{1}{2} n_2^k = n^k \gdw n_2^k = 2 n^k \gdw n_2 = 2^{1/k}\, n .
+$$
+
+Die Eingabe darf um den **Faktor** $2^{1/k}$ wachsen. Bei quadratischer Laufzeit ist das $\sqrt{2} \approx 1{,}41$: Statt Eingaben der Größe 100 schafft $M_2$ in derselben Zeit Eingaben der Größe 141.
+
+**Algorithmus B:** Auf $M_2$ darf die Laufzeit $2 \cdot 2^n = 2^{n+1}$ betragen. Also
+
+$$
+\tfrac{1}{2} \cdot 2^{n_2} = 2^n \gdw 2^{n_2} = 2^{n+1} \gdw n_2 = n + 1 .
+$$
+
+Die doppelt so schnelle Maschine schafft nur **ein einziges Element mehr**.
+
+Das gleiche Bild ergibt sich bei einem 1000-mal schnelleren Rechner, was ungefähr dem Fortschritt der Hardware über einige Jahrzehnte entspricht:
+
+| Laufzeit | alte Eingabegröße | neue Eingabegröße bei gleicher Zeit |
+| --- | --- | --- |
+| $n^2$ | $n$ | $\sqrt{1000} \cdot n \approx 31{,}6 \cdot n$ |
+| $n^3$ | $n$ | $\sqrt[3]{1000} \cdot n = 10 \cdot n$ |
+| $2^n$ | $n$ | $n + \log_2 1000 \approx n + 10$ |
+
+Bei polynomieller Laufzeit wächst die verarbeitbare Eingabe um einen **Faktor**, bei exponentieller Laufzeit nur um einen kleinen **Summanden**. Konntest du mit dem alten Rechner Eingaben der Größe 50 bearbeiten, so schaffst du mit dem 1000-mal schnelleren gerade einmal 60. Vergleiche selbst:
+
+<Wachstum modus="hardware" />
+
+Auch **Quantenrechner** sind nach heutigem Wissen kein allgemeiner Ausweg. Sie können einige spezielle Probleme sehr viel schneller lösen, etwa das Zerlegen großer Zahlen in Primfaktoren (siehe [Was hängt an P = NP?](../p-np-alltag/)). Für die schweren Probleme, um die es im Rest des Kapitels geht, ist aber kein Quantenalgorithmus bekannt, der den exponentiellen Aufwand beseitigt.
+
+Das Problem lässt sich also kaum durch bessere Hardware lösen.
+
+## Eine informelle Einteilung
+
+Algorithmen mit exponentieller Laufzeit kann man nach diesen Überlegungen als **undurchführbar** bezeichnen. Die entscheidbaren Probleme zerfallen damit in zwei Gruppen:
+
+- **Durchführbar** sind Probleme, für die es einen Algorithmus mit vernünftiger Laufzeit gibt. „Vernünftig“ ist hier umgangssprachlich gemeint: Laufzeiten im Rahmen von Sekunden bis zu wenigen Tagen, wie in der Tabelle oben.
+- **Undurchführbar** sind die Probleme, für die es keinen solchen Algorithmus gibt.
+
+<WeltProbleme verfeinert />
+
+In den nächsten Abschnitten wird diese Einteilung präzise: mit dem [O-Kalkül](../o-kalkuel/) für Laufzeitabschätzungen und mit den [Komplexitätsklassen](../klassen/) $\P$ und $\NP$.

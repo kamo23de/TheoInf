@@ -9,6 +9,9 @@ export const katexMacros = {
   '\\L': '\\mathcal{L}',
   '\\bigO': '\\mathcal{O}',
   '\\NP': '\\mathcal{NP}',
+  // Kapitel 9: weitere Klassen
+  '\\PSPACE': '\\mathrm{PSPACE}',
+  '\\EXPTIME': '\\mathrm{EXPTIME}',
   '\\abs': '\\left|#1\\right|',
   '\\card': '\\left|#1\\right|',
   '\\floor': '\\lfloor #1 \\rfloor',

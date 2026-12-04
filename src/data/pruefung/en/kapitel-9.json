@@ -1,0 +1,154 @@
+{
+  "fragen": [
+    {
+      "thema": "Running time of TM and NTM",
+      "frage": "How is the running time of a Turing machine defined? How is the running time of an NTM defined?",
+      "nachfragen": [
+        "Why are only words in $L$ counted?",
+        "Which computation of an NTM counts for the running time?",
+        "What does it cost to simulate an NTM deterministically?"
+      ],
+      "stichpunkte": [
+        "$M$ accepts $L$ with running-time function $f$: every $w \\in L$ is accepted in $\\leq f(|w|)$ steps",
+        "NTM: there is an accepting computation with $\\leq f(|w|)$ steps (shortest path in the computation tree)",
+        "Input size = length of the input word, so for numbers the number of bits",
+        "Simulation: $k$-tape $\\bigO(f^2)$, NTM $2^{\\bigO(f)}$"
+      ]
+    },
+    {
+      "thema": "P and NP",
+      "frage": "How are the classes $\\P$ and $\\NP$ defined? What is their significance in computer science?",
+      "nachfragen": [
+        "How can $\\NP$ be described without nondeterminism?",
+        "Why does $\\P \\subseteq \\NP$ hold?",
+        "Why is $\\P$ regarded as “efficiently solvable”, although $n^{100}$ is polynomial?"
+      ],
+      "stichpunkte": [
+        "$\\P = \\bigcup_p \\mathrm{DTIME}(p)$, $\\NP = \\bigcup_p \\mathrm{NTIME}(p)$ over polynomials $p$",
+        "$\\NP$ = languages with a polynomial-time verifier: solutions quickly checkable",
+        "$\\P$: solutions quickly findable; $\\P = \\NP$? asks whether finding is no harder than checking",
+        "Independent of the machine model (standard, two-way, $k$-tape TM)"
+      ]
+    },
+    {
+      "thema": "Languages outside NP",
+      "frage": "Are there languages that are not in $\\NP$?",
+      "nachfragen": [
+        "Is every decidable language in $\\NP$?",
+        "Do you know a decidable problem that is provably not in $\\P$?",
+        "What does the time hierarchy theorem say?"
+      ],
+      "stichpunkte": [
+        "Yes: undecidable languages such as the halting problem are not in $\\NP$, since $\\NP$ languages are decidable",
+        "There are also decidable languages outside $\\NP$ (hierarchy theorems)",
+        "$\\P \\subseteq \\NP \\subseteq \\PSPACE \\subseteq \\EXPTIME$, $\\P \\neq \\EXPTIME$",
+        "generalised chess is $\\EXPTIME$-complete, hence provably not in $\\P$"
+      ]
+    },
+    {
+      "thema": "Map of the classes",
+      "frage": "How are the type-0 languages, the decidable languages, the classes $\\P$, $\\NP$ and the $\\NP$-complete languages related? Draw a sketch.",
+      "nachfragen": [
+        "What does the sketch look like if $\\P = \\NP$?",
+        "Where are factoring and graph isomorphism?",
+        "Why are $\\emptyset$ and $\\Sigma^*$ exceptions?"
+      ],
+      "stichpunkte": [
+        "$\\P \\subseteq \\NP \\subseteq$ decidable $\\subsetneq$ type 0",
+        "If $\\P \\neq \\NP$: $\\NP$-complete and $\\P$ disjoint; further problems in between (Ladner)",
+        "If $\\P = \\NP$: everything in $\\P$ except $\\emptyset$, $\\Sigma^*$ is $\\NP$-complete",
+        "The halting problem shows: decidable $\\neq$ type 0"
+      ]
+    },
+    {
+      "thema": "P and NP in everyday life",
+      "frage": "Explain the difference between $\\P$ and $\\NP$ with an everyday example.",
+      "nachfragen": [
+        "What is the certificate in your example?",
+        "How long does checking take, how long finding?",
+        "Is your example perhaps even in $\\P$?"
+      ],
+      "stichpunkte": [
+        "Sudoku: checking a solution is easy, finding one can take very long",
+        "Certificate = given solution, the verifier checks in polynomial time",
+        "Further examples: password, exam timetable, tour",
+        "$\\P \\subseteq \\NP$: easily solvable problems are also quickly checkable"
+      ]
+    },
+    {
+      "thema": "Reduction and NP-completeness",
+      "frage": "Why is it enough to reduce a single known $\\NP$-complete problem to a new problem $L \\in \\NP$ in order to show that $L$ is $\\NP$-complete?",
+      "nachfragen": [
+        "What exactly is $\\leq_p$?",
+        "Why is $\\leq_p$ transitive?",
+        "Where does the very first $\\NP$-complete problem come from?"
+      ],
+      "stichpunkte": [
+        "$L_1 \\leq_p L_2$: polynomial-time computable $f$ with $x \\in L_1 \\Leftrightarrow f(x) \\in L_2$",
+        "Transitivity: $f_2 \\circ f_1$ is again polynomial",
+        "every $L' \\in \\NP$: $L' \\leq_p U \\leq_p L$",
+        "Mind the direction: $U \\leq_p L$; first problem: SAT (Cook and Levin)"
+      ]
+    },
+    {
+      "thema": "Algorithm and problem",
+      "frage": "You have found an algorithm with running time $\\bigO(n!)$ for a problem. What does this tell you about the complexity of the problem?",
+      "nachfragen": [
+        "What would one need to show that the problem is hard?",
+        "Do you know an example where a slow algorithm solves an easy problem?",
+        "How fast does $n!$ grow compared with $2^n$?"
+      ],
+      "stichpunkte": [
+        "Only an upper bound: the problem is decidable and lies in $\\mathrm{DTIME}(\\bigO(n!))$",
+        "It says nothing about $\\P$ or $\\NP$-completeness",
+        "For that one needs a lower bound for all algorithms or a reduction",
+        "Example: simplex exponential in the worst case, yet linear programming is in $\\P$"
+      ]
+    },
+    {
+      "thema": "Consequences of P = NP",
+      "frage": "What would change in everyday life if $\\P = \\NP$ were proved? Under which conditions would practically nothing change anyway?",
+      "nachfragen": [
+        "What would happen to online banking?",
+        "What would not change even if $\\P = \\NP$?",
+        "Would online banking be secure if $\\P \\neq \\NP$?"
+      ],
+      "stichpunkte": [
+        "With a fast algorithm: cryptography broken, logistics and planning optimal, proofs findable automatically",
+        "Hardly any consequences if the proof is not constructive or the algorithm needs e.g. $n^{1000}$",
+        "Unchanged: the undecidable, problems outside $\\NP$, bad models",
+        "$\\P \\neq \\NP$ is necessary but not sufficient for secure cryptography"
+      ]
+    },
+    {
+      "thema": "NP-complete: what now?",
+      "frage": "How do you proceed in practice when you find that your problem is $\\NP$-complete?",
+      "nachfragen": [
+        "What is the difference between approximation and heuristic?",
+        "Name an approximation with a performance guarantee.",
+        "Why do SAT solvers nevertheless solve huge instances?"
+      ],
+      "stichpunkte": [
+        "Small inputs exactly: backtracking, branch and bound",
+        "Look for special structure (easy twin, small numbers)",
+        "Approximation: metric TSP via spanning tree, factor 2 (Christofides 1.5)",
+        "Heuristics (nearest neighbour, 2-opt) and ready-made SAT/ILP solvers"
+      ]
+    },
+    {
+      "thema": "Computability and complexity",
+      "frage": "What is the connection between chapter 8 (computability) and this chapter? Which problems would remain unsolvable even if $\\P = \\NP$?",
+      "nachfragen": [
+        "How are the two notions of reduction related?",
+        "Why is every problem with a running-time bound decidable?",
+        "Is the halting problem NP-hard?"
+      ],
+      "stichpunkte": [
+        "Chapter 8: solvable in principle? Chapter 9: with what effort?",
+        "Complexity classes lie within the decidable languages",
+        "Reduction now additionally in polynomial time",
+        "The halting problem stays undecidable, even if $\\P = \\NP$"
+      ]
+    }
+  ]
+}

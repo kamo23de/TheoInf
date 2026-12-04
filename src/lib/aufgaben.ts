@@ -10,6 +10,7 @@ import automaten4 from '../data/kreuzwort/kapitel-4-automaten.json';
 import { konkat, type DeaSpec, type GrammatikSpec, type Meldung, zeigeSprache } from './abgabe';
 import { lbaFall, standardFall, type RechnungSpec, type TmFall, type TmSpec } from './abgabe-tm';
 import { tl } from './i18n';
+import type { ZertifikatSpec } from './komplexitaet';
 
 export type Aufgabe = (
   | { art: 'grammatik'; aufforderung: string; spec: GrammatikSpec; ableitung?: { wort: string; aufforderung: string } }
@@ -22,7 +23,8 @@ export type Aufgabe = (
   | { art: 'tm'; aufforderung: string; spec: TmSpec }
   | { art: 'rechnung'; aufforderung: string; spec: RechnungSpec }
   | { art: 'goedelg'; aufforderung: string; regeln: string }
-  | { art: 'pcp'; aufforderung: string; steine: string })
+  | { art: 'pcp'; aufforderung: string; steine: string }
+  | { art: 'zertifikat'; aufforderung: string; spec: ZertifikatSpec })
   & { /** englische Aufforderung, falls nicht in AUFFORDERUNG_EN (aufgaben-en.ts) */ aufforderungEn?: string };
 
 export type KreuzwortSprachen = Record<string, { regeln?: string; gehoert?: (w: string) => boolean }>;
@@ -320,6 +322,49 @@ export const AUFGABEN: Record<string, Aufgabe> = {
     aufforderung: 'Gib eine Lösung als Folge von Steinnummern ein, getrennt durch Leerzeichen, zum Beispiel «1 3 2».',
     aufforderungEn: 'Enter a solution as a sequence of tile numbers, separated by spaces, for example «1 3 2».',
     steine: 'a/aa, aaa/abb, abb/b',
+  },
+  // ------------------------------------------------------------------ Kapitel 9 (Zertifikate: geprüft wird der Vorschlag, keine Musterlösung)
+  C9A7: {
+    art: 'zertifikat',
+    aufforderung: 'Gib eine Rundreise mit Gewicht höchstens 70 als Knotenfolge ein, zum Beispiel «A C B D».',
+    aufforderungEn: 'Enter a tour of weight at most 70 as a sequence of vertices, for example «A C B D».',
+    spec: { problem: 'tsp', graph: 'A-B 15, A-C 10, B-C 12, B-D 20, C-D 18', W: 70 },
+  },
+  Z9_1: {
+    art: 'zertifikat',
+    aufforderung: 'Gib die vier Personen ein, getrennt durch Leerzeichen oder Komma.',
+    aufforderungEn: 'Enter the four people, separated by spaces or commas.',
+    spec: { problem: 'clique', graph: 'A-B, A-C, A-F, B-D, B-E, B-G, C-D, C-F, D-E, D-G, E-F, E-G, F-G', k: 4 },
+  },
+  Z9_2: {
+    art: 'zertifikat',
+    aufforderung: 'Gib die Kreuzungen mit Kamera ein, getrennt durch Leerzeichen oder Komma.',
+    aufforderungEn: 'Enter the crossroads with a camera, separated by spaces or commas.',
+    spec: { problem: 'vc', graph: 'A-B, A-C, B-C, B-D, C-E, D-E, D-F, E-F', k: 4 },
+  },
+  Z9_3: {
+    art: 'zertifikat',
+    aufforderung: 'Gib die Termine ein, zum Beispiel «Mathe=1, Prog=2, …».',
+    aufforderungEn: 'Enter the dates, for example «Mathe=1, Prog=2, …».',
+    spec: { problem: 'faerbung', graph: 'Mathe-Prog, Mathe-TI, Prog-TI, TI-DB, DB-BWL, BWL-Mathe, Prog-Engl, Engl-DB', k: 3 },
+  },
+  Z9_4: {
+    art: 'zertifikat',
+    aufforderung: 'Gib deine Belegung ein, zum Beispiel «x1=1, x2=0, x3=1, x4=0».',
+    aufforderungEn: 'Enter your assignment, for example «x1=1, x2=0, x3=1, x4=0».',
+    spec: { problem: 'sat', formel: '(x1 ∨ x2) ∧ (¬x1 ∨ x3) ∧ (¬x2 ∨ ¬x3) ∧ (x3 ∨ x4) ∧ (¬x4 ∨ ¬x1)' },
+  },
+  Z9_5: {
+    art: 'zertifikat',
+    aufforderung: 'Gib die Kosten der ausgewählten Projekte ein, getrennt durch Leerzeichen, Komma oder +.',
+    aufforderungEn: 'Enter the costs of the selected projects, separated by spaces, commas or +.',
+    spec: { problem: 'subsetsum', zahlen: [17, 23, 31, 42, 56, 64, 75, 88], ziel: 200 },
+  },
+  Z9_6: {
+    art: 'zertifikat',
+    aufforderung: 'Gib den Rundgang als Folge der Räume ein, zum Beispiel «A B C …».',
+    aufforderungEn: 'Enter the tour as a sequence of rooms, for example «A B C …».',
+    spec: { problem: 'hamilton', graph: 'A-B, B-C, C-D, D-A, E-F, F-G, G-H, H-E, A-E, B-F, C-G, D-H' },
   },
   // ------------------------------------------------------------------ Kapitel 5
   C5_1A2: gram(ab, (w) => w.length > 0 && anzahl(w, 'b') === 2 * anzahl(w, 'a'),

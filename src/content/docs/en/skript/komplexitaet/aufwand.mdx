@@ -1,0 +1,127 @@
+---
+title: Turing machines and effort
+description: Running time and space of Turing machines and NTMs, why the input size for numbers is the number of bits, running time and decidability, and what simulating multi-tape TMs and NTMs costs.
+sidebar:
+  label: Turing machines and effort
+  order: 3
+---
+
+import Box from '../../../../../components/Box.astro';
+import Wozu from '../../../../../components/Wozu.astro';
+import Einfach from '../../../../../components/Einfach.astro';
+import Beweis from '../../../../../components/Beweis.astro';
+import NtmLaufzeitBild from '../../../../../components/NtmLaufzeitBild.astro';
+
+So far we have described running times informally in terms of “computation steps”. To make mathematically precise statements we need a fixed model of computation. For this we again take the [Turing machine](../../turing-maschinen/). First we define formally what the running time and the space of a Turing machine are.
+
+<Wozu>
+Only with a fixed model of computation can statements like “this problem **cannot** be solved faster” be formulated at all. In addition you learn two things here that are often overlooked in practice: that for numbers the **number of digits** is the input size, and that nondeterminism can become exponentially expensive to simulate.
+</Wozu>
+
+## Running time and space
+
+<span id="laufzeit-und-platzbedarf" aria-hidden="true"></span>
+
+<Box typ="definition" titel="Running time and space">
+Let $M$ be a deterministic or nondeterministic Turing machine, $f: \N \to \N$ a total function and $L \subseteq \SigmaStar$ a language.
+
+- $M$ accepts $L$ with **running-time function** $f$ $\gdw$ $M$ accepts the language $L$, and for all $w \in \SigmaStar$: $w \in L \Longrightarrow M$ accepts $w$ in $\leq f(|w|)$ steps.
+- $M$ accepts $L$ with **space** $f$ $\gdw$ $M$ accepts the language $L$, and for all $w \in \SigmaStar$: $w \in L \Longrightarrow M$ accepts $w$ using $\leq f(|w|)$ tape cells.
+
+<Einfach>
+The running-time function says: every word of the language is accepted after **at most** $f(\text{length})$ steps. The space function says the same for the number of tape cells used.
+</Einfach>
+</Box>
+
+For the deterministic Turing machine these definitions are unambiguous. For the [nondeterministic Turing machine](../../turing-maschinen/ntm/) (NTM) an explanation helps. A computation of an NTM is a sequence $C_0, C_1, \ldots, C_n$ of configurations with $C_i \vdash C_{i+1}$ for $0 \leq i < n$. But a configuration can have several admissible successor configurations. So an NTM has not just one but **several possible computations** on an input. It accepts a word if there is at least one accepting computation.
+
+Accordingly, running time and space are defined via **one** possible computation:
+
+- An NTM $M$ accepts $w$ in $\leq f(|w|)$ steps if and only if among the possible computations of $M$ from the start configuration $C_0$ there is a computation $C_0, C_1, \ldots, C_j$ such that $C_j$ is a halting configuration and $j \leq f(|w|)$.
+- $M$ accepts $w$ using $\leq f(|w|)$ tape cells if and only if there is a computation of $M$ that leads to a halting configuration and uses no more than $f(|w|)$ tape cells in any configuration.
+
+<NtmLaufzeitBild />
+
+<Einfach>
+Imagine that the NTM tries out all its possibilities **simultaneously**, as in the picture. Only the **shortest** path to a halting configuration counts. Computations that take longer or never end play no role for the running time. Equally, you can imagine that the NTM “guesses correctly” at every branch. A real machine of course cannot do that. How expensive it is to replay on a deterministic machine is shown by the [lemma below](#kosten-der-simulation).
+</Einfach>
+
+## Input size and encoding
+
+<span id="eingabegröße-und-kodierung" aria-hidden="true"></span>
+
+<Box typ="bemerkung" titel="Input size and encoding">
+For Turing machines the size of the input is always the **length of the input word** $|w|$. That sounds obvious, but has an important consequence when the input is a **number**: a number $N$ is encoded in binary (or decimal) and then needs only about $\log_2 N$ symbols. So the input size is not $N$ but $b \approx \log_2 N$.
+
+- **Primality test by trial division:** to check whether $N$ is prime, you can divide $N$ by all numbers $2, 3, \ldots, \lfloor \sqrt{N} \rfloor$. That is about $\sqrt{N}$ divisions, which sounds harmless. Expressed in the input length $b$, however, that is $\sqrt{N} = \sqrt{2^b} = 2^{b/2}$ divisions, i.e. **exponentially** many. For a number with 600 decimal digits (about 2000 bits, as is common in cryptography) you would need around $10^{300}$ divisions.
+- Nevertheless the problem $\text{PRIMES} = \{ \text{bin}(N) \mid N \text{ is prime} \}$ is decidable in polynomial time. Agrawal, Kayal and Saxena showed this in 2002 with the so-called **AKS test**, so $\text{PRIMES} \in \P$ (we define the class $\P$ in the [next section](../klassen/)). For **splitting** a number into its prime factors, on the other hand, no polynomial-time algorithm is known to this day.
+- An algorithm whose running time is polynomial in the **numerical value** of the input but not in its **length** is called **pseudo-polynomial**. A typical example is the [knapsack problem](../np-vollstaendig/#ein-katalog-np-vollständiger-probleme): with dynamic programming it can be solved for $n$ items and capacity $W$ in $\bigO(n \cdot W)$ steps. But since $W$ takes only $\log_2 W$ bits in the input, this is exponential in the input length.
+
+<Einfach>
+Anyone who says “running time $\bigO(N)$” for a number $N$ as input really means **exponential** running time in the input length. Every additional digit multiplies $N$ by ten. Only with **unary** encoding (the number $N$ as $N$ strokes) would $N$ itself be the input length, but then the inputs are also exponentially longer.
+</Einfach>
+</Box>
+
+## Running time and decidability
+
+<span id="laufzeit-und-entscheidbarkeit" aria-hidden="true"></span>
+
+If a Turing machine accepts a language with a known running-time or space function, this is an important tool for decidability.
+
+<Box typ="satz" titel="Running time and decidability">
+Let $f: \N \to \N$ be total and TM-computable, and let $L \subseteq \SigmaStar$ be accepted by a Turing machine with running-time function $f$ or with space function $f$. Then the word problem for $L$ (and hence $L$) is decidable.
+
+<Beweis>
+- If $M$ accepts the language $L$ with running-time function $f$, then accepting a word $w$ takes at most $f(|w|)$ steps. If the machine computes longer than $f(|w|)$ steps on a word $w$, then certainly $w \notin L$. So we let $M$ run for at most $f(|w|)$ steps and thereby have a decision procedure.
+- If $M$ accepts the language $L$ with space $f$, then for input $w \in L$ at most $f(|w|)$ tape cells are needed. This also tells us how many steps $M$ needs at most if $w$ is accepted:
+  - $M$ has $|K|$ states and the halting state,
+  - $M$ can write $|\Sigma|^{f(|w|)}$ different words on $f(|w|)$ tape cells, and
+  - $M$ can place the read/write head on $f(|w|)$ cells.
+
+  So there are at most
+
+  $$
+  (|K| + 1) \cdot |\Sigma|^{f(|w|)} \cdot f(|w|)
+  $$
+
+  different configurations. If more steps are made, $M$ gets into a configuration it has already been in, i.e. into a loop. These finitely many configurations can be tested for whether one of them is a halting configuration. If so, $w \in L$, otherwise $w \notin L$. So $L$ is decidable.
+</Beweis>
+
+<Einfach>
+If you know how long a machine needs at most, you can set an **alarm clock**: if it is not finished by then, the answer is “no”. Space is similar: on bounded space there are only finitely many situations, and whoever experiences a situation for the second time is going round in circles. The [halting problem](../../berechenbarkeit/halteproblem/) is undecidable precisely because there is no such bound.
+</Einfach>
+</Box>
+
+## Cost of simulation
+
+<span id="kosten-der-simulation" aria-hidden="true"></span>
+
+For the [variants of the Turing machine](../../turing-maschinen/varianten/) we only asked whether they **can do the same**. How the running times behave we have not yet considered. If, say, we simulate a $k$-tape Turing machine by a standard Turing machine: how much slower does it get? The following lemma gives the answer.
+
+<Box typ="lemma" titel="Cost of simulating TMs">
+1. If $L$ is accepted by a $k$-tape TM $M_1$ with running-time function $f$, where $f(n) \geq n$ for all $n$, then $L$ is also accepted by a standard Turing machine $M_2$ with running-time function $g = \bigO(f^2)$.
+2. If $L$ is accepted by a two-way TM $M_3$ (with a tape unbounded in both directions) with running-time function $f$, where $f(n) \geq n$ for all $n$, then $L$ is also accepted by a standard Turing machine $M_4$ with running-time function $g = \bigO(f)$.
+3. If $L$ is accepted by a nondeterministic $k$-tape TM $M_5$ with polynomial running-time function $f$, then $L$ is also accepted by a deterministic $k'$-tape Turing machine $M_6$ with running-time function $g = 2^{\bigO(f)}$.
+
+Here $g = 2^{\bigO(f)}$ means that $g(n) = \bigO(2^{h(n)})$ for a function $h$ with $h = \bigO(f)$.
+
+<Beweis titel="Proof sketch">
+Let $w$ be the input and $n = |w|$. You already know the constructions of the simulating machines from the variants of the Turing machine. Here we only count the steps.
+
+1. $M_2$ uses $2k$ tracks: for each tape of $M_1$ one track with the tape contents and one track on which the head position is marked. Re-encoding the input costs $\bigO(n)$ steps. To replay **one** step of $M_1$, $M_2$ runs once over the used tape area (to read the symbols under all $k$ heads) and once back (to write and move the head marks). Since $M_1$ extends each tape by at most one cell per step, the used area after at most $f(n)$ steps is no longer than $n + f(n) \leq 2f(n)$. So one simulated step costs $\bigO(f(n))$, all $f(n)$ steps together $f(n) \cdot \bigO(f(n)) = \bigO(f(n)^2)$. Together with the $\bigO(n) \subseteq \bigO(f(n))$ steps for re-encoding this gives $\bigO(f^2)$.
+2. The two-way infinite tape of $M_3$ is “folded” in the middle: $M_4$ uses two tracks, the right half of the tape on the upper track, the left half (mirrored) on the lower one. After re-encoding in $\bigO(n)$ steps, $M_4$ can replay each step of $M_3$ with a constant number of its own steps. This gives $\bigO(n) + \bigO(f) = \bigO(f)$.
+3. All possible computations of $M_5$ on $w$ form a **configuration tree** with the start configuration $C_0$ as root (as in the picture above). Since the transition relation of $M_5$ is finite, every configuration has at most $r$ successors, where $r$ is a fixed number that depends only on $M_5$, not on $w$. If $M_5$ accepts $w$, there is a halting configuration in this tree at depth $\leq f(n)$. Up to depth $f(n)$ the tree has at most
+
+   $$
+   1 + r + r^2 + \ldots + r^{f(n)} \ \leq\ r^{f(n)+1}
+   $$
+
+   nodes. The deterministic machine $M_6$ searches the tree level by level (depth 0, then depth 1, then depth 2, …) and checks each node for whether it is a halting configuration. For each node it replays the corresponding computation from $C_0$, which costs at most $f(n)$ steps of $M_5$ and thus polynomially many steps of its own. In total $M_6$ needs at most $r^{f(n)+1} \cdot \text{poly}(f(n))$ steps. Because $r^x = 2^{x \log_2 r}$, and since $\log_2 r$ is a constant, this is of the form $2^{\bigO(f(n))}$.
+</Beweis>
+
+<Einfach>
+Several tapes or a two-way infinite tape make a Turing machine at most **polynomially** faster. Nondeterminism is different: the NTM “guesses” one of at most $r$ possibilities in each step. The deterministic machine cannot guess; in the worst case it has to try **all** $r^{f(n)}$ guess sequences. This is exactly where the exponential effort comes from. Whether it can be avoided in principle is the famous question $\P = \NP$?
+</Einfach>
+</Box>
+
+You can try out the configuration tree of an NTM in the [workshop for chapter 6](../../turing-maschinen/werkstatt/#konfigurationsbaum-einer-ntm).

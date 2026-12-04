@@ -1,0 +1,101 @@
+---
+/**
+ * Reduktion HAMILTON-KREIS ≤p TSP zum Zuschauen: aus einem Graphen G wird eine TSP-Instanz (vollständiger Graph, Gewichte 1/2, W = n).
+ *   <ReduktionHcTsp />
+ */
+import { spracheVon as __sv, uebersetzer as __ue } from '../lib/i18n';
+const tx = __ue(__sv(Astro));
+---
+<ti-hctsp class="ti-card ti-algo ti-hctsp">
+  <p style="margin-top:0"><strong>{tx('Reduktion: Hamilton-Kreis ≤p TSP', 'Reduction: Hamiltonian cycle ≤p TSP')}</strong></p>
+  <div class="ti-row" style="margin-top:0">
+    <label>{tx('Graph G', 'Graph G')}
+      <select data-beispiel>
+        <option value="A-B, B-C, C-D, D-E, E-A, A-C, B-D">{tx('Fünfeck mit Diagonalen (hat einen Hamilton-Kreis)', 'Pentagon with diagonals (has a Hamiltonian cycle)')}</option>
+        <option value="A-B, A-C, A-D, A-E, B-C, D-E">{tx('Schmetterling (kein Hamilton-Kreis)', 'Butterfly (no Hamiltonian cycle)')}</option>
+        <option value="A-B, B-C, C-D, D-A, A-E, E-F, F-C">{tx('Sechs Knoten', 'Six vertices')}</option>
+      </select>
+    </label>
+  </div>
+  <label style="display:block; margin-top:.5rem">{tx('oder eigene Kanten', 'or your own edges')}
+    <input type="text" data-kanten spellcheck="false" autocomplete="off" style="width:100%" />
+  </label>
+  <svg class="hc-svg" data-svg viewBox="0 0 600 300" role="img" aria-label={tx('Graph und daraus gebaute TSP-Instanz', 'Graph and the TSP instance built from it')}></svg>
+  <p data-info aria-live="polite"></p>
+  <div class="ti-row">
+    <button class="ti-btn" data-zurueck>{tx('Von vorn', 'Restart')}</button>
+    <button class="ti-btn primary" data-weiter>{tx('Nächster Schritt', 'Next step')}</button>
+    <span class="ti-schritt" data-zaehler></span>
+  </div>
+</ti-hctsp>
+
+<style is:global>
+  .ti-hctsp .hc-svg { width: 100%; max-width: 600px; display: block; margin: .5rem auto 0; }
+</style>
+
+<script>
+  import { tl } from '../lib/i18n';
+  import { leseGraph, hamiltonZuTsp, hamiltonKreise, gewicht, alleRundreisen, type Graph } from '../lib/komplexitaet';
+
+  const SCHRITTE = 4;
+  class TiHcTsp extends HTMLElement {
+    g: Graph = { knoten: [], kanten: [] }; k = 0;
+    connectedCallback() {
+      const bsp = this.querySelector('[data-beispiel]') as HTMLSelectElement;
+      const ein = this.querySelector('[data-kanten]') as HTMLInputElement;
+      const lade = (text: string) => {
+        try { this.g = leseGraph(text); } catch { this.info(tl('Kanten bitte so: «A-B, B-C, C-A».', 'Please write edges like this: «A-B, B-C, C-A».')); return; }
+        if (this.g.knoten.length > 8) { this.info(tl('Bitte höchstens 8 Knoten.', 'At most 8 vertices, please.')); return; }
+        this.k = 0; this.zeige();
+      };
+      bsp.addEventListener('change', () => { ein.value = bsp.value; lade(bsp.value); });
+      ein.addEventListener('change', () => lade(ein.value));
+      this.querySelector('[data-zurueck]')!.addEventListener('click', () => { this.k = 0; this.zeige(); });
+      this.querySelector('[data-weiter]')!.addEventListener('click', () => { if (this.k < SCHRITTE) this.k++; this.zeige(); });
+      ein.value = bsp.value; lade(bsp.value);
+    }
+    info(html: string) { (this.querySelector('[data-info]') as HTMLElement).innerHTML = html; }
+    zeige() {
+      const n = this.g.knoten.length;
+      const pos = Object.fromEntries(this.g.knoten.map((v, i) => [v, { x: 300 + 120 * Math.sin((2 * Math.PI * i) / n), y: 150 - 120 * Math.cos((2 * Math.PI * i) / n) }]));
+      const red = hamiltonZuTsp(this.g);
+      const kreise = hamiltonKreise(this.g);
+      // billigste Rundreise in der TSP-Instanz
+      let best: string[] = [], bl = Infinity;
+      if (this.k >= 4) for (const t of alleRundreisen(n)) {
+        const k = t.map((i) => this.g.knoten[i]);
+        const L = k.reduce((s, a, i) => s + gewicht(red.graph, a, k[(i + 1) % n])!, 0);
+        if (L < bl) { bl = L; best = k; }
+      }
+      const tourKante = new Set(best.map((a, i) => [a, best[(i + 1) % n]].sort().join('-')));
+      let s = '';
+      const kanten = this.k >= 2 ? red.graph.kanten : this.g.kanten;
+      kanten.forEach((e) => {
+        const a = pos[e.a], b = pos[e.b];
+        const neu = this.k >= 2 && e.w === 2;
+        const inTour = this.k >= 4 && tourKante.has([e.a, e.b].sort().join('-'));
+        s += `<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="${inTour ? 'var(--sl-color-accent)' : neu ? 'var(--ti-neu)' : 'currentColor'}" stroke-width="${inTour ? 5 : 1.8}" stroke-dasharray="${neu && !inTour ? '6 4' : ''}" opacity="${this.k >= 4 && !inTour ? .35 : 1}"/>`;
+        if (this.k >= 2) {
+          const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
+          s += `<circle cx="${mx}" cy="${my}" r="9" fill="var(--sl-color-bg)"/><text x="${mx}" y="${my + 4}" text-anchor="middle" font-size="12" font-weight="700" fill="${neu ? 'var(--ti-neu)' : 'currentColor'}">${e.w}</text>`;
+        }
+      });
+      this.g.knoten.forEach((v) => { const p = pos[v]; s += `<circle cx="${p.x}" cy="${p.y}" r="15" fill="var(--sl-color-gray-6)" stroke="currentColor" stroke-width="1.5"/><text x="${p.x}" y="${p.y + 5}" text-anchor="middle" font-size="14" font-weight="700" fill="currentColor">${v}</text>`; });
+      if (this.k >= 3) s += `<text x="20" y="30" font-size="16" font-weight="700" fill="currentColor">W = n = ${n}</text>`;
+      (this.querySelector('[data-svg]') as SVGSVGElement).innerHTML = s;
+      const texte = [
+        tl(`Gegeben ist ein Graph G mit n = ${n} Knoten. Frage: Hat G einen Hamilton-Kreis, also eine Rundreise über Kanten von G, die jeden Knoten genau einmal besucht?`, `Given is a graph G with n = ${n} vertices. Question: does G have a Hamiltonian cycle, i.e. a round trip along edges of G that visits every vertex exactly once?`),
+        tl('Die Reduktionsfunktion f baut daraus eine Eingabe für das TSP. Sie verändert dabei nur die Kanten, die Knoten bleiben.', 'The reduction function f turns this into an input for the TSP. It only changes the edges; the vertices stay.'),
+        tl(`Schritt 1: Mache den Graphen vollständig. Kanten, die es in G schon gab, bekommen Gewicht 1. Die ${red.neu.size} neuen Kanten (gestrichelt) bekommen Gewicht 2. Das sind höchstens n(n−1)/2 Kanten, also polynomieller Aufwand.`, `Step 1: make the graph complete. Edges that already existed in G get weight 1. The ${red.neu.size} new edges (dashed) get weight 2. These are at most n(n−1)/2 edges, so polynomial effort.`),
+        tl(`Schritt 2: Setze die Gewichtsgrenze W = n = ${n}. Jede Rundreise hat genau n Kanten. Gewicht ≤ n geht also nur, wenn <em>alle</em> Kanten Gewicht 1 haben, das heißt: nur Kanten aus G benutzt werden.`, `Step 2: set the weight bound W = n = ${n}. Every round trip has exactly n edges. Weight ≤ n is therefore only possible if <em>all</em> edges have weight 1, i.e. only edges from G are used.`),
+        kreise.length
+          ? tl(`Die billigste Rundreise hat Gewicht ${bl} ≤ ${n}: TSP sagt „ja“. Sie benutzt nur Kanten aus G, ist also ein Hamilton-Kreis von G (${best.join(' → ')} → ${best[0]}). Beide Antworten stimmen überein: x ∈ HC ⇔ f(x) ∈ TSP.`, `The cheapest round trip has weight ${bl} ≤ ${n}: TSP says “yes”. It only uses edges from G, so it is a Hamiltonian cycle of G (${best.join(' → ')} → ${best[0]}). Both answers agree: x ∈ HC ⇔ f(x) ∈ TSP.`)
+          : tl(`Die billigste Rundreise hat Gewicht ${bl} > ${n}: TSP sagt „nein“. Sie muss mindestens eine neue Kante benutzen, und G hat tatsächlich keinen Hamilton-Kreis. Beide Antworten stimmen überein: x ∈ HC ⇔ f(x) ∈ TSP.`, `The cheapest round trip has weight ${bl} > ${n}: TSP says “no”. It has to use at least one new edge, and G indeed has no Hamiltonian cycle. Both answers agree: x ∈ HC ⇔ f(x) ∈ TSP.`),
+      ];
+      this.info(texte[this.k]);
+      (this.querySelector('[data-zaehler]') as HTMLElement).textContent = tl(`Schritt ${this.k} von ${SCHRITTE}`, `Step ${this.k} of ${SCHRITTE}`);
+      (this.querySelector('[data-weiter]') as HTMLButtonElement).disabled = this.k >= SCHRITTE;
+    }
+  }
+  customElements.define('ti-hctsp', TiHcTsp);
+</script>

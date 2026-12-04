@@ -1,0 +1,265 @@
+---
+title: NP-complete problems
+description: The recipe for NP-completeness proofs, the Cook–Levin theorem, a catalogue of NP-complete problems with profiles, the reduction Hamiltonian cycle ≤p TSP, easy and hard twins and strategies for practice.
+sidebar:
+  label: NP-complete problems
+  order: 5
+---
+
+import Box from '../../../../../components/Box.astro';
+import Wozu from '../../../../../components/Wozu.astro';
+import Einfach from '../../../../../components/Einfach.astro';
+import Beweis from '../../../../../components/Beweis.astro';
+import SatSpielplatz from '../../../../../components/SatSpielplatz.astro';
+import ReduktionsBaum from '../../../../../components/ReduktionsBaum.astro';
+import Steckbrief from '../../../../../components/Steckbrief.astro';
+import ReduktionHcTsp from '../../../../../components/ReduktionHcTsp.astro';
+import TspLabor from '../../../../../components/TspLabor.astro';
+
+The definition of $\NP$-completeness requires that **every** problem in $\NP$ can be reduced to $U$. That is infinitely many problems. How could anyone ever prove such a thing? The trick: you do it “by hand” only once. After that, the [transitivity of reduction](../klassen/#reduktion-in-polynomialzeit) helps.
+
+<Wozu>
+In this section you get to know the most famous hard problems. Many of them will meet you in your working life in disguise: as route planning, timetabling, resource allocation or configuration problems. Whoever recognises them saves themselves the futile search for a perfect algorithm and reaches straight for the right tools.
+</Wozu>
+
+<Box typ="satz" titel="Tool for NP-completeness proofs">
+Let $U$ be an $\NP$-complete language and $L$ a language with
+
+1. $L \in \NP$ and
+2. $U \leq_p L$.
+
+Then $L$ is also $\NP$-complete.
+
+<Beweis>
+Let $L' \in \NP$ be arbitrary. Since $U$ is $\NP$-complete, $L' \leq_p U$, and with $U \leq_p L$ transitivity gives $L' \leq_p L$. So $L$ is $\NP$-hard and, because of (1), $\NP$-complete.
+</Beweis>
+
+<Einfach>
+If you can translate a known “master key” $U$ into your problem $L$, then $L$ is a master key as well. Everything that can be translated into $U$ can be translated further, via $U$, into $L$.
+</Einfach>
+</Box>
+
+Remember the **recipe** for showing that a new problem $L$ is $\NP$-complete:
+
+1. Show $L \in \NP$, most easily by giving a [certificate](../klassen/#np-anders-betrachtet-lösungen-schnell-prüfen).
+2. Choose a known $\NP$-complete problem $U$ and reduce **$U$ to $L$**, not the other way round!
+
+## The Cook–Levin theorem
+
+<span id="der-satz-von-cook-und-levin" aria-hidden="true"></span>
+
+For the recipe to work, one needs a **first** $\NP$-complete problem. It is the satisfiability problem of propositional logic.
+
+<Box typ="definition" titel="SAT">
+A propositional formula $F$ in the variables $x_1, \ldots, x_n$ is called **satisfiable** if there is an assignment of *true* and *false* to the variables under which $F$ is true.
+
+$$
+\text{SAT} := \{ F \mid F \text{ is a satisfiable propositional formula in conjunctive normal form} \}
+$$
+
+A formula in **conjunctive normal form** (CNF) is a conjunction of **clauses**. Each clause is a disjunction of variables or negated variables (the **literals**), for example
+
+$$
+F = (x_1 \vee \neg x_2) \wedge (\neg x_1 \vee x_2 \vee x_3) \wedge (\neg x_3).
+$$
+
+<Einfach>
+Each clause is a condition of the form “at least one of these must hold”. SAT asks: can all the switches $x_i$ be set so that **all** conditions are satisfied at the same time?
+</Einfach>
+</Box>
+
+The formula $F$ in the example is satisfiable, for instance with $x_1 = x_2 =$ *true* and $x_3 =$ *false*. Obviously $\text{SAT} \in \NP$: the certificate is a satisfying assignment, and checking whether every clause contains a true literal takes linear time.
+
+Try it out: set the variables yourself, or let the computer search with **backtracking**. It tries an assignment, deduces what is forced by it, and goes back one step on a contradiction. You can also enter your own formulas.
+
+<SatSpielplatz />
+
+<Box typ="satz" titel="Cook–Levin theorem">
+SAT is $\NP$-complete.
+
+<Beweis titel="Proof idea">
+Let $L \in \NP$ be arbitrary and $M$ an NTM that accepts $L$ in polynomial time $p(n)$. For every word $x$ we have to build, in polynomial time, a formula $F_x$ that is satisfiable if and only if $M$ accepts the word $x$.
+
+The basic idea: an accepting computation of $M$ on $x$ can be written down as a **table**. Row $t$ contains the configuration after $t$ steps, i.e. tape contents, state and head position. Since $M$ makes at most $p(n)$ steps, it can also use at most $p(n)$ cells. So the table has at most $p(n) + 1$ rows and $\bigO(p(n))$ columns.
+
+For every cell of the table and every possible symbol we introduce a propositional variable, such as “in row $t$, column $i$ there is the symbol $a$”. Then $F_x$ describes, as a conjunction, what makes a correct table:
+
+- Every cell contains exactly one symbol.
+- The first row is the start configuration with input $x$.
+- Every row follows from the previous one by an allowed step of $M$. The nice thing: a step only changes the neighbourhood of the head. So it suffices to require for every small **window** of two rows and three columns that it fits an allowed transition. These are all short clauses.
+- Somewhere in the table there is the halting state.
+
+A satisfying assignment of $F_x$ is then nothing but an accepting computation of $M$, and vice versa. The formula has $\bigO(p(n)^2)$ variables and polynomially many clauses and can be generated from $x$ in polynomial time. So $L \leq_p \text{SAT}$.
+
+You can find a complete proof, for example, in Sipser (chapter 7) or in Arora and Barak.
+</Beweis>
+
+<Einfach>
+SAT is so expressive that one can **describe computations** with it. Every question “Does this NTM accept that word?” can be translated into a question “Is this formula satisfiable?”. That is why SAT is at least as hard as every problem in $\NP$.
+</Einfach>
+</Box>
+
+## A catalogue of NP-complete problems
+
+<span id="ein-katalog-np-vollständiger-probleme" aria-hidden="true"></span>
+
+Starting from SAT, chains of reductions have by now identified thousands of problems as $\NP$-complete (Garey and Johnson collect several hundred in their book). The picture shows how some of the best known are connected. An arrow $A \rightarrow B$ means $A \leq_p B$. Since every problem in the picture is in $\NP$, by the tool theorem they are all $\NP$-complete.
+
+<ReduktionsBaum />
+
+The following profiles briefly present some of these problems. Each one gives the input, the yes/no question, an everyday picture and the certificate with which one shows $L \in \NP$. For none of these problems is a polynomial-time algorithm known to this day. And such an algorithm for **one** of them would immediately prove $\P = \NP$.
+
+<div class="ti-steckbriefe">
+<Steckbrief titel="SAT">
+- **Input:** propositional formula $F$ in CNF
+- **Question:** Is $F$ satisfiable?
+- **Everyday:** configuring a product: can all the rules (“option A excludes option B”, …) be met at the same time?
+- **Certificate:** a satisfying assignment
+</Steckbrief>
+<Steckbrief titel="3-SAT">
+- **Input:** formula in CNF, every clause has exactly 3 literals
+- **Question:** Is $F$ satisfiable?
+- **Everyday:** like SAT. Even this restricted form is hard and therefore a popular starting point for reductions.
+- **Certificate:** a satisfying assignment
+</Steckbrief>
+<Steckbrief titel="CLIQUE">
+- **Input:** undirected graph $G$, number $k$
+- **Question:** Are there $k$ vertices that are pairwise joined by edges?
+- **Everyday:** social network: are there $k$ people who all know each other?
+- **Certificate:** think for yourself ([exercise C9A5](../../../uebungen/kapitel-9/#aufgabe-c9a5-))
+</Steckbrief>
+<Steckbrief titel="VERTEX COVER">
+- **Input:** undirected graph $G$, number $k$
+- **Question:** Are there $k$ vertices such that every edge touches at least one of them?
+- **Everyday:** cameras at crossroads: are $k$ cameras enough to watch every street?
+- **Certificate:** the set of $k$ vertices
+</Steckbrief>
+<Steckbrief titel="HAMILTONIAN CYCLE">
+- **Input:** undirected graph $G$
+- **Question:** Is there a cycle that visits every vertex exactly once?
+- **Everyday:** a tour through a museum that enters every room exactly once
+- **Certificate:** the sequence of vertices of the cycle
+</Steckbrief>
+<Steckbrief titel="TSP">
+- **Input:** graph with edge weights, bound $W$
+- **Question:** Is there a Hamiltonian cycle with total weight $\leq W$?
+- **Everyday:** parcel delivery: can the driver reach all addresses with at most $W$ kilometres?
+- **Certificate:** the tour ([section 9.4](../klassen/#tsp-ein-problem-aus-np))
+</Steckbrief>
+<Steckbrief titel="SUBSET SUM / KNAPSACK">
+- **Input:** numbers $a_1, \ldots, a_n$ and target $Z$ (knapsack: items with weight and value, capacity, minimum value)
+- **Question:** Is there a subset with sum exactly $Z$? (Knapsack: with weight $\leq$ capacity and value $\geq$ minimum value?)
+- **Everyday:** budget planning: which projects together fit the budget exactly?
+- **Certificate:** the chosen subset
+</Steckbrief>
+<Steckbrief titel="GRAPH COLOURING">
+- **Input:** undirected graph $G$, number $k$ (already $k = 3$ is hard)
+- **Question:** Can the vertices be coloured with $k$ colours so that adjacent vertices have different colours?
+- **Everyday:** exam scheduling: vertices = exams, edge = shared participants, colour = date. Are $k$ dates enough without clashes?
+- **Certificate:** the colouring
+</Steckbrief>
+<Steckbrief titel="BIN PACKING">
+- **Input:** items with sizes $s_1, \ldots, s_n$, bin size $B$, number $k$
+- **Question:** Do all items fit into $k$ bins of size $B$?
+- **Everyday:** loading lorries, cutting boards, distributing virtual machines over servers
+- **Certificate:** the assignment of items to bins
+</Steckbrief>
+</div>
+
+It is remarkable how different these problems look at first sight: logic, graphs, numbers, packing. Yet in the sense of complexity theory they are **all equally hard**. A fast algorithm for exam timetables would at the same time be a fast algorithm for parcel routes, budget planning and breaking many encryption schemes.
+
+## TSP is NP-complete
+
+<span id="tsp-ist-np-vollständig" aria-hidden="true"></span>
+
+As a fully worked example of the recipe, we now show that the TSP is $\NP$-complete. As the known $\NP$-complete problem we use HAMILTONIAN CYCLE. We take its $\NP$-completeness from the literature: it goes back to Karp (1972) and is proved, for example, in Garey and Johnson or in Sipser.
+
+$$
+\text{HAMILTONIAN CYCLE} := \{ G \mid G \text{ is an undirected graph that has a Hamiltonian cycle} \}
+$$
+
+<Box typ="satz" titel="TSP is NP-complete">
+TSP is $\NP$-complete.
+
+<Beweis>
+1. **TSP $\in \NP$:** we showed this in the [section on the TSP](../klassen/#tsp-ein-problem-aus-np). The certificate is the tour, which can be checked in polynomial time.
+2. **HAMILTONIAN CYCLE $\leq_p$ TSP:** we give a translation function $f$ that turns every graph $G$ into a TSP instance $f(G) = (G', W)$ such that:
+
+   $$
+   G \text{ has a Hamiltonian cycle} \ \gdw\ G' \text{ has a tour of weight} \leq W.
+   $$
+
+   **Construction:** let $G = (V, E)$ with $n = |V|$ vertices. The graph $G'$ has the same vertices as $G$ but is **complete**, i.e. any two vertices are joined by an edge. The weights are
+
+   $$
+   w(\{u, v\}) := \begin{cases} 1, & \text{if } \{u, v\} \in E \text{ (the edge already existed in } G\text{)}, \\ 2, & \text{if } \{u, v\} \notin E \text{ (the edge is new)}. \end{cases}
+   $$
+
+   As weight bound we choose $W := n$.
+
+   **Running time:** $G'$ has $\frac{n(n-1)}{2}$ edges. For each one we only need to look up whether it occurs in $G$. That is $\bigO(n^2)$ look-ups, each costing polynomially many steps. So the construction takes polynomial time.
+
+   **Correctness “$\Rightarrow$”:** if $G$ has a Hamiltonian cycle, the same cycle is also a tour in $G'$. It consists of exactly $n$ edges, all of which already occurred in $G$ and therefore have weight 1. So the total weight is $n = W$.
+
+   **Correctness “$\Leftarrow$”:** if $G'$ has a tour of weight $\leq n$, then, being a Hamiltonian cycle, it consists of exactly $n$ edges, and each edge weighs at least 1. Weight $\leq n$ is therefore only possible if **every** edge used has weight 1, i.e. occurs in $G$. Then the tour is also a Hamiltonian cycle in $G$.
+
+By the tool theorem, TSP is $\NP$-complete.
+</Beweis>
+
+<Einfach>
+The reduction “punishes” every edge that did not exist in the original graph. A tour only stays within the budget $W = n$ if it uses “real” edges exclusively. Whoever had a fast TSP solver could therefore also find Hamiltonian cycles quickly.
+</Einfach>
+</Box>
+
+<Box typ="beispiel" titel="The reduction on a small graph">
+Take the [graph from the TSP example](../klassen/#tsp-ein-problem-aus-np), but without the weights: it has the vertices $A, B, C, D$ and the edges $\{A, B\}, \{A, C\}, \{B, C\}, \{B, D\}, \{C, D\}$. The reduction turns it into a complete graph in which only the new edge $\{A, D\}$ gets weight 2, all others weight 1, and sets $W = 4$. The tour $(A, B, D, C, A)$ has weight $1 + 1 + 1 + 1 = 4 \leq W$. Accordingly, $(A, B, D, C, A)$ is also a Hamiltonian cycle in the original graph.
+</Box>
+
+Watch the reduction step by step, on prepared graphs or on your own:
+
+<ReduktionHcTsp />
+
+## Easy and hard twins
+
+<span id="leichte-und-schwere-zwillinge" aria-hidden="true"></span>
+
+Calling a problem $\NP$-complete is a very precise statement. Often a tiny change to the question is enough to turn an efficiently solvable problem into an $\NP$-complete one, or vice versa. The table shows some such “twins”.
+
+| in $\P$ | $\NP$-complete |
+| --- | --- |
+| **2-SAT:** satisfiability when every clause has at most 2 literals | **3-SAT:** satisfiability with 3 literals per clause |
+| **Eulerian circuit:** is there a round trip that uses every **edge** exactly once? | **Hamiltonian cycle:** is there a round trip that visits every **vertex** exactly once? |
+| **Shortest path** between two vertices (for example with Dijkstra's algorithm) | **Longest** simple path between two vertices |
+| **2-colouring** of a graph | **3-colouring** of a graph |
+
+The problems in the left column are efficiently solvable because they have a special structure that can be exploited. For the Eulerian circuit, for example, a simple criterion suffices, which Leonhard Euler discovered as early as 1736 with the Königsberg bridge problem. What the algorithms look like exactly you can work out yourself in [exercise C9A9](../../../uebungen/kapitel-9/#aufgabe-c9a9-).
+
+<Einfach>
+Before you consider a problem hopeless, it is worth taking a close look at whether it is an easy twin after all. Often a single word (“edge” instead of “vertex”, “shortest” instead of “longest”) decides between easy and hard.
+</Einfach>
+
+## My problem is NP-complete: what now?
+
+<span id="mein-problem-ist-np-vollständig-was-nun" aria-hidden="true"></span>
+
+Suppose you have to solve a planning problem at work and find that it is $\NP$-complete. What does that mean?
+
+Garey and Johnson describe a famous cartoon scene in their book: an employee stands before his boss. He cannot say “I can't find an efficient algorithm because I'm too dumb”. Nor can he say “I can't find one because none exists”, because nobody can prove that. But he can say: “I can't find an efficient algorithm, but neither can all these famous people”, pointing at a long row of well-known researchers. That is exactly what an $\NP$-completeness proof achieves: it is no licence to give up, but a very good reason not to look for a perfect, always fast algorithm.
+
+Instead there is a whole range of proven strategies in practice:
+
+1. **Is the input small enough?** $\NP$-complete does not mean “unsolvable at $n = 20$”. Exact methods such as **backtracking** (as in the SAT playground above) or **branch and bound** do try everything in the worst case, but cleverly cut off hopeless subtrees. For small and medium inputs this is often perfectly sufficient.
+2. **Does the problem have a special structure?** Perhaps your concrete case is an easy twin: the graph is a tree, the clauses have only two literals, the numbers are small ([pseudo-polynomial algorithms](../aufwand/#eingabegröße-und-kodierung)) …
+3. **Approximation with a performance guarantee:** if not the best, then at least a **provably good** solution. An example: for the **metric** TSP (the distances satisfy the triangle inequality, as on real road maps) there is a simple algorithm that finds in polynomial time a tour at most twice as long as the optimal one. It builds a minimum spanning tree, walks around it once and skips cities already visited. Christofides' algorithm (1976) even achieves at most 1.5 times the optimum.
+4. **Heuristics:** methods without a guarantee that often deliver very good solutions in practice. For the TSP, for example, “nearest neighbour” (always drive to the nearest city not yet visited), **2-opt** (improve a tour by swapping two crossing edges) or general methods such as **simulated annealing** and genetic algorithms.
+5. **Using ready-made solvers:** for SAT there are highly optimised SAT solvers, for many planning problems solvers for integer linear programming (ILP). They solve industrial instances with millions of variables, even though the underlying problems are $\NP$-complete. Often the smartest thing is to **translate** your own problem into the input language of such a solver, i.e. to carry out a reduction yourself.
+
+In the TSP lab you can compare the strategies: exact by trial (only for few cities), nearest neighbour, 2-opt and the spanning-tree method with factor-2 guarantee.
+
+<TspLabor staedte={10} />
+
+<Einfach>
+$\NP$-complete means “presumably exponential in the worst case”, not “unsolvable in practice”. The theory tells you **which expectations are realistic** and which tools you should use.
+</Einfach>
+
+What hangs on the open question $\P = \NP$ for everyday life is discussed in the [next section](../p-np-alltag/).

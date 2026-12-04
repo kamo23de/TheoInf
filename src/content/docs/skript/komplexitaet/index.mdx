@@ -1,0 +1,64 @@
+---
+title: 9 Komplexität
+description: Wie viel Rechenzeit braucht ein Problem? Laufzeiten und O-Kalkül, die Klassen P und NP, Reduktion in Polynomialzeit, NP-Vollständigkeit, der Satz von Cook und Levin und was die Frage P = NP für den Alltag bedeutet.
+sidebar:
+  label: Überblick
+  order: 0
+---
+
+import { LinkCard, CardGrid } from '@astrojs/starlight/components';
+import Wozu from '../../../../components/Wozu.astro';
+import WeltProbleme from '../../../../components/WeltProbleme.astro';
+import KlassenKarte from '../../../../components/KlassenKarte.astro';
+import Selbsttest from '../../../../components/Selbsttest.astro';
+
+In [Kapitel 8](../berechenbarkeit/) haben wir gefragt, welche Probleme **prinzipiell** entscheidbar sind. Das [Halteproblem](../berechenbarkeit/halteproblem/) ist ein Beispiel für ein Problem, das kein Algorithmus lösen kann. Damit ist die Welt der algorithmischen Probleme in zwei Teile geteilt:
+
+<WeltProbleme />
+
+Die **Komplexitätstheorie** untersucht nun den unteren Teil genauer: Wenn eine Berechnung prinzipiell möglich ist, wie groß ist dann der **Aufwand**? Gemessen wird der Verbrauch an Ressourcen:
+
+- **Laufzeitbedarf**: die Anzahl der elementaren Operationen, die während eines Programmdurchlaufs ausgeführt werden,
+- **Speicherplatzbedarf**: die Größe des Speicherbereichs, der während eines Programmdurchlaufs für Daten benötigt wird.
+
+Der Bedarf hängt von der Eingabe ab. Man beschreibt ihn deshalb als **Funktion der Eingabegröße**: Laufzeit $3N$ heißt, dass für eine Eingabe der Größe $N$ höchstens $3N$ elementare Operationen nötig sind. $N$ kann dabei die Länge einer Zahlenfolge, die Länge einer Zeichenkette oder die Anzahl der Knoten eines Graphen sein. In dieser Einführung geht es fast nur um die **Laufzeit**.
+
+<Wozu titel="Worum es in diesem Kapitel geht">
+- Warum ist exponentielle Laufzeit so viel schlimmer als polynomielle, und warum hilft schnellere Hardware kaum?
+- Wie schätzt man Laufzeiten mit dem **O-Kalkül** ab (und mit $\Omega$ und $\Theta$)?
+- Was sind die Klassen $\P$ und $\NP$? Und warum heißt $\NP$ eigentlich „Lösungen lassen sich schnell **prüfen**“?
+- Wie zeigt man mit einer **Reduktion in Polynomialzeit**, dass ein Problem mindestens so schwer ist wie ein anderes?
+- Was bedeutet **NP-vollständig**, was sagt der **Satz von Cook und Levin**, und welche Alltagsprobleme sind NP-vollständig?
+- Was würde sich für Online-Banking, Logistik, Medizin, KI und Mathematik ändern, wenn **P = NP** wäre?
+</Wozu>
+
+Die Frage, ob $\P = \NP$ gilt, ist eine der großen offenen Fragen der Mathematik und Informatik. Für ihre Lösung hat das Clay Mathematics Institute eine Million US-Dollar ausgesetzt. In diesem Kapitel lernst du, was genau gefragt ist, warum die Antwort so wichtig ist und wie man in der Praxis mit schweren Problemen umgeht.
+
+## Die Abschnitte
+
+<CardGrid>
+  <LinkCard title="Einführende Überlegungen" href="einfuehrung/" description="Lineare und binäre Suche, die Türme von Hanoi, Laufzeitklassen im Vergleich und die Frage, ob schnellere Hardware hilft." />
+  <LinkCard title="Das O-Kalkül" href="o-kalkuel/" description="O, Ω und Θ, Rechenregeln, das Grenzwertkriterium und typische Fehler. Mit Schiebereglern für c und n₀." />
+  <LinkCard title="Turing-Maschinen und Aufwand" href="aufwand/" description="Laufzeit und Platzbedarf von TM und NTM, Eingabegröße und Kodierung, Kosten der Simulation." />
+  <LinkCard title="Komplexitätsklassen P und NP" href="klassen/" description="P und NP, NP als „schnell prüfbar“, das TSP, Reduktion in Polynomialzeit, NP-Vollständigkeit und die Landkarte der Klassen." />
+  <LinkCard title="NP-vollständige Probleme" href="np-vollstaendig/" description="Satz von Cook und Levin, ein Katalog mit Steckbriefen, die Reduktion Hamilton-Kreis ≤p TSP, Zwillinge und Strategien für die Praxis." />
+  <LinkCard title="Was hängt an P = NP?" href="p-np-alltag/" description="Die Folgen für Verschlüsselung, Planung, Medizin, KI und Mathematik in drei Szenarien, und drei typische Denkfehler." />
+</CardGrid>
+
+## Das Kapitel auf einen Blick
+
+<KlassenKarte />
+
+## Erst testen, dann lesen
+
+<Selbsttest name="komplexitaet" />
+
+Zum Üben: [Aufgaben zu Kapitel 9](../../uebungen/kapitel-9/), [Lernkarten Kapitel 9](../../lernkarten/komplexitaet/) und Prüfungsfragen in der [Prüfungssimulation](../../pruefung/).
+
+## Gute Quellen zum Nachlesen
+
+- **K. Erk, L. Priese: Theoretische Informatik** (Springer): Die Definitionen von Laufzeit, Platzbedarf und den Klassen folgen diesem Buch.
+- **M. R. Garey, D. S. Johnson: Computers and Intractability** (Freeman, 1979): der Klassiker mit einem Katalog von mehreren hundert NP-vollständigen Problemen.
+- **M. Sipser: Introduction to the Theory of Computation** (Cengage): Kapitel 7 mit einem vollständigen Beweis des Satzes von Cook und Levin.
+- **S. Arora, B. Barak: Computational Complexity. A Modern Approach** (Cambridge University Press): für alle, die tiefer einsteigen wollen.
+- **L. Fortnow: The Golden Ticket. P, NP, and the Search for the Impossible** (Princeton University Press, 2013): gut lesbar und ganz ohne Formeln, mit vielen Gedankenexperimenten zur Welt mit P = NP.

@@ -1,0 +1,124 @@
+{
+  "fragen": [
+    {
+      "frage": "An algorithm needs $3n^2 + 100n$ steps. Which statement is correct and most precise?",
+      "optionen": [
+        "It is in $\\bigO(n)$",
+        "It is in $\\Theta(n^2)$",
+        "It is in $\\bigO(n^3)$, but not in $\\bigO(n^2)$",
+        "You cannot tell without a computer"
+      ],
+      "richtig": 1,
+      "erklaerung": "For a polynomial only the highest exponent counts. $\\bigO(n^3)$ is also true, but not a good bound.",
+      "abschnitt": {
+        "titel": "Big-O notation",
+        "link": "/skript/komplexitaet/o-kalkuel/"
+      }
+    },
+    {
+      "frage": "Your computer becomes 1000 times faster. How much larger may the input be for running time $2^n$ in the same time?",
+      "optionen": [
+        "1000 times as large",
+        "about 31 times as large",
+        "about 10 more elements",
+        "not larger at all"
+      ],
+      "richtig": 2,
+      "erklaerung": "$2^{10} \\approx 1000$. With exponential running time a faster computer only buys a small summand.",
+      "abschnitt": {
+        "titel": "Does faster hardware help?",
+        "link": "/skript/komplexitaet/einfuehrung/#hilft-schnellere-hardware"
+      }
+    },
+    {
+      "frage": "A primality test divides $N$ by all numbers up to $\\sqrt{N}$. Is this a polynomial-time procedure?",
+      "optionen": [
+        "Yes, $\\sqrt{N}$ is even better than linear",
+        "No, in the input length $b \\approx \\log_2 N$ that is about $2^{b/2}$ steps",
+        "Yes, because PRIMES is in P",
+        "It depends on the computer"
+      ],
+      "richtig": 1,
+      "erklaerung": "The input size is the number of bits. Expressed in it, $\\sqrt{N}$ is exponential. That PRIMES is in P is due to a completely different method (AKS).",
+      "abschnitt": {
+        "titel": "Input size and encoding",
+        "link": "/skript/komplexitaet/aufwand/#eingabegröße-und-kodierung"
+      }
+    },
+    {
+      "frage": "What does $L \\in \\NP$ mean intuitively?",
+      "optionen": [
+        "$L$ cannot be solved in polynomial time",
+        "Yes-answers can be checked in polynomial time with a short certificate",
+        "$L$ is NP-complete",
+        "$L$ is undecidable"
+      ],
+      "richtig": 1,
+      "erklaerung": "NP means “nondeterministic polynomial”. Equivalently: there is a polynomial-time verifier. Every problem in P is also in NP.",
+      "abschnitt": {
+        "titel": "NP seen differently",
+        "link": "/skript/komplexitaet/klassen/#np-anders-betrachtet-lösungen-schnell-prüfen"
+      }
+    },
+    {
+      "frage": "You want to show that a new problem $X$ is NP-hard. Which reduction do you need?",
+      "optionen": [
+        "$X \\leq_p \\text{SAT}$",
+        "$\\text{SAT} \\leq_p X$",
+        "$X \\leq_p$ a problem in P",
+        "Both directions"
+      ],
+      "richtig": 1,
+      "erklaerung": "A known hard problem must be translatable into $X$. Then $X$ is at least as hard. $X \\leq_p \\text{SAT}$ only shows $X \\in \\NP$.",
+      "abschnitt": {
+        "titel": "Tool for NP-completeness proofs",
+        "link": "/skript/komplexitaet/np-vollstaendig/"
+      }
+    },
+    {
+      "frage": "Someone finds an $\\bigO(n^3)$ algorithm for 3-COLOURING. What follows?",
+      "optionen": [
+        "Nothing special, 3-colouring is a special case",
+        "$\\P = \\NP$",
+        "Only that graph colouring is easy, nothing else",
+        "The halting problem would be decidable"
+      ],
+      "richtig": 1,
+      "erklaerung": "3-COLOURING is NP-complete. A polynomial-time algorithm for a single NP-complete problem proves $\\P = \\NP$. The halting problem is unaffected.",
+      "abschnitt": {
+        "titel": "The notion of NP-completeness",
+        "link": "/skript/komplexitaet/klassen/#der-begriff-der-np-vollständigkeit"
+      }
+    },
+    {
+      "frage": "Which of these problems is in P?",
+      "optionen": [
+        "Hamiltonian cycle",
+        "3-SAT",
+        "Eulerian circuit",
+        "longest simple path"
+      ],
+      "richtig": 2,
+      "erklaerung": "The Eulerian circuit is the “easy twin” of the Hamiltonian cycle. The other three are NP-complete.",
+      "abschnitt": {
+        "titel": "Easy and hard twins",
+        "link": "/skript/komplexitaet/np-vollstaendig/#leichte-und-schwere-zwillinge"
+      }
+    },
+    {
+      "frage": "Suppose $\\P \\neq \\NP$ is proved. What follows for RSA?",
+      "optionen": [
+        "RSA is thereby provably secure",
+        "RSA is thereby broken",
+        "Nothing certain follows: factoring is presumably not NP-complete, and quantum computers break RSA anyway",
+        "RSA becomes undecidable"
+      ],
+      "richtig": 2,
+      "erklaerung": "$\\P \\neq \\NP$ is necessary but not sufficient for secure cryptography. Factoring could still be easy, and Shor's algorithm breaks RSA on quantum computers.",
+      "abschnitt": {
+        "titel": "Three common fallacies",
+        "link": "/skript/komplexitaet/p-np-alltag/#drei-verbreitete-denkfehler"
+      }
+    }
+  ]
+}

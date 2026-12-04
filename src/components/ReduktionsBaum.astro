@@ -1,0 +1,49 @@
+---
+/** „Stammbaum“ der NP-vollständigen Probleme (Skript Kap. 9.5): A → B bedeutet A ≤p B.
+ *   <ReduktionsBaum />
+ */
+import { spracheVon as __sv, uebersetzer as __ue } from '../lib/i18n';
+const tx = __ue(__sv(Astro));
+type K = { id: string; x: number; y: number; t: string; alle?: boolean };
+const K: K[] = [
+  { id: 'alle', x: 320, y: 30, t: tx('jedes L ∈ NP', 'every L ∈ NP'), alle: true },
+  { id: 'sat', x: 320, y: 100, t: 'SAT' },
+  { id: '3sat', x: 320, y: 170, t: '3-SAT' },
+  { id: 'clique', x: 80, y: 250, t: 'CLIQUE' },
+  { id: 'ham', x: 240, y: 250, t: tx('HAMILTON-KREIS', 'HAMILTONIAN CYCLE') },
+  { id: 'col', x: 400, y: 250, t: tx('3-FÄRBUNG', '3-COLOURING') },
+  { id: 'subset', x: 560, y: 250, t: 'SUBSET SUM' },
+  { id: 'vc', x: 80, y: 320, t: 'VERTEX COVER' },
+  { id: 'tsp', x: 240, y: 320, t: 'TSP' },
+  { id: 'rucksack', x: 560, y: 320, t: tx('RUCKSACK', 'KNAPSACK') },
+];
+const E: [string, string, string?][] = [
+  ['alle', 'sat', tx('Cook–Levin', 'Cook–Levin')], ['sat', '3sat'], ['3sat', 'clique'], ['3sat', 'ham'], ['3sat', 'col'], ['3sat', 'subset'],
+  ['clique', 'vc'], ['ham', 'tsp', tx('siehe unten', 'see below')], ['subset', 'rucksack'],
+];
+const B = 66, H = 15;
+const p = (id: string) => K.find((k) => k.id === id)!;
+---
+<figure class="ti-figure">
+  <svg viewBox="0 0 640 350" width="640" role="img" aria-label={tx('Reduktionsbaum: jedes Problem in NP reduziert sich auf SAT, SAT auf 3-SAT, 3-SAT auf CLIQUE, Hamilton-Kreis, 3-Färbung und Subset Sum; CLIQUE auf Vertex Cover, Hamilton-Kreis auf TSP, Subset Sum auf Rucksack', 'Reduction tree: every problem in NP reduces to SAT, SAT to 3-SAT, 3-SAT to CLIQUE, Hamiltonian cycle, 3-colouring and subset sum; CLIQUE to vertex cover, Hamiltonian cycle to TSP, subset sum to knapsack')}>
+    <defs><marker id="rb-pfeil" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor" /></marker></defs>
+    {E.map(([a, b, l]) => {
+      const A = p(a), Bk = p(b);
+      return (
+        <g>
+          <line x1={A.x} y1={A.y + H} x2={Bk.x} y2={Bk.y - H - 2} stroke="currentColor" stroke-width="1.5" marker-end="url(#rb-pfeil)" />
+          {l && <text x={(A.x + Bk.x) / 2 + 8} y={(A.y + Bk.y) / 2 + 4} font-size="11" fill="currentColor">{l}</text>}
+        </g>
+      );
+    })}
+    {K.map((k) => (
+      <g>
+        <rect x={k.x - B - (k.id === 'ham' ? 8 : 0)} y={k.y - H} width={2 * B + (k.id === 'ham' ? 16 : 0)} height={2 * H} rx="7"
+          fill={k.alle ? 'color-mix(in srgb, var(--sl-color-accent) 15%, transparent)' : 'var(--ti-neu-bg)'}
+          stroke={k.alle ? 'var(--sl-color-accent)' : 'var(--ti-neu)'} stroke-width="1.5" stroke-dasharray={k.alle ? '5 3' : undefined} />
+        <text x={k.x} y={k.y + 4} text-anchor="middle" font-size="12" font-weight="700" fill="currentColor">{k.t}</text>
+      </g>
+    ))}
+  </svg>
+  <figcaption>{tx('Ein Ausschnitt aus dem „Stammbaum“ der NP-vollständigen Probleme. A → B bedeutet A ≤p B.', 'An excerpt from the “family tree” of NP-complete problems. A → B means A ≤p B.')}</figcaption>
+</figure>

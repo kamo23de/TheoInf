@@ -1,0 +1,38 @@
+---
+/**
+ * „Die Welt der algorithmischen Probleme“ (Skript Kap. 9): zweigeteilt (entscheidbar/unentscheidbar) oder verfeinert (durchführbar/undurchführbar).
+ *   <WeltProbleme />   <WeltProbleme verfeinert />
+ */
+import { spracheVon as __sv, uebersetzer as __ue } from '../lib/i18n';
+const tx = __ue(__sv(Astro));
+interface Props { verfeinert?: boolean }
+const { verfeinert = false } = Astro.props;
+---
+<figure class="ti-figure">
+  <svg viewBox="0 0 420 260" width="420" style="max-width:100%;height:auto" role="img" aria-label={verfeinert ? tx('Ellipse: oben unentscheidbar, unten entscheidbar, unterteilt in undurchführbar und durchführbar', 'Ellipse: undecidable at the top, decidable at the bottom, divided into intractable and tractable') : tx('Ellipse: oben unentscheidbar, unten entscheidbar', 'Ellipse: undecidable at the top, decidable at the bottom')}>
+    <defs><clipPath id={`wp-${verfeinert ? 'v' : 'z'}`}><ellipse cx="210" cy="130" rx="200" ry="120" /></clipPath></defs>
+    <g clip-path={`url(#wp-${verfeinert ? 'v' : 'z'})`}>
+      <rect x="0" y="0" width="420" height="120" fill="var(--sl-color-gray-5)" />
+      <rect x="0" y="120" width="420" height="140" fill="color-mix(in srgb, var(--sl-color-accent) 18%, transparent)" />
+      {verfeinert && <rect x="0" y="195" width="420" height="70" fill="color-mix(in srgb, var(--ti-ok, #2b8a3e) 30%, transparent)" />}
+      <line x1="0" y1="120" x2="420" y2="120" stroke="currentColor" stroke-width="1.5" />
+      {verfeinert && <line x1="0" y1="195" x2="420" y2="195" stroke="currentColor" stroke-width="1.2" stroke-dasharray="5 4" />}
+    </g>
+    <ellipse cx="210" cy="130" rx="200" ry="120" fill="none" stroke="var(--sl-color-accent)" stroke-width="3" />
+    <text x="210" y="70" text-anchor="middle" font-size="16" font-weight="700" fill="currentColor">{tx('Unentscheidbar', 'Undecidable')}</text>
+    <text x="210" y="90" text-anchor="middle" font-size="13" fill="currentColor">{tx('(nicht berechenbar)', '(not computable)')}</text>
+    {verfeinert ? (
+      <>
+        <text x="210" y="155" text-anchor="middle" font-size="15" font-weight="700" fill="currentColor">{tx('Undurchführbar', 'Intractable')}</text>
+        <text x="210" y="226" text-anchor="middle" font-size="15" font-weight="700" fill="currentColor">{tx('Durchführbar', 'Tractable')}</text>
+        <text x="34" y="190" font-size="12" fill="currentColor" transform="rotate(-90 34 190)">{tx('entscheidbar', 'decidable')}</text>
+      </>
+    ) : (
+      <>
+        <text x="210" y="175" text-anchor="middle" font-size="16" font-weight="700" fill="currentColor">{tx('Entscheidbar', 'Decidable')}</text>
+        <text x="210" y="195" text-anchor="middle" font-size="13" fill="currentColor">{tx('(berechenbar)', '(computable)')}</text>
+      </>
+    )}
+  </svg>
+  <figcaption>{verfeinert ? tx('Die Welt der algorithmischen Probleme, verfeinert: Die entscheidbaren Probleme zerfallen in durchführbare und undurchführbare.', 'The world of algorithmic problems, refined: the decidable problems split into tractable and intractable ones.') : tx('Die Welt der algorithmischen Probleme', 'The world of algorithmic problems')}</figcaption>
+</figure>

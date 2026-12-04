@@ -1,0 +1,255 @@
+---
+title: NP-vollständige Probleme
+description: Das Rezept für NP-Vollständigkeitsbeweise, der Satz von Cook und Levin, ein Katalog NP-vollständiger Probleme mit Steckbriefen, die Reduktion Hamilton-Kreis ≤p TSP, leichte und schwere Zwillinge und Strategien für die Praxis.
+sidebar:
+  label: NP-vollständige Probleme
+  order: 5
+---
+
+import Box from '../../../../components/Box.astro';
+import Wozu from '../../../../components/Wozu.astro';
+import Einfach from '../../../../components/Einfach.astro';
+import Beweis from '../../../../components/Beweis.astro';
+import SatSpielplatz from '../../../../components/SatSpielplatz.astro';
+import ReduktionsBaum from '../../../../components/ReduktionsBaum.astro';
+import Steckbrief from '../../../../components/Steckbrief.astro';
+import ReduktionHcTsp from '../../../../components/ReduktionHcTsp.astro';
+import TspLabor from '../../../../components/TspLabor.astro';
+
+Die Definition der $\NP$-Vollständigkeit verlangt, dass sich **jedes** Problem aus $\NP$ auf $U$ reduzieren lässt. Das sind unendlich viele Probleme. Wie soll man so etwas jemals nachweisen? Der Trick: Man tut es nur ein einziges Mal „von Hand“. Danach hilft die [Transitivität der Reduktion](../klassen/#reduktion-in-polynomialzeit).
+
+<Wozu>
+In diesem Abschnitt lernst du die berühmtesten schweren Probleme kennen. Viele davon begegnen dir im Berufsleben in Verkleidung: als Tourenplanung, Stundenplan, Ressourcenverteilung oder Konfigurationsproblem. Wer sie wiedererkennt, spart sich die vergebliche Suche nach einem perfekten Algorithmus und greift gleich zu den richtigen Werkzeugen.
+</Wozu>
+
+<Box typ="satz" titel="Werkzeug für NP-Vollständigkeitsbeweise">
+Es sei $U$ eine $\NP$-vollständige Sprache und $L$ eine Sprache mit
+
+1. $L \in \NP$ und
+2. $U \leq_p L$.
+
+Dann ist auch $L$ $\NP$-vollständig.
+
+<Beweis>
+Es sei $L' \in \NP$ beliebig. Da $U$ $\NP$-vollständig ist, gilt $L' \leq_p U$, und mit $U \leq_p L$ folgt aus der Transitivität auch $L' \leq_p L$. Also ist $L$ $\NP$-hart und wegen (1) $\NP$-vollständig.
+</Beweis>
+
+<Einfach>
+Wenn du einen bekannten „Generalschlüssel“ $U$ in dein Problem $L$ übersetzen kannst, ist auch $L$ ein Generalschlüssel. Denn alles, was sich in $U$ übersetzen lässt, lässt sich über $U$ weiter in $L$ übersetzen.
+</Einfach>
+</Box>
+
+Merke dir das **Rezept** für den Nachweis, dass ein neues Problem $L$ $\NP$-vollständig ist:
+
+1. Zeige $L \in \NP$, am einfachsten durch Angabe eines [Zertifikats](../klassen/#np-anders-betrachtet-lösungen-schnell-prüfen).
+2. Wähle ein bekanntes $\NP$-vollständiges Problem $U$ und reduziere **$U$ auf $L$**, nicht umgekehrt!
+
+## Der Satz von Cook und Levin
+
+Damit das Rezept funktioniert, braucht man ein **erstes** $\NP$-vollständiges Problem. Das ist das Erfüllbarkeitsproblem der Aussagenlogik.
+
+<Box typ="definition" titel="SAT">
+Eine aussagenlogische Formel $F$ in den Variablen $x_1, \ldots, x_n$ heißt **erfüllbar**, wenn es eine Belegung der Variablen mit *wahr* und *falsch* gibt, unter der $F$ wahr ist.
+
+$$
+\text{SAT} := \{ F \mid F \text{ ist eine erfüllbare aussagenlogische Formel in konjunktiver Normalform} \}
+$$
+
+Dabei ist eine Formel in **konjunktiver Normalform** (KNF) eine Und-Verknüpfung von **Klauseln**. Jede Klausel ist eine Oder-Verknüpfung von Variablen oder negierten Variablen (den **Literalen**), zum Beispiel
+
+$$
+F = (x_1 \vee \neg x_2) \wedge (\neg x_1 \vee x_2 \vee x_3) \wedge (\neg x_3).
+$$
+
+<Einfach>
+Jede Klausel ist eine Bedingung der Form „mindestens eines davon muss stimmen“. SAT fragt: Kann man alle Schalter $x_i$ so stellen, dass **alle** Bedingungen gleichzeitig erfüllt sind?
+</Einfach>
+</Box>
+
+Die Formel $F$ im Beispiel ist erfüllbar, etwa mit $x_1 = x_2 =$ *wahr* und $x_3 =$ *falsch*. Offensichtlich gilt $\text{SAT} \in \NP$: Das Zertifikat ist eine erfüllende Belegung, und das Nachrechnen, ob jede Klausel ein wahres Literal enthält, geht in Linearzeit.
+
+Probiere es aus: Setze die Variablen selbst, oder lass den Rechner mit **Backtracking** suchen. Er probiert eine Belegung, folgert, was dadurch erzwungen ist, und geht bei einem Widerspruch einen Schritt zurück. Du kannst auch eigene Formeln eingeben.
+
+<SatSpielplatz />
+
+<Box typ="satz" titel="Satz von Cook und Levin">
+SAT ist $\NP$-vollständig.
+
+<Beweis titel="Beweisidee">
+Es sei $L \in \NP$ beliebig und $M$ eine NTM, die $L$ in Polynomialzeit $p(n)$ akzeptiert. Wir müssen zu jedem Wort $x$ in Polynomialzeit eine Formel $F_x$ bauen, die genau dann erfüllbar ist, wenn $M$ das Wort $x$ akzeptiert.
+
+Die Grundidee: Eine akzeptierende Rechnung von $M$ auf $x$ lässt sich als **Tabelle** aufschreiben. Zeile $t$ enthält die Konfiguration nach $t$ Schritten, also Bandinhalt, Zustand und Kopfposition. Da $M$ höchstens $p(n)$ Schritte macht, kann sie auch höchstens $p(n)$ Felder benutzen. Die Tabelle hat also höchstens $p(n) + 1$ Zeilen und $\bigO(p(n))$ Spalten.
+
+Für jedes Feld der Tabelle und jedes mögliche Symbol führen wir eine aussagenlogische Variable ein, etwa „in Zeile $t$, Spalte $i$ steht das Zeichen $a$“. Dann beschreibt $F_x$ als Und-Verknüpfung, was eine korrekte Tabelle ausmacht:
+
+- In jedem Feld steht genau ein Zeichen.
+- Die erste Zeile ist die Startkonfiguration mit Eingabe $x$.
+- Jede Zeile geht aus der vorherigen durch einen erlaubten Schritt von $M$ hervor. Das Schöne daran: Ein Schritt ändert nur die Umgebung des Kopfes. Es genügt deshalb, für jedes kleine **Fenster** aus zwei Zeilen und drei Spalten zu fordern, dass es zu einem erlaubten Übergang passt. Das sind lauter kurze Klauseln.
+- Irgendwo in der Tabelle steht der Haltezustand.
+
+Eine erfüllende Belegung von $F_x$ ist dann nichts anderes als eine akzeptierende Rechnung von $M$, und umgekehrt. Die Formel hat $\bigO(p(n)^2)$ Variablen und polynomiell viele Klauseln und lässt sich in Polynomialzeit aus $x$ erzeugen. Also gilt $L \leq_p \text{SAT}$.
+
+Einen vollständigen Beweis findest du zum Beispiel bei Sipser (Kapitel 7) oder bei Arora und Barak.
+</Beweis>
+
+<Einfach>
+SAT ist so ausdrucksstark, dass man damit **Rechnungen beschreiben** kann. Jede Frage „Akzeptiert diese NTM jenes Wort?“ lässt sich in eine Frage „Ist diese Formel erfüllbar?“ übersetzen. Deshalb ist SAT mindestens so schwer wie jedes Problem in $\NP$.
+</Einfach>
+</Box>
+
+## Ein Katalog NP-vollständiger Probleme
+
+Ausgehend von SAT wurden durch Ketten von Reduktionen inzwischen tausende Probleme als $\NP$-vollständig erkannt (Garey und Johnson sammeln in ihrem Buch mehrere hundert). Das Bild zeigt, wie einige der bekanntesten zusammenhängen. Ein Pfeil $A \rightarrow B$ bedeutet $A \leq_p B$. Da jedes Problem im Bild in $\NP$ liegt, sind nach dem Werkzeug-Satz alle $\NP$-vollständig.
+
+<ReduktionsBaum />
+
+Die folgenden Steckbriefe stellen einige dieser Probleme kurz vor. Sie nennen jeweils die Eingabe, die Ja/Nein-Frage, ein Bild aus dem Alltag und das Zertifikat, mit dem man $L \in \NP$ zeigt. Für keines dieser Probleme ist bis heute ein Polynomialzeit-Algorithmus bekannt. Und ein solcher Algorithmus für **eines** von ihnen würde sofort $\P = \NP$ beweisen.
+
+<div class="ti-steckbriefe">
+<Steckbrief titel="SAT">
+- **Eingabe:** aussagenlogische Formel $F$ in KNF
+- **Frage:** Ist $F$ erfüllbar?
+- **Alltag:** Konfiguration eines Produkts: Lassen sich alle Regeln („Option A schließt Option B aus“, …) gleichzeitig einhalten?
+- **Zertifikat:** eine erfüllende Belegung
+</Steckbrief>
+<Steckbrief titel="3-SAT">
+- **Eingabe:** Formel in KNF, jede Klausel hat genau 3 Literale
+- **Frage:** Ist $F$ erfüllbar?
+- **Alltag:** wie SAT. Schon diese eingeschränkte Form ist schwer und deshalb ein beliebter Ausgangspunkt für Reduktionen.
+- **Zertifikat:** eine erfüllende Belegung
+</Steckbrief>
+<Steckbrief titel="CLIQUE">
+- **Eingabe:** ungerichteter Graph $G$, Zahl $k$
+- **Frage:** Gibt es $k$ Knoten, die paarweise durch Kanten verbunden sind?
+- **Alltag:** soziales Netzwerk: Gibt es $k$ Personen, die sich alle gegenseitig kennen?
+- **Zertifikat:** überlege selbst ([Aufgabe C9A5](../../../uebungen/kapitel-9/#aufgabe-c9a5-))
+</Steckbrief>
+<Steckbrief titel="VERTEX COVER">
+- **Eingabe:** ungerichteter Graph $G$, Zahl $k$
+- **Frage:** Gibt es $k$ Knoten, sodass jede Kante mindestens einen davon berührt?
+- **Alltag:** Kameras an Straßenkreuzungen: Reichen $k$ Kameras, um jede Straße zu überwachen?
+- **Zertifikat:** die Menge der $k$ Knoten
+</Steckbrief>
+<Steckbrief titel="HAMILTON-KREIS">
+- **Eingabe:** ungerichteter Graph $G$
+- **Frage:** Gibt es einen Kreis, der jeden Knoten genau einmal besucht?
+- **Alltag:** Rundgang durch ein Museum, bei dem jeder Raum genau einmal betreten wird
+- **Zertifikat:** die Knotenfolge des Kreises
+</Steckbrief>
+<Steckbrief titel="TSP">
+- **Eingabe:** Graph mit Kantengewichten, Grenze $W$
+- **Frage:** Gibt es einen Hamilton-Kreis mit Gesamtgewicht $\leq W$?
+- **Alltag:** Paketzustellung: Schafft der Fahrer alle Adressen mit höchstens $W$ Kilometern?
+- **Zertifikat:** die Rundreise ([Abschnitt 9.4](../klassen/#tsp-ein-problem-aus-np))
+</Steckbrief>
+<Steckbrief titel="SUBSET SUM / RUCKSACK">
+- **Eingabe:** Zahlen $a_1, \ldots, a_n$ und Ziel $Z$ (Rucksack: Gegenstände mit Gewicht und Wert, Kapazität, Mindestwert)
+- **Frage:** Gibt es eine Teilmenge mit Summe genau $Z$? (Rucksack: mit Gewicht $\leq$ Kapazität und Wert $\geq$ Mindestwert?)
+- **Alltag:** Budgetplanung: Welche Projekte passen zusammen genau ins Budget?
+- **Zertifikat:** die ausgewählte Teilmenge
+</Steckbrief>
+<Steckbrief titel="GRAPHFÄRBUNG">
+- **Eingabe:** ungerichteter Graph $G$, Zahl $k$ (schon $k = 3$ ist schwer)
+- **Frage:** Kann man die Knoten mit $k$ Farben färben, sodass benachbarte Knoten verschiedene Farben haben?
+- **Alltag:** Klausurplanung: Knoten = Klausuren, Kante = gemeinsame Teilnehmende, Farbe = Termin. Reichen $k$ Termine ohne Überschneidung?
+- **Zertifikat:** die Färbung
+</Steckbrief>
+<Steckbrief titel="BIN PACKING">
+- **Eingabe:** Gegenstände mit Größen $s_1, \ldots, s_n$, Behältergröße $B$, Zahl $k$
+- **Frage:** Passen alle Gegenstände in $k$ Behälter der Größe $B$?
+- **Alltag:** LKW beladen, Bretter zuschneiden, virtuelle Maschinen auf Server verteilen
+- **Zertifikat:** die Zuordnung der Gegenstände zu den Behältern
+</Steckbrief>
+</div>
+
+Bemerkenswert ist, wie verschieden diese Probleme auf den ersten Blick aussehen: Logik, Graphen, Zahlen, Packen. Trotzdem sind sie im Sinne der Komplexitätstheorie **alle gleich schwer**. Ein schneller Algorithmus für Klausurpläne wäre zugleich ein schneller Algorithmus für Paketrouten, Budgetplanung und das Knacken vieler Verschlüsselungsverfahren.
+
+## TSP ist NP-vollständig
+
+Als vollständig ausgeführtes Beispiel für das Rezept zeigen wir nun, dass das TSP $\NP$-vollständig ist. Als bekanntes $\NP$-vollständiges Problem verwenden wir HAMILTON-KREIS. Dessen $\NP$-Vollständigkeit übernehmen wir aus der Literatur: Sie geht auf Karp (1972) zurück und ist zum Beispiel bei Garey und Johnson oder bei Sipser bewiesen.
+
+$$
+\text{HAMILTON-KREIS} := \{ G \mid G \text{ ist ein ungerichteter Graph, der einen Hamiltonschen Kreis besitzt} \}
+$$
+
+<Box typ="satz" titel="TSP ist NP-vollständig">
+TSP ist $\NP$-vollständig.
+
+<Beweis>
+1. **TSP $\in \NP$:** Das haben wir im [Abschnitt zum TSP](../klassen/#tsp-ein-problem-aus-np) gezeigt. Das Zertifikat ist die Rundreise, die sich in Polynomialzeit überprüfen lässt.
+2. **HAMILTON-KREIS $\leq_p$ TSP:** Wir geben eine Übersetzungsfunktion $f$ an, die aus jedem Graphen $G$ eine TSP-Instanz $f(G) = (G', W)$ macht, sodass gilt:
+
+   $$
+   G \text{ hat einen Hamilton-Kreis} \ \gdw\ G' \text{ hat eine Rundreise mit Gewicht} \leq W.
+   $$
+
+   **Konstruktion:** Es sei $G = (V, E)$ mit $n = |V|$ Knoten. Der Graph $G'$ hat dieselben Knoten wie $G$, ist aber **vollständig**, das heißt je zwei Knoten sind durch eine Kante verbunden. Die Gewichte sind
+
+   $$
+   w(\{u, v\}) := \begin{cases} 1, & \text{falls } \{u, v\} \in E \text{ (die Kante gab es schon in } G\text{)}, \\ 2, & \text{falls } \{u, v\} \notin E \text{ (die Kante ist neu)}. \end{cases}
+   $$
+
+   Als Gewichtsgrenze wählen wir $W := n$.
+
+   **Laufzeit:** $G'$ hat $\frac{n(n-1)}{2}$ Kanten. Für jede muss nur nachgesehen werden, ob sie in $G$ vorkommt. Das sind $\bigO(n^2)$ Nachschlagevorgänge, die jeweils polynomiell viele Schritte kosten. Die Konstruktion geht also in Polynomialzeit.
+
+   **Korrektheit „$\Rightarrow$“:** Hat $G$ einen Hamilton-Kreis, so ist derselbe Kreis auch eine Rundreise in $G'$. Er besteht aus genau $n$ Kanten, die alle schon in $G$ vorkamen und daher Gewicht 1 haben. Das Gesamtgewicht ist also $n = W$.
+
+   **Korrektheit „$\Leftarrow$“:** Hat $G'$ eine Rundreise mit Gewicht $\leq n$, so besteht diese als Hamilton-Kreis aus genau $n$ Kanten, und jede Kante wiegt mindestens 1. Gewicht $\leq n$ ist also nur möglich, wenn **jede** benutzte Kante Gewicht 1 hat, also in $G$ vorkommt. Dann ist die Rundreise auch ein Hamilton-Kreis in $G$.
+
+Mit dem Werkzeug-Satz folgt, dass TSP $\NP$-vollständig ist.
+</Beweis>
+
+<Einfach>
+Die Reduktion „bestraft“ jede Kante, die es im ursprünglichen Graphen gar nicht gab. Eine Rundreise kommt nur dann mit dem Budget $W = n$ aus, wenn sie ausschließlich „echte“ Kanten benutzt. Wer einen schnellen TSP-Löser hätte, könnte damit also auch schnell Hamilton-Kreise finden.
+</Einfach>
+</Box>
+
+<Box typ="beispiel" titel="Die Reduktion an einem kleinen Graphen">
+Nimm den [Graphen aus dem TSP-Beispiel](../klassen/#tsp-ein-problem-aus-np), aber ohne die Gewichte: Er hat die Knoten $A, B, C, D$ und die Kanten $\{A, B\}, \{A, C\}, \{B, C\}, \{B, D\}, \{C, D\}$. Die Reduktion macht daraus einen vollständigen Graphen, in dem nur die neue Kante $\{A, D\}$ das Gewicht 2 bekommt, alle anderen das Gewicht 1, und setzt $W = 4$. Die Rundreise $(A, B, D, C, A)$ hat das Gewicht $1 + 1 + 1 + 1 = 4 \leq W$. Passend dazu ist $(A, B, D, C, A)$ auch ein Hamilton-Kreis im ursprünglichen Graphen.
+</Box>
+
+Schau dir die Reduktion Schritt für Schritt an, an vorbereiteten Graphen oder an einem eigenen:
+
+<ReduktionHcTsp />
+
+## Leichte und schwere Zwillinge
+
+Ein Problem $\NP$-vollständig zu nennen, ist eine sehr präzise Aussage. Oft genügt eine winzige Änderung an der Fragestellung, und aus einem effizient lösbaren Problem wird ein $\NP$-vollständiges, oder umgekehrt. Die Tabelle zeigt einige solcher „Zwillinge“.
+
+| in $\P$ | $\NP$-vollständig |
+| --- | --- |
+| **2-SAT:** Erfüllbarkeit, wenn jede Klausel höchstens 2 Literale hat | **3-SAT:** Erfüllbarkeit mit 3 Literalen pro Klausel |
+| **Euler-Kreis:** Gibt es einen Rundweg, der jede **Kante** genau einmal benutzt? | **Hamilton-Kreis:** Gibt es einen Rundweg, der jeden **Knoten** genau einmal besucht? |
+| **Kürzester Weg** zwischen zwei Knoten (zum Beispiel mit dem Algorithmus von Dijkstra) | **Längster** kreisfreier Weg zwischen zwei Knoten |
+| **2-Färbung** eines Graphen | **3-Färbung** eines Graphen |
+
+Die Probleme der linken Spalte sind effizient lösbar, weil sie eine besondere Struktur besitzen, die man ausnutzen kann. Beim Euler-Kreis etwa genügt ein einfaches Kriterium, das schon Leonhard Euler 1736 beim Königsberger Brückenproblem entdeckt hat. Wie die Algorithmen genau aussehen, kannst du dir in [Aufgabe C9A9](../../../uebungen/kapitel-9/#aufgabe-c9a9-) selbst überlegen.
+
+<Einfach>
+Bevor du ein Problem für hoffnungslos hältst, lohnt sich ein genauer Blick, ob es nicht doch ein leichter Zwilling ist. Oft entscheidet ein einziges Wort („Kante“ statt „Knoten“, „kürzester“ statt „längster“) über leicht oder schwer.
+</Einfach>
+
+## Mein Problem ist NP-vollständig: was nun?
+
+Angenommen, du sollst im Beruf ein Planungsproblem lösen und stellst fest, dass es $\NP$-vollständig ist. Was bedeutet das?
+
+Garey und Johnson beschreiben dazu in ihrem Buch eine berühmte Cartoon-Szene: Ein Angestellter steht vor seinem Chef. Er kann nicht sagen „Ich finde keinen effizienten Algorithmus, weil ich zu dumm bin“. Er kann auch nicht sagen „Ich finde keinen, weil es keinen gibt“, denn das kann niemand beweisen. Aber er kann sagen: „Ich finde keinen effizienten Algorithmus, aber all diese berühmten Leute auch nicht“, und dabei zeigt er auf eine lange Reihe bekannter Forscherinnen und Forscher. Genau das leistet ein $\NP$-Vollständigkeitsbeweis: Er ist kein Freibrief zum Aufgeben, aber ein sehr guter Grund, nicht nach einem perfekten, immer schnellen Algorithmus zu suchen.
+
+Stattdessen gibt es in der Praxis eine ganze Reihe bewährter Strategien:
+
+1. **Ist die Eingabe klein genug?** $\NP$-vollständig heißt nicht „bei $n = 20$ unlösbar“. Exakte Verfahren wie **Backtracking** (wie im SAT-Spielplatz oben) oder **Branch and Bound** probieren im schlimmsten Fall zwar alles durch, schneiden aber geschickt aussichtslose Teilbäume ab. Für kleine und mittlere Eingaben reicht das oft völlig aus.
+2. **Hat das Problem eine Spezialstruktur?** Vielleicht ist dein konkreter Fall ein leichter Zwilling: Der Graph ist ein Baum, die Klauseln haben nur zwei Literale, die Zahlen sind klein ([pseudopolynomielle Algorithmen](../aufwand/#eingabegröße-und-kodierung)) …
+3. **Approximation mit Gütegarantie:** Wenn nicht die beste, dann wenigstens eine **beweisbar gute** Lösung. Ein Beispiel: Für das **metrische** TSP (die Entfernungen erfüllen die Dreiecksungleichung, wie bei echten Straßenkarten) gibt es einen einfachen Algorithmus, der in Polynomialzeit eine Rundreise findet, die höchstens doppelt so lang ist wie die optimale. Er baut einen minimalen Spannbaum, umläuft ihn einmal und überspringt dabei bereits besuchte Städte. Der Algorithmus von Christofides (1976) erreicht sogar höchstens das 1,5-Fache.
+4. **Heuristiken:** Verfahren ohne Garantie, die in der Praxis aber oft sehr gute Lösungen liefern. Beim TSP zum Beispiel „nächster Nachbar“ (fahre immer zur nächstgelegenen noch nicht besuchten Stadt), **2-opt** (verbessere eine Tour, indem du zwei Kanten über Kreuz austauschst) oder allgemeine Verfahren wie **Simulated Annealing** und genetische Algorithmen.
+5. **Fertige Löser verwenden:** Für SAT gibt es hochoptimierte SAT-Solver, für viele Planungsprobleme Solver für ganzzahlige lineare Optimierung (ILP). Sie lösen industrielle Instanzen mit Millionen von Variablen, obwohl die zugrunde liegenden Probleme $\NP$-vollständig sind. Oft ist es am geschicktesten, das eigene Problem in die Eingabesprache eines solchen Solvers zu **übersetzen**, also selbst eine Reduktion durchzuführen.
+
+Im TSP-Labor kannst du die Strategien vergleichen: exakt durch Ausprobieren (nur für wenige Städte), nächster Nachbar, 2-opt und die Spannbaum-Methode mit Faktor-2-Garantie.
+
+<TspLabor staedte={10} />
+
+<Einfach>
+$\NP$-vollständig bedeutet „im schlimmsten Fall vermutlich exponentiell“, nicht „in der Praxis unlösbar“. Die Theorie sagt dir, **welche Erwartungen realistisch sind** und welche Werkzeuge du einsetzen solltest.
+</Einfach>
+
+Was an der offenen Frage $\P = \NP$ für den Alltag hängt, besprechen wir im [nächsten Abschnitt](../p-np-alltag/).

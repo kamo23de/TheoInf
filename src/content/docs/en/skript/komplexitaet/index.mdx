@@ -1,0 +1,72 @@
+---
+title: 9 Complexity
+description: How much computing time does a problem need? Running times and big-O notation, the classes P and NP, polynomial-time reductions, NP-completeness, the Cook–Levin theorem and what the question P = NP means for everyday life.
+sidebar:
+  label: Overview
+  order: 0
+---
+
+import { LinkCard, CardGrid } from '@astrojs/starlight/components';
+import Wozu from '../../../../../components/Wozu.astro';
+import WeltProbleme from '../../../../../components/WeltProbleme.astro';
+import KlassenKarte from '../../../../../components/KlassenKarte.astro';
+import Selbsttest from '../../../../../components/Selbsttest.astro';
+
+In [chapter 8](../berechenbarkeit/) we asked which problems are decidable **in principle**. The [halting problem](../berechenbarkeit/halteproblem/) is an example of a problem that no algorithm can solve. This splits the world of algorithmic problems into two parts:
+
+<WeltProbleme />
+
+**Complexity theory** now looks more closely at the lower part: if a computation is possible in principle, how large is the **effort**? What is measured is the consumption of resources:
+
+- **running time**: the number of elementary operations carried out during a run of the program,
+- **space**: the size of the memory area needed for data during a run of the program.
+
+The effort depends on the input. It is therefore described as a **function of the input size**: running time $3N$ means that an input of size $N$ needs at most $3N$ elementary operations. $N$ can be the length of a sequence of numbers, the length of a string or the number of vertices of a graph. This introduction is almost entirely about **running time**.
+
+<Wozu titel="What this chapter is about">
+- Why is exponential running time so much worse than polynomial, and why does faster hardware hardly help?
+- How do you estimate running times with **big-O notation** (and with $\Omega$ and $\Theta$)?
+- What are the classes $\P$ and $\NP$? And why does $\NP$ really mean “solutions can be **checked** quickly”?
+- How do you show with a **polynomial-time reduction** that one problem is at least as hard as another?
+- What does **NP-complete** mean, what does the **Cook–Levin theorem** say, and which everyday problems are NP-complete?
+- What would change for online banking, logistics, medicine, AI and mathematics if **P = NP**?
+</Wozu>
+
+Whether $\P = \NP$ holds is one of the great open questions of mathematics and computer science. The Clay Mathematics Institute has offered one million US dollars for its solution. In this chapter you will learn what exactly is being asked, why the answer matters so much and how hard problems are handled in practice.
+
+## The sections
+
+<span id="die-abschnitte" aria-hidden="true"></span>
+
+<CardGrid>
+  <LinkCard title="Introductory considerations" href="einfuehrung/" description="Linear and binary search, the towers of Hanoi, running-time classes compared and the question whether faster hardware helps." />
+  <LinkCard title="Big-O notation" href="o-kalkuel/" description="O, Ω and Θ, rules of calculation, the limit criterion and typical mistakes. With sliders for c and n₀." />
+  <LinkCard title="Turing machines and effort" href="aufwand/" description="Running time and space of TMs and NTMs, input size and encoding, cost of simulation." />
+  <LinkCard title="Complexity classes P and NP" href="klassen/" description="P and NP, NP as “quickly checkable”, the TSP, polynomial-time reductions, NP-completeness and the map of classes." />
+  <LinkCard title="NP-complete problems" href="np-vollstaendig/" description="Cook–Levin theorem, a catalogue with profiles, the reduction Hamiltonian cycle ≤p TSP, twins and strategies for practice." />
+  <LinkCard title="What depends on P = NP?" href="p-np-alltag/" description="The consequences for encryption, planning, medicine, AI and mathematics in three scenarios, and three common fallacies." />
+</CardGrid>
+
+## The chapter at a glance
+
+<span id="das-kapitel-auf-einen-blick" aria-hidden="true"></span>
+
+<KlassenKarte />
+
+## Test first, then read
+
+<span id="erst-testen-dann-lesen" aria-hidden="true"></span>
+
+<Selbsttest name="komplexitaet" />
+
+For practice: [Exercises for chapter 9](../../uebungen/kapitel-9/), [Flashcards chapter 9](../../lernkarten/komplexitaet/) and exam questions in the [exam simulation](../../pruefung/).
+
+## Good sources for further reading
+
+<span id="gute-quellen-zum-nachlesen" aria-hidden="true"></span>
+
+- **K. Erk, L. Priese: Theoretische Informatik** (Springer, in German): the definitions of running time, space and the classes follow this book.
+- **M. R. Garey, D. S. Johnson: Computers and Intractability** (Freeman, 1979): the classic, with a catalogue of several hundred NP-complete problems.
+- **M. Sipser: Introduction to the Theory of Computation** (Cengage): chapter 7, with a complete proof of the Cook–Levin theorem.
+- **S. Arora, B. Barak: Computational Complexity. A Modern Approach** (Cambridge University Press): for anyone who wants to go deeper.
+- **L. Fortnow: The Golden Ticket. P, NP, and the Search for the Impossible** (Princeton University Press, 2013): very readable and entirely without formulas, with many thought experiments about the world with P = NP.

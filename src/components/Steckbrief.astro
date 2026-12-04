@@ -1,0 +1,22 @@
+---
+/**
+ * Steckbrief eines NP-vollständigen Problems (Kap. 9.5). Inhalt als Markdown-Liste im Slot.
+ *   <Steckbriefe> <Steckbrief titel="SAT"> - **Eingabe:** … </Steckbrief> … </Steckbriefe>
+ */
+interface Props { titel: string }
+const { titel } = Astro.props;
+---
+<section class="ti-steckbrief">
+  <header data-feedback={titel}>{titel}</header>
+  <div class="ti-steckbrief-body"><slot /></div>
+</section>
+<style is:global>
+  .ti-steckbriefe { display: grid; grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr)); gap: .8rem; margin-block: 1.2rem; }
+  .ti-steckbriefe > * { margin-top: 0 !important; }
+  .ti-steckbrief { border: 1px solid var(--ti-neu); border-radius: .5rem; overflow: hidden; font-size: .92rem; }
+  .ti-steckbrief header { background: var(--ti-neu-bg); font-weight: 700; padding: .3rem .7rem; border-bottom: 1px solid var(--ti-neu); }
+  .ti-steckbrief-body { padding: .35rem .7rem .5rem; }
+  .ti-steckbrief-body ul { list-style: none; padding-left: 0; margin: 0 !important; }
+  .ti-steckbrief-body > :first-child { margin-top: 0 !important; }
+  .ti-steckbrief-body li { margin-top: .2rem; }
+</style>
