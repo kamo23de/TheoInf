@@ -1,0 +1,233 @@
+---
+title: Das O-Kalkül
+description: Laufzeiten abschätzen mit O, Ω und Θ, Konstanten c und n₀ explizit bestimmen, Rechenregeln, das Grenzwertkriterium, typische Fehler und warum jede Exponentialfunktion jedes Polynom überholt.
+sidebar:
+  label: Das O-Kalkül
+  order: 2
+---
+
+import Box from '../../../../components/Box.astro';
+import Wozu from '../../../../components/Wozu.astro';
+import Einfach from '../../../../components/Einfach.astro';
+import Beweis from '../../../../components/Beweis.astro';
+import OKalkuel from '../../../../components/OKalkuel.astro';
+
+Das gängige Werkzeug der Informatik zur Abschätzung des Laufzeitverhaltens von Algorithmen ist das $\bigO$-Kalkül. Dabei interessiert das Laufzeitverhalten im **schlechtesten Fall** (worst case), und zwar immer in Abhängigkeit von der Größe der Eingabe. Um unabhängig von einem bestimmten Rechner zu sein, zählt man die **Rechenschritte**, die bei der Ausführung des Algorithmus nötig sind.
+
+<Wozu>
+Mit dem $\bigO$-Kalkül vergleichst du Algorithmen, ohne sie auf einem bestimmten Rechner messen zu müssen. Es ist die gemeinsame Sprache, in der Informatikerinnen und Informatiker über Laufzeiten reden: „Das ist $\bigO(n \log n)$“ sagt in einem Satz, wie gut ein Sortierverfahren mit großen Datenmengen zurechtkommt. In den folgenden Abschnitten brauchen wir es, um die Klassen $\P$ und $\NP$ zu definieren.
+</Wozu>
+
+## Die Definition
+
+<Box typ="definition" titel="O-Kalkül">
+Es seien $f, g: \N \to \R$ Funktionen. Man sagt, $f$ ist **von der Ordnung** $\bigO(g)$, wenn gilt
+
+$$
+\exists c \in \R_+ \ \exists n_0 \in \N: \forall n \geq n_0: \ |f(n)| \leq c\,|g(n)|.
+$$
+
+Man schreibt dafür auch $f = \bigO(g)$ und sagt, dass $f$ in der Klasse $\bigO(g)$ liegt.
+
+<Einfach>
+$f = \bigO(g)$ heißt: „$f$ wächst **höchstens so schnell** wie $g$“. Ab irgendeiner Stelle $n_0$ liegt $f$ immer unter einem festen Vielfachen von $g$.
+</Einfach>
+</Box>
+
+Ab einer gewissen Stelle ($\forall n \geq n_0$) ist die Funktion $f$ also von oben durch ein Vielfaches $c \cdot g$ beschränkt: Die Kurve von $c \cdot g$ verläuft immer oberhalb der Kurve von $f$.
+
+Aus Sicht von $g$ beschreibt $\bigO(g)$ eine **Menge von Funktionen**, nämlich alle $f$, für die $f = \bigO(g)$ gilt:
+
+$$
+\bigO(g) = \{ f \mid \exists c \in \R_+ \ \exists n_0 \in \N: \forall n \geq n_0: \ |f(n)| \leq c\,|g(n)| \}
+$$
+
+Die beiden Freiheiten in der Definition haben jeweils einen guten Grund:
+
+- Die Konstante $c$ sorgt dafür, dass **konstante Faktoren** keine Rolle spielen. Ob ein Rechenschritt eine oder drei Nanosekunden dauert, hängt vom Rechner ab. An der **Größenordnung** ändert es nichts.
+- Die Schranke $n_0$ sorgt dafür, dass **kleine Eingaben** keine Rolle spielen. Uns interessiert, wie sich ein Algorithmus bei großen Eingaben verhält. Was bis $n_0$ passiert, darf beliebig aussehen.
+
+Probiere es aus: Wähle eine Behauptung und schiebe $c$ und $n_0$ so lange, bis $c \cdot g$ ab $n_0$ überall über $f$ liegt.
+
+<OKalkuel />
+
+## Beispiele
+
+Ziel ist jeweils eine möglichst gute **und** einfache Abschätzung.
+
+<Box typ="beispiel" titel="Einfache Abschätzungen">
+1. Es gilt $\frac{n(n-1)}{2} = \bigO(n^2)$, denn $\frac{n(n-1)}{2} = \frac{1}{2}(n^2 - n) \leq n^2$ für alle $n \in \N$. Natürlich gilt auch $\frac{n(n-1)}{2} = \bigO(n^3)$ oder $\bigO(n^{27})$ oder $\bigO(\frac{1}{2}n^2)$. Mit der $\bigO$-Notation will man aber immer eine möglichst gute und einfache Abschätzung angeben.
+2. Es gilt $(3n^2 + 6n + 9)\log(1+2n) = \bigO(n^2 \log n)$, denn für $n \geq 3$ ist
+   $(3n^2 + 6n + 9)\log(1+2n) \leq 18n^2 \log(3n) \leq 18 n^2 \log n^2 = 36 n^2 \log n$.
+3. Ein Algorithmus durchsucht eine Liste von $n$ Zahlen nach einem bestimmten Wert, etwa der Null. Dazu greift er höchstens $n$-mal auf die Liste zu. Zählt ein Zugriff als Elementaroperation, liegt die Laufzeit in $\bigO(n)$.
+</Box>
+
+<Box typ="beispiel" titel="Konstanten c und n₀ explizit bestimmen">
+Wir zeigen ausführlich, dass $f(n) = 3n^2 + 5n + 7 = \bigO(n^2)$ gilt. Wir müssen also konkrete Werte für $c$ und $n_0$ angeben, sodass $3n^2 + 5n + 7 \leq c \cdot n^2$ für alle $n \geq n_0$ gilt.
+
+**Erste Möglichkeit:** Für $n \geq 1$ gilt $n \leq n^2$ und $1 \leq n^2$. Damit schätzen wir jeden Summanden einzeln nach oben ab:
+
+$$
+3n^2 + 5n + 7 \ \leq\ 3n^2 + 5n^2 + 7n^2 \ =\ 15 n^2 \quad \text{für alle } n \geq 1.
+$$
+
+Also funktionieren $c = 15$ und $n_0 = 1$.
+
+**Zweite Möglichkeit:** Wählen wir $n_0$ größer, kommen wir mit einem kleineren $c$ aus. Für $n \geq 7$ gilt nämlich $5n + 7 \leq n^2$ (für $n = 7$: $42 \leq 49$, danach wächst $n^2$ schneller als $5n + 7$). Damit gilt
+
+$$
+3n^2 + 5n + 7 \ \leq\ 3n^2 + n^2 \ =\ 4 n^2 \quad \text{für alle } n \geq 7,
+$$
+
+also funktionieren auch $c = 4$ und $n_0 = 7$. Für $n = 6$ wäre $5n + 7 = 37 > 36 = n^2$, dort klappt es mit $c = 4$ also noch nicht.
+
+<Einfach>
+Die Werte $c$ und $n_0$ sind nicht eindeutig. Für den Nachweis von $f = \bigO(g)$ genügt **irgendein** passendes Paar. Ein großzügiges $c$ macht die Rechnung oft einfacher.
+</Einfach>
+</Box>
+
+Polynome lassen sich mit dem $\bigO$-Kalkül besonders einfach behandeln: Sie fallen in die Klasse ihres Grades.
+
+<Box typ="satz" titel="Komplexität von Polynomen">
+Es sei $p$ ein Polynom vom Grad $m$. Dann gilt $p = \bigO(n^m)$.
+
+<Beweis>
+Es sei $p(n) = a_m n^m + a_{m-1} n^{m-1} + \ldots + a_1 n + a_0$ mit $a_0, \ldots, a_m \in \R$. Für $n \geq 1$ gilt
+
+$$
+|p(n)| \ \leq\ \Big(\sum_{i=0}^m \frac{|a_i|}{n^{m-i}}\Big)\, n^m \ \leq\ \underbrace{\Big(\sum_{i=0}^m |a_i|\Big)}_{=:\, c}\, n^m .
+$$
+
+Also gilt $p = \bigO(n^m)$.
+</Beweis>
+
+<Einfach>
+Bei einem Polynom zählt nur der **höchste Exponent**. Alle anderen Summanden und alle Vorfaktoren verschwinden in der Konstanten $c$.
+</Einfach>
+</Box>
+
+<Box typ="beispiel" titel="Der CYK-Algorithmus">
+Im Abschnitt zum [Wortproblem kontextfreier Sprachen](../../kontextfreie-sprachen/entscheidbarkeit/#wortproblem) haben wir den CYK-Algorithmus kennengelernt. Er bekommt eine kontextfreie Grammatik $G$ in Chomsky-Normalform und ein Wort $w$ und prüft, ob $w \in L(G)$ gilt.
+
+Für die Aufwandsbestimmung betrachten wir die Grammatik $G$ als **Konstante**, denn typischerweise prüft man mit einer festen Grammatik sehr viele Wörter. Der Aufwand hängt also nur von $n = |w|$ ab. Ein einzelnes $N_{i,1}$ zu berechnen heißt, die Regelmenge einmal durchzulesen. Das kostet konstant viel, ebenso die Arbeit in der innersten Schleife.
+
+| Teil | | Aufwand |
+| --- | --- | :---: |
+| Initialisierung $N_{i,1}$ | | $\leq n$ |
+| Berechnung aller $N_{i,j}$ | äußere Schleife ($j$) | $\leq n$ |
+| | mittlere Schleife ($i$) | $\leq n$ |
+| | innere Schleife ($k$) | $\leq n$ |
+| Ausgabe des Ergebnisses | | konstant |
+
+Die drei geschachtelten Schleifen ergeben einen Aufwand von $n \cdot n \cdot n = n^3$. Der CYK-Algorithmus liegt also in $\bigO(n^3)$.
+
+<Einfach>
+Geschachtelte Schleifen **multiplizieren** sich, Schleifen hintereinander **addieren** sich. Dreimal geschachtelt bis $n$ ergibt $n^3$.
+</Einfach>
+</Box>
+
+## Rechenregeln
+
+<Box typ="satz" titel="Rechenregeln für O">
+Es gelten die folgenden Rechenregeln:
+
+- $f = \bigO(f)$
+- $c \cdot \bigO(f) = \bigO(f)$
+- $\bigO(\bigO(f)) = \bigO(f)$
+- $\bigO(f) \cdot \bigO(g) = \bigO(f \cdot g)$
+- $\bigO(f \cdot g) = |f| \cdot \bigO(g)$
+- $|f| \leq |g| \Longrightarrow \bigO(f) \subseteq \bigO(g)$
+
+<Einfach>
+Mit diesen Regeln rechnest du mit $\bigO$ fast wie mit Zahlen: Konstante Faktoren fallen weg, und Produkte darfst du in die Klammer ziehen.
+</Einfach>
+</Box>
+
+## Untere Schranken: Ω und Θ
+
+Das $\bigO$-Kalkül liefert eine **obere** Schranke: „Schlimmer als $g$ wird es nicht.“ Oft möchtest du aber auch sagen, dass ein Algorithmus **mindestens** einen gewissen Aufwand hat, oder dass $f$ und $g$ **gleich schnell** wachsen. Dafür gibt es zwei weitere Schreibweisen.
+
+<Box typ="definition" titel="Ω und Θ">
+Es seien $f, g: \N \to \R$ Funktionen.
+
+1. $f = \Omega(g)$, wenn gilt
+   $\exists c \in \R_+ \ \exists n_0 \in \N: \forall n \geq n_0: \ |f(n)| \geq c\,|g(n)|$.
+2. $f = \Theta(g)$, wenn $f = \bigO(g)$ und $f = \Omega(g)$ gilt.
+
+<Einfach>
+$\bigO$ ist „höchstens so schnell wie“, $\Omega$ ist „mindestens so schnell wie“, $\Theta$ ist „genauso schnell wie“, jeweils bis auf konstante Faktoren. Wie $\leq$, $\geq$ und $=$, nur für Wachstum.
+</Einfach>
+</Box>
+
+Es gilt übrigens $f = \Omega(g)$ genau dann, wenn $g = \bigO(f)$ gilt.
+
+<Box typ="beispiel" titel="Ω und Θ">
+1. $\frac{n(n-1)}{2} = \Omega(n^2)$, denn für $n \geq 2$ ist $n - 1 \geq \frac{n}{2}$ und damit $\frac{n(n-1)}{2} \geq \frac{1}{4} n^2$. Wähle also $c = \frac{1}{4}$ und $n_0 = 2$. Zusammen mit dem Beispiel oben gilt sogar $\frac{n(n-1)}{2} = \Theta(n^2)$.
+2. $3n^2 + 5n + 7 = \Theta(n^2)$: Die obere Schranke haben wir oben gezeigt, die untere ist klar wegen $3n^2 + 5n + 7 \geq 1 \cdot n^2$ für alle $n$.
+3. Jedes Sortierverfahren, das nur durch Vergleiche zweier Elemente arbeitet, braucht im schlechtesten Fall $\Omega(n \log n)$ Vergleiche. Mergesort ist mit $\bigO(n \log n)$ in diesem Sinne also bestmöglich. Solche unteren Schranken für **alle** Algorithmen eines Problems sind sehr wertvoll, aber leider meist sehr schwer zu beweisen. Genau daran scheitert bisher auch die Frage, ob $\P = \NP$ gilt.
+</Box>
+
+## Das Grenzwertkriterium
+
+Ob $f = \bigO(g)$ gilt, lässt sich häufig bequem mit einem Grenzwert entscheiden.
+
+<Box typ="satz" titel="Grenzwertkriterium">
+Es seien $f, g: \N \to \R$ mit $g(n) \neq 0$ für alle hinreichend großen $n$, und der Grenzwert $L = \lim\limits_{n \to \infty} \left| \frac{f(n)}{g(n)} \right|$ existiere (wobei $L = \infty$ erlaubt ist). Dann gilt:
+
+1. Ist $L < \infty$, so gilt $f = \bigO(g)$.
+2. Ist $0 < L < \infty$, so gilt sogar $f = \Theta(g)$.
+3. Ist $L = 0$, so gilt $f = \bigO(g)$, aber $g \neq \bigO(f)$.
+
+<Beweis>
+Wir zeigen nur (1), die anderen Teile gehen ähnlich. Wegen der Konvergenz gibt es zu $\varepsilon = 1$ ein $n_0$, sodass $\left| \frac{f(n)}{g(n)} \right| \leq L + 1$ für alle $n \geq n_0$ gilt. Also ist $|f(n)| \leq (L+1)\,|g(n)|$ für $n \geq n_0$, das heißt $c = L + 1$ und dieses $n_0$ erfüllen die Definition von $\bigO$.
+</Beweis>
+
+<Einfach>
+Teile $f$ durch $g$ und schau, was für große $n$ übrig bleibt. Bleibt eine feste Zahl übrig, wachsen beide gleich schnell. Geht der Quotient gegen $0$, ist $g$ deutlich schneller.
+</Einfach>
+</Box>
+
+<Box typ="beispiel" titel="Grenzwertkriterium">
+1. $\lim\limits_{n \to \infty} \frac{3n^2 + 5n + 7}{n^2} = \lim\limits_{n \to \infty} \left(3 + \frac{5}{n} + \frac{7}{n^2}\right) = 3$, also $3n^2 + 5n + 7 = \Theta(n^2)$.
+2. $\lim\limits_{n \to \infty} \frac{n^{10}}{2^n} = 0$ (zum Beispiel mit zehnmaliger Anwendung der Regel von l'Hospital), also $n^{10} = \bigO(2^n)$, aber $2^n \neq \bigO(n^{10})$.
+3. $\lim\limits_{n \to \infty} \frac{\log_2 n}{\sqrt{n}} = 0$. Der Logarithmus wächst also langsamer als jede Wurzel.
+</Box>
+
+## Typische Fehler
+
+<Box typ="bemerkung" titel="Typische Fehler beim Umgang mit O">
+- Das Gleichheitszeichen in $f = \bigO(g)$ ist eigentlich ein „$\in$“: $f$ ist ein **Element** der Menge $\bigO(g)$. Deshalb darf man die Gleichung nicht umdrehen. Aus $n = \bigO(n^2)$ und $n^2 = \bigO(n^2)$ folgt natürlich **nicht** $n = n^2$. Und „$\bigO(n^2) = n$“ ist schlicht sinnlos.
+- Konstanten im **Exponenten** darf man nicht weglassen: Es ist $2^{2n} = 4^n$, und $\frac{4^n}{2^n} = 2^n$ wächst über alle Grenzen. Also gilt $2^{2n} \neq \bigO(2^n)$. Dagegen ist $2^{n+5} = 32 \cdot 2^n = \bigO(2^n)$.
+- Die **Basis des Logarithmus** ist egal, denn $\log_b n = \log_b 2 \cdot \log_2 n$ unterscheidet sich nur um einen konstanten Faktor. Man schreibt deshalb einfach $\bigO(\log n)$. Die **Basis einer Potenz** ist dagegen nicht egal: $3^n \neq \bigO(2^n)$, denn $\frac{3^n}{2^n} = 1{,}5^n \to \infty$.
+- $\bigO$ ist nur eine obere Schranke. „Bubblesort ist in $\bigO(n^3)$“ ist richtig, aber wenig hilfreich. Achte darauf, eine möglichst gute Schranke anzugeben.
+
+<Einfach>
+Vorfaktoren und kleinere Summanden darfst du weglassen, Zahlen **im Exponenten** und die Basis einer Potenz nicht.
+</Einfach>
+</Box>
+
+## Polynome gegen Exponentialfunktionen
+
+<Box typ="lemma" titel="Polynome und Exponentialfunktionen">
+1. Für alle $d > 0$ ist $n^{d+1} \neq \bigO(n^d)$.
+2. Für alle $r > 1$ und alle $d$ gilt: $r^n \neq \bigO(n^d)$, aber $n^d = \bigO(r^n)$.
+
+<Beweis titel="Beweisskizze">
+1. Angenommen, es gäbe $c$ und $n_0$ mit $n^{d+1} \leq c \cdot n^d$ für alle $n \geq n_0$. Teilen durch $n^d$ ergibt $n \leq c$ für alle $n \geq n_0$. Das ist für $n > \max\{n_0, c\}$ falsch.
+2. Zunächst zeigen wir $n^d = \bigO(r^n)$. Dazu vergleichen wir, um welchen Faktor beide Seiten wachsen, wenn $n$ um eins erhöht wird:
+
+   $$
+   \frac{(n+1)^d}{n^d} = \Big(1 + \frac{1}{n}\Big)^d \qquad \text{bzw.} \qquad \frac{r^{n+1}}{r^n} = r.
+   $$
+
+   Der linke Faktor wird mit wachsendem $n$ immer kleiner und strebt gegen $1$. Da $r > 1$ ist, gibt es ein $n_0$, ab dem $(1 + \frac{1}{n})^d \leq r$ gilt. Ab $n_0$ wächst $n^d$ in jedem Schritt also höchstens um den Faktor $r$, während $r^n$ genau um den Faktor $r$ wächst. Mit $c := \frac{n_0^d}{r^{n_0}}$ gilt dann $n^d \leq c \cdot r^n$ für alle $n \geq n_0$ (Induktion über $n$).
+
+   Nun folgt $r^n \neq \bigO(n^d)$ durch Widerspruch: Wäre $r^n = \bigO(n^d)$, so hätten wir mit dem eben Gezeigten (für $d+1$ statt $d$) und den Rechenregeln $n^{d+1} = \bigO(r^n) = \bigO(\bigO(n^d)) = \bigO(n^d)$, im Widerspruch zu (1).
+</Beweis>
+
+<Einfach>
+Ein Polynom wird bei großen $n$ in jedem Schritt nur um einen Faktor nahe $1$ größer, eine Exponentialfunktion dagegen immer um denselben festen Faktor $r > 1$. Deshalb hängt die Exponentialfunktion jedes Polynom irgendwann ab, egal wie hoch sein Grad ist.
+</Einfach>
+</Box>
+
+Genau dieser Unterschied steckt hinter der Tabelle im [vorigen Abschnitt](../einfuehrung/): Polynomielle Laufzeiten sind „zahm“, exponentielle explodieren. Auf dieser Trennlinie bauen die Klassen $\P$ und $\NP$ auf.

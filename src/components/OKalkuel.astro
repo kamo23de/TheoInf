@@ -1,0 +1,98 @@
+---
+/**
+ * O-Kalkül zum Ausprobieren: c und n₀ so wählen, dass c·g(n) ab n₀ immer über f(n) liegt.
+ *   <OKalkuel />
+ */
+import { spracheVon as __sv, uebersetzer as __ue } from '../lib/i18n';
+const tx = __ue(__sv(Astro));
+---
+<ti-okalkuel class="ti-card ti-okalkuel">
+  <p style="margin-top:0"><strong>{tx('Finde c und n₀', 'Find c and n₀')}</strong></p>
+  <div class="ti-row" style="margin-top:0">
+    <label>{tx('Behauptung', 'Claim')}
+      <select data-paar>
+        <option value="0">n(n−1)/2 = O(n²)</option>
+        <option value="1">3n² + 6n + 9 = O(n²)</option>
+        <option value="2">100·n = O(n²)</option>
+        <option value="3">n³ = O(1000·n²) ?</option>
+        <option value="4">2ⁿ = O(n³) ?</option>
+        <option value="5">n³ = O(2ⁿ)</option>
+      </select>
+    </label>
+  </div>
+  <div class="ti-row">
+    <label>c = <input type="range" min="-1" max="3" step="0.01" value="0" data-c /> <output data-c-wert>1</output></label>
+    <label>n₀ = <input type="range" min="1" max="60" step="1" value="1" data-n0 /> <output data-n0-wert>1</output></label>
+  </div>
+  <svg class="ok-svg" data-svg viewBox="0 0 600 260" role="img" aria-label={tx('Graphen von f und c mal g', 'Graphs of f and c times g')}></svg>
+  <p class="ok-legende"><span class="ok-f">━ f(n)</span> <span class="ok-g">━ c·g(n)</span> <span class="ok-x">✕ {tx('f(n) > c·g(n) ab n₀', 'f(n) > c·g(n) from n₀ on')}</span></p>
+  <p data-info aria-live="polite"></p>
+</ti-okalkuel>
+
+<style is:global>
+  .ti-okalkuel .ok-svg { width: 100%; display: block; margin-top: .5rem; }
+  .ti-okalkuel input[type='range'] { vertical-align: middle; width: 9rem; }
+  .ti-okalkuel .ok-legende { font-size: var(--sl-text-sm); display: flex; gap: 1rem; flex-wrap: wrap; }
+  .ti-okalkuel .ok-f { color: var(--sl-color-text); }
+  .ti-okalkuel .ok-g { color: var(--sl-color-accent); }
+  .ti-okalkuel .ok-x { color: var(--ti-neu); }
+</style>
+
+<script>
+  import { tl } from '../lib/i18n';
+  import { meldeErgebnis } from '../lib/fortschritt';
+
+  type Paar = { f: (n: number) => number; g: (n: number) => number; N: number; gilt: boolean; warum: () => string };
+  const PAARE: Paar[] = [
+    { f: (n) => (n * (n - 1)) / 2, g: (n) => n * n, N: 40, gilt: true, warum: () => tl('Schon c = 1 und n₀ = 1 reichen, denn n(n−1)/2 ≤ n².', 'Already c = 1 and n₀ = 1 suffice, since n(n−1)/2 ≤ n².') },
+    { f: (n) => 3 * n * n + 6 * n + 9, g: (n) => n * n, N: 40, gilt: true, warum: () => tl('Zum Beispiel c = 18 und n₀ = 1, denn 3n² + 6n + 9 ≤ 3n² + 6n² + 9n² = 18n². Mit größerem n₀ reicht ein kleineres c, etwa c = 4 ab n₀ = 8.', 'For example c = 18 and n₀ = 1, since 3n² + 6n + 9 ≤ 3n² + 6n² + 9n² = 18n². With a larger n₀ a smaller c will do, e.g. c = 4 from n₀ = 8.') },
+    { f: (n) => 100 * n, g: (n) => n * n, N: 60, gilt: true, warum: () => tl('Mit c = 1 klappt es ab n₀ = 100, mit c = 10 schon ab n₀ = 10. Konstante Faktoren spielen im O-Kalkül keine Rolle.', 'With c = 1 it works from n₀ = 100, with c = 10 already from n₀ = 10. Constant factors do not matter in O notation.') },
+    { f: (n) => n ** 3, g: (n) => 1000 * n * n, N: 60, gilt: false, warum: () => tl('Unmöglich: n³ ≤ c·1000·n² heißt n ≤ 1000c. Für jedes c gibt es größere n. Im Bild siehst du das nur, wenn c klein genug ist; das O-Kalkül fragt aber nach <em>allen</em> n ≥ n₀.', 'Impossible: n³ ≤ c·1000·n² means n ≤ 1000c. For every c there are larger n. In the picture you only see this if c is small enough; but O notation asks about <em>all</em> n ≥ n₀.') },
+    { f: (n) => 2 ** n, g: (n) => n ** 3, N: 30, gilt: false, warum: () => tl('Unmöglich: Jede Exponentialfunktion überholt irgendwann jedes Polynom, egal wie groß c ist (Lemma im Skript).', 'Impossible: every exponential function eventually overtakes every polynomial, no matter how large c is (lemma in the lecture notes).') },
+    { f: (n) => n ** 3, g: (n) => 2 ** n, N: 30, gilt: true, warum: () => tl('Ab n₀ = 10 gilt n³ ≤ 2ⁿ, also reicht c = 1. Umgekehrt (2ⁿ = O(n³)) geht es nicht.', 'From n₀ = 10 on, n³ ≤ 2ⁿ holds, so c = 1 suffices. The other way round (2ⁿ = O(n³)) is impossible.') },
+  ];
+
+  class TiOKalkuel extends HTMLElement {
+    connectedCallback() {
+      const paar = this.querySelector('[data-paar]') as HTMLSelectElement;
+      const c = this.querySelector('[data-c]') as HTMLInputElement;
+      const n0 = this.querySelector('[data-n0]') as HTMLInputElement;
+      const svg = this.querySelector('[data-svg]') as SVGSVGElement;
+      const info = this.querySelector('[data-info]') as HTMLElement;
+      const zeige = () => {
+        const p = PAARE[Number(paar.value)];
+        const C = Math.round(10 ** Number(c.value) * 100) / 100, N0 = Number(n0.value);
+        (this.querySelector('[data-c-wert]') as HTMLElement).textContent = String(C).replace('.', tl(',', '.'));
+        (this.querySelector('[data-n0-wert]') as HTMLElement).textContent = String(N0);
+        n0.max = String(p.N);
+        const ns = Array.from({ length: p.N }, (_, i) => i + 1);
+        const ymax = Math.max(...ns.map((n) => Math.max(p.f(n), Math.min(C * p.g(n), p.f(p.N) * 1.5)))) * 1.05;
+        const X = (n: number) => 40 + ((n - 1) / (p.N - 1)) * 545, Y = (v: number) => 240 - Math.min(1, v / ymax) * 225;
+        const linie = (h: (n: number) => number) => ns.map((n) => `${X(n)},${Y(h(n))}`).join(' ');
+        const verletzt = ns.filter((n) => n >= N0 && p.f(n) > C * p.g(n));
+        svg.innerHTML = `<line x1="40" y1="240" x2="590" y2="240" stroke="currentColor"/><line x1="40" y1="10" x2="40" y2="240" stroke="currentColor"/>
+          <rect x="${X(N0)}" y="10" width="${590 - X(N0)}" height="230" fill="var(--sl-color-accent-low)" opacity=".5"/>
+          <line x1="${X(N0)}" y1="10" x2="${X(N0)}" y2="240" stroke="currentColor" stroke-dasharray="4 3"/>
+          <text x="${X(N0)}" y="255" text-anchor="middle" font-size="12" fill="currentColor">n₀</text>
+          <text x="590" y="255" text-anchor="end" font-size="12" fill="currentColor">n = ${p.N}</text>
+          <polyline points="${linie(p.f)}" fill="none" stroke="var(--sl-color-text)" stroke-width="2"/>
+          <polyline points="${linie((n) => C * p.g(n))}" fill="none" stroke="var(--sl-color-accent)" stroke-width="2.5"/>
+          ${verletzt.map((n) => `<text x="${X(n)}" y="${Y(p.f(n)) + 4}" text-anchor="middle" font-size="12" fill="var(--ti-neu)">✕</text>`).join('')}`;
+        if (verletzt.length) {
+          info.innerHTML = tl(`Noch nicht: Bei n = ${verletzt[0]} ist f(n) größer als c·g(n). Vergrößere c oder schiebe n₀ nach rechts.`, `Not yet: at n = ${verletzt[0]}, f(n) is larger than c·g(n). Increase c or move n₀ to the right.`)
+            + (p.gilt ? '' : ' ' + tl('<details><summary>Tipp</summary>' + p.warum() + '</details>', '<details><summary>Hint</summary>' + p.warum() + '</details>'));
+        } else if (p.gilt) {
+          info.innerHTML = tl(`Im Bild liegt c·g(n) ab n₀ = ${N0} überall über f(n). `, `In the picture c·g(n) lies above f(n) everywhere from n₀ = ${N0} on. `) + p.warum();
+          meldeErgebnis('okalkuel', paar.value, 1);
+        } else {
+          info.innerHTML = tl('Im Bild sieht es gut aus, aber Vorsicht: Das Bild zeigt nur n bis ', 'In the picture it looks fine, but careful: the picture only shows n up to ') + p.N + '. ' + p.warum();
+        }
+      };
+      paar.addEventListener('change', () => { c.value = '0'; n0.value = '1'; zeige(); });
+      c.addEventListener('input', zeige);
+      n0.addEventListener('input', zeige);
+      zeige();
+    }
+  }
+  customElements.define('ti-okalkuel', TiOKalkuel);
+</script>

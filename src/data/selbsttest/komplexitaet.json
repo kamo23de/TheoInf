@@ -1,0 +1,124 @@
+{
+  "fragen": [
+    {
+      "frage": "Ein Algorithmus braucht $3n^2 + 100n$ Schritte. Welche Aussage ist richtig und am genauesten?",
+      "optionen": [
+        "Er liegt in $\\bigO(n)$",
+        "Er liegt in $\\Theta(n^2)$",
+        "Er liegt in $\\bigO(n^3)$, aber nicht in $\\bigO(n^2)$",
+        "Man kann es ohne Rechner nicht sagen"
+      ],
+      "richtig": 1,
+      "erklaerung": "Bei einem Polynom zählt nur der höchste Exponent. $\\bigO(n^3)$ stimmt zwar auch, ist aber keine gute Schranke.",
+      "abschnitt": {
+        "titel": "Das O-Kalkül",
+        "link": "/skript/komplexitaet/o-kalkuel/"
+      }
+    },
+    {
+      "frage": "Dein Rechner wird 1000-mal so schnell. Um wie viel größer darf die Eingabe bei Laufzeit $2^n$ in derselben Zeit sein?",
+      "optionen": [
+        "1000-mal so groß",
+        "etwa 31-mal so groß",
+        "etwa 10 Elemente mehr",
+        "gar nicht größer"
+      ],
+      "richtig": 2,
+      "erklaerung": "$2^{10} \\approx 1000$. Bei exponentieller Laufzeit bringt ein schnellerer Rechner nur einen kleinen Summanden.",
+      "abschnitt": {
+        "titel": "Hilft schnellere Hardware?",
+        "link": "/skript/komplexitaet/einfuehrung/#hilft-schnellere-hardware"
+      }
+    },
+    {
+      "frage": "Ein Primzahltest teilt $N$ durch alle Zahlen bis $\\sqrt{N}$. Ist das ein Polynomialzeit-Verfahren?",
+      "optionen": [
+        "Ja, $\\sqrt{N}$ ist sogar besser als linear",
+        "Nein, in der Eingabelänge $b \\approx \\log_2 N$ sind das etwa $2^{b/2}$ Schritte",
+        "Ja, weil PRIMES in P liegt",
+        "Das hängt vom Rechner ab"
+      ],
+      "richtig": 1,
+      "erklaerung": "Die Eingabegröße ist die Anzahl der Bits. In ihr ausgedrückt ist $\\sqrt{N}$ exponentiell. Dass PRIMES in P liegt, verdankt man einem ganz anderen Verfahren (AKS).",
+      "abschnitt": {
+        "titel": "Eingabegröße und Kodierung",
+        "link": "/skript/komplexitaet/aufwand/#eingabegröße-und-kodierung"
+      }
+    },
+    {
+      "frage": "Was bedeutet $L \\in \\NP$ anschaulich?",
+      "optionen": [
+        "$L$ ist nicht in Polynomialzeit lösbar",
+        "Ja-Antworten lassen sich mit einem kurzen Zertifikat in Polynomialzeit prüfen",
+        "$L$ ist NP-vollständig",
+        "$L$ ist unentscheidbar"
+      ],
+      "richtig": 1,
+      "erklaerung": "NP heißt „nichtdeterministisch polynomiell“. Gleichwertig: Es gibt einen polynomiellen Verifizierer. Jedes Problem aus P liegt auch in NP.",
+      "abschnitt": {
+        "titel": "NP anders betrachtet",
+        "link": "/skript/komplexitaet/klassen/#np-anders-betrachtet-lösungen-schnell-prüfen"
+      }
+    },
+    {
+      "frage": "Du willst zeigen, dass ein neues Problem $X$ NP-schwer ist. Welche Reduktion brauchst du?",
+      "optionen": [
+        "$X \\leq_p \\text{SAT}$",
+        "$\\text{SAT} \\leq_p X$",
+        "$X \\leq_p$ ein Problem aus P",
+        "Beide Richtungen"
+      ],
+      "richtig": 1,
+      "erklaerung": "Ein bekanntes schweres Problem muss sich in $X$ übersetzen lassen. Dann ist $X$ mindestens so schwer. $X \\leq_p \\text{SAT}$ zeigt nur $X \\in \\NP$.",
+      "abschnitt": {
+        "titel": "Werkzeug für NP-Vollständigkeitsbeweise",
+        "link": "/skript/komplexitaet/np-vollstaendig/"
+      }
+    },
+    {
+      "frage": "Jemand findet einen $\\bigO(n^3)$-Algorithmus für 3-FÄRBUNG. Was folgt?",
+      "optionen": [
+        "Nichts Besonderes, 3-Färbung ist ein Spezialfall",
+        "$\\P = \\NP$",
+        "Nur dass Graphfärbung leicht ist, sonst nichts",
+        "Das Halteproblem wäre entscheidbar"
+      ],
+      "richtig": 1,
+      "erklaerung": "3-FÄRBUNG ist NP-vollständig. Ein Polynomialzeit-Algorithmus für ein einziges NP-vollständiges Problem beweist $\\P = \\NP$. Am Halteproblem ändert das nichts.",
+      "abschnitt": {
+        "titel": "Der Begriff der NP-Vollständigkeit",
+        "link": "/skript/komplexitaet/klassen/#der-begriff-der-np-vollständigkeit"
+      }
+    },
+    {
+      "frage": "Welches dieser Probleme liegt in P?",
+      "optionen": [
+        "Hamilton-Kreis",
+        "3-SAT",
+        "Euler-Kreis",
+        "längster kreisfreier Weg"
+      ],
+      "richtig": 2,
+      "erklaerung": "Euler-Kreis ist der „leichte Zwilling“ des Hamilton-Kreises. Die anderen drei sind NP-vollständig.",
+      "abschnitt": {
+        "titel": "Leichte und schwere Zwillinge",
+        "link": "/skript/komplexitaet/np-vollstaendig/#leichte-und-schwere-zwillinge"
+      }
+    },
+    {
+      "frage": "Angenommen, $\\P \\neq \\NP$ wird bewiesen. Was gilt dann für RSA?",
+      "optionen": [
+        "RSA ist damit beweisbar sicher",
+        "RSA ist damit gebrochen",
+        "Es folgt nichts Sicheres: Faktorisierung ist vermutlich nicht NP-vollständig, und Quantenrechner brechen RSA ohnehin",
+        "RSA wird unentscheidbar"
+      ],
+      "richtig": 2,
+      "erklaerung": "$\\P \\neq \\NP$ ist für sichere Kryptographie notwendig, aber nicht hinreichend. Faktorisieren könnte trotzdem leicht sein, und Shors Algorithmus bricht RSA auf Quantenrechnern.",
+      "abschnitt": {
+        "titel": "Drei verbreitete Denkfehler",
+        "link": "/skript/komplexitaet/p-np-alltag/#drei-verbreitete-denkfehler"
+      }
+    }
+  ]
+}

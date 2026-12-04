@@ -1,0 +1,123 @@
+---
+/**
+ * Türme von Hanoi: selbst spielen (Turm anklicken, dann Zielturm) oder den rekursiven Algorithmus Schritt für Schritt ansehen.
+ *   <Hanoi scheiben={4} />
+ */
+import { spracheVon as __sv, uebersetzer as __ue } from '../lib/i18n';
+const tx = __ue(__sv(Astro));
+interface Props { scheiben?: number }
+const { scheiben = 4 } = Astro.props;
+---
+<ti-hanoi class="ti-card ti-algo ti-hanoi" data-n={scheiben}>
+  <p style="margin-top:0"><strong>{tx('Türme von Hanoi', 'Towers of Hanoi')}</strong></p>
+  <div class="ti-row" style="margin-top:0">
+    <label>{tx('Scheiben', 'Disks')}
+      <select data-anzahl>{[1, 2, 3, 4, 5, 6, 7, 8].map((k) => <option value={k} selected={k === scheiben}>{k}</option>)}</select>
+    </label>
+    <span class="ti-muted">{tx('Selbst spielen: erst den Turm anklicken, von dem du nimmst, dann den Zielturm.', 'Play yourself: first click the tower to take from, then the target tower.')}</span>
+  </div>
+  <svg class="th-svg" data-svg viewBox="0 0 600 190" role="img" aria-label={tx('Drei Türme A, B und C mit Scheiben', 'Three towers A, B and C with disks')}></svg>
+  <p data-info aria-live="polite"></p>
+  <div class="ti-row">
+    <button class="ti-btn" data-zurueck>{tx('Von vorn', 'Restart')}</button>
+    <button class="ti-btn primary" data-weiter>{tx('Nächster Zug (Algorithmus)', 'Next move (algorithm)')}</button>
+    <button class="ti-btn" data-alles>{tx('Alles auf einmal', 'All at once')}</button>
+    <span class="ti-schritt" data-zaehler></span>
+  </div>
+</ti-hanoi>
+
+<style is:global>
+  .ti-hanoi .th-svg { width: 100%; max-width: 600px; display: block; margin: .5rem auto 0; cursor: pointer; }
+  .ti-hanoi .th-turm.gewaehlt rect.th-boden { fill: var(--sl-color-accent); }
+  .ti-hanoi .th-scheibe { fill: var(--sl-color-accent); stroke: var(--sl-color-gray-1); stroke-width: 1; }
+  .ti-hanoi .th-scheibe.neu { fill: var(--ti-neu); }
+</style>
+
+<script>
+  import { tl } from '../lib/i18n';
+  import { hanoi, type HanoiZug } from '../lib/komplexitaet';
+  import { meldeErgebnis } from '../lib/fortschritt';
+
+  const NAME = ['A', 'B', 'C'];
+
+  class TiHanoi extends HTMLElement {
+    n = 4; tuerme: number[][] = []; zuege: HanoiZug[] = []; k = 0; eigene = 0; auswahl: number | null = null; zuletzt = 0; modus: 'algo' | 'selbst' = 'algo';
+    connectedCallback() {
+      const anzahl = this.querySelector('[data-anzahl]') as HTMLSelectElement;
+      this.n = Number(this.dataset.n);
+      anzahl.addEventListener('change', () => { this.n = Number(anzahl.value); this.neu(); });
+      this.querySelector('[data-zurueck]')!.addEventListener('click', () => this.neu());
+      this.querySelector('[data-weiter]')!.addEventListener('click', () => this.algoSchritt());
+      this.querySelector('[data-alles]')!.addEventListener('click', () => { if (this.modus === 'selbst') this.neu(); while (this.k < this.zuege.length) this.algoSchritt(true); this.zeige(); });
+      (this.querySelector('[data-svg]') as SVGSVGElement).addEventListener('click', (e) => {
+        const svg = e.currentTarget as SVGSVGElement;
+        const r = svg.getBoundingClientRect();
+        const x = ((e.clientX - r.left) / r.width) * 600;
+        this.klick(Math.min(2, Math.max(0, Math.floor(x / 200))));
+      });
+      this.neu();
+    }
+    neu() {
+      this.tuerme = [Array.from({ length: this.n }, (_, i) => this.n - i), [], []];
+      this.zuege = hanoi(this.n); this.k = 0; this.eigene = 0; this.auswahl = null; this.zuletzt = 0; this.modus = 'algo';
+      this.info(tl(`Ziel: alle ${this.n} Scheiben von A nach C bringen. Immer nur eine Scheibe bewegen, nie eine größere auf eine kleinere legen.`, `Goal: move all ${this.n} disks from A to C. Move only one disk at a time, never put a larger disk on a smaller one.`));
+      this.zeige();
+    }
+    info(html: string) { (this.querySelector('[data-info]') as HTMLElement).innerHTML = html; }
+    algoSchritt(still = false) {
+      if (this.modus === 'selbst') { this.neu(); }
+      const z = this.zuege[this.k];
+      if (!z) return;
+      this.tuerme[z.nach].push(this.tuerme[z.von].pop()!);
+      this.zuletzt = z.scheibe; this.k++;
+      if (!still) {
+        this.info(this.k === this.zuege.length
+          ? tl(`Fertig nach ${this.k} Zügen. Das sind genau 2<sup>${this.n}</sup> − 1 = ${this.k}.`, `Done after ${this.k} moves. That is exactly 2<sup>${this.n}</sup> − 1 = ${this.k}.`)
+          : tl(`Bringe Scheibe ${z.scheibe} von ${NAME[z.von]} nach ${NAME[z.nach]}.`, `Move disk ${z.scheibe} from ${NAME[z.von]} to ${NAME[z.nach]}.`));
+        this.zeige();
+      } else if (this.k === this.zuege.length) this.info(tl(`Fertig nach ${this.k} Zügen. Das sind genau 2<sup>${this.n}</sup> − 1 = ${this.k}.`, `Done after ${this.k} moves. That is exactly 2<sup>${this.n}</sup> − 1 = ${this.k}.`));
+    }
+    klick(t: number) {
+      if (this.modus === 'algo' && this.k > 0) this.neu();
+      this.modus = 'selbst';
+      if (this.auswahl === null) {
+        if (!this.tuerme[t].length) { this.info(tl(`Auf ${NAME[t]} liegt keine Scheibe.`, `There is no disk on ${NAME[t]}.`)); return; }
+        this.auswahl = t; this.zeige(); return;
+      }
+      const von = this.auswahl; this.auswahl = null;
+      if (von === t) { this.zeige(); return; }
+      const s = this.tuerme[von][this.tuerme[von].length - 1], oben = this.tuerme[t][this.tuerme[t].length - 1];
+      if (oben !== undefined && oben < s) { this.info(tl(`Nicht erlaubt: Scheibe ${s} ist größer als Scheibe ${oben}.`, `Not allowed: disk ${s} is larger than disk ${oben}.`)); this.zeige(); return; }
+      this.tuerme[t].push(this.tuerme[von].pop()!); this.eigene++; this.zuletzt = s;
+      const min = 2 ** this.n - 1;
+      if (this.tuerme[2].length === this.n) {
+        this.info(this.eigene === min
+          ? tl(`Geschafft in ${this.eigene} Zügen, so wenige wie möglich (2<sup>${this.n}</sup> − 1).`, `Done in ${this.eigene} moves, the minimum possible (2<sup>${this.n}</sup> − 1).`)
+          : tl(`Geschafft in ${this.eigene} Zügen. Es geht auch mit ${min}.`, `Done in ${this.eigene} moves. It can be done in ${min}.`));
+        meldeErgebnis('hanoi', String(this.n), min / this.eigene);
+      } else this.info(tl(`Scheibe ${s} von ${NAME[von]} nach ${NAME[t]}.`, `Disk ${s} from ${NAME[von]} to ${NAME[t]}.`));
+      this.zeige();
+    }
+    zeige() {
+      const svg = this.querySelector('[data-svg]') as SVGSVGElement;
+      const h = Math.min(18, 130 / this.n);
+      let s = '';
+      this.tuerme.forEach((turm, t) => {
+        const cx = 100 + 200 * t;
+        s += `<g class="th-turm${this.auswahl === t ? ' gewaehlt' : ''}"><rect class="th-boden" x="${cx - 90}" y="160" width="180" height="6" fill="currentColor"/><rect x="${cx - 3}" y="20" width="6" height="140" fill="currentColor"/>`;
+        turm.forEach((sch, i) => {
+          const w = 30 + (140 * sch) / this.n;
+          s += `<rect class="th-scheibe${sch === this.zuletzt ? ' neu' : ''}" x="${cx - w / 2}" y="${160 - (i + 1) * h}" width="${w}" height="${h - 2}" rx="4"/>`;
+        });
+        s += `<text x="${cx}" y="184" text-anchor="middle" font-size="14" font-weight="700" fill="currentColor">${NAME[t]}</text></g>`;
+      });
+      svg.innerHTML = s;
+      const z = this.querySelector('[data-zaehler]') as HTMLElement;
+      z.textContent = this.modus === 'selbst'
+        ? tl(`Deine Züge: ${this.eigene} (Minimum ${2 ** this.n - 1})`, `Your moves: ${this.eigene} (minimum ${2 ** this.n - 1})`)
+        : tl(`Zug ${this.k} von ${this.zuege.length}`, `Move ${this.k} of ${this.zuege.length}`);
+      (this.querySelector('[data-weiter]') as HTMLButtonElement).disabled = this.modus === 'algo' && this.k >= this.zuege.length;
+    }
+  }
+  customElements.define('ti-hanoi', TiHanoi);
+</script>

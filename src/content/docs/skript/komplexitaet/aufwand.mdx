@@ -1,0 +1,119 @@
+---
+title: Turing-Maschinen und Aufwand
+description: Laufzeit und Platzbedarf von Turing-Maschinen und NTM, warum die Eingabegröße bei Zahlen die Anzahl der Bits ist, Laufzeit und Entscheidbarkeit und was die Simulation von Mehrband-TM und NTM kostet.
+sidebar:
+  label: Turing-Maschinen und Aufwand
+  order: 3
+---
+
+import Box from '../../../../components/Box.astro';
+import Wozu from '../../../../components/Wozu.astro';
+import Einfach from '../../../../components/Einfach.astro';
+import Beweis from '../../../../components/Beweis.astro';
+import NtmLaufzeitBild from '../../../../components/NtmLaufzeitBild.astro';
+
+Bisher haben wir Laufzeiten informell über „Rechenschritte“ beschrieben. Um mathematisch präzise Aussagen machen zu können, brauchen wir ein festes Rechenmodell. Dafür nehmen wir wieder die [Turing-Maschine](../../turing-maschinen/). Zunächst definieren wir formal, was Laufzeit und Platzbedarf einer Turing-Maschine sind.
+
+<Wozu>
+Erst mit einem festen Rechenmodell lassen sich Aussagen wie „dieses Problem ist **nicht** schneller lösbar“ überhaupt formulieren. Außerdem lernst du hier zwei Dinge, die in der Praxis oft übersehen werden: dass bei Zahlen die **Anzahl der Stellen** die Eingabegröße ist, und dass Nichtdeterminismus beim Nachspielen exponentiell teuer werden kann.
+</Wozu>
+
+## Laufzeit und Platzbedarf
+
+<Box typ="definition" titel="Laufzeit und Platzbedarf">
+Es sei $M$ eine determinierte oder indeterminierte Turing-Maschine, $f: \N \to \N$ eine totale Funktion und $L \subseteq \SigmaStar$ eine Sprache.
+
+- $M$ akzeptiert $L$ mit der **Laufzeitfunktion** $f$ $\gdw$ $M$ akzeptiert die Sprache $L$, und für alle $w \in \SigmaStar$ gilt: $w \in L \Longrightarrow M$ akzeptiert $w$ in $\leq f(|w|)$ Schritten.
+- $M$ akzeptiert $L$ mit **Platzbedarf** $f$ $\gdw$ $M$ akzeptiert die Sprache $L$, und für alle $w \in \SigmaStar$ gilt: $w \in L \Longrightarrow M$ akzeptiert $w$ und benutzt dabei $\leq f(|w|)$ Bandfelder.
+
+<Einfach>
+Die Laufzeitfunktion sagt: Jedes Wort der Sprache wird nach **höchstens** $f(\text{Länge})$ Schritten akzeptiert. Der Platzbedarf sagt dasselbe für die Anzahl der benutzten Bandfelder.
+</Einfach>
+</Box>
+
+Für die determinierte Turing-Maschine sind diese Definitionen unmissverständlich. Bei der [indeterminierten Turing-Maschine](../../turing-maschinen/ntm/) (NTM) hilft eine Erläuterung. Eine Rechnung einer NTM ist eine Folge $C_0, C_1, \ldots, C_n$ von Konfigurationen mit $C_i \vdash C_{i+1}$ für $0 \leq i < n$. Eine Konfiguration kann aber mehrere zulässige Nachfolgekonfigurationen haben. Eine NTM hat also nicht nur eine, sondern **mehrere mögliche Rechnungen** bei einer Eingabe. Sie akzeptiert ein Wort, wenn es mindestens eine akzeptierende Rechnung gibt.
+
+Dementsprechend sind Laufzeit und Platzbedarf über **eine** mögliche Rechnung festgelegt:
+
+- Eine NTM $M$ akzeptiert $w$ in $\leq f(|w|)$ Schritten genau dann, wenn es unter den möglichen Rechnungen von $M$ ab der Startkonfiguration $C_0$ eine Rechnung $C_0, C_1, \ldots, C_j$ gibt, sodass $C_j$ eine Haltekonfiguration ist und $j \leq f(|w|)$ gilt.
+- $M$ akzeptiert $w$ und benutzt dabei $\leq f(|w|)$ Bandfelder genau dann, wenn es eine Rechnung von $M$ gibt, die zu einer Haltekonfiguration führt und in keiner Konfiguration mehr als $f(|w|)$ Bandfelder benutzt.
+
+<NtmLaufzeitBild />
+
+<Einfach>
+Stell dir vor, die NTM probiert alle ihre Möglichkeiten **gleichzeitig** aus, wie im Bild. Gezählt wird nur der **kürzeste** Weg zu einer Haltekonfiguration. Rechnungen, die länger dauern oder nie enden, spielen für die Laufzeit keine Rolle. Ebenso kannst du dir vorstellen, dass die NTM bei jeder Verzweigung „richtig rät“. Eine reale Maschine kann das natürlich nicht. Wie teuer das Nachspielen auf einer determinierten Maschine ist, zeigt das [Lemma unten](#kosten-der-simulation).
+</Einfach>
+
+## Eingabegröße und Kodierung
+
+<Box typ="bemerkung" titel="Eingabegröße und Kodierung">
+Bei Turing-Maschinen ist die Größe der Eingabe immer die **Länge des Eingabewortes** $|w|$. Das klingt selbstverständlich, hat aber eine wichtige Folge, wenn die Eingabe eine **Zahl** ist: Eine Zahl $N$ wird binär (oder dezimal) kodiert und braucht dann nur etwa $\log_2 N$ Zeichen. Die Eingabegröße ist also nicht $N$, sondern $b \approx \log_2 N$.
+
+- **Primzahltest durch Probedivision:** Um zu prüfen, ob $N$ eine Primzahl ist, kannst du $N$ durch alle Zahlen $2, 3, \ldots, \lfloor \sqrt{N} \rfloor$ teilen. Das sind etwa $\sqrt{N}$ Divisionen, das klingt harmlos. In der Eingabelänge $b$ ausgedrückt sind das aber $\sqrt{N} = \sqrt{2^b} = 2^{b/2}$ Divisionen, also **exponentiell** viele. Für eine Zahl mit 600 Dezimalstellen (etwa 2000 Bits, wie in der Kryptographie üblich) bräuchtest du rund $10^{300}$ Divisionen.
+- Trotzdem ist das Problem $\text{PRIMES} = \{ \text{bin}(N) \mid N \text{ ist eine Primzahl} \}$ in polynomieller Zeit entscheidbar. Das haben Agrawal, Kayal und Saxena 2002 mit dem sogenannten **AKS-Test** gezeigt, also $\text{PRIMES} \in \P$ (die Klasse $\P$ definieren wir im [nächsten Abschnitt](../klassen/)). Für das **Zerlegen** einer Zahl in ihre Primfaktoren ist dagegen bis heute kein Polynomialzeit-Algorithmus bekannt.
+- Ein Algorithmus, dessen Laufzeit polynomiell im **Zahlenwert** der Eingabe ist, aber nicht in ihrer **Länge**, heißt **pseudopolynomiell**. Ein typisches Beispiel ist das [Rucksackproblem](../np-vollstaendig/#ein-katalog-np-vollständiger-probleme): Mit dynamischer Programmierung lässt es sich für $n$ Gegenstände und Kapazität $W$ in $\bigO(n \cdot W)$ Schritten lösen. Weil $W$ aber nur mit $\log_2 W$ Bits in der Eingabe steht, ist das exponentiell in der Eingabelänge.
+
+<Einfach>
+Wer bei einer Zahl $N$ als Eingabe „Laufzeit $\bigO(N)$“ sagt, meint in Wahrheit **exponentielle** Laufzeit in der Eingabelänge. Jede zusätzliche Ziffer verzehnfacht $N$. Nur bei **unärer** Kodierung (die Zahl $N$ als $N$ Striche) wäre $N$ selbst die Eingabelänge, dann sind aber auch die Eingaben exponentiell länger.
+</Einfach>
+</Box>
+
+## Laufzeit und Entscheidbarkeit
+
+Akzeptiert eine Turing-Maschine eine Sprache mit einer bekannten Laufzeit- oder Platzbedarfsfunktion, so ist das ein wichtiges Hilfsmittel für die Entscheidbarkeit.
+
+<Box typ="satz" titel="Laufzeit und Entscheidbarkeit">
+Es sei $f: \N \to \N$ total und TM-berechenbar, und $L \subseteq \SigmaStar$ werde von einer Turing-Maschine mit Laufzeitfunktion $f$ oder mit Platzbedarfsfunktion $f$ akzeptiert. Dann ist das Wortproblem für $L$ (und damit $L$) entscheidbar.
+
+<Beweis>
+- Akzeptiert $M$ die Sprache $L$ mit der Laufzeitfunktion $f$, so braucht die Akzeptanz eines Wortes $w$ höchstens $f(|w|)$ Schritte. Rechnet die Maschine bei einem Wort $w$ länger als $f(|w|)$ Schritte, gilt also auf jeden Fall $w \notin L$. Man lässt $M$ also höchstens $f(|w|)$ Schritte laufen und hat damit ein Entscheidungsverfahren.
+- Akzeptiert $M$ die Sprache $L$ mit Platzbedarf $f$, so werden bei Eingabe $w \in L$ höchstens $f(|w|)$ Bandfelder benötigt. Damit ist auch bekannt, wie viele Schritte $M$ höchstens machen muss, wenn $w$ akzeptiert wird:
+  - $M$ hat $|K|$ Zustände und den Haltezustand,
+  - $M$ kann $|\Sigma|^{f(|w|)}$ verschiedene Wörter auf $f(|w|)$ Bandfelder schreiben, und
+  - $M$ kann den Schreib-/Lesekopf auf $f(|w|)$ Felder setzen.
+
+  Damit gibt es höchstens
+
+  $$
+  (|K| + 1) \cdot |\Sigma|^{f(|w|)} \cdot f(|w|)
+  $$
+
+  verschiedene Konfigurationen. Werden mehr Schritte durchlaufen, gerät $M$ in eine Konfiguration, in der sie schon einmal war, also in eine Schleife. Diese endlich vielen Konfigurationen kann man darauf testen, ob eine Haltekonfiguration darunter ist. Ist das der Fall, gilt $w \in L$, sonst $w \notin L$. Also ist $L$ entscheidbar.
+</Beweis>
+
+<Einfach>
+Wer weiß, wie lange eine Maschine höchstens braucht, kann einen **Wecker** stellen: Ist sie bis dahin nicht fertig, lautet die Antwort „nein“. Beim Platz ist es ähnlich: Auf beschränktem Platz gibt es nur endlich viele Situationen, und wer eine Situation zum zweiten Mal erlebt, dreht sich im Kreis. Das [Halteproblem](../../berechenbarkeit/halteproblem/) ist gerade deshalb unentscheidbar, weil es keine solche Schranke gibt.
+</Einfach>
+</Box>
+
+## Kosten der Simulation
+
+Bei den [Varianten der Turing-Maschine](../../turing-maschinen/varianten/) haben wir nur gefragt, ob sie **dasselbe können**. Wie sich die Laufzeiten dabei verhalten, haben wir noch nicht betrachtet. Wenn wir etwa eine $k$-Band-Turing-Maschine durch eine Standard-Turing-Maschine simulieren: Wie viel langsamer wird es? Das folgende Lemma gibt die Antwort.
+
+<Box typ="lemma" titel="Kosten der TM-Simulation">
+1. Wird $L$ von einer $k$-Band-TM $M_1$ mit Laufzeitfunktion $f$ akzeptiert, wobei $f(n) \geq n$ für alle $n$ gilt, so wird $L$ auch von einer Standard-Turing-Maschine $M_2$ mit Laufzeitfunktion $g = \bigO(f^2)$ akzeptiert.
+2. Wird $L$ von einer zw-TM $M_3$ (mit beidseitig unbeschränktem Band) mit Laufzeitfunktion $f$ akzeptiert, wobei $f(n) \geq n$ für alle $n$ gilt, so wird $L$ auch von einer Standard-Turing-Maschine $M_4$ mit Laufzeitfunktion $g = \bigO(f)$ akzeptiert.
+3. Wird $L$ von einer indeterminierten $k$-Band-TM $M_5$ mit polynomieller Laufzeitfunktion $f$ akzeptiert, so wird $L$ auch von einer determinierten $k'$-Band-Turing-Maschine $M_6$ mit Laufzeitfunktion $g = 2^{\bigO(f)}$ akzeptiert.
+
+Dabei bedeutet $g = 2^{\bigO(f)}$, dass $g(n) = \bigO(2^{h(n)})$ für eine Funktion $h$ mit $h = \bigO(f)$ gilt.
+
+<Beweis titel="Beweisskizze">
+Es sei $w$ die Eingabe und $n = |w|$. Die Konstruktionen der simulierenden Maschinen kennst du bereits von den Varianten der Turing-Maschine. Hier zählen wir nur die Schritte.
+
+1. $M_2$ verwendet $2k$ Spuren: für jedes Band von $M_1$ eine Spur mit dem Bandinhalt und eine Spur, auf der die Kopfposition markiert ist. Das Umkodieren der Eingabe kostet $\bigO(n)$ Schritte. Um **einen** Schritt von $M_1$ nachzuspielen, läuft $M_2$ einmal über den benutzten Bandbereich (um die Symbole unter allen $k$ Köpfen zu lesen) und einmal zurück (um zu schreiben und die Kopfmarken zu versetzen). Da $M_1$ pro Schritt jedes Band höchstens um ein Feld verlängert, ist der benutzte Bereich nach höchstens $f(n)$ Schritten nicht länger als $n + f(n) \leq 2f(n)$. Ein simulierter Schritt kostet also $\bigO(f(n))$, alle $f(n)$ Schritte zusammen $f(n) \cdot \bigO(f(n)) = \bigO(f(n)^2)$. Zusammen mit den $\bigO(n) \subseteq \bigO(f(n))$ Schritten für die Umkodierung ergibt das $\bigO(f^2)$.
+2. Das beidseitig unendliche Band von $M_3$ wird in der Mitte „umgeklappt“: $M_4$ verwendet zwei Spuren, die rechte Bandhälfte steht auf der oberen, die linke (gespiegelt) auf der unteren Spur. Nach einer Umkodierung in $\bigO(n)$ Schritten kann $M_4$ jeden Schritt von $M_3$ mit einer konstanten Anzahl eigener Schritte nachspielen. Das ergibt $\bigO(n) + \bigO(f) = \bigO(f)$.
+3. Alle möglichen Rechnungen von $M_5$ auf $w$ bilden einen **Konfigurationsbaum** mit der Startkonfiguration $C_0$ als Wurzel (wie im Bild oben). Weil die Übergangsrelation von $M_5$ endlich ist, hat jede Konfiguration höchstens $r$ Nachfolger, wobei $r$ eine feste Zahl ist, die nur von $M_5$ abhängt, nicht von $w$. Akzeptiert $M_5$ das Wort $w$, so gibt es in diesem Baum eine Haltekonfiguration in einer Tiefe $\leq f(n)$. Bis zur Tiefe $f(n)$ hat der Baum höchstens
+
+   $$
+   1 + r + r^2 + \ldots + r^{f(n)} \ \leq\ r^{f(n)+1}
+   $$
+
+   Knoten. Die determinierte Maschine $M_6$ durchsucht den Baum ebenenweise (Tiefe 0, dann Tiefe 1, dann Tiefe 2, …) und prüft jeden Knoten darauf, ob er eine Haltekonfiguration ist. Für jeden Knoten spielt sie die zugehörige Rechnung von $C_0$ aus nach, was höchstens $f(n)$ Schritte von $M_5$ und damit polynomiell viele eigene Schritte kostet. Insgesamt braucht $M_6$ also höchstens $r^{f(n)+1} \cdot \text{poly}(f(n))$ Schritte. Wegen $r^x = 2^{x \log_2 r}$, und weil $\log_2 r$ eine Konstante ist, ist das von der Form $2^{\bigO(f(n))}$.
+</Beweis>
+
+<Einfach>
+Mehrere Bänder oder ein beidseitig unendliches Band machen eine Turing-Maschine höchstens **polynomiell** schneller. Nichtdeterminismus dagegen: Die NTM „rät“ in jedem Schritt eine von höchstens $r$ Möglichkeiten. Die determinierte Maschine kann nicht raten, sie muss im schlimmsten Fall **alle** $r^{f(n)}$ Ratefolgen durchprobieren. Genau hier entsteht der exponentielle Aufwand. Ob man ihn grundsätzlich vermeiden kann, ist die berühmte Frage $\P = \NP$?
+</Einfach>
+</Box>
+
+Ausprobieren kannst du den Konfigurationsbaum einer NTM in der [Werkstatt zu Kapitel 6](../../turing-maschinen/werkstatt/#konfigurationsbaum-einer-ntm).

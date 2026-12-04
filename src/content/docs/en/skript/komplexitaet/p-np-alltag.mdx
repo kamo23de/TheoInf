@@ -1,0 +1,101 @@
+---
+title: What depends on P = NP?
+description: What would change for online banking, logistics, industry, medicine, AI, mathematics and games if P = NP or P ≠ NP were proved? Three scenarios, what never changes, three common fallacies and Impagliazzo's five worlds.
+sidebar:
+  label: What depends on P = NP?
+  order: 6
+---
+
+import Box from '../../../../../components/Box.astro';
+import Wozu from '../../../../../components/Wozu.astro';
+import Einfach from '../../../../../components/Einfach.astro';
+import ZweiWelten from '../../../../../components/ZweiWelten.astro';
+
+The question $\P = \NP$? sounds like pure theory. In fact, a great deal of what you use every day depends on its answer.
+
+<Wozu titel="Why do I need this? A thought experiment about online banking">
+Every time you log in to online banking, send an encrypted message or open a web page via `https`, you rely on certain problems being **hard**. Whoever wants to compute your secret key from your public key, for example, has to solve a task whose solution is easy to **check** but, one hopes, very hard to **find**.
+
+Now imagine that tomorrow someone publishes a proof of $\P = \NP$ together with a fast algorithm for SAT. Then all these methods would become insecure at a stroke. Conversely: if someone proved $\P \neq \NP$, your online banking would **not** thereby be guaranteed to be secure. You will find out why in this section.
+</Wozu>
+
+## The core idea in one sentence
+
+<span id="die-kernidee-in-einem-satz" aria-hidden="true"></span>
+
+As seen in the section on [NP as “quickly checkable”](../klassen/#np-anders-betrachtet-lösungen-schnell-prüfen), $\P = \NP$? asks whether **finding** is fundamentally no harder than **checking**. Checking a sudoku is easy. If $\P = \NP$, there would also be a method to **solve** every (generalised) sudoku essentially as fast as one checks a solution. The same would hold for every task whose solution can be checked efficiently: plans, routes, proofs, keys.
+
+## Three scenarios
+
+<span id="drei-szenarien" aria-hidden="true"></span>
+
+When talking about the consequences, we have to distinguish three cases:
+
+1. **$\P = \NP$, and there is a practically fast algorithm**, say for SAT in $\bigO(n^2)$ or $\bigO(n^3)$. That would be a revolution, whose consequences are described in the overview below.
+2. **$\P = \NP$, but the proof is not constructive, or the algorithm needs $\bigO(n^{1000})$ steps.** Then the question would be settled mathematically, but at first hardly anything would change in everyday life. An algorithm with $n^{1000}$ steps is “polynomial”, but useless already for $n = 2$ (compare the [remark on the split into P and NP](../klassen/#spielt-das-maschinenmodell-eine-rolle)).
+3. **$\P \neq \NP$.** That is what almost all experts conjecture. Then what practice has experienced for decades is proved: for the $\NP$-complete problems there is no algorithm that solves **every** input efficiently.
+
+<Einfach>
+“P = NP” alone says nothing yet about practice. What matters is whether there is then also a **really fast** algorithm that is known.
+</Einfach>
+
+## What would change in everyday life
+
+<span id="was-sich-im-alltag-ändern-würde" aria-hidden="true"></span>
+
+Switch between the two worlds. For $\P = \NP$ scenario 1 is meant, i.e. with a practically fast algorithm.
+
+<ZweiWelten />
+
+The detailed comparison:
+
+| Area | If $\P = \NP$ (with a fast algorithm) | If $\P \neq \NP$ |
+| --- | --- | --- |
+| **Cryptography** | Almost all of today's cryptography would be broken: public-key schemes such as RSA and elliptic curves as well as the new “post-quantum” schemes (for example ML-KEM, NIST standard FIPS 203), since computing the secret key is in each case a search problem with an easily checkable solution. Finding an AES key for known plaintext–ciphertext pairs, finding preimages of hash values and “mining” in proof-of-work blockchains would also become efficiently possible. | $\P \neq \NP$ is **necessary** but **not sufficient** for secure cryptography. Complexity theory talks about the **worst** case, but an encryption scheme must be hard to break for **randomly chosen** keys (average-case hardness). Moreover, RSA and co. are not based on $\NP$-complete problems (see the fallacies below). |
+| **Logistics and planning** | Parcel routes, school timetables, exam schedules, hospital duty rosters, flight and train timetables could always be computed **optimally**, with large savings in time, cost and energy. | One stays with good but not provably optimal solutions: heuristics, approximation, solvers (see [what now?](../np-vollstaendig/#mein-problem-ist-np-vollständig-was-nun)). In practice this often works astonishingly well. |
+| **Industry** | Chip layout, packing containers, cutting sheet metal and fabric with minimal waste, machine scheduling in factories could be solved optimally. | As with logistics: specialist knowledge of the problem structure and good heuristics remain valuable. |
+| **Medicine and biology** | Many models of protein folding and drug design lead to $\NP$-hard optimisation problems. These could be solved exactly. But beware: a model remains a **simplification** of reality. An optimal solution of the model is not yet an effective drug. | One keeps working with approximations. Systems such as *AlphaFold* predict protein structures astonishingly well with machine learning. They do not solve an $\NP$-hard problem exactly but are, in the sense of this chapter, very good heuristics. |
+| **Artificial intelligence** | For given data one could efficiently find the **smallest** model that explains all the data (for example the smallest decision tree or the shortest formula). Following the principle “the simplest explanation is the best”, learning would be almost perfectly possible in many cases. | Even optimally training very small neural networks is $\NP$-hard. Nevertheless, heuristic methods such as gradient descent work very well in practice. Why exactly is a current research question. |
+| **Mathematics** | Whether a proof is correct can already be checked efficiently today, for example with proof assistants such as *Lean*. If $\P = \NP$, for every statement one could also efficiently **find** a proof of reasonable length, if one exists. Gödel described exactly this consequence in 1956 in his letter to von Neumann: the work of mathematicians could be largely automated. | Finding proofs remains a creative activity. Computers help with checking and increasingly with searching, but do not fundamentally replace humans. |
+| **Games and puzzles** | Generalised versions of sudoku ($n^2 \times n^2$ grid), Minesweeper, Tetris (with known sequence of pieces) or Candy Crush, whose solvability question is in each case $\NP$-complete, would be efficiently solvable. | These puzzles stay “hard”, which is precisely what makes them appealing. |
+
+## What never changes
+
+<span id="was-sich-nie-ändert" aria-hidden="true"></span>
+
+Even a proof of $\P = \NP$ would not solve all problems:
+
+- **The undecidable stays undecidable.** The [halting problem](../../berechenbarkeit/halteproblem/) cannot be solved by **any** algorithm, however much time it has. The question $\P = \NP$ takes place entirely within the decidable problems (see the [map of the classes](../klassen/#eine-landkarte-der-klassen)).
+- **Problems outside $\NP$ stay hard.** Deciding who wins from a position of chess or go generalised to $n \times n$ squares is $\EXPTIME$-complete and thus provably not in $\P$, regardless of the answer to $\P = \NP$.
+- **A model is only as good as its assumptions.** An optimal solution for a badly chosen model (wrong data, forgotten constraints) is still a bad solution in real life.
+
+## Three common fallacies
+
+<span id="drei-verbreitete-denkfehler" aria-hidden="true"></span>
+
+<Box typ="bemerkung" titel="Three common fallacies">
+1. **“$\NP$ means non-polynomial.”** Wrong. $\NP$ stands for “nondeterministic polynomial”. Every problem in $\P$ is also in $\NP$. Whether $\NP$ contains problems that are **not** in $\P$ is exactly the open question.
+2. **“Once $\P \neq \NP$ is proved, my online banking is secure.”** Wrong, for several reasons:
+   - Cryptography needs problems that are hard for **typical** (randomly chosen) inputs. $\P \neq \NP$ only guarantees that **some** inputs are hard.
+   - RSA is based on factoring large numbers. This problem is in $\NP$ but presumably **not** $\NP$-complete (compare the map in the world $\P \neq \NP$). So even if $\P \neq \NP$ there could be a fast algorithm for it.
+   - For quantum computers a fast algorithm is already known: Shor's algorithm (1994) factors numbers and computes discrete logarithms in polynomial time. As soon as sufficiently large quantum computers exist, RSA and elliptic-curve schemes are broken, quite independently of the question $\P = \NP$. That is why the world is currently switching to **post-quantum cryptography**: in 2024 the US NIST published the standards FIPS 203 (ML-KEM), FIPS 204 (ML-DSA) and FIPS 205 (SLH-DSA), and in 2025 it selected a further scheme, HQC. These schemes are based on problems for which no fast algorithm is known even with quantum computers.
+3. **“$\NP$-complete means unsolvable in practice.”** Wrong. The statement concerns the worst case. Modern SAT solvers solve industrial instances with millions of variables every day, for example in hardware verification. Many inputs occurring in practice have a benign structure.
+
+<Einfach>
+$\NP$ contains $\P$. Secure encryption needs more than $\P \neq \NP$. And “hard in the worst case” is not the same as “hard in everyday life”.
+</Einfach>
+</Box>
+
+## Five possible worlds
+
+<span id="fünf-mögliche-welten" aria-hidden="true"></span>
+
+In 1995, the computer scientist Russell Impagliazzo described, in a much-cited paper (“A personal view of average-case complexity”), five “worlds” we might be living in. They range from **Algorithmica**, a world with $\P = \NP$ in which almost every optimisation task is easy but there is no secure public-key cryptography, to **Cryptomania**, in which hard problems exist that can be used for secure encryption. Most experts believe that we live in Cryptomania. It has not been proved.
+
+## Further reading
+
+<span id="zum-weiterlesen" aria-hidden="true"></span>
+
+A very readable popular account of the question $\P = \NP$ and its consequences can be found in **L. Fortnow: The Golden Ticket. P, NP, and the Search for the Impossible** (Princeton University Press, 2013). Further sources are listed on the [start page of the chapter](../#gute-quellen-zum-nachlesen).
+
+For practice: [exercise C9A10](../../../uebungen/kapitel-9/#aufgabe-c9a10-) is a discussion exercise on exactly this topic.

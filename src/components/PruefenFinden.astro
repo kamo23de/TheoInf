@@ -1,0 +1,121 @@
+---
+/**
+ * Prüfen gegen Finden (Subset Sum): Eine Teilsumme selbst finden, dann einen Vorschlag nur prüfen. Macht die Zertifikats-Sicht auf NP fühlbar.
+ *   <PruefenFinden />
+ */
+import { spracheVon as __sv, uebersetzer as __ue } from '../lib/i18n';
+const tx = __ue(__sv(Astro));
+---
+<ti-pruefenfinden class="ti-card ti-pruefenfinden">
+  <p style="margin-top:0"><strong>{tx('Finden ist schwer, prüfen ist leicht', 'Finding is hard, checking is easy')}</strong></p>
+  <p data-aufgabe></p>
+  <div class="pf-zahlen" data-zahlen></div>
+  <p data-stand aria-live="polite"></p>
+  <div class="ti-row">
+    <button class="ti-btn" data-neu>{tx('Neue Zahlen', 'New numbers')}</button>
+    <button class="ti-btn" data-vorschlag>{tx('Lösungsvorschlag prüfen', 'Check a proposed solution')}</button>
+    <button class="ti-btn" data-rechner>{tx('Rechner probiert alles', 'Computer tries everything')}</button>
+  </div>
+  <div data-pruefen hidden class="pf-pruefen">
+    <p data-vorschlag-text></p>
+    <div class="ti-row" style="margin-top:.3rem">
+      <button class="ti-btn" data-urteil="ja">{tx('Stimmt', 'Correct')}</button>
+      <button class="ti-btn" data-urteil="nein">{tx('Stimmt nicht', 'Wrong')}</button>
+    </div>
+    <p data-urteil-text></p>
+  </div>
+  <p data-rechner-text></p>
+</ti-pruefenfinden>
+
+<style is:global>
+  .ti-pruefenfinden .pf-zahlen { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .5rem; }
+  .ti-pruefenfinden .pf-zahlen button { min-width: 3.2rem; font-family: var(--sl-font-mono); font-size: 1rem; padding: .35rem .5rem; border-radius: .4rem; border: 1px solid var(--sl-color-gray-4); background: var(--sl-color-bg); color: var(--sl-color-text); cursor: pointer; margin: 0; }
+  .ti-pruefenfinden .pf-zahlen button.an { background: var(--sl-color-accent); color: var(--sl-color-black); border-color: var(--sl-color-accent); }
+  .ti-pruefenfinden .pf-pruefen { border-left: 3px solid var(--sl-color-accent); padding-left: .75rem; margin-top: 1rem; }
+</style>
+
+<script>
+  import { tl } from '../lib/i18n';
+  import { meldeErgebnis } from '../lib/fortschritt';
+
+  const N = 14;
+  class TiPruefenFinden extends HTMLElement {
+    zahlen: number[] = []; ziel = 0; an = new Set<number>(); start = 0; geloest = false; vorschlag: number[] = []; vorschlagOk = false;
+    connectedCallback() {
+      this.querySelector('[data-neu]')!.addEventListener('click', () => this.neu());
+      this.querySelector('[data-vorschlag]')!.addEventListener('click', () => this.zeigeVorschlag());
+      this.querySelector('[data-rechner]')!.addEventListener('click', () => this.rechner());
+      this.querySelectorAll<HTMLButtonElement>('[data-urteil]').forEach((b) => b.addEventListener('click', () => this.urteil(b.dataset.urteil === 'ja')));
+      this.neu();
+    }
+    neu() {
+      const z = new Set<number>();
+      while (z.size < N) z.add(11 + Math.floor(Math.random() * 89));
+      this.zahlen = [...z];
+      const teil = this.zahlen.filter(() => Math.random() < 0.4);
+      if (teil.length < 3) teil.push(...this.zahlen.slice(0, 3 - teil.length));
+      this.ziel = teil.reduce((a, b) => a + b, 0);
+      this.an.clear(); this.geloest = false; this.start = performance.now();
+      (this.querySelector('[data-aufgabe]') as HTMLElement).innerHTML = tl(`Wähle einige der Zahlen so aus, dass ihre Summe genau <strong>${this.ziel}</strong> ist. Die Zeit läuft.`, `Select some of the numbers so that their sum is exactly <strong>${this.ziel}</strong>. The clock is running.`);
+      (this.querySelector('[data-pruefen]') as HTMLElement).hidden = true;
+      (this.querySelector('[data-rechner-text]') as HTMLElement).textContent = '';
+      const box = this.querySelector('[data-zahlen]') as HTMLElement;
+      box.innerHTML = this.zahlen.map((x, i) => `<button type="button" data-i="${i}" aria-pressed="false">${x}</button>`).join('');
+      box.querySelectorAll<HTMLButtonElement>('button').forEach((b) => b.addEventListener('click', () => {
+        const i = Number(b.dataset.i);
+        if (this.an.has(i)) this.an.delete(i); else this.an.add(i);
+        b.classList.toggle('an', this.an.has(i)); b.setAttribute('aria-pressed', String(this.an.has(i)));
+        this.stand();
+      }));
+      this.stand();
+    }
+    stand() {
+      const s = [...this.an].reduce((a, i) => a + this.zahlen[i], 0);
+      const el = this.querySelector('[data-stand]') as HTMLElement;
+      if (s === this.ziel && this.an.size) {
+        const sek = Math.round((performance.now() - this.start) / 1000);
+        if (!this.geloest) meldeErgebnis('pruefen-finden', 'finden', 1);
+        this.geloest = true;
+        el.innerHTML = tl(`<strong>Gefunden</strong> nach ${sek} Sekunden. Jetzt vergleiche: Wie lange brauchst du, um einen fertigen Vorschlag zu <em>prüfen</em>?`, `<strong>Found</strong> after ${sek} seconds. Now compare: how long do you need to <em>check</em> a ready-made proposal?`);
+      } else el.textContent = tl(`Deine Summe: ${s} (Ziel ${this.ziel})`, `Your sum: ${s} (target ${this.ziel})`);
+    }
+    zeigeVorschlag() {
+      // Ein Vorschlag, der mal stimmt, mal knapp daneben liegt
+      const ok = Math.random() < 0.5;
+      let v = this.zahlen.filter(() => Math.random() < 0.4);
+      if (ok) {
+        // gültige Teilmenge suchen (kleine Instanz, schnell genug)
+        for (let m = 1; m < 1 << N; m++) {
+          const t = this.zahlen.filter((_, i) => m & (1 << i));
+          if (t.reduce((a, b) => a + b, 0) === this.ziel && Math.random() < 0.3) { v = t; break; }
+          if (t.reduce((a, b) => a + b, 0) === this.ziel) v = t;
+        }
+      }
+      this.vorschlag = v;
+      this.vorschlagOk = v.reduce((a, b) => a + b, 0) === this.ziel;
+      (this.querySelector('[data-pruefen]') as HTMLElement).hidden = false;
+      (this.querySelector('[data-vorschlag-text]') as HTMLElement).innerHTML = tl(`Jemand behauptet: <strong>${v.join(' + ')}</strong> ergibt ${this.ziel}. Stimmt das?`, `Someone claims: <strong>${v.join(' + ')}</strong> gives ${this.ziel}. Is that right?`);
+      (this.querySelector('[data-urteil-text]') as HTMLElement).textContent = '';
+    }
+    urteil(ja: boolean) {
+      const s = this.vorschlag.reduce((a, b) => a + b, 0);
+      const richtig = ja === this.vorschlagOk;
+      meldeErgebnis('pruefen-finden', 'pruefen', richtig ? 1 : 0);
+      (this.querySelector('[data-urteil-text]') as HTMLElement).innerHTML = (richtig ? tl('Richtig. ', 'Right. ') : tl('Leider falsch. ', 'Unfortunately wrong. '))
+        + tl(`Die Summe ist ${s}. Zum Prüfen genügen ${this.vorschlag.length - 1} Additionen und ein Vergleich: Das geht in Polynomialzeit. Genau so ist NP gemeint.`, `The sum is ${s}. Checking takes ${this.vorschlag.length - 1} additions and one comparison: polynomial time. That is exactly what NP means.`);
+    }
+    rechner() {
+      let geprueft = 0, gefunden = 0;
+      for (let m = 1; m < 1 << N; m++) {
+        geprueft++;
+        let s = 0; for (let i = 0; i < N; i++) if (m & (1 << i)) s += this.zahlen[i];
+        if (s === this.ziel && !gefunden) gefunden = geprueft;
+      }
+      const fmt = (x: number) => x.toLocaleString(tl('de-DE', 'en-GB'));
+      (this.querySelector('[data-rechner-text]') as HTMLElement).innerHTML = tl(
+        `Der Rechner hat alle ${fmt(geprueft)} nicht leeren Teilmengen durchprobiert; die erste Lösung kam nach ${fmt(gefunden)} Versuchen. Bei ${N} Zahlen geht das noch blitzschnell. Aber jede weitere Zahl verdoppelt die Arbeit: Bei 60 Zahlen wären es über 10<sup>18</sup> Teilmengen, rund 365 Jahre bei 10<sup>8</sup> Versuchen pro Sekunde. Ob es grundsätzlich schneller geht, ist genau die Frage P = NP.`,
+        `The computer tried all ${fmt(geprueft)} non-empty subsets; the first solution came after ${fmt(gefunden)} attempts. With ${N} numbers that is still lightning fast. But every additional number doubles the work: with 60 numbers there would be more than 10<sup>18</sup> subsets, about 365 years at 10<sup>8</sup> attempts per second. Whether it can fundamentally be done faster is exactly the question P = NP.`);
+    }
+  }
+  customElements.define('ti-pruefenfinden', TiPruefenFinden);
+</script>

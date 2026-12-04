@@ -1,0 +1,110 @@
+---
+/**
+ * Landkarte der Problemklassen mit Schalter „P ≠ NP“ / „P = NP“. Punkte anklicken zeigt eine Erklärung.
+ *   <KlassenKarte />
+ */
+import { spracheVon as __sv, uebersetzer as __ue } from '../lib/i18n';
+const tx = __ue(__sv(Astro));
+type E = { cx: number; cy: number; rx: number; ry: number; name: string; id: string };
+const ELL: E[] = [
+  { id: 'typ0', cx: 300, cy: 195, rx: 290, ry: 160, name: tx('Typ 0 (akzeptierbar)', 'type 0 (acceptable)') },
+  { id: 'ent', cx: 300, cy: 210, rx: 250, ry: 140, name: tx('entscheidbar', 'decidable') },
+  { id: 'exp', cx: 300, cy: 225, rx: 205, ry: 120, name: 'EXPTIME' },
+  { id: 'ps', cx: 300, cy: 240, rx: 165, ry: 100, name: 'PSPACE' },
+  { id: 'np', cx: 300, cy: 255, rx: 125, ry: 80, name: 'NP' },
+];
+type Pk = { x: number; y: number; t: string; info: string; offen?: boolean; npc?: boolean };
+const PUNKTE: Pk[] = [
+  { x: 40, y: 22, t: tx('¬ Halteproblem', '¬ halting problem'), info: tx('Das Komplement des Halteproblems ist nicht einmal akzeptierbar (Kapitel 8).', 'The complement of the halting problem is not even acceptable (chapter 8).') },
+  { x: 430, y: 70, t: tx('Halteproblem', 'halting problem'), info: tx('Akzeptierbar, aber nicht entscheidbar (Kapitel 8). Daran ändert auch P = NP nichts.', 'Acceptable but not decidable (chapter 8). P = NP would not change that either.') },
+  { x: 440, y: 113, t: tx('Presburger-Arithmetik', 'Presburger arithmetic'), info: tx('Entscheidbar, braucht aber nachweislich mehr als exponentielle Zeit (doppelt exponentiell).', 'Decidable, but provably needs more than exponential time (doubly exponential).') },
+  { x: 430, y: 155, t: tx('verallg. Schach', 'generalised chess'), info: tx('Gewinnt Weiß auf einem n × n-Brett? EXPTIME-vollständig, also nachweislich nicht in P.', 'Does White win on an n × n board? EXPTIME-complete, hence provably not in P.') },
+  { x: 418, y: 193, t: 'QBF', info: tx('Quantifizierte Formeln (∀x ∃y …). PSPACE-vollständig; man vermutet, dass das schwerer als NP ist.', 'Quantified Boolean formulas (∀x ∃y …). PSPACE-complete; believed to be harder than NP.') },
+  { x: 395, y: 228, t: 'SAT', npc: true, info: tx('NP-vollständig (Satz von Cook-Levin).', 'NP-complete (Cook–Levin theorem).') },
+  { x: 395, y: 255, t: 'TSP', npc: true, info: tx('NP-vollständig, über die Reduktion Hamilton-Kreis ≤p TSP.', 'NP-complete, via the reduction Hamiltonian cycle ≤p TSP.') },
+  { x: 395, y: 282, t: tx('Hamilton', 'Hamilton'), npc: true, info: tx('Hamilton-Kreis: NP-vollständig.', 'Hamiltonian cycle: NP-complete.') },
+  { x: 335, y: 300, t: tx('Faktorisieren', 'factoring'), offen: true, info: tx('In NP, aber weder als NP-vollständig noch als in P bekannt. Darauf beruht RSA.', 'In NP, but known neither to be NP-complete nor to be in P. RSA relies on it.') },
+  { x: 262, y: 205, t: tx('Graphisomorphie', 'graph isomorphism'), offen: true, info: tx('Ebenfalls ein Kandidat „dazwischen“: in NP, weder als NP-vollständig noch als in P bekannt.', 'Also a candidate “in between”: in NP, known neither to be NP-complete nor to be in P.') },
+  { x: 222, y: 248, t: tx('Sortieren', 'sorting'), info: tx('In P: O(n log n).', 'In P: O(n log n).') },
+  { x: 262, y: 278, t: tx('kürz. Weg', 'shortest path'), info: tx('In P: Dijkstra.', 'In P: Dijkstra.') },
+  { x: 222, y: 300, t: 'PRIMES', info: tx('In P seit 2002 (AKS-Test).', 'In P since 2002 (AKS test).') },
+  { x: 285, y: 240, t: '2-SAT', info: tx('In P, obwohl 3-SAT NP-vollständig ist.', 'In P, although 3-SAT is NP-complete.') },
+];
+---
+<ti-klassen class="ti-card ti-klassen">
+  <div class="ti-row" style="margin-top:0" role="radiogroup" aria-label={tx('Welt', 'World')}>
+    <strong>{tx('Welt:', 'World:')}</strong>
+    <button class="ti-btn primary" data-welt="ungleich" aria-pressed="true">P ≠ NP</button>
+    <button class="ti-btn" data-welt="gleich" aria-pressed="false">P = NP</button>
+  </div>
+  <svg class="kk-svg" viewBox="0 0 600 360" role="img" aria-label={tx('Verschachtelte Klassen: Typ 0, entscheidbar, EXPTIME, PSPACE, NP, P und NP-vollständig', 'Nested classes: type 0, decidable, EXPTIME, PSPACE, NP, P and NP-complete')}>
+    <rect x="1" y="1" width="598" height="358" rx="10" fill="none" stroke="currentColor" stroke-dasharray="4 3" />
+    <text x="590" y="352" text-anchor="end" font-size="12" fill="currentColor">{tx('alle Probleme', 'all problems')}</text>
+    {ELL.map((e, i) => (
+      <g>
+        <ellipse cx={e.cx} cy={e.cy} rx={e.rx} ry={e.ry} fill={`color-mix(in srgb, var(--sl-color-accent) ${6 + 5 * i}%, transparent)`} stroke="currentColor" stroke-width="1.3" />
+        <text x={e.cx} y={e.cy - e.ry + 15} text-anchor="middle" font-size="13" font-weight="700" fill="currentColor">{e.name}</text>
+      </g>
+    ))}
+    <ellipse class="kk-p" data-p cx="255" cy="270" rx="65" ry="55" fill="color-mix(in srgb, var(--ti-ok, #2b8a3e) 22%, transparent)" stroke="var(--ti-ok, #2b8a3e)" stroke-width="2" />
+    <text data-p-text x="200" y="232" font-size="14" font-weight="700" fill="var(--ti-ok, #2b8a3e)">P</text>
+    <ellipse data-npc cx="395" cy="255" rx="30" ry="45" fill="var(--ti-neu-bg)" stroke="var(--ti-neu)" stroke-width="1.6" />
+    <text data-npc-text x="395" y="318" text-anchor="middle" font-size="11" font-weight="700" fill="var(--ti-neu)">{tx('NP-vollständig', 'NP-complete')}</text>
+    {PUNKTE.map((p, i) => (
+      <g class="kk-punkt" data-i={i} tabindex="0" role="button" aria-label={p.t}>
+        <circle cx={p.x} cy={p.y} r="4.5" fill={p.npc ? 'var(--ti-neu)' : p.offen ? 'var(--sl-color-gray-2)' : 'currentColor'} />
+        <text x={p.x + 7} y={p.y + 4} font-size="11" fill="currentColor">{p.t}</text>
+      </g>
+    ))}
+  </svg>
+  <p data-info aria-live="polite">{tx('So sieht die Welt aus, wenn P ≠ NP gilt, wie fast alle Fachleute vermuten. Klicke auf einen Punkt.', 'This is what the world looks like if P ≠ NP, as almost all experts believe. Click on a point.')}</p>
+  <script type="application/json" data-punkte set:html={JSON.stringify(PUNKTE.map((p) => p.info))} />
+</ti-klassen>
+
+<style is:global>
+  .ti-klassen .kk-svg { width: 100%; max-width: 640px; display: block; margin: .5rem auto 0; }
+  .ti-klassen .kk-svg ellipse { transition: all .6s ease; }
+  .ti-klassen .kk-punkt { cursor: pointer; }
+  .ti-klassen .kk-punkt:hover text, .ti-klassen .kk-punkt:focus text { font-weight: 700; }
+  .ti-klassen [data-npc], .ti-klassen [data-npc-text] { transition: opacity .6s; }
+</style>
+
+<script>
+  import { tl } from '../lib/i18n';
+
+  class TiKlassen extends HTMLElement {
+    connectedCallback() {
+      const infos: string[] = JSON.parse(this.querySelector('[data-punkte]')!.textContent!);
+      const info = this.querySelector('[data-info]') as HTMLElement;
+      const p = this.querySelector('[data-p]') as SVGEllipseElement;
+      const pText = this.querySelector('[data-p-text]') as SVGTextElement;
+      const npc = this.querySelector('[data-npc]') as SVGEllipseElement;
+      const npcText = this.querySelector('[data-npc-text]') as SVGTextElement;
+      let gleich = false;
+      const welt = (g: boolean) => {
+        gleich = g;
+        this.querySelectorAll<HTMLButtonElement>('[data-welt]').forEach((b) => { const an = (b.dataset.welt === 'gleich') === g; b.classList.toggle('primary', an); b.setAttribute('aria-pressed', String(an)); });
+        const z = g ? { cx: 300, cy: 255, rx: 125, ry: 80 } : { cx: 255, cy: 270, rx: 65, ry: 55 };
+        Object.entries(z).forEach(([k, v]) => p.setAttribute(k, String(v)));
+        pText.setAttribute('x', g ? '188' : '200'); pText.setAttribute('y', g ? '200' : '232');
+        pText.textContent = g ? 'P = NP' : 'P';
+        npc.style.opacity = g ? '0.25' : '1'; npcText.setAttribute('x', g ? '300' : '395'); npcText.setAttribute('y', g ? '348' : '318'); npcText.textContent = g ? tl('NP-vollständig = P (bis auf ∅, Σ*)', 'NP-complete = P (except ∅, Σ*)') : tl('NP-vollständig', 'NP-complete');
+        info.innerHTML = g
+          ? tl('In dieser Welt fallen P, NP und die NP-vollständigen Probleme zusammen (bis auf die trivialen Sprachen ∅ und Σ*, auf die man nichts reduzieren kann). SAT, TSP, Faktorisieren: alles in Polynomialzeit lösbar. <strong>Unverändert</strong> bleibt alles außerhalb von NP: Das Halteproblem bleibt unentscheidbar, verallgemeinertes Schach bleibt nachweislich schwer.', 'In this world P, NP and the NP-complete problems coincide (except for the trivial languages ∅ and Σ*, to which nothing can be reduced). SAT, TSP, factoring: all solvable in polynomial time. <strong>Unchanged</strong> is everything outside NP: the halting problem stays undecidable, generalised chess stays provably hard.')
+          : tl('So sieht die Welt aus, wenn P ≠ NP gilt, wie fast alle Fachleute vermuten. Dann liegen zwischen P und den NP-vollständigen Problemen noch weitere Probleme (Satz von Ladner); Kandidaten sind Faktorisieren und Graphisomorphie. Klicke auf einen Punkt.', 'This is what the world looks like if P ≠ NP, as almost all experts believe. Then there are further problems between P and the NP-complete ones (Ladner’s theorem); candidates are factoring and graph isomorphism. Click on a point.');
+      };
+      this.querySelectorAll<HTMLButtonElement>('[data-welt]').forEach((b) => b.addEventListener('click', () => welt(b.dataset.welt === 'gleich')));
+      this.querySelectorAll<SVGGElement>('.kk-punkt').forEach((g) => {
+        const zeig = () => {
+          const i = Number(g.dataset.i);
+          const t = g.querySelector('text')!.textContent;
+          const inNp = i >= 5;
+          info.innerHTML = `<strong>${t}:</strong> ${infos[i]}` + (gleich && inNp && i <= 9 ? ' ' + tl('In der Welt P = NP läge es in P.', 'In the world P = NP it would be in P.') : '');
+        };
+        g.addEventListener('click', zeig);
+        g.addEventListener('keydown', (e) => { if ((e as KeyboardEvent).key === 'Enter') zeig(); });
+      });
+    }
+  }
+  customElements.define('ti-klassen', TiKlassen);
+</script>

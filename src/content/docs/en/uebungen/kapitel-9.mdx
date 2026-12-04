@@ -1,0 +1,265 @@
+---
+title: Chapter 9 – Complexity
+description: Exercises on chapter 9 – big-O notation, Ω and Θ, input size for numbers, P and NP, certificates, TSP, polynomial-time reductions, easy and hard twins and the question P = NP in everyday life.
+sidebar:
+  order: 9
+---
+
+import Abgabe from '../../../../components/Abgabe.astro';
+
+The difficulty is marked with stars: ★ easy, ★★ medium, ★★★ challenging. The exercises C9A… come from the lecture notes, the exercises Z9_… are additional exercises for the website. Model solutions are not published here.
+
+:::tip[How to show that a problem is NP-complete]
+1. Show $L \in \NP$: give a **certificate** and describe how to check it in polynomial time.
+2. Choose a known $\NP$-complete problem $U$ (SAT, 3-SAT, CLIQUE, HAMILTONIAN CYCLE, …).
+3. Give a translation $f$ that turns every instance $x$ of $U$ into an instance $f(x)$ of $L$, and justify that $f$ is computable in polynomial time.
+4. Show $x \in U \Leftrightarrow f(x) \in L$, **both** directions.
+
+Mind the direction: $U \leq_p L$, not the other way round. See the [tool for NP-completeness proofs](../../skript/komplexitaet/np-vollstaendig/).
+:::
+
+In the exercises with an input field, the computer checks your proposed solution without knowing a model solution. In doing so it does exactly what a **verifier** does: it checks a certificate in polynomial time.
+
+## Big-O notation
+
+<span id="o-kalkül" aria-hidden="true"></span>
+
+### Exercise C9A1 ★
+
+<span id="aufgabe-c9a1-" aria-hidden="true"></span>
+
+Estimate the following functions in $n \in \N$ using big-O notation:
+
+1. $(n+1)^k$ for arbitrary $k \in \N$
+2. $\binom{2n}{k}$ for arbitrary $k \in \N$
+3. $\log(n(n+1))$
+4. $\bigO(f)^2$
+
+### Exercise C9A2 ★★
+
+<span id="aufgabe-c9a2-" aria-hidden="true"></span>
+
+Let $g(n) > 0$ for all $n \in \N$. Does $\bigO(f) / \bigO(g) = \bigO(f/g)$ then hold?
+
+### Exercise C9A4 ★★
+
+<span id="aufgabe-c9a4-" aria-hidden="true"></span>
+
+**Ω, Θ and the limit criterion**
+
+1. Using the [definition of Ω and Θ](../../skript/komplexitaet/o-kalkuel/#untere-schranken-ω-und-θ), show by giving the constants $c$ and $n_0$ explicitly: $\frac{1}{2}n^2 - 3n = \Omega(n^2)$.
+2. Use the [limit criterion](../../skript/komplexitaet/o-kalkuel/#das-grenzwertkriterium) to decide for each of the following pairs whether $f = \bigO(g)$, $g = \bigO(f)$ or even $f = \Theta(g)$:
+   1. $f(n) = 5n^3 + 2n$, $\quad g(n) = n^3$
+   2. $f(n) = n \log_2 n$, $\quad g(n) = n^2$
+   3. $f(n) = 2^n$, $\quad g(n) = 3^n$
+   4. $f(n) = \log_2(n^5)$, $\quad g(n) = \log_{10} n$
+3. Explain why $2^{n+1} = \Theta(2^n)$ holds but $2^{2n} \neq \Theta(2^n)$.
+
+### Exercise C9A6 ★★
+
+<span id="aufgabe-c9a6-" aria-hidden="true"></span>
+
+**Primality test by trial division**
+
+A program tests whether a natural number $N \geq 2$ is prime by dividing $N$ successively by $2, 3, 4, \ldots, \lfloor \sqrt{N} \rfloor$.
+
+1. How many divisions does the program carry out in the worst case, expressed in $N$?
+2. The number $N$ is input in binary with $b$ bits. Express the number of divisions in $b$. Is the procedure polynomial in the input length?
+3. Roughly how long would the program run for a number with 2048 bits if it manages $10^9$ divisions per second?
+4. Why is this no contradiction to PRIMES being in $\P$ (see the [remark on input size](../../skript/komplexitaet/aufwand/#eingabegröße-und-kodierung))?
+
+## P and NP
+
+<span id="p-und-np" aria-hidden="true"></span>
+
+### Exercise C9A3 ★★
+
+<span id="aufgabe-c9a3-" aria-hidden="true"></span>
+
+Show that $\P$ is closed under complement. Does this also hold for $\NP$?
+
+### Exercise C9A5 ★★
+
+<span id="aufgabe-c9a5-" aria-hidden="true"></span>
+
+**CLIQUE is in NP**
+
+A **clique** of size $k$ in an undirected graph $G$ is a set of $k$ vertices that are pairwise joined by edges. Let
+
+$$
+\text{CLIQUE} := \{ (G, k) \mid G \text{ has a clique of size } k \}.
+$$
+
+1. Give a suitable certificate for $(G, k) \in \text{CLIQUE}$ and describe a verifier in the sense of the [definition](../../skript/komplexitaet/klassen/#np-anders-betrachtet-lösungen-schnell-prüfen).
+2. Estimate the running time of your verifier as a function of the number $n$ of vertices and conclude $\text{CLIQUE} \in \NP$.
+3. A fellow student suggests: “We simply try all $k$-element sets of vertices, that's polynomial, so CLIQUE is in $\P$.” Where is the mistake? (Hint: how many subsets are there for $k = n/2$?)
+
+### Exercise C9A7 ★
+
+<span id="aufgabe-c9a7-" aria-hidden="true"></span>
+
+**TSP by example**
+
+Consider the edge-weighted [graph from the TSP example](../../skript/komplexitaet/klassen/#tsp-ein-problem-aus-np) with the edges $A\text{–}B$ (15), $A\text{–}C$ (10), $B\text{–}C$ (12), $B\text{–}D$ (20) and $C\text{–}D$ (18).
+
+1. Determine **all** Hamiltonian cycles in this graph and their weights.
+2. What is the answer of the TSP for the weight bound $W = 60$, and for $W = 70$? Give a certificate where possible.
+3. For which answer (“yes” or “no”) is there a short certificate? What would one have to do to convince someone of the other answer?
+
+Check your certificate for $W = 70$:
+
+<Abgabe aufgabe="C9A7" />
+
+## Reduction and NP-completeness
+
+<span id="reduktion-und-np-vollständigkeit" aria-hidden="true"></span>
+
+### Exercise C9A8 ★★★
+
+<span id="aufgabe-c9a8-" aria-hidden="true"></span>
+
+**VERTEX COVER $\leq_p$ CLIQUE**
+
+A **vertex cover** of size $k$ in an undirected graph $G = (V, E)$ is a set $C \subseteq V$ with $|C| = k$ such that every edge has at least one endpoint in $C$. The **complement graph** $\overline{G} = (V, \overline{E})$ has the same vertices as $G$ and exactly the edges that are **not** present in $G$.
+
+1. Show: $C$ is a vertex cover of $G$ if and only if $V \setminus C$ is a clique in $\overline{G}$.
+2. Derive from this a polynomial-time reduction $\text{VERTEX COVER} \leq_p \text{CLIQUE}$. Give the translation function $f$ precisely and justify that it is computable in polynomial time.
+3. Try your reduction on a graph with 4 vertices that has the shape of a square with one diagonal.
+
+### Exercise C9A9 ★★
+
+<span id="aufgabe-c9a9-" aria-hidden="true"></span>
+
+**Easy and hard twins**
+
+Sort the following problems by whether they are in $\P$ or $\NP$-complete: 2-SAT, 3-SAT, Eulerian circuit, Hamiltonian cycle, shortest path between two vertices, longest simple path between two vertices.
+
+1. For the problems in $\P$, sketch the idea of an efficient algorithm in each case. (Hint for the Eulerian circuit: what must hold for the degree of every vertex?)
+2. Explain for each pair in your own words which seemingly small change makes the problem hard.
+3. A navigation system is to find the **longest** scenic route from A to B without visiting any place twice. What do you tell the client?
+
+### Exercise C9A10 ★
+
+<span id="aufgabe-c9a10-" aria-hidden="true"></span>
+
+**Discussion exercise: online banking and P = NP**
+
+Discuss in a small group (or write half a page):
+
+1. What would a proof of $\P = \NP$ mean for the security of your online banking? Distinguish the [three scenarios](../../skript/komplexitaet/p-np-alltag/#drei-szenarien).
+2. Why would your online banking **not** automatically be secure after a proof of $\P \neq \NP$? Give at least two reasons.
+3. Why are banks and authorities currently switching to post-quantum cryptography, even though the question $\P = \NP$ is open?
+
+## Additional exercises: let certificates be checked
+
+<span id="zusatzaufgaben-zertifikate-prüfen-lassen" aria-hidden="true"></span>
+
+In these exercises you are to **find** a solution. Whether it is correct, the computer checks in a fraction of a second. Notice how different finding and checking feel.
+
+### Exercise Z9_1 ★
+
+<span id="aufgabe-z9_1-" aria-hidden="true"></span>
+
+**Circle of friends (CLIQUE).** In a social network the following people know each other (an edge means “know each other”):
+
+$$
+\begin{aligned}
+&A\text{–}B,\ A\text{–}C,\ A\text{–}F,\ B\text{–}D,\ B\text{–}E,\ B\text{–}G,\ C\text{–}D,\ C\text{–}F, \\
+&D\text{–}E,\ D\text{–}G,\ E\text{–}F,\ E\text{–}G,\ F\text{–}G
+\end{aligned}
+$$
+
+Find 4 people who all know each other.
+
+<Abgabe aufgabe="Z9_1" />
+
+### Exercise Z9_2 ★
+
+<span id="aufgabe-z9_2-" aria-hidden="true"></span>
+
+**Cameras at crossroads (VERTEX COVER).** A road network has the crossroads $A$ to $F$ and the streets
+
+$$
+A\text{–}B,\ A\text{–}C,\ B\text{–}C,\ B\text{–}D,\ C\text{–}E,\ D\text{–}E,\ D\text{–}F,\ E\text{–}F.
+$$
+
+A camera at a crossroads watches all streets starting there. Choose at most 4 crossroads so that every street is watched. Also explain why 3 cameras are not enough.
+
+<Abgabe aufgabe="Z9_2" />
+
+### Exercise Z9_3 ★
+
+<span id="aufgabe-z9_3-" aria-hidden="true"></span>
+
+**Exam scheduling (3-COLOURING).** Six exams are to be distributed over three dates. Two exams that share a participant must not be on the same date. There are clashes between
+
+$$
+\begin{aligned}
+&\text{Mathe–Prog},\ \text{Mathe–TI},\ \text{Prog–TI},\ \text{TI–DB}, \\
+&\text{DB–BWL},\ \text{BWL–Mathe},\ \text{Prog–Engl},\ \text{Engl–DB}.
+\end{aligned}
+$$
+
+Give each exam a date 1, 2 or 3.
+
+<Abgabe aufgabe="Z9_3" />
+
+### Exercise Z9_4 ★★
+
+<span id="aufgabe-z9_4-" aria-hidden="true"></span>
+
+**Satisfiability (SAT).** Find a satisfying assignment for
+
+$$
+F = (x_1 \vee x_2) \wedge (\neg x_1 \vee x_3) \wedge (\neg x_2 \vee \neg x_3) \wedge (x_3 \vee x_4) \wedge (\neg x_4 \vee \neg x_1).
+$$
+
+How many satisfying assignments are there altogether? You may use the [SAT playground](../../skript/komplexitaet/np-vollstaendig/#der-satz-von-cook-und-levin) for experiments, but try it by hand first.
+
+<Abgabe aufgabe="Z9_4" />
+
+### Exercise Z9_5 ★
+
+<span id="aufgabe-z9_5-" aria-hidden="true"></span>
+
+**Budget (SUBSET SUM).** The costs of eight projects are estimated at $17, 23, 31, 42, 56, 64, 75, 88$ (in thousand euros). Choose projects that together use up the budget of 200 **exactly**.
+
+<Abgabe aufgabe="Z9_5" />
+
+### Exercise Z9_6 ★★
+
+<span id="aufgabe-z9_6-" aria-hidden="true"></span>
+
+**Museum tour (HAMILTONIAN CYCLE).** The rooms of a museum are arranged like the corners of a cube. There are doors between
+
+$$
+\begin{aligned}
+&A\text{–}B,\ B\text{–}C,\ C\text{–}D,\ D\text{–}A,\ E\text{–}F,\ F\text{–}G, \\
+&G\text{–}H,\ H\text{–}E,\ A\text{–}E,\ B\text{–}F,\ C\text{–}G,\ D\text{–}H.
+\end{aligned}
+$$
+
+Find a tour that enters every room exactly once and returns to the start. Is there also a tour if the door $D\text{–}H$ is locked?
+
+<Abgabe aufgabe="Z9_6" />
+
+## Typical exam questions
+
+<span id="typische-prüfungsfragen" aria-hidden="true"></span>
+
+### Exercise C9PF ★
+
+<span id="aufgabe-c9pf-" aria-hidden="true"></span>
+
+1. How is the running time of a Turing machine defined? How is the running time of an NTM defined?
+2. How are the classes $\P$ and $\NP$ defined? What is their significance in computer science?
+3. Are there languages that are not in $\NP$?
+4. How are the type-0 languages, the decidable languages, the classes $\P$, $\NP$ and the $\NP$-complete languages related? (Draw a sketch)
+5. Explain the difference between $\P$ and $\NP$ with an everyday example.
+6. Why is it enough to reduce a single known $\NP$-complete problem to a new problem $L \in \NP$ in order to show that $L$ is $\NP$-complete?
+7. You have found an algorithm with running time $\bigO(n!)$ for a problem. What does this tell you about the complexity of the problem?
+8. What would change in everyday life if $\P = \NP$ were proved? Under which conditions would practically nothing change anyway?
+9. How do you proceed in practice when you find that your problem is $\NP$-complete?
+10. What is the connection between chapter 8 (computability) and this chapter? Which problems would remain unsolvable even if $\P = \NP$?
+
+Further guiding questions on this chapter can be found in the [exam simulation](../../pruefung/).

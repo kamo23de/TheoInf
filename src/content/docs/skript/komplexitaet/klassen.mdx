@@ -1,0 +1,382 @@
+---
+title: Komplexitätsklassen P und NP
+description: DTIME, NTIME, DSPACE und NSPACE, die Klassen P und NP, NP als „Lösungen schnell prüfen“ mit Zertifikat und Verifizierer, das Problem des Handlungsreisenden, Reduktion in Polynomialzeit, NP-Vollständigkeit und eine Landkarte der Klassen in beiden möglichen Welten.
+sidebar:
+  label: Komplexitätsklassen P und NP
+  order: 4
+---
+
+import Box from '../../../../components/Box.astro';
+import Wozu from '../../../../components/Wozu.astro';
+import Einfach from '../../../../components/Einfach.astro';
+import Beweis from '../../../../components/Beweis.astro';
+import PruefenFinden from '../../../../components/PruefenFinden.astro';
+import TspGraph from '../../../../components/TspGraph.astro';
+import TspLabor from '../../../../components/TspLabor.astro';
+import KlassenKarte from '../../../../components/KlassenKarte.astro';
+
+Mit Laufzeit und Platzbedarf von Turing-Maschinen können wir nun Probleme nach ihrem Aufwand in **Klassen** einteilen. Die beiden wichtigsten Klassen sind $\P$ und $\NP$.
+
+<Wozu>
+Wenn du in der Praxis auf ein neues Problem stößt, ist eine der wichtigsten Fragen: Gehört es zu den „gutartigen“ Problemen, für die es einen effizienten Algorithmus gibt, oder zu den schweren, bei denen man realistischerweise nur Näherungen erwarten kann? Die Klassen $\P$ und $\NP$ und der Begriff der **NP-Vollständigkeit** geben dir genau dafür die Werkzeuge. Statt wochenlang vergeblich nach einem schnellen Algorithmus zu suchen, kannst du zeigen, dass dein Problem so schwer ist wie hunderte andere, an denen sich schon viele kluge Leute die Zähne ausgebissen haben.
+</Wozu>
+
+## Komplexitätsklassen
+
+<Box typ="definition" titel="Komplexitätsklassen">
+1. Es seien
+   - $\mathrm{DTIME}(f)$ die Menge aller Sprachen, die von einer **determinierten** Turing-Maschine mit Laufzeitfunktion $f$ akzeptiert werden,
+   - $\mathrm{NTIME}(f)$ die Menge aller Sprachen, die von einer **indeterminierten** Turing-Maschine mit Laufzeitfunktion $f$ akzeptiert werden,
+   - $\mathrm{DSPACE}(f)$ die Menge aller Sprachen, die von einer determinierten Turing-Maschine mit Platzbedarfsfunktion $f$ akzeptiert werden,
+   - $\mathrm{NSPACE}(f)$ die Menge aller Sprachen, die von einer indeterminierten Turing-Maschine mit Platzbedarfsfunktion $f$ akzeptiert werden.
+2. Ferner sei
+
+   $$
+   \mathrm{DTIME}(\bigO(f)) := \bigcup_{g = \bigO(f)} \mathrm{DTIME}(g)
+   $$
+
+   und entsprechend für $\mathrm{NTIME}(\bigO(f))$, $\mathrm{DSPACE}(\bigO(f))$ und $\mathrm{NSPACE}(\bigO(f))$.
+
+<Einfach>
+Jede Klasse ist ein „Topf“ für alle Probleme, die man mit einer bestimmten Maschinenart (determiniert oder indeterminiert) und einem bestimmten Budget (Zeit oder Platz) lösen kann.
+</Einfach>
+</Box>
+
+Zwischen Zeit- und Platzbedarf gibt es einen einfachen Zusammenhang:
+
+<Box typ="satz" titel="Zeit beschränkt Platz">
+Für jede Funktion $f$ mit $f(n) \geq n$ gilt
+
+$$
+\mathrm{DTIME}(f) \subseteq \mathrm{DSPACE}(\bigO(f)) \quad \text{und} \quad \mathrm{NTIME}(f) \subseteq \mathrm{NSPACE}(\bigO(f)).
+$$
+
+<Beweis>
+Eine Turing-Maschine kann in jedem Schritt höchstens ein neues Bandfeld betreten. Wer nur $f(n)$ Schritte macht, kommt über die $n$ Felder der Eingabe hinaus also höchstens zu $f(n)$ weiteren Feldern und benutzt damit höchstens $n + f(n) + \bigO(1) \leq 2f(n) + \bigO(1)$ Felder. Für eine NTM gilt dasselbe Argument für die akzeptierende Rechnung.
+</Beweis>
+
+<Einfach>
+Wer wenig Zeit hat, kann auch nicht viel Papier vollschreiben. Umgekehrt gilt das nicht: Auf wenig Papier kann man sehr lange rechnen, etwa mit einem Zähler, der immer wieder überschrieben wird.
+</Einfach>
+</Box>
+
+## Die Klassen P und NP
+
+Besonders interessant sind die Klassen, bei denen die Laufzeitfunktion ein **Polynom** ist.
+
+<Box typ="definition" titel="Klassen P und NP">
+$\P$ ist die Menge aller Probleme, die von einer **determinierten** Turing-Maschine in polynomieller Zeit lösbar sind:
+
+$$
+\P := \bigcup_{p \in \mathcal{POLY}} \mathrm{DTIME}(p)
+$$
+
+$\NP$ ist die Menge aller Probleme, die von einer **indeterminierten** Turing-Maschine in polynomieller Zeit lösbar sind:
+
+$$
+\NP := \bigcup_{p \in \mathcal{POLY}} \mathrm{NTIME}(p)
+$$
+
+<Einfach>
+$\P$ sind die Probleme, die ein normaler Rechner in vertretbarer (polynomieller) Zeit löst. $\NP$ sind die Probleme, die eine Maschine in polynomieller Zeit löst, wenn sie bei jeder Verzweigung „richtig raten“ darf.
+</Einfach>
+</Box>
+
+Wegen des [Satzes über Polynome](../o-kalkuel/#beispiele) lassen sich beide Klassen auch so schreiben:
+
+$$
+\P = \bigcup_{d > 0} \mathrm{DTIME}(\bigO(n^d)) \quad \text{und} \quad \NP = \bigcup_{d > 0} \mathrm{NTIME}(\bigO(n^d)).
+$$
+
+### NP anders betrachtet: Lösungen schnell prüfen
+
+Die Definition von $\NP$ über indeterminierte Turing-Maschinen ist mathematisch sauber, aber wenig anschaulich: Keine reale Maschine kann „richtig raten“. Es gibt eine gleichwertige Beschreibung, die viel näher an deiner Erfahrung liegt. Sie beruht auf einer einfachen Beobachtung: Bei vielen Problemen ist es schwer, eine Lösung zu **finden**, aber leicht, eine vorgelegte Lösung zu **überprüfen**.
+
+- **Sudoku:** Ein schwieriges Sudoku zu lösen kann lange dauern. Hat dir aber jemand ein ausgefülltes Gitter gegeben, prüfst du in wenigen Minuten, ob in jeder Zeile, jeder Spalte und jedem Block jede Ziffer genau einmal vorkommt.
+- **Passwort:** Ein unbekanntes Passwort durch Ausprobieren zu finden ist praktisch unmöglich. Ob ein eingegebenes Passwort stimmt, prüft der Rechner dagegen in Sekundenbruchteilen.
+
+Die vorgelegte Lösung nennt man ein **Zertifikat**: Sie „bescheinigt“, dass die Antwort „Ja“ lautet. Probiere es selbst aus:
+
+<PruefenFinden />
+
+<Box typ="definition" titel="Verifizierer und Zertifikat">
+Es sei $L \subseteq \SigmaStar$ eine Sprache und $\# \notin \Sigma$ ein Trennzeichen. Eine determinierte Turing-Maschine $V$ heißt **polynomieller Verifizierer** für $L$, wenn es ein Polynom $p$ gibt, sodass gilt:
+
+1. $V$ hält bei jeder Eingabe $x\#c$ nach höchstens $p(|x|)$ Schritten, und
+2. für alle $x \in \SigmaStar$ gilt:
+
+   $$
+   x \in L \ \gdw\ \text{es gibt ein Wort } c \text{ mit } |c| \leq p(|x|), \text{ sodass } V \text{ die Eingabe } x\#c \text{ akzeptiert.}
+   $$
+
+Ein solches Wort $c$ heißt **Zertifikat** (auch **Zeuge** oder **Beweis**) für $x \in L$.
+
+<Einfach>
+Der Verifizierer ist ein schneller, aber misstrauischer Prüfer. Wer behauptet „die Antwort ist Ja“, muss ihm einen kurzen Beleg (das Zertifikat) vorlegen. Ist die Antwort wirklich Ja, gibt es so einen Beleg. Ist sie Nein, kann ihn **kein** noch so geschickter Beleg überzeugen.
+</Einfach>
+</Box>
+
+Bedingung (2) hat zwei Richtungen, und beide sind wichtig: Für jedes $x \in L$ **gibt es** ein kurzes Zertifikat, das $V$ überzeugt. Und für $x \notin L$ lässt sich $V$ von **keinem** noch so geschickt gewählten $c$ täuschen.
+
+<Box typ="satz" titel="NP = schnell prüfbar">
+Eine Sprache $L$ liegt genau dann in $\NP$, wenn es einen polynomiellen Verifizierer für $L$ gibt.
+
+<Beweis titel="Beweisidee">
+„$\Rightarrow$“: Es sei $M$ eine NTM, die $L$ mit polynomieller Laufzeit $f$ akzeptiert. In jedem Schritt wählt $M$ eine von höchstens $r$ Möglichkeiten. Als Zertifikat für $x \in L$ nehmen wir die **Folge der Wahlen** entlang einer akzeptierenden Rechnung: Das sind höchstens $f(|x|)$ Zahlen aus $\{1, \ldots, r\}$, also ein Wort polynomieller Länge. Der Verifizierer $V$ spielt die Rechnung von $M$ auf $x$ determiniert nach und hält sich dabei an die im Zertifikat notierten Wahlen. Das dauert höchstens $f(|x|)$ simulierte Schritte.
+
+„$\Leftarrow$“: Es sei $V$ ein polynomieller Verifizierer mit Polynom $p$. Eine NTM $M$ für $L$ arbeitet so: Sie schreibt zuerst indeterminiert ein Wort $c$ mit $|c| \leq p(|x|)$ hinter die Eingabe („sie rät das Zertifikat“) und startet dann $V$ auf $x\#c$. Beides geht in polynomiell vielen Schritten. $M$ hat genau dann eine akzeptierende Rechnung, wenn es ein passendes Zertifikat gibt, also genau dann, wenn $x \in L$ ist.
+</Beweis>
+
+<Einfach>
+„Richtig raten“ und „ein Zertifikat vorgelegt bekommen“ sind dasselbe. Die NTM rät das Zertifikat, der Verifizierer prüft es.
+</Einfach>
+</Box>
+
+Merke dir also:
+
+| | |
+| --- | --- |
+| $\P$ | Lösungen lassen sich in Polynomialzeit **finden**. |
+| $\NP$ | Lösungen lassen sich in Polynomialzeit **prüfen**. |
+
+Die Frage $\P = \NP$? lautet in dieser Sprache: **Ist Finden grundsätzlich nicht schwerer als Prüfen?** Das „N“ in $\NP$ steht übrigens für „nichtdeterministisch“ und **nicht** für „nicht polynomiell“.
+
+### Spielt das Maschinenmodell eine Rolle?
+
+Ist es für die Definition der Klassen wichtig, welchen Typ Turing-Maschine man nimmt: Standard-TM, zw-TM oder $k$-Band-TM? Die Antwort liefert das [Lemma über die Kosten der Simulation](../aufwand/#kosten-der-simulation), und sie lautet „Nein“. Die Simulation einer $k$-Band-Maschine kostet quadratische Laufzeit, man bleibt also bei polynomieller Laufzeit. Eine zw-TM lässt sich sogar in linearer Zeit simulieren. Für die Klasse $\P$ spielt es also keine Rolle, welche dieser Maschinen man verwendet.
+
+Wie sieht es mit $\NP$ aus? Bei indeterminierten Maschinen haben wir immer angenommen, dass die Maschine „richtig rät“. Für die Praxis ist das unbrauchbar. Wenn wir ein Problem aus $\NP$ praktisch lösen wollen, wie groß ist dann der Aufwand? Nach demselben Lemma lässt sich eine NTM in exponentieller Zeit determiniert simulieren.
+
+<Box typ="lemma" titel="NP liegt in exponentieller Zeit">
+Es gilt
+
+$$
+\NP \subseteq \bigcup_{d > 0} \mathrm{DTIME}(2^{\bigO(n^d)}).
+$$
+
+<Beweis>
+Es sei $L \in \NP$. Nach Definition gibt es ein Polynom $p$ mit $L \in \mathrm{NTIME}(p)$. Es sei $p$ vom Grad $d > 0$. Dann folgt aus dem Satz über Polynome und dem Lemma über die Kosten der Simulation $L \in \mathrm{DTIME}(2^{\bigO(n^d)})$.
+</Beweis>
+
+<Einfach>
+Jedes Problem aus $\NP$ lässt sich durch **stures Ausprobieren** lösen: Probiere alle Zertifikate der Länge $\leq p(n)$ der Reihe nach durch und prüfe jedes mit dem Verifizierer. Das sind aber exponentiell viele Kandidaten, und genau diesen Durchprobier-Aufwand möchte man gerne vermeiden.
+</Einfach>
+</Box>
+
+Wie die [Tabelle der Laufzeiten](../einfuehrung/#laufzeitklassen-im-vergleich) zeigt, ist exponentielle Laufzeit für praktische Anwendungen unbrauchbar. Es ist daher interessant, ob Probleme aus $\NP$ auch effizienter gelöst werden können. Damit verbunden ist die große Frage, ob vielleicht sogar $\P = \NP$ gilt. Sie ist eine der wichtigsten Fragen der theoretischen Informatik und bis heute weder bewiesen noch widerlegt. Was im Alltag von der Antwort abhängt, besprechen wir ausführlich im Abschnitt [Was hängt an P = NP?](../p-np-alltag/)
+
+<Box typ="bemerkung" titel="Wie gut ist die Einteilung in P und NP?">
+- Die Aufteilung in $\P$ und $\NP$ ist sehr grob. Trotzdem gilt $\P$ als die Menge der **effizient lösbaren** Probleme. Niemand würde einen Algorithmus mit Laufzeit $\bigO(n^{15})$ effizient nennen, aber solche Algorithmen kommen in der Praxis kaum vor. Für viele Probleme in $\P$ gibt es Algorithmen mit $\bigO(n^3)$ oder besser.
+- Wie im Abschnitt über [schnellere Hardware](../einfuehrung/#hilft-schnellere-hardware) gezeigt, wächst bei Problemen aus $\P$ die in gleicher Zeit lösbare Eingabegröße auf einer schnelleren Maschine um einen **Faktor**, bei exponentiellen Algorithmen nur um einen **Summanden**.
+- Die Definition von $\P$ verlangt polynomielle Laufzeit für **jede** zulässige Eingabe. Zeigt ein Verfahren auch nur bei seltenen Eingaben exponentielles Verhalten, beweist es nicht, dass das Problem in $\P$ liegt.
+- Für praktische Zwecke kann ein exponentieller Algorithmus durchaus schneller sein als ein polynomieller. Für $n < 43$ ist zum Beispiel $1{,}3^n$ stets kleiner als $n^3$. Für größere $n$ wird ein $1{,}3^n$-Algorithmus aber schnell unbrauchbar. Ein bekanntes Beispiel ist der **Simplex-Algorithmus** der linearen Optimierung: Er braucht im schlechtesten Fall exponentiell viele Schritte (Klee und Minty, 1972), ist bei praktisch auftretenden Eingaben aber meist sehr schnell und wird bis heute eingesetzt. Das **Problem** der linearen Optimierung liegt trotzdem in $\P$: Mit der Ellipsoid-Methode (Khachiyan, 1979) und den Innere-Punkte-Verfahren (Karmarkar, 1984) gibt es Algorithmen mit polynomieller Laufzeit. Man muss also zwischen der Laufzeit eines **Algorithmus** und der Komplexität eines **Problems** unterscheiden.
+- Wenn für ein Problem ein Algorithmus mit exponentieller Laufzeit bekannt ist, was folgt daraus für die Zugehörigkeit zu $\P$ oder $\NP$? **Noch gar nichts.** Erst eine **untere Schranke**, die für **alle** Lösungsalgorithmen gilt, würde eine Aussage erlauben.
+
+<Einfach>
+Ein langsamer Algorithmus beweist nicht, dass ein Problem schwer ist. Vielleicht hat nur noch niemand den schnellen gefunden.
+</Einfach>
+</Box>
+
+## TSP: ein Problem aus NP
+
+Wie sieht ein typisches Problem aus $\NP$ aus? Als Beispiel nehmen wir ein klassisches Problem der Graphentheorie: das **Problem des Handlungsreisenden** (Traveling Salesman Problem, TSP).
+
+Eingabe ist ein kantengewichteter Graph und eine Gewichtsgrenze $W$. Gefragt ist, ob es einen **Hamiltonschen Kreis** mit Gewicht $\leq W$ gibt. Ein Hamiltonscher Kreis ist eine Rundreise, die jeden Knoten genau einmal besucht und zum Start zurückkehrt.
+
+<TspGraph tour />
+
+Im Beispiel gibt es einen Hamiltonschen Kreis, nämlich $(A, B, D, C, A)$. Sein Gesamtgewicht beträgt $15 + 20 + 18 + 10 = 63$. Ist also $W \geq 63$, lautet die Antwort „Ja“, andernfalls „Nein“.
+
+Um das TSP durch Ausprobieren zu lösen, überlegt man: Nach Wahl eines Startpunkts bleiben bei $n$ Knoten noch $n - 1$ Möglichkeiten für den Nachfolger, im nächsten Schritt $n - 2$, und so weiter, bis nur noch ein Knoten übrig ist.
+
+| Schritt | mögliche Nachfolger |
+| :---: | :---: |
+| 0. | $n$ |
+| 1. | $n - 1$ |
+| 2. | $n - 2$ |
+| ⋮ | ⋮ |
+| $n - 2$. | 2 |
+| $n - 1$. | 1 |
+
+Insgesamt ergeben sich $1 \cdot 2 \cdot \ldots \cdot (n-1) \cdot n = n!$ mögliche Wege. Um das TSP so zu lösen, muss man im Wesentlichen alle durchprobieren und jeweils das Gesamtgewicht berechnen, bevor man schließen kann, dass kein Weg mit der Gewichtsgrenze $W$ existiert.
+
+Genau genommen zählt man so jede Rundreise mehrfach: Es ist egal, bei welchem der $n$ Knoten man startet und in welcher Richtung man den Kreis durchläuft. In einem vollständigen Graphen mit $n \geq 3$ Knoten gibt es deshalb genau $\frac{(n-1)!}{2}$ verschiedene Rundreisen. An der Größenordnung ändert das nichts: Bei $n = 20$ Städten sind es schon etwa $6 \cdot 10^{16}$ Rundreisen. Und $n!$ wächst sogar schneller als jede Exponentialfunktion $2^{cn}$ mit fester Konstante $c$, denn die Hälfte der Faktoren in $n!$ ist mindestens $\frac{n}{2}$, also $n! \geq \left(\frac{n}{2}\right)^{n/2}$.
+
+Mit einer nichtdeterministischen Maschine ist das Problem dagegen recht einfach:
+
+- Zuerst rät man indeterminiert eine Knotenfolge. Mit einer $k$-Band-NTM geht das in $\bigO(n^2)$ Schritten: Auf einem Band wird die wachsende Knotenfolge notiert. Ein zweites Band mit allen Knoten wird wiederholt durchlaufen, und in jedem Durchlauf wird ein Knoten ausgewählt und an die bisher geratene Teillösung angefügt.
+- Dann wird der Wert der geratenen Lösung geprüft. Da keine Lösung mehr als $n$ Knoten hat, genügt es, die Gewichte der Kanten aufzusummieren. Auch das geht in $\bigO(n^2)$.
+
+Insgesamt löst eine NTM das Problem in polynomieller Zeit, also liegt es in $\NP$.
+
+Mit dem Verifizierer gesagt ist es noch einfacher: Das **Zertifikat** ist die Rundreise selbst, also eine Knotenfolge. Der Verifizierer prüft, ob jeder Knoten genau einmal vorkommt, ob alle benötigten Kanten existieren und ob die Summe der Gewichte höchstens $W$ ist. Das geht offensichtlich in polynomieller Zeit. Für den Graphen oben und $W = 63$ ist zum Beispiel $(A, B, D, C)$ ein Zertifikat.
+
+Im TSP-Labor kannst du selbst Städte setzen und erleben, wie schnell das Ausprobieren aller Rundreisen an seine Grenzen kommt. Die Heuristiken darunter besprechen wir im Abschnitt [Mein Problem ist NP-vollständig: was nun?](../np-vollstaendig/#mein-problem-ist-np-vollständig-was-nun)
+
+<TspLabor staedte={8} />
+
+### Entscheiden, Optimieren, Suchen
+
+Vielleicht wunderst du dich, warum das TSP hier als Ja/Nein-Frage mit Gewichtsgrenze $W$ gestellt wird. Ein Logistikunternehmen will schließlich nicht wissen, **ob** es eine kurze Tour gibt, sondern **welche** die kürzeste ist. Man unterscheidet drei Varianten:
+
+- **Entscheidungsproblem:** Gibt es eine Rundreise mit Gewicht $\leq W$? (Ja/Nein)
+- **Optimierungsproblem:** Wie groß ist das kleinste Gewicht $\mathrm{OPT}$ einer Rundreise?
+- **Suchproblem:** Gib eine Rundreise mit Gewicht $\mathrm{OPT}$ an.
+
+Die Komplexitätstheorie arbeitet mit Entscheidungsproblemen, weil diese genau den **Sprachen** aus den früheren Kapiteln entsprechen. Das ist aber keine echte Einschränkung, denn wer das Entscheidungsproblem schnell lösen kann, kann auch die anderen beiden schnell lösen:
+
+1. **Optimum bestimmen durch binäre Suche über $W$:** $\mathrm{OPT}$ liegt zwischen $0$ und der Summe $S$ aller Kantengewichte. Frage das Entscheidungsproblem für $W = S/2$. Je nach Antwort suchst du in der unteren oder oberen Hälfte weiter, genau wie bei der [binären Suche](../einfuehrung/#einführende-beispiele). Nach etwa $\log_2 S$ Fragen kennst du $\mathrm{OPT}$. Da $S$ mit $\log_2 S$ Bits in der Eingabe steht, sind das nur polynomiell viele Fragen.
+2. **Tour finden Kante für Kante:** Gehe alle Kanten der Reihe nach durch. Entferne die Kante probeweise und frage, ob es noch immer eine Rundreise mit Gewicht $\leq \mathrm{OPT}$ gibt. Wenn ja, bleibt die Kante gelöscht. Wenn nein, wird sie für jede optimale Tour gebraucht und kommt zurück. Am Ende bleiben genau die Kanten einer optimalen Rundreise übrig. Das sind so viele Fragen, wie der Graph Kanten hat.
+
+Ein Polynomialzeit-Algorithmus für das Ja/Nein-Problem liefert also auch einen für die Optimierung und für die Suche nach der Tour. Umgekehrt ist es ohnehin klar: Wer die beste Tour kennt, kann jede Ja/Nein-Frage sofort beantworten. Alle drei Varianten sind also „gleich schwer“ im Sinne von polynomiell oder nicht.
+
+## Reduktion in Polynomialzeit
+
+Es gibt viele weitere Probleme in $\NP$, einige davon lernst du im [nächsten Abschnitt](../np-vollstaendig/) kennen. Viele davon sind von folgender Art:
+
+> Könnte man für ein solches Problem zeigen, dass es in $\P$ liegt, dann würde daraus $\P = \NP$ folgen.
+
+Um das zu zeigen, brauchen wir den Begriff der **Reduktion**. Das Prinzip kennst du schon aus der [Berechenbarkeit](../../berechenbarkeit/reduktion/#reduktion). Mit einer Reduktion zeigen wir, dass ein Problem **mindestens so schwierig** ist wie ein anderes. Neu ist jetzt nur, dass die Übersetzung **schnell** gehen muss: in polynomieller Zeit.
+
+<Box typ="definition" titel="polynomiell reduzierbar">
+Es seien $L_1, L_2 \subseteq \SigmaStar$ Sprachen. $L_1$ heißt **polynomiell auf $L_2$ reduzierbar** ($L_1 \leq_p L_2$), falls es eine Funktion $f: \SigmaStar \to \SigmaStar$ gibt, für die gilt:
+
+1. $f$ ist in polynomieller Zeit TM-berechenbar, und
+2. $\forall x \in \SigmaStar: \ x \in L_1 \gdw f(x) \in L_2$.
+
+<Einfach>
+Eine Reduktion ist ein **Übersetzer**: Er formuliert jede Frage an $L_1$ in eine Frage an $L_2$ um, und zwar so, dass die Antwort gleich bleibt. Wer einen schnellen „Löser“ für $L_2$ hat, hat automatisch auch einen für $L_1$, er muss nur vorher übersetzen. Deshalb ist $L_2$ **mindestens so schwer** wie $L_1$. Achte auf die Richtung: Bei $L_1 \leq_p L_2$ steht das „leichtere“ (oder gleich schwere) Problem links.
+</Einfach>
+</Box>
+
+Was ist die Idee hinter dieser Definition?
+
+- Gegeben sei ein Wort $w_1$, das auf Zugehörigkeit zu $L_1$ geprüft werden soll, und eine Turing-Maschine $M_2$, die $L_2$ akzeptiert.
+- Gilt $L_1 \leq_p L_2$, so kann man $w_1$ mit der Funktion $f$ in eine Eingabe für $M_2$ umwandeln, nämlich in $f(w_1)$.
+- Beantwortet man nun die Frage „$f(w_1) \in L_2$?“, so ist damit auch die Ausgangsfrage „$w_1 \in L_1$?“ beantwortet.
+
+<Box typ="lemma" titel="Transitivität der polynomiellen Reduktion">
+$\leq_p$ ist transitiv: Gilt $L_1 \leq_p L_2$ und $L_2 \leq_p L_3$, so gilt auch $L_1 \leq_p L_3$.
+
+<Beweis>
+Es gelte $L_1 \leq_p L_2$ und $L_2 \leq_p L_3$. Dann gibt es in Polynomialzeit berechenbare Funktionen $f_1, f_2: \SigmaStar \to \SigmaStar$ mit
+
+$$
+\forall x \in \SigmaStar: \ x \in L_1 \gdw f_1(x) \in L_2 \quad \text{und} \quad x \in L_2 \gdw f_2(x) \in L_3.
+$$
+
+Das lässt sich zusammenfassen zu
+
+$$
+\forall x \in \SigmaStar: \ x \in L_1 \gdw f_1(x) \in L_2 \gdw f_2(f_1(x)) \in L_3,
+$$
+
+und auch $f_2 \circ f_1$ ist als Hintereinanderausführung zweier Polynomialzeit-Funktionen in Polynomialzeit berechenbar.
+</Beweis>
+
+<Einfach>
+Zwei Übersetzer hintereinander sind wieder ein Übersetzer.
+</Einfach>
+</Box>
+
+Der folgende Satz verbindet die Klassen $\P$ und $\NP$ mit der Reduktion.
+
+<Box typ="satz" titel="Reduktion">
+Gilt $L_1 \leq_p L_2$ und $L_2 \in \P$ (bzw. $\NP$), so ist auch $L_1 \in \P$ (bzw. $\NP$).
+
+<Beweis>
+Es sei $L_2 \in \P$. Dann gibt es eine determinierte Turing-Maschine $M_2$, die $L_2$ mit einer polynomiellen Laufzeitfunktion $p_2$ akzeptiert. Wegen $L_1 \leq_p L_2$ gibt es eine Funktion $f$ mit $x \in L_1 \gdw f(x) \in L_2$ und eine Turing-Maschine $M_f$, die $f(w)$ in $\leq p_f(|w|)$ Schritten berechnet.
+
+Wir verknüpfen beide Maschinen zu $M_1 := M_f M_2$. Wegen Eigenschaft (2) von $f$ akzeptiert $M_1$ die Sprache $L_1$. Wie viele Schritte braucht sie dafür?
+
+Für ein $x \in \SigmaStar$ berechnet $M_f$ zunächst $f(x)$ in höchstens $p_f(|x|)$ Schritten. Anschließend testet $M_2$, ob $f(x) \in L_2$ gilt. Dafür braucht sie $p_2(|f(x)|)$ Schritte. Wie lang kann $f(x)$ werden? $M_f$ beginnt mit $|x|$ benutzten Feldern und kann pro Schritt höchstens ein neues Feld benutzen. Also gilt $|f(x)| \leq |x| + p_f(|x|)$. Insgesamt braucht $M_1$ höchstens
+
+$$
+p_f(|x|) + p_2\big(|x| + p_f(|x|)\big)
+$$
+
+Schritte. Dieser Ausdruck entsteht durch Einsetzen und Addieren von Polynomen und ist daher selbst durch ein Polynom beschränkt. Also akzeptiert $M_1$ die Sprache $L_1$ in polynomieller Zeit, das heißt $L_1 \in \P$.
+
+Ist $L_2 \in \NP$, folgt mit vollkommen analoger Argumentation $L_1 \in \NP$.
+</Beweis>
+
+<Einfach>
+Ist das schwerere Problem schnell lösbar, dann auch das leichtere: erst schnell übersetzen, dann schnell lösen. Polynom eingesetzt in Polynom bleibt ein Polynom.
+</Einfach>
+</Box>
+
+## Der Begriff der NP-Vollständigkeit
+
+Angenommen, es gäbe eine Sprache $U \in \NP$, auf die sich **jede** andere Sprache aus $\NP$ polynomiell reduzieren lässt. Dann wäre jedes $\NP$-Problem lösbar, indem man $U$ löst. Eine solche Sprache heißt $\NP$-vollständig.
+
+<Box typ="definition" titel="NP-hart, NP-vollständig">
+Eine Sprache $U$ heißt
+
+- **$\NP$-hart** genau dann, wenn $\forall L \in \NP: \ L \leq_p U$,
+- **$\NP$-vollständig** genau dann, wenn $U$ $\NP$-hart ist und $U \in \NP$ gilt.
+
+<Einfach>
+Die $\NP$-vollständigen Probleme sind die **schwersten Probleme in $\NP$**: Jedes andere $\NP$-Problem lässt sich in sie übersetzen. Sie sind wie ein Generalschlüssel. Wer ein einziges davon effizient lösen kann, kann **alle** Probleme in $\NP$ effizient lösen. $\NP$-hart heißt dagegen nur „mindestens so schwer wie alles in $\NP$“. Ein $\NP$-hartes Problem muss selbst nicht in $\NP$ liegen, es kann sogar unentscheidbar sein, wie das Halteproblem.
+</Einfach>
+</Box>
+
+<Box typ="satz" titel="NP-vollständig und P">
+Ist $U$ $\NP$-vollständig, so gilt: $U \in \P \gdw \P = \NP$.
+
+<Beweis>
+„$\Rightarrow$“: Es sei $U \in \P$ und $L \in \NP$. Da $U$ $\NP$-vollständig ist, gilt $L \leq_p U$. Nach dem Reduktionssatz folgt $L \in \P$. Da $L \in \NP$ beliebig war, gilt $\NP \subseteq \P$. Da jede determinierte Turing-Maschine ein Spezialfall einer indeterminierten ist, gilt außerdem $\P \subseteq \NP$, insgesamt also $\P = \NP$.
+
+„$\Leftarrow$“: trivial, denn $U \in \NP = \P$.
+</Beweis>
+
+<Einfach>
+An jedem einzelnen $\NP$-vollständigen Problem hängt die ganze Frage. Findet jemand für **eines** davon einen Polynomialzeit-Algorithmus, ist $\P = \NP$ bewiesen.
+</Einfach>
+</Box>
+
+## Eine Landkarte der Klassen
+
+Wie die bisher eingeführten Klassen zueinander liegen, zeigt die Landkarte. Da niemand weiß, ob $\P = \NP$ gilt, gibt es **zwei** mögliche Landkarten. Schalte zwischen ihnen um und klicke auf die Punkte. Die Karte verfeinert das Bild aus dem [Überblick](../) des Kapitels.
+
+<KlassenKarte />
+
+Zu den beiden Bildern:
+
+- In beiden Welten gilt $\P \subseteq \NP \subseteq$ entscheidbar $\subsetneq$ Typ 0. Die letzte Inklusion ist echt, wie das [Halteproblem](../../berechenbarkeit/halteproblem/) zeigt: Es ist semi-entscheidbar, aber nicht entscheidbar. Auch zwischen „entscheidbar“ und $\NP$ liegen nachweislich noch viele Probleme (siehe den Ausblick unten).
+- **Falls $\P \neq \NP$:** Dann sind die $\NP$-vollständigen Probleme und $\P$ disjunkt, denn nach dem Satz oben würde ein einziges gemeinsames Problem schon $\P = \NP$ bedeuten. Außerdem gibt es dann nach einem Satz von **Ladner** (1975) Probleme in $\NP$, die **weder** in $\P$ liegen **noch** $\NP$-vollständig sind. Welche das sind, weiß man nicht sicher. Gute Kandidaten sind das Zerlegen großer Zahlen in Primfaktoren (Faktorisierung) und das Graphisomorphie-Problem (sind zwei Graphen bis auf die Benennung der Knoten gleich?).
+- **Falls $\P = \NP$:** Dann fallen die drei inneren Bereiche zusammen. Jede Sprache in $\P$ ist dann sogar $\NP$-vollständig, mit zwei trivialen Ausnahmen: Auf die leere Sprache $\emptyset$ und auf $\SigmaStar$ kann man nichts reduzieren, denn dort gibt es keine Nein-Instanz bzw. keine Ja-Instanz, auf die man abbilden könnte.
+
+<Box typ="bemerkung" titel="Ausblick: Es gibt noch mehr Klassen">
+Neben $\P$ und $\NP$ betrachtet man viele weitere Komplexitätsklassen. Zwei besonders wichtige sind
+
+$$
+\PSPACE := \bigcup_{p \in \mathcal{POLY}} \mathrm{DSPACE}(p) \qquad \text{und} \qquad \EXPTIME := \bigcup_{k > 0} \mathrm{DTIME}(2^{n^k}),
+$$
+
+also alles, was sich mit polynomiell viel **Speicher** bzw. in exponentieller **Zeit** entscheiden lässt. Man kann zeigen:
+
+$$
+\P \ \subseteq\ \NP \ \subseteq\ \PSPACE \ \subseteq\ \EXPTIME.
+$$
+
+- $\NP \subseteq \PSPACE$: Eine determinierte Maschine kann alle Zertifikate **nacheinander** durchprobieren und dabei immer denselben Speicherplatz wiederverwenden. Das dauert lange, braucht aber nur polynomiell viel Platz.
+- $\PSPACE \subseteq \EXPTIME$: Auf polynomiell viel Platz gibt es nur exponentiell viele verschiedene Konfigurationen, genau wie im Beweis des Satzes [Laufzeit und Entscheidbarkeit](../aufwand/#laufzeit-und-entscheidbarkeit).
+
+Nach dem **Zeithierarchiesatz** (Hartmanis und Stearns, 1965) gilt außerdem $\P \neq \EXPTIME$: Mit mehr Zeit kann man beweisbar mehr Probleme lösen. In der Kette oben ist also **mindestens eine** Inklusion echt. Welche es ist, weiß bis heute niemand. Man vermutet, dass alle echt sind.
+
+Ein Beispiel für ein Problem außerhalb von $\NP$ (sogar beweisbar außerhalb von $\P$): Zu entscheiden, ob Weiß in einer beliebigen Stellung des auf ein $n \times n$-Brett verallgemeinerten Schachspiels gewinnen kann, ist $\EXPTIME$-vollständig.
+
+<Einfach>
+$\P$ und $\NP$ sind nur die innersten Ringe. Darum liegen weitere Ringe für Probleme, die noch mehr Zeit oder Platz brauchen. Dass es dort draußen nachweislich schwerere Probleme gibt, weiß man. Wo genau die Grenzen verlaufen, weiß man nicht.
+</Einfach>
+</Box>
+
+<Box typ="bemerkung" titel="Ein Blick in die Geschichte">
+- **1956:** Kurt Gödel fragt in einem Brief an John von Neumann, ob man zu einer mathematischen Aussage einen Beweis der Länge $n$ in etwa linear oder quadratisch vielen Schritten in $n$ finden kann. Er erkennt, dass das weitreichende Folgen für die Mathematik hätte. Im Kern ist das bereits die Frage $\P = \NP$? Der Brief wurde erst Jahrzehnte später bekannt.
+- **1965:** Jack Edmonds schlägt vor, Algorithmen mit polynomieller Laufzeit als „gute“, also effiziente Algorithmen anzusehen. Diese Sichtweise liegt der Klasse $\P$ zugrunde.
+- **1971:** Stephen Cook zeigt, dass das Erfüllbarkeitsproblem SAT $\NP$-vollständig ist ([Satz von Cook und Levin](../np-vollstaendig/#der-satz-von-cook-und-levin)).
+- **1972:** Richard Karp zeigt für 21 bekannte Probleme aus Graphentheorie und Optimierung, dass sie ebenfalls $\NP$-vollständig sind. Plötzlich wird klar: Viele Probleme, an denen man lange vergeblich gearbeitet hat, sind „gleich schwer“.
+- **1973:** Leonid Levin findet die gleichen Ergebnisse unabhängig davon in der Sowjetunion. Deshalb spricht man heute vom Satz von Cook und Levin.
+- **1979:** Michael Garey und David Johnson veröffentlichen ihr Standardwerk *Computers and Intractability* mit einem Katalog von mehreren hundert $\NP$-vollständigen Problemen.
+- **2000:** Das Clay Mathematics Institute nimmt die Frage $\P = \NP$? in die Liste der sieben **Millennium-Probleme** auf. Für ihre Lösung ist ein Preisgeld von einer Million US-Dollar ausgesetzt. Bis heute (2026) ist es nicht vergeben.
+</Box>

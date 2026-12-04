@@ -1,0 +1,210 @@
+---
+title: Introductory considerations
+description: Linear and binary search, worst case and average case, the towers of Hanoi with exponential running time, running-time classes compared and why faster hardware hardly helps with exponential running time.
+sidebar:
+  label: Introductory considerations
+  order: 1
+---
+
+import Box from '../../../../../components/Box.astro';
+import Wozu from '../../../../../components/Wozu.astro';
+import Einfach from '../../../../../components/Einfach.astro';
+import Hanoi from '../../../../../components/Hanoi.astro';
+import Wachstum from '../../../../../components/Wachstum.astro';
+import WeltProbleme from '../../../../../components/WeltProbleme.astro';
+
+Before things get formal, let us look at a few elementary examples and describe their running time informally first. This gives you a feeling for the question. The precise definitions follow in the next sections.
+
+<Wozu>
+Whether a program is done after one second or only after the end of the universe often does not depend on the hardware or on clever programming, but on the **order of magnitude** of the running time. If you know these orders of magnitude, you can tell early on whether an approach stands any chance at all.
+</Wozu>
+
+## Introductory examples
+
+<span id="einführende-beispiele" aria-hidden="true"></span>
+
+<Box typ="beispiel" titel="Linear search">
+We are given an **unsorted** list of objects (say with a name and further properties) and a single name. Is there an object with this name in the list?
+
+One possible approach: go through the list elements one after another and compare each with the name you are looking for. Before the next element you also have to check whether the end of the list has been reached. So every pass through the loop makes **two** comparisons, $2N$ operations in total for a list of length $N$.
+
+A simple trick halves this: at the start, append the name you are looking for to the end of the list (a so-called **sentinel**). Then the name is certainly found, and the end-of-list test is no longer needed in each pass. Only when the name has been found do you check once whether you are at the end. If not, the name was in the original list. Now every pass needs only one comparison, and the running time is about $N$.
+</Box>
+
+The running times $2N$ and $N$ describe the worst possible case: the name is not in the list at all, and you have to go through all of it. This is called a **worst-case analysis**. It is a guarantee: it cannot get worse than this.
+
+<Box typ="bemerkung" titel="Worst case, average case, best case">
+Besides the worst case you can look at other cases:
+
+- In a **best-case analysis** you ask for the most favourable case. For linear search, the name you are looking for is then in first place, and one comparison suffices. For judging an algorithm this is almost worthless, because you cannot rely on the most favourable case.
+- In an **average-case analysis** you ask for the average running time over all inputs of size $N$. For this you have to specify how likely the individual inputs are, and exactly this assumption is often uncertain in practice.
+
+A well-known example where the cases lie far apart is **Quicksort**: on average it sorts $N$ numbers with about $N \log_2 N$ comparisons and is one of the fastest sorting methods. In the worst case, though, for instance on an already sorted list when the first element is always chosen as pivot, it needs about $N^2/2$ comparisons.
+
+<Einfach>
+The worst-case analysis is a **guarantee**, the average-case analysis is **experience**. In complexity theory we always work with the guarantee, that is, with the worst case.
+</Einfach>
+</Box>
+
+Although the two variants of linear search differ by almost 50 %, both grow **proportionally** to the length $N$ of the input. If the worst-case running time is proportional to the input length, a procedure runs in **linear time**. This way of speaking deliberately blurs the difference between $N$ and $2N$.
+
+If the running time can be described by a polynomial in the input size, for example $n^2$ or $n^3$, we speak of **polynomial running time**, for $n^2$ of quadratic and for $n^3$ of cubic running time. Anyone trying to improve an algorithm is usually not interested in a constant factor, but in a better **order of magnitude**.
+
+<Box typ="beispiel" titel="Binary search">
+If the list is **sorted**, things go much faster: as when looking up a name in a phone book, you open roughly in the middle and check whether the name is in the first or the second half. You continue in the same way with that half. In every step the search range halves. In the worst case, when the name does not occur, that is exactly $\log_2 N$ halvings. This is called **logarithmic running time**.
+</Box>
+
+| Length of the list $N$ | Number of comparisons $\log_2 N$ |
+| ---: | ---: |
+| 10 | 4 |
+| 100 | 7 |
+| 1,000 | 10 |
+| 1,000,000 | 20 |
+| 1,000,000,000 | 30 |
+| $10^{18}$ | 60 |
+
+Because
+
+$$
+\log_b x = \log_b g \cdot \log_g x
+$$
+
+logarithms to different bases differ only by a constant factor. So for the order of magnitude it does not matter which logarithm you use: logarithmic running time is logarithmic running time.
+
+## The towers of Hanoi
+
+<span id="die-türme-von-hanoi" aria-hidden="true"></span>
+
+<Box typ="beispiel" titel="Towers of Hanoi">
+On tower A there is a stack of discs, ordered by size. The discs are to be moved to tower C with the help of tower B. The rules:
+
+1. Only one disc may be moved at a time.
+2. A larger disc may never lie on a smaller one.
+
+There is a simple recursive solution. Suppose you can solve the problem for $N-1$ discs. Then for $N$ discs:
+
+- If $N = 1$, move the disc directly from A to C.
+- Otherwise:
+  - move the top $N-1$ discs from A to B (with the help of C),
+  - move the bottom disc from A to C,
+  - move the $N-1$ discs from B to C (with the help of A).
+
+How many moves is that? For the number $f(N)$ we have
+
+$$
+\begin{array}{lcl}
+f(1) & = & 1\\
+f(N) & = & f(N-1) + 1 + f(N-1) \;=\; 2 f(N-1) + 1
+\end{array}
+$$
+
+and a simple induction gives
+
+$$
+f(N) = 2^N - 1.
+$$
+
+So the number of moves grows **exponentially** with the number of discs. The algorithm has **exponential running time**.
+</Box>
+
+Try it out: play yourself (click a tower, then the target tower) or let the algorithm run move by move. With 4 discs it takes 15 moves, with 8 already 255.
+
+<Hanoi scheiben={4} />
+
+How large $2^N - 1$ becomes for a harmless-looking $N$ is shown by the legend about this puzzle: in a temple, monks are to move a tower of **64** golden discs, and when they are finished, the world ends. At one move per second and without a single mistake they need
+
+$$
+2^{64} - 1 \approx 1.8 \cdot 10^{19} \text{ seconds} \approx 585 \text{ billion years}.
+$$
+
+That is about forty times the current age of the universe, so you need not worry. What matters is the observation behind it: **every additional disc doubles the work.** With 63 discs it would “only” be just under 300 billion years.
+
+## Running-time classes compared
+
+<span id="laufzeitklassen-im-vergleich" aria-hidden="true"></span>
+
+Algorithms with exponential running time take unimaginably long even for small inputs. The following table from the lecture notes assumes a computer that executes $10^8$ instructions per second (s = seconds, d = days, y = years; for comparison: the Big Bang was about 14 billion years ago).
+
+| $f(n)$ | $n = 10$ | $n = 20$ | $n = 50$ | $n = 100$ |
+| --- | --- | --- | --- | --- |
+| $n$ | $10^{-7}$ s | $2 \cdot 10^{-7}$ s | $5 \cdot 10^{-7}$ s | $10^{-6}$ s |
+| $n^2$ | $10^{-6}$ s | $4 \cdot 10^{-6}$ s | $2.5 \cdot 10^{-5}$ s | $10^{-4}$ s |
+| $n^3$ | $10^{-5}$ s | $8 \cdot 10^{-5}$ s | $0.001$ s | $0.01$ s |
+| $n^5$ | $10^{-3}$ s | $0.032$ s | $3.125$ s | $100$ s |
+| $2^n$ | $10^{-5}$ s | $0.01$ s | $130$ d | $4 \cdot 10^{14}$ y |
+| $n!$ | $0.03$ s | $771$ y | $10^{49}$ y | $3 \cdot 10^{142}$ y |
+
+With the calculator below you can change the input size and the speed of the computer yourself:
+
+<Wachstum />
+
+Exponential running times are so much worse than polynomial ones that practical use is hardly possible. To help you place the classes, here is a typical algorithm for each. The notation $\bigO(\ldots)$ is introduced properly in the [next section](../o-kalkuel/); for now you can read it as “grows at most as fast as …, ignoring constant factors”.
+
+| Class | Name | Typical example |
+| --- | --- | --- |
+| $\bigO(1)$ | constant | accessing an array element by its index |
+| $\bigO(\log n)$ | logarithmic | binary search in a sorted list |
+| $\bigO(n)$ | linear | linear search in an unsorted list |
+| $\bigO(n \log n)$ | “$n \log n$” | sorting with Mergesort |
+| $\bigO(n^2)$ | quadratic | sorting with Bubblesort |
+| $\bigO(n^3)$ | cubic | [CYK algorithm](../../kontextfreie-sprachen/entscheidbarkeit/#wortproblem) for the word problem in $\L_2$ |
+| $\bigO(2^n)$ | exponential | trying all subsets of an $n$-element set |
+| $\bigO(n!)$ | factorial | TSP by trying all tours ([section 9.4](../klassen/#tsp-ein-problem-aus-np)) |
+
+The first six rows are polynomially bounded, the last two exponential or worse. As a rule of thumb: everything up to and including $\bigO(n^3)$ is usually manageable even for large inputs. With $\bigO(2^n)$ and $\bigO(n!)$, on the other hand, things often end at a few dozen elements.
+
+## Does faster hardware help?
+
+<span id="hilft-schnellere-hardware" aria-hidden="true"></span>
+
+If computing speed doubles, can't we simply process larger inputs? Consider two algorithms on a machine $M_1$:
+
+- algorithm A with polynomial running time $n^k$ for some $k \in \N$,
+- algorithm B with exponential running time $2^n$.
+
+A machine $M_2$ is twice as fast. How large may the input $n_2$ on $M_2$ be so that the computation takes just as long as with input size $n$ on $M_1$?
+
+**Algorithm A:** on $M_2$ the running time may be $2n^k$, since this corresponds to time $n^k$ on $M_1$. So
+
+$$
+\tfrac{1}{2} n_2^k = n^k \gdw n_2^k = 2 n^k \gdw n_2 = 2^{1/k}\, n .
+$$
+
+The input may grow by the **factor** $2^{1/k}$. For quadratic running time that is $\sqrt{2} \approx 1.41$: instead of inputs of size 100, $M_2$ manages inputs of size 141 in the same time.
+
+**Algorithm B:** on $M_2$ the running time may be $2 \cdot 2^n = 2^{n+1}$. So
+
+$$
+\tfrac{1}{2} \cdot 2^{n_2} = 2^n \gdw 2^{n_2} = 2^{n+1} \gdw n_2 = n + 1 .
+$$
+
+The machine that is twice as fast manages **just one more element**.
+
+The same picture appears with a computer that is 1000 times faster, which corresponds roughly to the progress of hardware over a few decades:
+
+| Running time | old input size | new input size in the same time |
+| --- | --- | --- |
+| $n^2$ | $n$ | $\sqrt{1000} \cdot n \approx 31.6 \cdot n$ |
+| $n^3$ | $n$ | $\sqrt[3]{1000} \cdot n = 10 \cdot n$ |
+| $2^n$ | $n$ | $n + \log_2 1000 \approx n + 10$ |
+
+With polynomial running time the manageable input grows by a **factor**, with exponential running time only by a small **summand**. If you could handle inputs of size 50 with the old computer, the 1000 times faster one manages just 60. Compare for yourself:
+
+<Wachstum modus="hardware" />
+
+According to current knowledge, **quantum computers** are not a general way out either. They can solve some special problems much faster, for example splitting large numbers into prime factors (see [What depends on P = NP?](../p-np-alltag/)). But for the hard problems that the rest of the chapter is about, no quantum algorithm is known that removes the exponential effort.
+
+So the problem can hardly be solved by better hardware.
+
+## An informal classification
+
+<span id="eine-informelle-einteilung" aria-hidden="true"></span>
+
+Following these considerations, algorithms with exponential running time can be called **intractable**. The decidable problems thus fall into two groups:
+
+- **Tractable** are problems for which there is an algorithm with reasonable running time. “Reasonable” is meant colloquially here: running times in the range of seconds to a few days, as in the table above.
+- **Intractable** are the problems for which there is no such algorithm.
+
+<WeltProbleme verfeinert />
+
+In the next sections this classification becomes precise: with [big-O notation](../o-kalkuel/) for estimating running times and with the [complexity classes](../klassen/) $\P$ and $\NP$.

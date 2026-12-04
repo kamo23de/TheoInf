@@ -1,0 +1,221 @@
+---
+title: Kapitel 9 – Komplexität
+description: Aufgaben zu Kapitel 9 – O-Kalkül, Ω und Θ, Eingabegröße bei Zahlen, P und NP, Zertifikate, TSP, Reduktion in Polynomialzeit, leichte und schwere Zwillinge und die Frage P = NP im Alltag.
+sidebar:
+  order: 9
+---
+
+import Abgabe from '../../../components/Abgabe.astro';
+
+Die Schwierigkeit ist mit Sternen markiert: ★ einfach, ★★ mittel, ★★★ anspruchsvoll. Die Aufgaben C9A… stammen aus dem Skript, die Aufgaben Z9_… sind Zusatzaufgaben zur Website. Musterlösungen werden hier nicht veröffentlicht.
+
+:::tip[So zeigst du, dass ein Problem NP-vollständig ist]
+1. Zeige $L \in \NP$: Gib ein **Zertifikat** an und beschreibe, wie man es in Polynomialzeit prüft.
+2. Wähle ein bekanntes $\NP$-vollständiges Problem $U$ (SAT, 3-SAT, CLIQUE, HAMILTON-KREIS, …).
+3. Gib eine Übersetzung $f$ an, die aus jeder Instanz $x$ von $U$ eine Instanz $f(x)$ von $L$ macht, und begründe, dass $f$ in Polynomialzeit berechenbar ist.
+4. Zeige $x \in U \Leftrightarrow f(x) \in L$, **beide** Richtungen.
+
+Achte auf die Richtung: $U \leq_p L$, nicht umgekehrt. Siehe das [Werkzeug für NP-Vollständigkeitsbeweise](../../skript/komplexitaet/np-vollstaendig/).
+:::
+
+Bei den Aufgaben mit Eingabefeld prüft der Rechner deinen Lösungsvorschlag, ohne eine Musterlösung zu kennen. Er macht damit genau das, was ein **Verifizierer** tut: Er prüft ein Zertifikat in Polynomialzeit.
+
+## O-Kalkül
+
+### Aufgabe C9A1 ★
+
+Schätze die folgenden Funktionen in $n \in \N$ mit der $\bigO$-Notation ab:
+
+1. $(n+1)^k$ für beliebige $k \in \N$
+2. $\binom{2n}{k}$ für beliebige $k \in \N$
+3. $\log(n(n+1))$
+4. $\bigO(f)^2$
+
+### Aufgabe C9A2 ★★
+
+Für alle $n \in \N$ sei $g(n) > 0$. Gilt dann $\bigO(f) / \bigO(g) = \bigO(f/g)$?
+
+### Aufgabe C9A4 ★★
+
+**Ω, Θ und Grenzwertkriterium**
+
+1. Zeige mit der [Definition von Ω und Θ](../../skript/komplexitaet/o-kalkuel/#untere-schranken-ω-und-θ), indem du Konstanten $c$ und $n_0$ explizit angibst: $\frac{1}{2}n^2 - 3n = \Omega(n^2)$.
+2. Entscheide mit dem [Grenzwertkriterium](../../skript/komplexitaet/o-kalkuel/#das-grenzwertkriterium) für jedes der folgenden Paare, ob $f = \bigO(g)$, $g = \bigO(f)$ oder sogar $f = \Theta(g)$ gilt:
+   1. $f(n) = 5n^3 + 2n$, $\quad g(n) = n^3$
+   2. $f(n) = n \log_2 n$, $\quad g(n) = n^2$
+   3. $f(n) = 2^n$, $\quad g(n) = 3^n$
+   4. $f(n) = \log_2(n^5)$, $\quad g(n) = \log_{10} n$
+3. Begründe, warum $2^{n+1} = \Theta(2^n)$ gilt, aber $2^{2n} \neq \Theta(2^n)$.
+
+### Aufgabe C9A6 ★★
+
+**Primzahltest durch Probedivision**
+
+Ein Programm testet, ob eine natürliche Zahl $N \geq 2$ eine Primzahl ist, indem es $N$ nacheinander durch $2, 3, 4, \ldots, \lfloor \sqrt{N} \rfloor$ teilt.
+
+1. Wie viele Divisionen führt das Programm im schlechtesten Fall aus, ausgedrückt in $N$?
+2. Die Zahl $N$ wird binär mit $b$ Bits eingegeben. Drücke die Anzahl der Divisionen in $b$ aus. Ist das Verfahren polynomiell in der Eingabelänge?
+3. Wie lange würde das Programm für eine Zahl mit 2048 Bits ungefähr rechnen, wenn es $10^9$ Divisionen pro Sekunde schafft?
+4. Warum ist das kein Widerspruch dazu, dass PRIMES in $\P$ liegt (siehe die [Bemerkung zur Eingabegröße](../../skript/komplexitaet/aufwand/#eingabegröße-und-kodierung))?
+
+## P und NP
+
+### Aufgabe C9A3 ★★
+
+Zeige, dass $\P$ unter Komplementbildung abgeschlossen ist. Gilt dies auch für $\NP$?
+
+### Aufgabe C9A5 ★★
+
+**CLIQUE liegt in NP**
+
+Eine **Clique** der Größe $k$ in einem ungerichteten Graphen $G$ ist eine Menge von $k$ Knoten, die paarweise durch Kanten verbunden sind. Es sei
+
+$$
+\text{CLIQUE} := \{ (G, k) \mid G \text{ besitzt eine Clique der Größe } k \}.
+$$
+
+1. Gib ein geeignetes Zertifikat für $(G, k) \in \text{CLIQUE}$ an und beschreibe einen Verifizierer im Sinne der [Definition](../../skript/komplexitaet/klassen/#np-anders-betrachtet-lösungen-schnell-prüfen).
+2. Schätze die Laufzeit deines Verifizierers in Abhängigkeit von der Anzahl $n$ der Knoten ab und folgere $\text{CLIQUE} \in \NP$.
+3. Ein Kommilitone schlägt vor: „Wir probieren einfach alle $k$-elementigen Knotenmengen durch, das ist doch polynomiell, also ist CLIQUE in $\P$.“ Wo steckt der Fehler? (Tipp: Wie viele Teilmengen gibt es für $k = n/2$?)
+
+### Aufgabe C9A7 ★
+
+**TSP am Beispiel**
+
+Betrachte den kantengewichteten [Graphen aus dem TSP-Beispiel](../../skript/komplexitaet/klassen/#tsp-ein-problem-aus-np) mit den Kanten $A\text{–}B$ (15), $A\text{–}C$ (10), $B\text{–}C$ (12), $B\text{–}D$ (20) und $C\text{–}D$ (18).
+
+1. Bestimme **alle** Hamiltonschen Kreise in diesem Graphen und ihre Gewichte.
+2. Wie lautet die Antwort des TSP für die Gewichtsgrenze $W = 60$, wie für $W = 70$? Gib, wo möglich, ein Zertifikat an.
+3. Für welche Antwort („Ja“ oder „Nein“) gibt es ein kurzes Zertifikat? Was müsste man tun, um jemanden von der anderen Antwort zu überzeugen?
+
+Prüfe dein Zertifikat für $W = 70$:
+
+<Abgabe aufgabe="C9A7" />
+
+## Reduktion und NP-Vollständigkeit
+
+### Aufgabe C9A8 ★★★
+
+**VERTEX COVER $\leq_p$ CLIQUE**
+
+Eine **Knotenüberdeckung** (vertex cover) der Größe $k$ in einem ungerichteten Graphen $G = (V, E)$ ist eine Menge $C \subseteq V$ mit $|C| = k$, sodass jede Kante mindestens einen Endpunkt in $C$ hat. Der **Komplementgraph** $\overline{G} = (V, \overline{E})$ hat dieselben Knoten wie $G$ und genau die Kanten, die in $G$ **nicht** vorhanden sind.
+
+1. Zeige: $C$ ist genau dann eine Knotenüberdeckung von $G$, wenn $V \setminus C$ in $\overline{G}$ eine Clique ist.
+2. Folgere daraus eine polynomielle Reduktion $\text{VERTEX COVER} \leq_p \text{CLIQUE}$. Gib die Übersetzungsfunktion $f$ genau an und begründe, dass sie in Polynomialzeit berechenbar ist.
+3. Probiere deine Reduktion an einem Graphen mit 4 Knoten aus, der die Form eines Quadrats mit einer Diagonalen hat.
+
+### Aufgabe C9A9 ★★
+
+**Leichte und schwere Zwillinge**
+
+Ordne die folgenden Probleme danach, ob sie in $\P$ liegen oder $\NP$-vollständig sind: 2-SAT, 3-SAT, Euler-Kreis, Hamilton-Kreis, kürzester Weg zwischen zwei Knoten, längster kreisfreier Weg zwischen zwei Knoten.
+
+1. Skizziere für die Probleme in $\P$ jeweils die Idee eines effizienten Algorithmus. (Tipp für den Euler-Kreis: Was muss für den Grad jedes Knotens gelten?)
+2. Erkläre für jedes Paar in eigenen Worten, welche scheinbar kleine Änderung das Problem schwer macht.
+3. Ein Navigationssystem soll die **längste** landschaftlich schöne Strecke von A nach B finden, ohne einen Ort doppelt zu besuchen. Was sagst du dem Auftraggeber?
+
+### Aufgabe C9A10 ★
+
+**Diskussionsaufgabe: Online-Banking und P = NP**
+
+Diskutiere in einer kleinen Gruppe (oder schreibe eine halbe Seite):
+
+1. Was würde ein Beweis von $\P = \NP$ für die Sicherheit deines Online-Bankings bedeuten? Unterscheide dabei die [drei Szenarien](../../skript/komplexitaet/p-np-alltag/#drei-szenarien).
+2. Warum wäre dein Online-Banking durch einen Beweis von $\P \neq \NP$ **nicht** automatisch sicher? Nenne mindestens zwei Gründe.
+3. Warum stellen Banken und Behörden derzeit auf Post-Quanten-Kryptographie um, obwohl die Frage $\P = \NP$ offen ist?
+
+## Zusatzaufgaben: Zertifikate prüfen lassen
+
+In diesen Aufgaben sollst du eine Lösung **finden**. Ob sie stimmt, prüft der Rechner in Sekundenbruchteilen. Achte darauf, wie unterschiedlich sich Finden und Prüfen anfühlen.
+
+### Aufgabe Z9_1 ★
+
+**Freundeskreis (CLIQUE).** In einem sozialen Netzwerk kennen sich die folgenden Personen (eine Kante heißt „kennen sich“):
+
+$$
+\begin{aligned}
+&A\text{–}B,\ A\text{–}C,\ A\text{–}F,\ B\text{–}D,\ B\text{–}E,\ B\text{–}G,\ C\text{–}D,\ C\text{–}F, \\
+&D\text{–}E,\ D\text{–}G,\ E\text{–}F,\ E\text{–}G,\ F\text{–}G
+\end{aligned}
+$$
+
+Finde 4 Personen, die sich alle gegenseitig kennen.
+
+<Abgabe aufgabe="Z9_1" />
+
+### Aufgabe Z9_2 ★
+
+**Kameras an Kreuzungen (VERTEX COVER).** Ein Straßennetz hat die Kreuzungen $A$ bis $F$ und die Straßen
+
+$$
+A\text{–}B,\ A\text{–}C,\ B\text{–}C,\ B\text{–}D,\ C\text{–}E,\ D\text{–}E,\ D\text{–}F,\ E\text{–}F.
+$$
+
+Eine Kamera an einer Kreuzung überwacht alle Straßen, die dort beginnen. Wähle höchstens 4 Kreuzungen so aus, dass jede Straße überwacht wird. Begründe außerdem, warum 3 Kameras nicht reichen.
+
+<Abgabe aufgabe="Z9_2" />
+
+### Aufgabe Z9_3 ★
+
+**Klausurplanung (3-FÄRBUNG).** Sechs Klausuren sollen auf drei Termine verteilt werden. Zwei Klausuren, die eine gemeinsame Teilnehmerin oder einen gemeinsamen Teilnehmer haben, dürfen nicht am selben Termin liegen. Konflikte gibt es zwischen
+
+$$
+\begin{aligned}
+&\text{Mathe–Prog},\ \text{Mathe–TI},\ \text{Prog–TI},\ \text{TI–DB}, \\
+&\text{DB–BWL},\ \text{BWL–Mathe},\ \text{Prog–Engl},\ \text{Engl–DB}.
+\end{aligned}
+$$
+
+Gib jeder Klausur einen Termin 1, 2 oder 3.
+
+<Abgabe aufgabe="Z9_3" />
+
+### Aufgabe Z9_4 ★★
+
+**Erfüllbarkeit (SAT).** Finde eine erfüllende Belegung für
+
+$$
+F = (x_1 \vee x_2) \wedge (\neg x_1 \vee x_3) \wedge (\neg x_2 \vee \neg x_3) \wedge (x_3 \vee x_4) \wedge (\neg x_4 \vee \neg x_1).
+$$
+
+Wie viele erfüllende Belegungen gibt es insgesamt? Den [SAT-Spielplatz](../../skript/komplexitaet/np-vollstaendig/#der-satz-von-cook-und-levin) darfst du zum Experimentieren benutzen, aber versuche es zuerst von Hand.
+
+<Abgabe aufgabe="Z9_4" />
+
+### Aufgabe Z9_5 ★
+
+**Budget (SUBSET SUM).** Für acht Projekte werden die Kosten $17, 23, 31, 42, 56, 64, 75, 88$ (in Tausend Euro) veranschlagt. Wähle Projekte aus, die zusammen **genau** das Budget von 200 ausschöpfen.
+
+<Abgabe aufgabe="Z9_5" />
+
+### Aufgabe Z9_6 ★★
+
+**Rundgang (HAMILTON-KREIS).** Die Räume eines Museums sind wie die Ecken eines Würfels angeordnet. Türen gibt es zwischen
+
+$$
+\begin{aligned}
+&A\text{–}B,\ B\text{–}C,\ C\text{–}D,\ D\text{–}A,\ E\text{–}F,\ F\text{–}G, \\
+&G\text{–}H,\ H\text{–}E,\ A\text{–}E,\ B\text{–}F,\ C\text{–}G,\ D\text{–}H.
+\end{aligned}
+$$
+
+Finde einen Rundgang, der jeden Raum genau einmal betritt und zum Start zurückkehrt. Gibt es auch einen Rundgang, wenn die Tür $D\text{–}H$ verschlossen ist?
+
+<Abgabe aufgabe="Z9_6" />
+
+## Typische Prüfungsfragen
+
+### Aufgabe C9PF ★
+
+1. Wie ist die Laufzeit einer Turing-Maschine definiert? Wie ist die Laufzeit einer NTM definiert?
+2. Wie sind die Klassen $\P$ und $\NP$ definiert? Welche Bedeutung haben sie in der Informatik?
+3. Gibt es Sprachen, die nicht in $\NP$ liegen?
+4. Wie verhalten sich die Typ-0-Sprachen, die entscheidbaren Sprachen, die Klassen $\P$, $\NP$ und die $\NP$-vollständigen Sprachen zueinander? (Darstellung in einer Skizze)
+5. Erkläre den Unterschied zwischen $\P$ und $\NP$ an einem Beispiel aus dem Alltag.
+6. Warum genügt es, ein einziges bekanntes $\NP$-vollständiges Problem auf ein neues Problem $L \in \NP$ zu reduzieren, um zu zeigen, dass $L$ $\NP$-vollständig ist?
+7. Du hast für ein Problem einen Algorithmus mit Laufzeit $\bigO(n!)$ gefunden. Was weißt du damit über die Komplexität des Problems?
+8. Was würde sich im Alltag ändern, wenn $\P = \NP$ bewiesen würde? Unter welchen Bedingungen würde sich trotzdem praktisch nichts ändern?
+9. Wie gehst du in der Praxis vor, wenn du feststellst, dass dein Problem $\NP$-vollständig ist?
+10. Welcher Zusammenhang besteht zwischen Kapitel 8 (Berechenbarkeit) und diesem Kapitel? Welche Probleme blieben auch bei $\P = \NP$ unlösbar?
+
+Weitere Leitfragen zu diesem Kapitel findest du in der [Prüfungssimulation](../../pruefung/).

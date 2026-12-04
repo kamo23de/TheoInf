@@ -1,0 +1,154 @@
+{
+  "fragen": [
+    {
+      "thema": "Laufzeit von TM und NTM",
+      "frage": "Wie ist die Laufzeit einer Turing-Maschine definiert? Wie ist die Laufzeit einer NTM definiert?",
+      "nachfragen": [
+        "Warum zählt man nur Wörter aus $L$?",
+        "Welche Rechnung einer NTM zählt für die Laufzeit?",
+        "Was kostet es, eine NTM determiniert zu simulieren?"
+      ],
+      "stichpunkte": [
+        "$M$ akzeptiert $L$ mit Laufzeitfunktion $f$: jedes $w \\in L$ wird in $\\leq f(|w|)$ Schritten akzeptiert",
+        "NTM: es gibt eine akzeptierende Rechnung mit $\\leq f(|w|)$ Schritten (kürzester Weg im Rechnungsbaum)",
+        "Eingabegröße = Länge des Eingabeworts, bei Zahlen also die Anzahl der Bits",
+        "Simulation: $k$-Band $\\bigO(f^2)$, NTM $2^{\\bigO(f)}$"
+      ]
+    },
+    {
+      "thema": "P und NP",
+      "frage": "Wie sind die Klassen $\\P$ und $\\NP$ definiert? Welche Bedeutung haben sie in der Informatik?",
+      "nachfragen": [
+        "Wie kann man $\\NP$ ohne Nichtdeterminismus beschreiben?",
+        "Warum gilt $\\P \\subseteq \\NP$?",
+        "Warum gilt $\\P$ als „effizient lösbar“, obwohl $n^{100}$ polynomiell ist?"
+      ],
+      "stichpunkte": [
+        "$\\P = \\bigcup_p \\mathrm{DTIME}(p)$, $\\NP = \\bigcup_p \\mathrm{NTIME}(p)$ über Polynome $p$",
+        "$\\NP$ = Sprachen mit polynomiellem Verifizierer: Lösungen schnell prüfbar",
+        "$\\P$: Lösungen schnell findbar; $\\P = \\NP$? fragt, ob Finden nicht schwerer ist als Prüfen",
+        "Unabhängig vom Maschinenmodell (Standard-, zw-, $k$-Band-TM)"
+      ]
+    },
+    {
+      "thema": "Sprachen außerhalb von NP",
+      "frage": "Gibt es Sprachen, die nicht in $\\NP$ liegen?",
+      "nachfragen": [
+        "Liegt jede entscheidbare Sprache in $\\NP$?",
+        "Kennst du ein entscheidbares Problem, das beweisbar nicht in $\\P$ liegt?",
+        "Was sagt der Zeithierarchiesatz?"
+      ],
+      "stichpunkte": [
+        "Ja: unentscheidbare Sprachen wie das Halteproblem liegen nicht in $\\NP$, denn $\\NP$-Sprachen sind entscheidbar",
+        "Es gibt auch entscheidbare Sprachen außerhalb von $\\NP$ (Hierarchiesätze)",
+        "$\\P \\subseteq \\NP \\subseteq \\PSPACE \\subseteq \\EXPTIME$, $\\P \\neq \\EXPTIME$",
+        "verallgemeinertes Schach ist $\\EXPTIME$-vollständig, also beweisbar nicht in $\\P$"
+      ]
+    },
+    {
+      "thema": "Landkarte der Klassen",
+      "frage": "Wie verhalten sich die Typ-0-Sprachen, die entscheidbaren Sprachen, die Klassen $\\P$, $\\NP$ und die $\\NP$-vollständigen Sprachen zueinander? Skizziere es.",
+      "nachfragen": [
+        "Wie sieht die Skizze aus, falls $\\P = \\NP$?",
+        "Wo liegen Faktorisierung und Graphisomorphie?",
+        "Warum sind $\\emptyset$ und $\\Sigma^*$ Ausnahmen?"
+      ],
+      "stichpunkte": [
+        "$\\P \\subseteq \\NP \\subseteq$ entscheidbar $\\subsetneq$ Typ 0",
+        "Falls $\\P \\neq \\NP$: $\\NP$-vollständig und $\\P$ disjunkt; dazwischen weitere Probleme (Ladner)",
+        "Falls $\\P = \\NP$: alles in $\\P$ außer $\\emptyset$, $\\Sigma^*$ ist $\\NP$-vollständig",
+        "Halteproblem zeigt: entscheidbar $\\neq$ Typ 0"
+      ]
+    },
+    {
+      "thema": "P und NP im Alltag",
+      "frage": "Erkläre den Unterschied zwischen $\\P$ und $\\NP$ an einem Beispiel aus dem Alltag.",
+      "nachfragen": [
+        "Was ist in deinem Beispiel das Zertifikat?",
+        "Wie lange dauert das Prüfen, wie lange das Finden?",
+        "Liegt dein Beispiel vielleicht sogar in $\\P$?"
+      ],
+      "stichpunkte": [
+        "Sudoku: Lösung prüfen ist leicht, Lösung finden kann sehr lange dauern",
+        "Zertifikat = vorgelegte Lösung, Verifizierer prüft in Polynomialzeit",
+        "Weitere Beispiele: Passwort, Klausurplan, Rundreise",
+        "$\\P \\subseteq \\NP$: auch leicht lösbare Probleme sind schnell prüfbar"
+      ]
+    },
+    {
+      "thema": "Reduktion und NP-Vollständigkeit",
+      "frage": "Warum genügt es, ein einziges bekanntes $\\NP$-vollständiges Problem auf ein neues Problem $L \\in \\NP$ zu reduzieren, um zu zeigen, dass $L$ $\\NP$-vollständig ist?",
+      "nachfragen": [
+        "Was ist $\\leq_p$ genau?",
+        "Warum ist $\\leq_p$ transitiv?",
+        "Woher kommt das allererste $\\NP$-vollständige Problem?"
+      ],
+      "stichpunkte": [
+        "$L_1 \\leq_p L_2$: polynomiell berechenbares $f$ mit $x \\in L_1 \\Leftrightarrow f(x) \\in L_2$",
+        "Transitivität: $f_2 \\circ f_1$ ist wieder polynomiell",
+        "jedes $L' \\in \\NP$: $L' \\leq_p U \\leq_p L$",
+        "Richtung beachten: $U \\leq_p L$; erstes Problem: SAT (Cook und Levin)"
+      ]
+    },
+    {
+      "thema": "Algorithmus und Problem",
+      "frage": "Du hast für ein Problem einen Algorithmus mit Laufzeit $\\bigO(n!)$ gefunden. Was weißt du damit über die Komplexität des Problems?",
+      "nachfragen": [
+        "Was bräuchte man, um zu zeigen, dass das Problem schwer ist?",
+        "Kennst du ein Beispiel, wo ein langsamer Algorithmus ein leichtes Problem löst?",
+        "Wie schnell wächst $n!$ im Vergleich zu $2^n$?"
+      ],
+      "stichpunkte": [
+        "Nur eine obere Schranke: Das Problem ist entscheidbar und liegt in $\\mathrm{DTIME}(\\bigO(n!))$",
+        "Über $\\P$ oder $\\NP$-Vollständigkeit sagt das nichts",
+        "Dafür braucht man eine untere Schranke für alle Algorithmen oder eine Reduktion",
+        "Beispiel: Simplex exponentiell im Worst Case, lineare Optimierung trotzdem in $\\P$"
+      ]
+    },
+    {
+      "thema": "Folgen von P = NP",
+      "frage": "Was würde sich im Alltag ändern, wenn $\\P = \\NP$ bewiesen würde? Unter welchen Bedingungen würde sich trotzdem praktisch nichts ändern?",
+      "nachfragen": [
+        "Was würde mit Online-Banking passieren?",
+        "Was würde sich auch bei $\\P = \\NP$ nicht ändern?",
+        "Wäre Online-Banking bei $\\P \\neq \\NP$ sicher?"
+      ],
+      "stichpunkte": [
+        "Mit schnellem Algorithmus: Kryptographie gebrochen, Logistik und Planung optimal, Beweise automatisch findbar",
+        "Kaum Folgen, wenn der Beweis nicht konstruktiv ist oder der Algorithmus z. B. $n^{1000}$ braucht",
+        "Unverändert: Unentscheidbares, Probleme außerhalb von $\\NP$, schlechte Modelle",
+        "$\\P \\neq \\NP$ ist notwendig, aber nicht hinreichend für sichere Kryptographie"
+      ]
+    },
+    {
+      "thema": "NP-vollständig: was nun?",
+      "frage": "Wie gehst du in der Praxis vor, wenn du feststellst, dass dein Problem $\\NP$-vollständig ist?",
+      "nachfragen": [
+        "Was ist der Unterschied zwischen Approximation und Heuristik?",
+        "Nenne eine Approximation mit Gütegarantie.",
+        "Warum lösen SAT-Solver trotzdem riesige Instanzen?"
+      ],
+      "stichpunkte": [
+        "Kleine Eingaben exakt: Backtracking, Branch and Bound",
+        "Spezialstruktur suchen (leichter Zwilling, kleine Zahlen)",
+        "Approximation: metrisches TSP über Spannbaum, Faktor 2 (Christofides 1,5)",
+        "Heuristiken (nächster Nachbar, 2-opt) und fertige SAT-/ILP-Solver"
+      ]
+    },
+    {
+      "thema": "Berechenbarkeit und Komplexität",
+      "frage": "Welcher Zusammenhang besteht zwischen Kapitel 8 (Berechenbarkeit) und diesem Kapitel? Welche Probleme blieben auch bei $\\P = \\NP$ unlösbar?",
+      "nachfragen": [
+        "Wie hängen die beiden Reduktionsbegriffe zusammen?",
+        "Warum ist jedes Problem mit Laufzeitschranke entscheidbar?",
+        "Ist das Halteproblem NP-hart?"
+      ],
+      "stichpunkte": [
+        "Kapitel 8: prinzipiell lösbar? Kapitel 9: mit welchem Aufwand?",
+        "Komplexitätsklassen liegen innerhalb der entscheidbaren Sprachen",
+        "Reduktion jetzt zusätzlich in Polynomialzeit",
+        "Halteproblem bleibt unentscheidbar, auch bei $\\P = \\NP$"
+      ]
+    }
+  ]
+}

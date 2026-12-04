@@ -1,0 +1,103 @@
+---
+/**
+ * SAT-Spielplatz: Formel in KNF, Variablen selbst belegen oder Backtracking Schritt für Schritt.
+ *   <SatSpielplatz formel="(x1 ∨ ¬x2) ∧ (x2 ∨ x3)" />
+ */
+import { spracheVon as __sv, uebersetzer as __ue } from '../lib/i18n';
+const tx = __ue(__sv(Astro));
+interface Props { formel?: string }
+const { formel = '(x1 ∨ ¬x2 ∨ x3) ∧ (¬x1 ∨ x2) ∧ (¬x2 ∨ ¬x3) ∧ (x2 ∨ x3) ∧ (¬x1 ∨ ¬x3 ∨ x4) ∧ (¬x4 ∨ x1)' } = Astro.props;
+---
+<ti-sat class="ti-card ti-algo ti-sat" data-formel={formel}>
+  <p style="margin-top:0"><strong>{tx('SAT-Spielplatz', 'SAT playground')}</strong></p>
+  <label style="display:block">{tx('Formel in konjunktiver Normalform', 'Formula in conjunctive normal form')}
+    <input type="text" data-eingabe value={formel} spellcheck="false" autocomplete="off" style="width:100%" />
+  </label>
+  <p class="ti-muted" style="margin-top:.2rem">{tx('Schreibweise: (x1 ∨ ¬x2) ∧ (x2 ∨ x3), kurz auch «x1 -x2, x2 x3».', 'Notation: (x1 ∨ ¬x2) ∧ (x2 ∨ x3), or briefly «x1 -x2, x2 x3».')}</p>
+  <div class="ti-row" data-vars></div>
+  <div class="sat-klauseln" data-klauseln></div>
+  <p data-info aria-live="polite"></p>
+  <div class="ti-row">
+    <button class="ti-btn" data-zurueck>{tx('Von vorn', 'Restart')}</button>
+    <button class="ti-btn primary" data-weiter>{tx('Backtracking: nächster Schritt', 'Backtracking: next step')}</button>
+    <button class="ti-btn" data-alles>{tx('Alles auf einmal', 'All at once')}</button>
+    <span class="ti-schritt" data-zaehler></span>
+  </div>
+</ti-sat>
+
+<style is:global>
+  .ti-sat .sat-klauseln { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .8rem; font-family: var(--sl-font-mono); font-size: .9rem; }
+  .ti-sat .sat-k { padding: .2rem .45rem; border-radius: .35rem; border: 1px solid var(--sl-color-gray-4); margin: 0; }
+  .ti-sat .sat-k.wahr { background: var(--ti-ok-bg, #d3f9d8); border-color: var(--ti-ok, #2b8a3e); }
+  .ti-sat .sat-k.falsch { background: var(--ti-neu-bg); border-color: var(--ti-neu); }
+  .ti-sat .sat-k.hl { outline: 2px solid var(--sl-color-accent); }
+  .ti-sat .sat-var { font-family: var(--sl-font-mono); min-width: 4.2rem; }
+</style>
+
+<script>
+  import { tl } from '../lib/i18n';
+  import { dpll, klauselWert, leseKnf, litText, tief, variablen, type Knf, type SatSchritt } from '../lib/komplexitaet';
+  import { meldeErgebnis } from '../lib/fortschritt';
+
+  class TiSat extends HTMLElement {
+    f: Knf = []; bel = new Map<number, boolean>(); S: SatSchritt[] = []; k = 0; hl = -1;
+    connectedCallback() {
+      const ein = this.querySelector('[data-eingabe]') as HTMLInputElement;
+      const neu = () => {
+        try { this.f = leseKnf(ein.value); }
+        catch (e) { this.f = []; this.info(tl(`«${(e as Error).message}» verstehe ich nicht. Literale schreibst du als x1 oder ¬x1.`, `I don't understand «${(e as Error).message}». Write literals as x1 or ¬x1.`)); }
+        this.bel.clear(); this.S = this.f.length ? dpll(this.f) : []; this.k = 0; this.hl = -1;
+        if (this.f.length) this.info(tl('Klicke auf eine Variable, um sie auf 1, 0 oder offen zu setzen. Grün: Klausel erfüllt, orange: Klausel verletzt.', 'Click a variable to set it to 1, 0 or open. Green: clause satisfied, orange: clause violated.'));
+        this.zeige();
+      };
+      ein.addEventListener('change', neu);
+      this.querySelector('[data-zurueck]')!.addEventListener('click', () => { this.bel.clear(); this.k = 0; this.hl = -1; this.info(''); this.zeige(); });
+      this.querySelector('[data-weiter]')!.addEventListener('click', () => this.schritt());
+      this.querySelector('[data-alles]')!.addEventListener('click', () => { while (this.k < this.S.length) this.schritt(); });
+      neu();
+    }
+    info(html: string) { (this.querySelector('[data-info]') as HTMLElement).innerHTML = html; }
+    schritt() {
+      const s = this.S[this.k];
+      if (!s) return;
+      this.k++;
+      this.bel = new Map(s.belegung);
+      this.hl = s.klausel ?? -1;
+      const x = s.variable ? `x${tief(s.variable)}` : '';
+      const w = s.wert ? 1 : 0;
+      this.info({
+        setze: tl(`Probiere ${x} = ${w}.`, `Try ${x} = ${w}.`),
+        folgt: tl(`Klausel ${(s.klausel ?? 0) + 1} hat nur noch ein offenes Literal, also muss ${x} = ${w} sein.`, `Clause ${(s.klausel ?? 0) + 1} has only one open literal left, so ${x} = ${w} is forced.`),
+        konflikt: tl(`Konflikt: Klausel ${(s.klausel ?? 0) + 1} ist falsch. Diese Wahl führt nicht zum Ziel.`, `Conflict: clause ${(s.klausel ?? 0) + 1} is false. This choice leads nowhere.`),
+        zurueck: tl(`Zurück: ${x} = ${w} war falsch, nimm die andere Möglichkeit.`, `Back: ${x} = ${w} was wrong, take the other option.`),
+        erfuellt: tl('Erfüllt! Alle Klauseln sind wahr. Diese Belegung ist das Zertifikat: Jeder kann es schnell nachprüfen.', 'Satisfied! All clauses are true. This assignment is the certificate: anyone can check it quickly.'),
+        unerfuellbar: tl('Unerfüllbar: Alle Möglichkeiten führen zu einem Konflikt. Für dieses „Nein“ gibt es kein kurzes Zertifikat, man musste alles durchsuchen.', 'Unsatisfiable: every option leads to a conflict. There is no short certificate for this “no”; everything had to be searched.'),
+      }[s.art]);
+      this.zeige();
+    }
+    zeige() {
+      const vars = variablen(this.f);
+      const vbox = this.querySelector('[data-vars]') as HTMLElement;
+      vbox.innerHTML = vars.map((v) => {
+        const b = this.bel.get(v);
+        return `<button class="ti-btn sat-var" data-v="${v}">x${tief(v)} = ${b === undefined ? '?' : b ? 1 : 0}</button>`;
+      }).join('');
+      vbox.querySelectorAll<HTMLButtonElement>('[data-v]').forEach((btn) => btn.addEventListener('click', () => {
+        const v = Number(btn.dataset.v), b = this.bel.get(v);
+        if (b === undefined) this.bel.set(v, true); else if (b) this.bel.set(v, false); else this.bel.delete(v);
+        this.hl = -1;
+        const alle = this.f.every((k) => klauselWert(k, this.bel) === true);
+        this.info(alle ? tl('Alle Klauseln sind wahr: Du hast eine erfüllende Belegung gefunden.', 'All clauses are true: you have found a satisfying assignment.') : '');
+        if (alle) meldeErgebnis('sat', this.dataset.formel ?? '', 1);
+        this.zeige();
+      }));
+      (this.querySelector('[data-klauseln]') as HTMLElement).innerHTML = this.f.map((k, i) => {
+        const w = klauselWert(k, this.bel);
+        return `<span class="sat-k${w === true ? ' wahr' : w === false ? ' falsch' : ''}${i === this.hl ? ' hl' : ''}">(${k.map(litText).join(' ∨ ')})</span>`;
+      }).join('<span aria-hidden="true">∧</span>');
+      (this.querySelector('[data-zaehler]') as HTMLElement).textContent = this.S.length ? tl(`Schritt ${this.k} von ${this.S.length}`, `Step ${this.k} of ${this.S.length}`) : '';
+      (this.querySelector('[data-weiter]') as HTMLButtonElement).disabled = this.k >= this.S.length;
+    }
+  }
+  customElements.define('ti-sat', TiSat);
+</script>
