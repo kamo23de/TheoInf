@@ -57,6 +57,9 @@ const { titel = tx('Pumping-Spiel: Du gegen den Computer', 'Pumping game: you ag
 
 <style is:global>
   .ti-pumping select, .ti-pumping input { margin-left: .4rem; padding: .2rem .4rem; }
+  /* Handy: lange Sprachen-Auswahl darf schmaler werden statt die Seite zu verbreitern */
+  .ti-pumping label:has(select) { display: inline-flex; align-items: center; max-width: 100%; min-width: 0; }
+  .ti-pumping label select { min-width: 0; flex: 1 1 auto; text-overflow: ellipsis; }
   .ti-pumping input[data-wort] { font-family: var(--sl-font-mono); width: min(18rem, 60vw); }
   .ti-pumping input[data-m] { width: 4.5rem; }
   .ti-pumping-zuege li { margin-top: .6rem; }

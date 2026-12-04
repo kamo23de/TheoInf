@@ -1,13 +1,16 @@
 ---
-/** Kopfzeile: Starlight-Suche, Anzeige des Lernfortschritts dieser Sitzung, Schalter für die Seitenleisten und Sprachschalter. */
+/** Kopfzeile: Starlight-Suche, Anzeige des Lernfortschritts dieser Sitzung, Schalter für die Seitenleisten und Sprachschalter.
+ *  Dazu die mobile Sicht / App-Modus (Mobil.astro: Tab-Leiste, Zurück-Knopf, Hinweis „Als App nutzen“). */
 import Default from '@astrojs/starlight/components/Search.astro';
 import Fortschritt from './Fortschritt.astro';
 import Seitenleisten from './Seitenleisten.astro';
 import Sprachwahl from './Sprachwahl.astro';
+import Mobil from './Mobil.astro';
 const rueckfall = !!Astro.locals.starlightRoute?.isFallback;
 ---
 {rueckfall && <script is:inline>document.documentElement.setAttribute('data-ti-rueckfall', '');</script>}
 <div class="ti-suche-zeile"><Default /><Fortschritt /><Seitenleisten /><Sprachwahl /></div>
+<Mobil />
 
 <style>
   .ti-suche-zeile { display: flex; align-items: center; gap: .75rem; }

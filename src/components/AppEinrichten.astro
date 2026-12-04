@@ -1,0 +1,205 @@
+---
+/**
+ * Seite „Als App nutzen“: Installationsanleitung je Gerät, Offline-Paket, Lernstand übertragen.
+ * Logik in src/lib/app.ts. Bewusst kein .ti-card (kein Lernbaustein: kein ✎, zählt nicht zum Lernfortschritt).
+ */
+import { spracheVon, uebersetzer } from '../lib/i18n';
+const s = spracheVon(Astro);
+const tx = uebersetzer(s);
+const BASE = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const teilen = `<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px"><path d="M12 3v12M8 7l4-4 4 4M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/></svg>`;
+const plus = `<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" style="vertical-align:-3px"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8v8M8 12h8"/></svg>`;
+---
+<ti-app-einrichten class="ti-app not-content" data-sprache={s}>
+  <section class="ti-app-karte ti-app-status" data-status hidden>
+    <img src={`${BASE}icons/icon-192.png`} alt="" width="56" height="56" />
+    <div>
+      <p class="ti-app-titel">{tx('Du nutzt die Lernseite als App', 'You are using the site as an app')} ✓</p>
+      <p class="ti-muted">{tx('Unten wechselst du zwischen Skript, Lernkarten, Simulatoren, Übungen und Prüfung; oben links geht es zurück.', 'Switch between notes, flashcards, simulators, exercises and exam at the bottom; go back at the top left.')}</p>
+    </div>
+  </section>
+
+  <section class="ti-app-karte" data-anleitung>
+    <h2>{tx('1 · Auf den Home-Bildschirm legen', '1 · Add to your home screen')}</h2>
+    <div class="ti-app-geraet" data-geraet="ios">
+      <p class="ti-app-geraet-name">iPhone · iPad <span class="ti-muted">(Safari)</span></p>
+      <ol>
+        <li set:html={tx(`Tippe auf <strong>Teilen</strong> ${teilen} (iPhone: unten, iPad: oben rechts).`, `Tap <strong>Share</strong> ${teilen} (iPhone: bottom, iPad: top right).`)} />
+        <li set:html={tx(`Wähle <strong>Zum Home-Bildschirm</strong> ${plus}. Steht es nicht in der Liste, scrolle nach unten oder tippe auf <em>Aktionen bearbeiten</em>.`, `Choose <strong>Add to Home Screen</strong> ${plus}. If it is missing, scroll down or tap <em>Edit Actions</em>.`)} />
+        <li set:html={tx('Tippe auf <strong>Hinzufügen</strong>. Die App „TheoInf“ startet ab jetzt im Vollbild.', 'Tap <strong>Add</strong>. The “TheoInf” app now opens full screen.')} />
+      </ol>
+      <p class="ti-muted">{tx('In Chrome oder Firefox auf dem iPhone geht es genauso über das Teilen-Menü (iOS 16.4 oder neuer).', 'Chrome or Firefox on iPhone work the same way via the share menu (iOS 16.4 or later).')}</p>
+    </div>
+    <div class="ti-app-geraet" data-geraet="android">
+      <p class="ti-app-geraet-name">Android <span class="ti-muted">(Chrome)</span></p>
+      <p data-installieren-text>{tx('Menü ⋮ → „App installieren“ oder „Zum Startbildschirm hinzufügen“.', 'Menu ⋮ → “Install app” or “Add to Home screen”.')}</p>
+    </div>
+    <div class="ti-app-geraet" data-geraet="desktop">
+      <p class="ti-app-geraet-name">{tx('Computer', 'Computer')} <span class="ti-muted">(Chrome, Edge, Safari ab macOS 14)</span></p>
+      <p>{tx('Chrome/Edge: Symbol „Installieren“ rechts in der Adressleiste. Safari: Ablage → „Zum Dock hinzufügen“.', 'Chrome/Edge: “Install” icon at the right of the address bar. Safari: File → “Add to Dock”.')}</p>
+    </div>
+    <button type="button" class="ti-btn primary" data-installieren hidden>{tx('Jetzt installieren', 'Install now')}</button>
+  </section>
+
+  <section class="ti-app-karte" data-offline>
+    <h2>{tx('2 · Offline lernen', '2 · Learn offline')}</h2>
+    <p>{tx('Seiten, die du einmal geöffnet hast, gehen automatisch auch ohne Internet. Mit „Offline speichern“ holst du dir alle Seiten mit Simulatoren, Lernkarten, Übungen und Suche auf einmal aufs Gerät, etwa vor einer Zugfahrt. Lernvideos (YouTube) brauchen weiter Internet.', 'Pages you have opened once work without internet automatically. “Save for offline use” puts all pages with simulators, flashcards, exercises and search on your device at once, e.g. before a train ride. Videos (YouTube) still need internet.')}</p>
+    <fieldset class="ti-app-sprachen">
+      <legend class="ti-muted">{tx('Sprachen', 'Languages')}</legend>
+      <label><input type="checkbox" value="de" checked={s === 'de'} /> Deutsch</label>
+      <label><input type="checkbox" value="en" checked={s === 'en'} /> English</label>
+    </fieldset>
+    <div class="ti-row">
+      <button type="button" class="ti-btn primary" data-speichern>{tx('Offline speichern', 'Save for offline use')}</button>
+      <button type="button" class="ti-btn" data-loeschen hidden>{tx('Offline-Daten löschen', 'Delete offline data')}</button>
+    </div>
+    <progress max="1" value="0" hidden></progress>
+    <p class="ti-muted" data-offline-info aria-live="polite"></p>
+  </section>
+
+  <section class="ti-app-karte" data-lernstand>
+    <h2>{tx('3 · Lernstand mitnehmen', '3 · Take your progress with you')}</h2>
+    <p>{tx('Dein Lernstand (Lernkarten, Abgaben, Einstellungen) liegt nur auf diesem Gerät. Auf iPhone und iPad hat die App vom Home-Bildschirm einen eigenen Speicher, getrennt von Safari. Kopiere den Lernstand hier und füge ihn in der App oder auf einem anderen Gerät wieder ein.', 'Your progress (flashcards, submissions, settings) is stored on this device only. On iPhone and iPad the home-screen app has its own storage, separate from Safari. Copy your progress here and paste it into the app or on another device.')}</p>
+    <div class="ti-row">
+      <button type="button" class="ti-btn" data-kopieren>{tx('Lernstand kopieren', 'Copy progress')}</button>
+      <button type="button" class="ti-btn" data-einfuegen-zeigen>{tx('Lernstand einfügen …', 'Paste progress …')}</button>
+    </div>
+    <div data-einfuegen hidden>
+      <textarea rows="3" placeholder="TI1:…" aria-label={tx('Kopierten Lernstand hier einfügen', 'Paste copied progress here')} autocomplete="off" autocapitalize="off" spellcheck="false"></textarea>
+      <div class="ti-row"><button type="button" class="ti-btn primary" data-uebernehmen>{tx('Übernehmen', 'Import')}</button></div>
+    </div>
+    <p class="ti-muted" data-lernstand-info aria-live="polite"></p>
+  </section>
+</ti-app-einrichten>
+
+<style is:global>
+  ti-app-einrichten { display: block; }
+  .ti-app { display: grid; gap: 1.25rem; margin-top: 1.5rem; }
+  .ti-app-karte { border: 1px solid var(--sl-color-gray-5); border-radius: 1rem; padding: 1.1rem 1.25rem; background: var(--sl-color-bg-nav); }
+  .ti-app-karte > * + * { margin-top: .75rem; }
+  .ti-app-karte h2 { font-size: var(--sl-text-xl); margin: 0; }
+  .ti-app-karte ol { padding-inline-start: 1.3rem; }
+  .ti-app-karte li + li { margin-top: .4rem; }
+  .ti-app-status { display: flex; gap: 1rem; align-items: center; border-color: var(--ti-ok); background: var(--ti-ok-bg); }
+  .ti-app-status[hidden] { display: none; }
+  .ti-app-status img { border-radius: 13px; flex: none; }
+  .ti-app-status p { margin: 0; }
+  .ti-app-titel { font-weight: 700; }
+  .ti-app-geraet { border-top: 1px solid var(--sl-color-hairline); padding-top: .6rem; }
+  .ti-app-geraet-name { font-weight: 700; margin: 0; }
+  .ti-app-geraet[data-passend] { border-top: 0; padding-top: 0; }
+  .ti-app-geraet-name[data-passend]::after { content: attr(data-passend); margin-inline-start: .5rem; font-size: var(--sl-text-xs); font-weight: 600;
+    padding: .1rem .45rem; border-radius: 1rem; background: var(--sl-color-accent-low); color: var(--sl-color-text-accent); vertical-align: .1em; }
+  .ti-app-sprachen { border: 0; padding: 0; display: flex; gap: 1.25rem; flex-wrap: wrap; align-items: center; }
+  .ti-app-sprachen legend { float: left; margin-inline-end: .25rem; padding: 0; }
+  .ti-app-sprachen label { display: inline-flex; gap: .4rem; align-items: center; margin: 0; }
+  .ti-app progress { width: 100%; height: .6rem; accent-color: var(--sl-color-accent); }
+  .ti-app textarea { width: 100%; font-family: var(--sl-font-mono); font-size: .85rem; padding: .5rem; border-radius: .5rem; border: 1px solid var(--sl-color-gray-4); background: var(--sl-color-bg); color: inherit; }
+  .ti-app .ti-row { margin-top: .75rem; }
+</style>
+
+<script>
+  import { istApp, istIOS, kannOffline, offlineSpeichern, offlineLoeschen, offlineStand, speicherBelegt, lernstandExport, lernstandImport } from '../lib/app';
+  import { tl } from '../lib/i18n';
+
+  const mb = (b: number) => (b / 1e6).toLocaleString(tl('de-DE', 'en-GB'), { maximumFractionDigits: 1 }) + ' MB';
+
+  class AppEinrichten extends HTMLElement {
+    connectedCallback() {
+      const $ = <T extends Element = HTMLElement>(q: string) => this.querySelector(q) as T;
+      const $$ = <T extends Element = HTMLElement>(q: string) => [...this.querySelectorAll(q)] as T[];
+
+      // --- Status und passende Anleitung zuerst ---
+      if (istApp()) { $('[data-status]').hidden = false; $('[data-anleitung]').hidden = true; }
+      const geraet = istIOS() ? 'ios' : /Android/.test(navigator.userAgent) ? 'android' : 'desktop';
+      const passend = $(`[data-geraet="${geraet}"]`);
+      passend.dataset.passend = '';
+      passend.querySelector<HTMLElement>('.ti-app-geraet-name')!.dataset.passend = tl('dein Gerät', 'your device');
+      passend.parentElement!.insertBefore(passend, $('[data-geraet]'));
+
+      // Android/Chrome/Edge: echter Installieren-Knopf, sobald der Browser ihn anbietet
+      const knopf = $<HTMLButtonElement>('[data-installieren]');
+      let angebot: any = (window as any).__tiInstallAngebot;
+      const zeigen = () => { knopf.hidden = !angebot; };
+      addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); angebot = e; zeigen(); });
+      zeigen();
+      knopf.addEventListener('click', async () => { if (!angebot) return; angebot.prompt(); await angebot.userChoice; angebot = null; zeigen(); });
+
+      // --- Offline ---
+      const info = $('[data-offline-info]');
+      const balken = $<HTMLProgressElement>('progress');
+      const speichern = $<HTMLButtonElement>('[data-speichern]');
+      const loeschen = $<HTMLButtonElement>('[data-loeschen]');
+      const datum = (t: number) => new Date(t).toLocaleString(tl('de-DE', 'en-GB'), { dateStyle: 'medium', timeStyle: 'short' });
+      const stand = async () => {
+        const st = offlineStand();
+        const belegt = await speicherBelegt();
+        const teile: string[] = [];
+        if (st) teile.push(tl(`Offline gespeichert: ${st.anzahl} Seiten (${st.sprachen.join(' + ').toUpperCase()}), am ${datum(st.zeit)}. Neue Fassungen lädt die App von selbst nach.`,
+          `Saved for offline use: ${st.anzahl} pages (${st.sprachen.join(' + ').toUpperCase()}), on ${datum(st.zeit)}. The app fetches new versions by itself.`));
+        else teile.push(tl('Noch nicht offline gespeichert.', 'Not saved for offline use yet.'));
+        if (belegt && belegt.belegt) teile.push(tl(`Belegt: ${mb(belegt.belegt)}.`, `Used: ${mb(belegt.belegt)}.`));
+        info.textContent = teile.join(' ');
+        loeschen.hidden = !st && !(belegt && belegt.belegt > 0);
+        if (st) $$<HTMLInputElement>('.ti-app-sprachen input').forEach((c) => (c.checked = st.sprachen.includes(c.value as 'de' | 'en')));
+      };
+      if (!kannOffline()) {
+        speichern.disabled = true;
+        info.textContent = tl('Dieser Browser kann die Seite nicht offline speichern (privates Fenster?).', 'This browser cannot store the site for offline use (private window?).');
+      } else stand();
+
+      speichern.addEventListener('click', async () => {
+        const sprachen = $$<HTMLInputElement>('.ti-app-sprachen input:checked').map((c) => c.value as 'de' | 'en');
+        if (!sprachen.length) { info.textContent = tl('Wähle mindestens eine Sprache.', 'Choose at least one language.'); return; }
+        speichern.disabled = true; balken.hidden = false;
+        try { await navigator.storage?.persist?.(); } catch { /* egal */ }
+        try {
+          const r = await offlineSpeichern(sprachen, (f, g) => {
+            balken.value = g ? f / g : 0;
+            info.textContent = tl(`Speichere … ${f} von ${g} Dateien`, `Saving … ${f} of ${g} files`);
+          });
+          await stand();
+          if (r.fehler) info.textContent += ' ' + tl(`(${r.fehler} Dateien fehlen, bitte später noch einmal.)`, `(${r.fehler} files missing, please try again later.)`);
+        } catch {
+          info.textContent = tl('Das hat nicht geklappt. Bist du online?', 'That did not work. Are you online?');
+        }
+        speichern.disabled = false; balken.hidden = true;
+      });
+      loeschen.addEventListener('click', async () => {
+        if (!confirm(tl('Alle offline gespeicherten Seiten löschen? Dein Lernstand bleibt erhalten.', 'Delete all pages saved for offline use? Your progress is kept.'))) return;
+        await offlineLoeschen();
+        await stand();
+      });
+
+      // --- Lernstand übertragen ---
+      const lInfo = $('[data-lernstand-info]');
+      const feld = $<HTMLTextAreaElement>('textarea');
+      $('[data-kopieren]').addEventListener('click', async () => {
+        const { text, anzahl } = lernstandExport();
+        try {
+          await navigator.clipboard.writeText(text);
+          lInfo.textContent = tl(`Kopiert (${anzahl} Einträge). Öffne jetzt die App bzw. das andere Gerät, gehe auf diese Seite und tippe auf „Lernstand einfügen“.`,
+            `Copied (${anzahl} entries). Now open the app or the other device, go to this page and tap “Paste progress”.`);
+        } catch {
+          $('[data-einfuegen]').hidden = false; feld.value = text; feld.select();
+          lInfo.textContent = tl('Automatisches Kopieren ging nicht: Text im Feld markieren und kopieren.', 'Automatic copy failed: select the text in the field and copy it.');
+        }
+      });
+      $('[data-einfuegen-zeigen]').addEventListener('click', async () => {
+        $('[data-einfuegen]').hidden = false;
+        try { const t = await navigator.clipboard.readText(); if (t.startsWith('TI1:')) feld.value = t; } catch { /* Nutzer fügt selbst ein */ }
+        feld.focus();
+      });
+      $('[data-uebernehmen]').addEventListener('click', () => {
+        try {
+          const n = lernstandImport(feld.value);
+          lInfo.textContent = tl(`Übernommen: ${n} Einträge. Lernkarten und Abgaben zeigen jetzt diesen Stand.`, `Imported: ${n} entries. Flashcards and submissions now show this progress.`);
+          feld.value = ''; $('[data-einfuegen]').hidden = true;
+        } catch {
+          lInfo.textContent = tl('Das ist kein gültiger Lernstand (er beginnt mit „TI1:“).', 'This is not valid progress data (it starts with “TI1:”).');
+        }
+      });
+    }
+  }
+  if (!customElements.get('ti-app-einrichten')) customElements.define('ti-app-einrichten', AppEinrichten);
+</script>

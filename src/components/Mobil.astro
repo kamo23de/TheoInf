@@ -1,0 +1,226 @@
+---
+/**
+ * Mobile Sicht und App-Modus (iPhone/iPad/Android), eingebunden über Suche.astro, also auf jeder Seite.
+ *
+ * - Tab-Leiste unten auf schmalen Bildschirmen (< 50rem): Skript, Lernkarten, Simulatoren, Übungen, Prüfung.
+ * - Zurück-Knopf in der Kopfzeile, nur im App-Modus vom Home-Bildschirm (dort fehlt die Zurück-Taste des Browsers).
+ * - Einmaliger Hinweis „Als App installieren“ auf Handy/Tablet im Browser (wegklickbar, localStorage ti-app-hinweis-v1).
+ * - Lange Formeln im Fließtext, die nicht in die Zeile passen, bekommen eine eigene, seitlich wischbare Zeile.
+ * - Farbe der Statusleiste folgt Hell/Dunkel; im App-Modus startet die App in der zuletzt benutzten Sprache.
+ */
+import { oberflaecheVon, uebersetzer, link } from '../lib/i18n';
+const s = oberflaecheVon(Astro);
+const tx = uebersetzer(s);
+const tabs = [
+  { pfad: 'skript/', de: 'Skript', en: 'Notes', icon: 'M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5m0-15v15m0 0A1.5 1.5 0 0 0 6.5 21H19v-3M9 7h6' },
+  { pfad: 'lernkarten/', de: 'Karten', en: 'Cards', icon: 'M8 7V5.5A1.5 1.5 0 0 1 9.5 4h9A1.5 1.5 0 0 1 20 5.5v9a1.5 1.5 0 0 1-1.5 1.5H17M5.5 8h9A1.5 1.5 0 0 1 16 9.5v9a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 4 18.5v-9A1.5 1.5 0 0 1 5.5 8Z' },
+  { pfad: 'simulatoren/', de: 'Simulator', en: 'Simulate', icon: 'M2.5 12H5m4.5 0a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0Zm0 0h5m5 0a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0Zm-1.6 0a.9.9 0 1 1-1.8 0 .9.9 0 0 1 1.8 0ZM5.6 9.8C5.3 6.5 8.7 6.5 8.4 9.8' },
+  { pfad: 'uebungen/', de: 'Übungen', en: 'Exercises', icon: 'M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4Zm9.5-13.5 4 4' },
+  { pfad: 'pruefung/', de: 'Prüfung', en: 'Exam', icon: 'M4 5.5A1.5 1.5 0 0 1 5.5 4h13A1.5 1.5 0 0 1 20 5.5v9a1.5 1.5 0 0 1-1.5 1.5H10l-4 4v-4h-.5A1.5 1.5 0 0 1 4 14.5v-9ZM8 9h8M8 12h5' },
+];
+---
+<script is:inline>
+  (function () {
+    var h = document.documentElement;
+    var app = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+    if (app) h.setAttribute('data-ti-app', '');
+    var base = '/TheoInf/', en = location.pathname.indexOf(base + 'en/') === 0;
+    try {
+      // App-Start (Startadresse = deutsche Startseite): zuletzt benutzte Sprache wiederherstellen, einmal pro Sitzung
+      if (app && location.pathname === base && localStorage.getItem('ti-sprache-v1') === 'en' && !sessionStorage.getItem('ti-app-start')) {
+        sessionStorage.setItem('ti-app-start', '1'); location.replace(base + 'en/'); return;
+      }
+      sessionStorage.setItem('ti-app-start', '1');
+      localStorage.setItem('ti-sprache-v1', en ? 'en' : 'de');
+    } catch (e) {}
+  })();
+</script>
+
+<button type="button" class="ti-zurueck not-content" aria-label={tx('Zurück', 'Back')} title={tx('Zurück', 'Back')} hidden>
+  <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7" /></svg>
+</button>
+
+<template id="ti-tabs-vorlage">
+  <nav class="ti-tabs not-content" aria-label={tx('Bereiche', 'Sections')} data-pagefind-ignore>
+    {tabs.map((t) => (
+      <a href={link(t.pfad, s)} data-bereich={t.pfad}>
+        <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d={t.icon} /></svg>
+        <span>{tx(t.de, t.en)}</span>
+      </a>
+    ))}
+  </nav>
+</template>
+
+<template id="ti-app-hinweis-vorlage">
+  <aside class="ti-app-hinweis not-content" role="note" data-pagefind-ignore>
+    <img src={`${import.meta.env.BASE_URL.replace(/\/?$/, '/')}icons/icon-192.png`} alt="" width="40" height="40" />
+    <p>
+      <strong>{tx('Als App nutzen', 'Use as an app')}</strong>
+      <span>{tx('Auf den Home-Bildschirm legen, im Vollbild lernen, auch offline.', 'Add it to your home screen, full screen, works offline too.')}</span>
+    </p>
+    <a class="ti-btn primary" href={link('app/', s)}>{tx('So geht’s', 'How to')}</a>
+    <button type="button" class="ti-app-hinweis-zu" aria-label={tx('Hinweis schließen', 'Dismiss')}>✕</button>
+  </aside>
+</template>
+
+<style is:global>
+  /* ---------- Tab-Leiste unten (nur schmale Bildschirme) ---------- */
+  .ti-tabs { display: none; }
+  @media (max-width: 49.99rem) {
+    :root { --ti-tabs-hoehe: calc(3.6rem + env(safe-area-inset-bottom)); }
+    .ti-tabs {
+      position: fixed; inset-inline: 0; bottom: 0; z-index: 25; display: grid; grid-template-columns: repeat(5, 1fr);
+      padding: .25rem max(.25rem, env(safe-area-inset-right)) env(safe-area-inset-bottom) max(.25rem, env(safe-area-inset-left));
+      background: color-mix(in srgb, var(--sl-color-bg-nav) 88%, transparent);
+      -webkit-backdrop-filter: saturate(1.6) blur(14px); backdrop-filter: saturate(1.6) blur(14px);
+      border-top: 1px solid var(--sl-color-hairline-shade);
+      transition: transform .2s ease;
+    }
+    .ti-tabs a {
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .1rem; min-height: 3.1rem;
+      color: var(--sl-color-gray-3); text-decoration: none; font-size: .68rem; font-weight: 600; letter-spacing: .01em;
+      border-radius: .6rem; -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+    }
+    .ti-tabs a svg { transition: transform .15s; }
+    .ti-tabs a:active svg { transform: scale(.88); }
+    .ti-tabs a[aria-current] { color: var(--sl-color-text-accent); }
+    .ti-tabs a[aria-current] svg { stroke-width: 2.1; }
+    /* Platz für die Leiste am Seitenende; ausblenden, solange das Menü ☰ offen ist oder die Tastatur benutzt wird */
+    body:has(.ti-tabs) { padding-bottom: var(--ti-tabs-hoehe); }
+    body[data-mobile-menu-expanded] .ti-tabs, html[data-ti-tippt] .ti-tabs { transform: translateY(110%); }
+    /* Menü ☰ und „Auf dieser Seite“ dürfen nicht unter der Leiste verschwinden */
+    body[data-mobile-menu-expanded] { padding-bottom: 0; }
+  }
+
+  /* ---------- Zurück-Knopf (nur App-Modus) ---------- */
+  .ti-zurueck { display: none; }
+  html[data-ti-app] .ti-zurueck:not([hidden]) {
+    align-self: center;
+    display: inline-grid; place-items: center; flex: none; width: 2.2rem; height: 2.2rem; margin-inline-end: -.25rem; padding: 0;
+    border: 0; background: none; color: var(--sl-color-text-accent); cursor: pointer; border-radius: .5rem; touch-action: manipulation;
+  }
+  html[data-ti-app] .ti-zurueck:active { background: var(--sl-color-gray-6); }
+
+  /* ---------- Ränder von iPhone mit Notch/Dynamic Island und Home-Leiste (viewport-fit=cover, siehe astro.config.mjs) ---------- */
+  :root { --sl-nav-pad-x: max(1rem, env(safe-area-inset-left), env(safe-area-inset-right)); }
+  @media (min-width: 50rem) { :root { --sl-nav-pad-x: max(1.5rem, env(safe-area-inset-left), env(safe-area-inset-right)); } }
+  html[data-ti-app] { --sl-nav-height: calc(3.5rem + env(safe-area-inset-top)); }
+  @media (min-width: 50rem) { html[data-ti-app] { --sl-nav-height: calc(4rem + env(safe-area-inset-top)); } }
+  html[data-ti-app] .header { padding-top: calc(var(--sl-nav-pad-y) + env(safe-area-inset-top)); }
+  .sidebar-pane { padding-inline-start: env(safe-area-inset-left); padding-bottom: env(safe-area-inset-bottom); }
+  .main-frame { padding-inline-end: env(safe-area-inset-right); }
+  html:not([data-has-sidebar]) .main-frame { padding-inline-start: env(safe-area-inset-left); }
+  html[data-ti-app] body { overscroll-behavior-y: none; }
+  /* Auf Handy und Tablet passt der lange Titel nicht neben Suche, Fortschritt und Schalter: dort nur das Icon (Titel bleibt für Screenreader) */
+  @media (max-width: 71.99rem) {
+    .site-title span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  }
+
+  /* ---------- Hinweis „Als App nutzen“ ---------- */
+  .ti-app-hinweis {
+    position: fixed; z-index: 26; inset-inline: .75rem; bottom: calc(var(--ti-tabs-hoehe, 0px) + .75rem);
+    display: flex; align-items: center; gap: .7rem; padding: .7rem .8rem; max-width: 32rem; margin-inline: auto;
+    background: var(--sl-color-bg-nav); border: 1px solid var(--sl-color-gray-5); border-radius: 1rem; box-shadow: var(--sl-shadow-lg);
+    animation: ti-hinweis-rein .35s ease-out;
+  }
+  .ti-app-hinweis img { border-radius: .55rem; flex: none; }
+  .ti-app-hinweis p { margin: 0; flex: 1; font-size: var(--sl-text-sm); line-height: 1.35; display: flex; flex-direction: column; }
+  .ti-app-hinweis p span { color: var(--sl-color-gray-3); font-size: var(--sl-text-xs); }
+  .ti-app-hinweis .ti-btn { flex: none; text-decoration: none; padding: .45rem .75rem; font-size: var(--sl-text-sm); }
+  .ti-app-hinweis-zu { flex: none; background: none; border: 0; color: var(--sl-color-gray-3); font-size: 1rem; padding: .4rem; cursor: pointer; }
+  @keyframes ti-hinweis-rein { from { transform: translateY(1rem); opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) { .ti-app-hinweis { animation: none; } .ti-tabs { transition: none; } }
+
+  /* Lange Formel im Fließtext (per Skript markiert): eigene Zeile, seitlich wischbar */
+  .sl-markdown-content .katex.ti-formel-breit {
+    display: block; max-width: 100%; overflow-x: auto; overflow-y: hidden; white-space: nowrap; padding-block: .2em; margin-block: .2em;
+    -webkit-overflow-scrolling: touch;
+  }
+</style>
+
+<script>
+  import { istApp, istIOS, offlineAuffrischen } from '../lib/app';
+  const h = document.documentElement;
+  const BASE = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+  const app = istApp();
+  h.toggleAttribute('data-ti-app', app);
+  // Android/Chrome: Installationsangebot merken, die Seite „Als App nutzen“ zeigt dafür einen Knopf
+  addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); (window as any).__tiInstallAngebot = e; });
+
+  // Tab-Leiste an das Ende von <body> hängen (außerhalb der Kopfzeile, damit position: fixed sicher am Fenster hängt)
+  const vorlage = document.querySelector<HTMLTemplateElement>('#ti-tabs-vorlage');
+  if (vorlage && !document.querySelector('.ti-tabs')) {
+    const nav = vorlage.content.firstElementChild!.cloneNode(true) as HTMLElement;
+    const rest = location.pathname.slice(BASE.length).replace(/^en\//, '');
+    nav.querySelectorAll<HTMLAnchorElement>('a').forEach((a) => {
+      if (rest.startsWith(a.dataset.bereich!)) a.setAttribute('aria-current', rest === a.dataset.bereich ? 'page' : 'true');
+    });
+    document.body.append(nav);
+  }
+
+  // Tastatur offen (Eingabefeld hat den Fokus): Tab-Leiste weg, damit sie nicht über dem Feld klebt
+  const tippt = (el: EventTarget | null) => el instanceof HTMLElement && el.matches('input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=button]), textarea, select, [contenteditable]');
+  document.addEventListener('focusin', (e) => h.toggleAttribute('data-ti-tippt', tippt(e.target)));
+  document.addEventListener('focusout', () => setTimeout(() => h.toggleAttribute('data-ti-tippt', tippt(document.activeElement)), 50));
+
+  // Zurück-Knopf im App-Modus (der Browser hat dort keinen); auf den Startseiten nicht nötig
+  const zurueck = document.querySelector<HTMLButtonElement>('.ti-zurueck');
+  const start = location.pathname === BASE || location.pathname === BASE + 'en/';
+  if (zurueck && app && !start) {
+    document.querySelector('.header .title-wrapper')?.prepend(zurueck);
+    zurueck.hidden = false;
+    zurueck.addEventListener('click', () => {
+      if (history.length > 1) history.back();
+      else location.href = BASE + (location.pathname.startsWith(BASE + 'en/') ? 'en/' : '');
+    });
+  }
+
+  // Farbe der Statusleiste passend zu Hell/Dunkel (auch wenn man in der Seite umschaltet)
+  function statusleiste() {
+    const farbe = getComputedStyle(document.body).backgroundColor || '#ffffff';
+    document.querySelectorAll('meta[name="theme-color"]').forEach((m) => m.remove());
+    const m = document.createElement('meta');
+    m.name = 'theme-color';
+    m.content = farbe;
+    document.head.append(m);
+  }
+  statusleiste();
+  new MutationObserver(statusleiste).observe(h, { attributes: true, attributeFilter: ['data-theme'] });
+
+  // Hinweis „Als App nutzen“: nur auf Touch-Geräten im Browser, nicht auf der Anleitungsseite selbst, bis man ihn wegklickt
+  const HINWEIS = 'ti-app-hinweis-v1';
+  const touch = matchMedia('(pointer: coarse)').matches;
+  const aufAppSeite = /\/app\/$/.test(location.pathname);
+  let weg = false;
+  try { weg = !!localStorage.getItem(HINWEIS); } catch { weg = true; }
+  if (!app && touch && !weg && !aufAppSeite && (istIOS() || /Android/.test(navigator.userAgent))) {
+    const t = document.querySelector<HTMLTemplateElement>('#ti-app-hinweis-vorlage');
+    const el = t?.content.firstElementChild?.cloneNode(true) as HTMLElement | undefined;
+    if (el) {
+      // erst nach ein paar Sekunden, nicht gleich beim ersten Blick
+      setTimeout(() => document.body.append(el), 2500);
+      const merken = () => { try { localStorage.setItem(HINWEIS, String(Date.now())); } catch { /* egal */ } el.remove(); };
+      el.querySelector('.ti-app-hinweis-zu')!.addEventListener('click', merken);
+      el.querySelector('a')!.addEventListener('click', merken);
+    }
+  }
+
+  // Lange Formeln im Fließtext, die breiter als ihr Absatz sind: eigene, wischbare Zeile (statt die Seite zu verbreitern)
+  function formeln() {
+    document.querySelectorAll<HTMLElement>('.sl-markdown-content .katex:not(.katex-display .katex)').forEach((k) => {
+      k.classList.remove('ti-formel-breit');
+      const box = k.closest('p, li, td, .ti-box-body, .sl-markdown-content') as HTMLElement | null;
+      if (!box) return;
+      const rechts = box.getBoundingClientRect().right;
+      const r = k.getBoundingClientRect();
+      if (r.right > rechts + 1 || r.width > box.clientWidth) k.classList.add('ti-formel-breit');
+    });
+  }
+  if (matchMedia('(max-width: 60rem)').matches) requestAnimationFrame(formeln);
+  let zeit: number | undefined;
+  addEventListener('resize', () => { clearTimeout(zeit); zeit = window.setTimeout(formeln, 200); });
+
+  // Offline-Paket auf neuen Stand bringen, wenn die Seite aktualisiert wurde (nur wenn man es angelegt hat)
+  if ('requestIdleCallback' in window) (window as any).requestIdleCallback(() => offlineAuffrischen(), { timeout: 8000 });
+  else setTimeout(offlineAuffrischen, 5000);
+</script>
