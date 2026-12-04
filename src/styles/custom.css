@@ -201,3 +201,24 @@ ti-relation, ti-diagonal, ti-selbsttest { display: block; }
 }
 .ti-vpn:hover::after,
 .ti-vpn:focus::after { opacity: 1; visibility: visible; }
+/* Versteckt nicht nur unsichtbar, sondern ohne Box: sonst verbreitert der Tooltip auf dem Handy die ganze Seite */
+.ti-vpn:not(:hover):not(:focus)::after { display: none; }
+/* Handy: Tooltip als Leiste unten statt über dem Etikett (passt sonst nicht in die Breite) */
+@media (max-width: 49.99rem) {
+  .ti-vpn::after { position: fixed; left: 1rem; right: 1rem; bottom: calc(var(--ti-tabs-hoehe, 0px) + 1rem); transform: none; width: auto; max-width: none; z-index: 30; }
+}
+
+/* Touch-Bedienung (iPhone/iPad/Android) */
+/* Kein Doppeltipp-Zoom auf Bedienelementen: Tippen reagiert sofort */
+a, button, summary, label, select, input, textarea, .ti-btn, [role='button'] { touch-action: manipulation; }
+select { max-width: 100%; }
+@media (pointer: coarse) {
+  /* Fingerfreundliche Knöpfe (Apple empfiehlt mindestens 44 px) */
+  .ti-btn { min-height: 2.75rem; padding-inline: 1rem; }
+  .ti-row { gap: .6rem; }
+  /* iOS vergrößert die Seite beim Tippen in Felder mit Schrift unter 16 px – das verhindern */
+  input:not([type='checkbox']):not([type='radio']):not([type='range']), select, textarea { font-size: max(16px, 1em); }
+  details > summary { padding-block: .3rem; }
+  /* Kein grauer Tipp-Blitz über ganzen Karten */
+  .ti-card, .ti-algo { -webkit-tap-highlight-color: transparent; }
+}

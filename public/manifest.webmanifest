@@ -1,0 +1,26 @@
+{
+  "id": "/TheoInf/",
+  "name": "Theoretische Informatik",
+  "short_name": "TheoInf",
+  "description": "Interaktive Lernumgebung: Skript, Lernvideos, Lernkarten, Simulatoren, Übungen und Prüfungssimulation.",
+  "lang": "de",
+  "start_url": "/TheoInf/",
+  "scope": "/TheoInf/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#17181c",
+  "theme_color": "#4338ca",
+  "categories": ["education"],
+  "icons": [
+    { "src": "/TheoInf/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/TheoInf/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/TheoInf/icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "/TheoInf/favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ],
+  "shortcuts": [
+    { "name": "Lernkarten", "url": "/TheoInf/lernkarten/", "icons": [{ "src": "/TheoInf/icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Simulatoren", "url": "/TheoInf/simulatoren/", "icons": [{ "src": "/TheoInf/icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Übungen", "url": "/TheoInf/uebungen/", "icons": [{ "src": "/TheoInf/icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Prüfung üben", "url": "/TheoInf/pruefung/", "icons": [{ "src": "/TheoInf/icons/icon-192.png", "sizes": "192x192" }] }
+  ]
+}

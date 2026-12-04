@@ -5,6 +5,7 @@ import remarkMath from 'remark-math';
 import rehypeKatex from 'rehype-katex';
 import { katexMacros } from './src/katex-macros.mjs';
 import rehypeToolbox from './src/rehype-toolbox.mjs';
+import webApp from './src/pwa/integration.mjs';
 
 export default defineConfig({
   // Adresse der Seite auf GitHub Pages
@@ -18,6 +19,22 @@ export default defineConfig({
     starlight({
       title: { de: 'Theoretische Informatik', en: 'Theoretical Computer Science' },
       description: 'Interaktive Lernumgebung: Skript, Lernvideos, Lernkarten, Simulatoren, Übungen und Prüfungssimulation.',
+      // Web-App für iPhone/iPad/Android: Icon, Manifest, Vollbild vom Home-Bildschirm (Service Worker: src/pwa/)
+      logo: { src: './src/assets/app/logo.svg' },
+      favicon: '/favicon.svg',
+      head: [
+        { tag: 'meta', attrs: { name: 'viewport', content: 'width=device-width, initial-scale=1, viewport-fit=cover' } },
+        { tag: 'link', attrs: { rel: 'manifest', href: '/TheoInf/manifest.webmanifest' } },
+        { tag: 'link', attrs: { rel: 'apple-touch-icon', href: '/TheoInf/icons/apple-touch-icon.png' } },
+        { tag: 'link', attrs: { rel: 'icon', type: 'image/png', sizes: '32x32', href: '/TheoInf/icons/favicon-32.png' } },
+        { tag: 'meta', attrs: { name: 'apple-mobile-web-app-capable', content: 'yes' } },
+        { tag: 'meta', attrs: { name: 'mobile-web-app-capable', content: 'yes' } },
+        { tag: 'meta', attrs: { name: 'apple-mobile-web-app-title', content: 'TheoInf' } },
+        { tag: 'meta', attrs: { name: 'apple-mobile-web-app-status-bar-style', content: 'default' } },
+        { tag: 'meta', attrs: { name: 'theme-color', content: '#ffffff', media: '(prefers-color-scheme: light)' } },
+        { tag: 'meta', attrs: { name: 'theme-color', content: '#17181c', media: '(prefers-color-scheme: dark)' } },
+        { tag: 'script', content: "if('serviceWorker' in navigator&&location.hostname!=='localhost')addEventListener('load',function(){navigator.serviceWorker.register('/TheoInf/sw.js',{scope:'/TheoInf/'}).catch(function(){})})" },
+      ],
       defaultLocale: 'root',
       // Deutsch ist Standard (Adressen ohne Präfix), Englisch liegt unter /en/. Fehlt eine englische Seite,
       // zeigt Starlight dort den deutschen Inhalt mit einem Hinweis.
@@ -88,7 +105,10 @@ export default defineConfig({
         { label: 'Simulatoren', translations: { en: 'Simulators' }, items: [{ autogenerate: { directory: 'simulatoren' } }] },
         { label: 'Übungen', translations: { en: 'Exercises' }, items: [{ autogenerate: { directory: 'uebungen' } }] },
         { label: 'Prüfungssimulation', translations: { en: 'Oral exam practice' }, items: [{ autogenerate: { directory: 'pruefung' } }] },
+        { label: 'Als App nutzen', translations: { en: 'Use as an app' }, slug: 'app' },
       ],
     }),
+    // nach Starlight, damit der Suchindex (Pagefind) schon da ist
+    webApp(),
   ],
 });
