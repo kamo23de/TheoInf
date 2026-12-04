@@ -3,6 +3,8 @@
  * Diagonalbeweis zum Halteproblem: Tabelle T(i, j) = „hält M_i bei Eingabe w_j?“, Maschine B dreht die Diagonale um.
  *   <HaltDiagonale />
  */
+import { spracheVon as __sv, uebersetzer as __ue } from '../lib/i18n';
+const tx = __ue(__sv(Astro));
 // Zeilen 1–5 wie im Skript, Zeile 6 ergänzt
 const T = [
   [1, 0, 0, 1, 0, 1],
@@ -15,14 +17,14 @@ const T = [
 const N = T.length;
 ---
 <ti-haltdiag class="ti-card ti-haltdiag" data-t={JSON.stringify(T)}>
-  <p style="margin-top:0"><strong>Die Tabelle T: Hält M<sub>i</sub> bei Eingabe w<sub>j</sub>?</strong></p>
-  <p class="ti-muted" style="margin-top:0">Ein Ausschnitt der unendlichen Tabelle. Würde eine Maschine H das allgemeine Halteproblem entscheiden, könnte sie jeden Eintrag ausrechnen.</p>
+  <p style="margin-top:0"><strong>{tx('Die Tabelle T: Hält', 'The table T: does')} M<sub>i</sub> {tx('bei Eingabe', 'halt on input')} w<sub>j</sub>?</strong></p>
+  <p class="ti-muted" style="margin-top:0">{tx('Ein Ausschnitt der unendlichen Tabelle. Würde eine Maschine H das allgemeine Halteproblem entscheiden, könnte sie jeden Eintrag ausrechnen.', 'A section of the infinite table. If a machine H decided the general halting problem, it could compute every entry.')}</p>
   <div style="overflow-x:auto">
     <table class="hd-tab">
       <thead><tr><th>T</th>{Array.from({ length: N }, (_, j) => <th>w<sub>{j + 1}</sub></th>)}<th>…</th></tr></thead>
       <tbody>
         {T.map((z, i) => (
-          <tr data-zeile={i + 1}><th>M<sub>{i + 1}</sub></th>{z.map((x, j) => <td data-i={i + 1} data-j={j + 1} class={i === j ? 'diag' : ''}>{x ? 'ja' : 'nein'}</td>)}<td>…</td></tr>
+          <tr data-zeile={i + 1}><th>M<sub>{i + 1}</sub></th>{z.map((x, j) => <td data-i={i + 1} data-j={j + 1} class={i === j ? 'diag' : ''}>{x ? tx('ja', 'yes') : tx('nein', 'no')}</td>)}<td>…</td></tr>
         ))}
         <tr><th>⋮</th>{Array.from({ length: N + 1 }, () => <td>⋮</td>)}</tr>
         <tr class="hd-b" hidden><th>B</th>{Array.from({ length: N }, (_, j) => <td data-b={j + 1}></td>)}<td>…</td></tr>
@@ -30,12 +32,12 @@ const N = T.length;
     </table>
   </div>
   <div class="ti-row">
-    <button class="ti-btn" data-diag>Diagonale markieren</button>
-    <button class="ti-btn primary" data-bau>Maschine B bauen</button>
+    <button class="ti-btn" data-diag>{tx('Diagonale markieren', 'Mark the diagonal')}</button>
+    <button class="ti-btn primary" data-bau>{tx('Maschine B bauen', 'Build machine B')}</button>
   </div>
   <div class="ti-row" data-suche hidden>
-    <label>B steht in der Tabelle, etwa als Zeile k = <select data-k>{Array.from({ length: N }, (_, i) => <option value={i + 1}>{i + 1}</option>)}</select></label>
-    <button class="ti-btn" data-vergleich>Vergleichen</button>
+    <label>{tx('B steht in der Tabelle, etwa als Zeile k =', 'B is in the table, say as row k =')} <select data-k>{Array.from({ length: N }, (_, i) => <option value={i + 1}>{i + 1}</option>)}</select></label>
+    <button class="ti-btn" data-vergleich>{tx('Vergleichen', 'Compare')}</button>
   </div>
   <p data-erg aria-live="polite"></p>
 </ti-haltdiag>
@@ -50,22 +52,23 @@ const N = T.length;
 </style>
 
 <script>
+  import { tl } from '../lib/i18n';
   class TiHaltDiag extends HTMLElement {
     connectedCallback() {
       const T: number[][] = JSON.parse(this.dataset.t!);
       const erg = this.querySelector('[data-erg]') as HTMLElement;
       const suche = this.querySelector('[data-suche]') as HTMLElement;
-      const ja = (x: number) => (x ? 'ja' : 'nein');
+      const ja = (x: number) => (x ? tl('ja', 'yes') : tl('nein', 'no'));
       this.querySelector('[data-diag]')!.addEventListener('click', () => {
         this.classList.add('zeige-diag');
-        erg.innerHTML = 'Auf der Diagonale steht T(j, j): Hält die Maschine M<sub>j</sub>, wenn sie „ihr eigenes“ Wort w<sub>j</sub> bekommt?';
+        erg.innerHTML = tl('Auf der Diagonale steht T(j, j): Hält die Maschine M<sub>j</sub>, wenn sie „ihr eigenes“ Wort w<sub>j</sub> bekommt?', 'The diagonal holds T(j, j): does machine M<sub>j</sub> halt when it gets “its own” word w<sub>j</sub>?');
       });
       this.querySelector('[data-bau]')!.addEventListener('click', () => {
         this.classList.add('zeige-diag');
         (this.querySelector('.hd-b') as HTMLElement).hidden = false;
         T.forEach((z, j) => { (this.querySelector(`[data-b="${j + 1}"]`) as HTMLElement).textContent = ja(1 - z[j]); });
         suche.hidden = false;
-        erg.innerHTML = 'B berechnet mit H den Diagonaleintrag T(j, j) und macht das Gegenteil: Bei „ja“ läuft B in eine Endlosschleife, bei „nein“ hält B. B ist eine ganz normale Turing-Maschine, muss also irgendwo in der Tabelle stehen. Wähle eine Zeile k.';
+        erg.innerHTML = tl('B berechnet mit H den Diagonaleintrag T(j, j) und macht das Gegenteil: Bei „ja“ läuft B in eine Endlosschleife, bei „nein“ hält B. B ist eine ganz normale Turing-Maschine, muss also irgendwo in der Tabelle stehen. Wähle eine Zeile k.', 'Using H, B computes the diagonal entry T(j, j) and does the opposite: on “yes” B enters an infinite loop, on “no” B halts. B is a perfectly ordinary Turing machine, so it must appear somewhere in the table. Choose a row k.');
       });
       this.querySelector('[data-vergleich]')!.addEventListener('click', () => {
         const k = Number((this.querySelector('[data-k]') as HTMLSelectElement).value);
@@ -74,9 +77,12 @@ const N = T.length;
         this.querySelector(`tr[data-zeile="${k}"]`)!.classList.add('hd-zeile');
         this.querySelector(`td[data-i="${k}"][data-j="${k}"]`)!.classList.add('hd-anders');
         this.querySelector(`[data-b="${k}"]`)!.classList.add('hd-anders');
-        erg.innerHTML = `Bei Eingabe w<sub>${k}</sub>: M<sub>${k}</sub> sagt „${ja(T[k - 1][k - 1])}“, B sagt „${ja(1 - T[k - 1][k - 1])}“. ` +
+        erg.innerHTML = tl(`Bei Eingabe w<sub>${k}</sub>: M<sub>${k}</sub> sagt „${ja(T[k - 1][k - 1])}“, B sagt „${ja(1 - T[k - 1][k - 1])}“. ` +
           `B ≠ M<sub>${k}</sub>. Das klappt bei jeder Zeile, auch bei denen, die hier nicht zu sehen sind: B unterscheidet sich von M<sub>k</sub> immer an der Stelle w<sub>k</sub>. ` +
-          'B steht also nirgends in der Tabelle, obwohl die Tabelle alle Maschinen enthält. <strong>Widerspruch: H kann es nicht geben.</strong>';
+          'B steht also nirgends in der Tabelle, obwohl die Tabelle alle Maschinen enthält. <strong>Widerspruch: H kann es nicht geben.</strong>',
+          `On input w<sub>${k}</sub>: M<sub>${k}</sub> says “${ja(T[k - 1][k - 1])}”, B says “${ja(1 - T[k - 1][k - 1])}”. ` +
+          `B ≠ M<sub>${k}</sub>. This works for every row, including those not visible here: B always differs from M<sub>k</sub> at the position w<sub>k</sub>. ` +
+          'So B appears nowhere in the table, although the table contains all machines. <strong>Contradiction: H cannot exist.</strong>');
       });
     }
   }

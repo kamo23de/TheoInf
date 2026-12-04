@@ -3,20 +3,23 @@
  * Landkarte der Reduktionen in Kapitel 8. Ein Pfeil A → B bedeutet A ≤ B: Wäre B entscheidbar, dann auch A.
  *   <ReduktionsKarte />
  */
+import { spracheVon as __sv, uebersetzer as __ue } from '../lib/i18n';
+const tx = __ue(__sv(Astro));
 import SvgText from './SvgText.astro';
-const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+import { spracheVon, sprachPraefix } from '../lib/i18n';
+const base = import.meta.env.BASE_URL.replace(/\/$/, '') + sprachPraefix(spracheVon(Astro));
 type K = { id: string; x: number; y: number; t: string; u?: string; href?: string; w?: number };
 const K: K[] = [
-  { id: 'diag', x: 10, y: 130, t: 'Diagonali-', u: 'sierung', w: 100 },
-  { id: 'hh', x: 140, y: 130, t: 'Hₕ', u: 'spezielles HP', href: 'halteproblem/#das-spezielle-halteproblem' },
-  { id: 'h0', x: 310, y: 130, t: 'H₀', u: 'Null-HP', href: 'reduktion/#das-null-halteproblem' },
-  { id: 'hi', x: 490, y: 20, t: 'Hᵢ', u: 'allgemeines HP', href: 'reduktion/#das-allgemeine-halteproblem' },
-  { id: 'reg', x: 660, y: 20, t: 'REG_TM', u: 'L(M) regulär?', href: 'reduktion/#weitere-unentscheidbare-fragen' },
-  { id: 'hs', x: 490, y: 95, t: 'H_Σ*', u: 'hält immer', href: 'reduktion/#hält-m-bei-jeder-eingabe' },
+  { id: 'diag', x: 10, y: 130, t: tx('Diagonali-', 'Diagonal-'), u: tx('sierung', 'isation'), w: 100 },
+  { id: 'hh', x: 140, y: 130, t: 'Hₕ', u: tx('spezielles HP', 'special HP'), href: 'halteproblem/#das-spezielle-halteproblem' },
+  { id: 'h0', x: 310, y: 130, t: 'H₀', u: tx('Null-HP', 'blank-tape HP'), href: 'reduktion/#das-null-halteproblem' },
+  { id: 'hi', x: 490, y: 20, t: 'Hᵢ', u: tx('allgemeines HP', 'general HP'), href: 'reduktion/#das-allgemeine-halteproblem' },
+  { id: 'reg', x: 660, y: 20, t: 'REG_TM', u: tx('L(M) regulär?', 'L(M) regular?'), href: 'reduktion/#weitere-unentscheidbare-fragen' },
+  { id: 'hs', x: 490, y: 95, t: 'H_Σ*', u: tx('hält immer', 'always halts'), href: 'reduktion/#hält-m-bei-jeder-eingabe' },
   { id: 'eq', x: 490, y: 170, t: 'EQ_TM', u: 'L(M₁) = L(M₂)?', href: 'reduktion/#weitere-unentscheidbare-fragen' },
-  { id: 'rice', x: 490, y: 245, t: 'Rice', u: 'jede semantische Eig.', href: 'rice/' },
-  { id: 'pcp', x: 140, y: 245, t: 'PCP', u: 'Dominos', href: 'pcp/' },
-  { id: 'cfg', x: 310, y: 245, t: 'kontextfreie', u: 'Grammatiken', href: 'pcp/#folgen-für-kontextfreie-grammatiken' },
+  { id: 'rice', x: 490, y: 245, t: 'Rice', u: tx('jede semantische Eig.', 'every semantic prop.'), href: 'rice/' },
+  { id: 'pcp', x: 140, y: 245, t: 'PCP', u: tx('Dominos', 'dominoes'), href: 'pcp/' },
+  { id: 'cfg', x: 310, y: 245, t: tx('kontextfreie', 'context-free'), u: tx('Grammatiken', 'grammars'), href: 'pcp/#folgen-für-kontextfreie-grammatiken' },
 ];
 const W = 130, H = 46;
 const pos = Object.fromEntries(K.map((k) => [k.id, k]));
@@ -24,7 +27,7 @@ const E: [string, string, boolean?][] = [['diag', 'hh'], ['hh', 'h0'], ['h0', 'h
 const breite = (k: K) => k.w ?? W;
 ---
 <figure class="ti-figure ti-redkarte">
-  <svg viewBox="0 0 800 300" width="800" style="max-width:100%;height:auto" role="img" aria-label="Reduktionen: Hh auf H0, H0 auf Hi, H-Sigma-Stern, EQ_TM und Rice, Hi auf REG_TM, PCP auf Fragen zu kontextfreien Grammatiken">
+  <svg viewBox="0 0 800 300" width="800" style="max-width:100%;height:auto" role="img" aria-label={tx('Reduktionen: Hh auf H0, H0 auf Hi, H-Sigma-Stern, EQ_TM und Rice, Hi auf REG_TM, PCP auf Fragen zu kontextfreien Grammatiken', 'Reductions: Hh to H0, H0 to Hi, H-Sigma-star, EQ_TM and Rice, Hi to REG_TM, PCP to questions about context-free grammars')}>
     <defs><marker id="rk-p" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="currentColor" /></marker></defs>
     {E.map(([a, b, gestrichelt]) => {
       const p = pos[a], q = pos[b];
@@ -42,7 +45,7 @@ const breite = (k: K) => k.w ?? W;
       return k.href ? <a href={`${base}/skript/berechenbarkeit/${k.href}`}>{inhalt}</a> : inhalt;
     })}
   </svg>
-  <figcaption>Ein Pfeil A → B heißt A ≤ B: Wäre B entscheidbar, dann auch A. Ausgangspunkt ist Hₕ, dessen Unentscheidbarkeit direkt mit einem Diagonalargument gezeigt wird. Gestrichelt: im Skript ohne Beweis. Die Kästen sind Links.</figcaption>
+  <figcaption>{tx('Ein Pfeil A → B heißt A ≤ B: Wäre B entscheidbar, dann auch A. Ausgangspunkt ist Hₕ, dessen Unentscheidbarkeit direkt mit einem Diagonalargument gezeigt wird. Gestrichelt: im Skript ohne Beweis. Die Kästen sind Links.', 'An arrow A → B means A ≤ B: if B were decidable, so would A be. The starting point is Hₕ, whose undecidability is shown directly with a diagonal argument. Dashed: without proof in the lecture notes. The boxes are links.')}</figcaption>
 </figure>
 
 <style is:global>

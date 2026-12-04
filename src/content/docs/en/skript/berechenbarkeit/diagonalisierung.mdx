@@ -1,0 +1,76 @@
+---
+title: Halting problem by diagonalisation
+description: A second proof of the undecidability of the general halting problem. The table of all Turing machines and inputs, a machine B that flips the diagonal, and the contradiction, to click through.
+sidebar:
+  label: Diagonalisation
+  order: 5
+---
+
+import Box from '../../../../../components/Box.astro';
+import Wozu from '../../../../../components/Wozu.astro';
+import Einfach from '../../../../../components/Einfach.astro';
+import Beweis from '../../../../../components/Beweis.astro';
+import HaltDiagonale from '../../../../../components/HaltDiagonale.astro';
+
+Here is an alternative, direct proof of the undecidability of the [general halting problem](../reduktion/#das-allgemeine-halteproblem). It uses the same **diagonalisation** that is used in [chapter 1](../../grundlagen/beweistechniken/#diagonalisierung) to show that the power set of the natural numbers is uncountable, and with which we built a decidable, non-context-sensitive language in [chapter 7](../../sprachklassen/goedel-grammatik/).
+
+<Wozu>
+Diagonalisation is one of the strongest proof tools in computer science and mathematics: Georg Cantor used it to show that there are “more” real numbers than natural numbers, Kurt Gödel his incompleteness theorem and Alan Turing the undecidability of the halting problem. Once you have understood the pattern (write down the table, flip the diagonal, the new row fits nowhere), you will recognise it everywhere.
+</Wozu>
+
+## The table of all machines and inputs
+
+<span id="die-tabelle-aller-maschinen-und-eingaben" aria-hidden="true"></span>
+
+- Every Turing machine $M$ has a Gödel number $g(M)$. Conversely, not every number is the Gödel number of a machine. But if you order the Gödel numbers of all machines by size, $g_1 < g_2 < g_3 < \ldots$, you get an enumeration $M_1, M_2, M_3, \ldots$ of **all** Turing machines.
+- Likewise you can enumerate all words over $\{0, 1\}$: $w_1, w_2, w_3, \ldots$
+- In a table $T$ we write the machines as rows and the words as columns. The entry $T(i, j)$ is “yes” if $M_i$ halts on input $w_j$, otherwise “no”.
+
+A section could look like this. $T(4, 3) = \text{no}$ means, for example: $M_4$ does not halt on input $w_3$.
+
+| $T$ | $w_1$ | $w_2$ | $w_3$ | $w_4$ | $w_5$ | $\cdots$ |
+| --- | --- | --- | --- | --- | --- | --- |
+| $M_1$ | yes | no | no | yes | no | $\cdots$ |
+| $M_2$ | yes | yes | yes | yes | yes | $\cdots$ |
+| $M_3$ | no | no | no | no | no | $\cdots$ |
+| $M_4$ | yes | no | no | no | yes | $\cdots$ |
+| $M_5$ | no | yes | no | yes | no | $\cdots$ |
+| $\vdots$ | $\vdots$ | $\vdots$ | $\vdots$ | $\vdots$ | $\vdots$ | |
+
+## The proof
+
+<span id="der-beweis" aria-hidden="true"></span>
+
+<Box typ="satz" titel="General halting problem (diagonal proof)" video="qfQzZERPCEY">
+There is no Turing machine $H$ that decides on input $(M_i, w_j)$ whether $M_i$ halts on input $w_j$.
+
+<Einfach>
+If $H$ existed, you could compute every entry of the table. Then you build a machine $B$ that does exactly the opposite of $M_j$ on $w_j$: if $M_j$ halts on $w_j$, $B$ runs forever, and vice versa. $B$ is a Turing machine, so it is somewhere in the table, say as $M_k$. But on $w_k$, $B$ behaves differently from $M_k$. So $B$ is not in the table after all. Contradiction.
+</Einfach>
+</Box>
+
+<Beweis offen>
+Suppose a Turing machine $H$ decides the general halting problem. Then $H$ is an implementation of the table $T$: on input $(M_i, w_j)$ it delivers the entry $T(i, j)$. From it we build a machine $B$:
+
+- On input $w_j$, $B$ first determines $M_j$ and uses $H$ to compute the diagonal entry $T(j, j)$.
+- If the entry is “no”, $B$ halts (with output “yes”).
+- If the entry is “yes”, $B$ enters an infinite loop.
+
+For the table above, $B$ behaves like this:
+
+| $B$ | $w_1$ | $w_2$ | $w_3$ | $w_4$ | $w_5$ | $\cdots$ |
+| --- | --- | --- | --- | --- | --- | --- |
+| halts? | no | no | yes | yes | yes | $\cdots$ |
+
+The halting behaviour of $B$ is exactly the opposite of the diagonal. Since $T$ contains all Turing machines, $B = M_k$ for some $k$. By construction, however, $B$ behaves differently from $M_k$ on input $w_k$ (the diagonal holds $T(k, k)$ there). That is a contradiction. So $H$ does not exist, and the halting problem is undecidable.
+</Beweis>
+
+Try it out: build $B$ and look for $B$ in the table.
+
+<HaltDiagonale />
+
+The name **diagonalisation** comes from the fact that exactly the diagonal of the table is used to construct $B$. At its core the proof is the same as the one with [TRICK](../halteproblem/#das-programm-trick): TRICK is the machine $B$, and the question “what does TRICK do with its own text?” is the question about the entry $T(k, k)$.
+
+:::tip[Why not simply add a row?]
+One could object: then we just add $B$ as a new row. That does not help. By assumption the table already contained **all** machines, and for the extended table one could immediately build a new $B'$ again. The contradiction does not show that a row is missing, but that the machine $H$ from which $B$ was built cannot exist.
+:::

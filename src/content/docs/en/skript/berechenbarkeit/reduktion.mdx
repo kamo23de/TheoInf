@@ -1,0 +1,274 @@
+---
+title: Undecidability by reduction
+description: Reduction L₁ ≤ L₂ as a tool for passing on undecidability. Blank-tape halting problem, general halting problem, halting on every input, REG_TM and EQ_TM, each with a diagram.
+sidebar:
+  label: Reduction
+  order: 4
+---
+
+import Box from '../../../../../components/Box.astro';
+import Wozu from '../../../../../components/Wozu.astro';
+import Einfach from '../../../../../components/Einfach.astro';
+import Beweis from '../../../../../components/Beweis.astro';
+import ReduktionSchema from '../../../../../components/ReduktionSchema.astro';
+import ReduktionsKarte from '../../../../../components/ReduktionsKarte.astro';
+
+With the [special halting problem](../halteproblem/#das-spezielle-halteproblem) we have a first undecidable problem. For further problems we do not have to carry out a new diagonal argument each time. Instead we use **reduction**, which you know from [chapter 1](../../grundlagen/beweistechniken/#reduktion): a relation “easier or equally hard” between problems.
+
+If $U_1 \le_{Alg} U_2$, a solution method for $U_1$ can be built from one for $U_2$. So the situation “$U_2$ is solvable, $U_1$ is not” is excluded. If you have a chain
+
+$$
+U_1 \le_{Alg} U_2 \le_{Alg} U_3 \le_{Alg} \ldots \le_{Alg} U_k
+$$
+
+and know that $U_1$ is unsolvable, then $U_2, \ldots, U_k$ are unsolvable too: $U_1$ is the easiest problem in the chain.
+
+<Wozu>
+Reduction is **the** standard technique for showing that something is impossible. In the exam and in the exercises there is almost always a task of the kind “Show that … is undecidable”, and the solution is almost always a reduction from the halting problem. You will need the same technique again in chapter 9 to show that a problem is NP-complete.
+</Wozu>
+
+## Reduction
+
+<span id="reduktion" aria-hidden="true"></span>
+
+<Box typ="definition" titel="Reduction">
+Let $L_1, L_2$ be languages over $\N$. $L_1$ is **reduced** to $L_2$, written $L_1 \le L_2$, if and only if there is a computable function $f: \N \to \N$ with
+
+$$
+\forall n \in \N : \quad n \in L_1 \Leftrightarrow f(n) \in L_2.
+$$
+
+<Einfach>
+$f$ is a translator: it turns every question to $L_1$ into a question to $L_2$, in such a way that the answer stays the same. Whoever can answer $L_2$ can then also answer $L_1$: first translate, then ask. So $L_1$ is at most as hard as $L_2$.
+</Einfach>
+</Box>
+
+For $L_1 \le L_2$ three situations are possible:
+
+- $L_1$ and $L_2$ are both decidable,
+- $L_1$ is decidable, $L_2$ is not,
+- $L_1$ and $L_2$ are both undecidable.
+
+Excluded is: **$L_2$ decidable, $L_1$ not.** That is what the following lemma says.
+
+<Box typ="lemma" titel="Reduction" video="6vYnoQMNlxs">
+If $L_1 \le L_2$ and $L_1$ is undecidable, then $L_2$ is undecidable too.
+
+<Einfach>
+If $L_2$ were decidable, you could decide $L_1$ like this: translate with $f$, then ask the decider for $L_2$. But that is impossible because $L_1$ is undecidable. So $L_2$ cannot be decidable either.
+</Einfach>
+</Box>
+
+<Beweis>
+Suppose $L_2$ is decidable, say by the Turing machine $M_2$. Because $L_1 \le L_2$ there is a computable function $f$ with $n \in L_1 \Leftrightarrow f(n) \in L_2$. Let $M_f$ be a Turing machine that computes $f$, and $M_1 := M_f M_2$. Then:
+
+- $M_1$ halts on input $n$ with $h, \#Y\underline{\#}$ if $f(n) \in L_2$, i.e. if and only if $n \in L_1$.
+- $M_1$ halts on input $n$ with $h, \#N\underline{\#}$ if $f(n) \notin L_2$, i.e. if and only if $n \notin L_1$.
+
+So $M_1$ decides $L_1$, contradicting the assumption. Hence $L_2$ is undecidable.
+</Beweis>
+
+<ReduktionSchema titel="Decider for P₁" eingabe="input for P₁" f={['input\nP₁ → P₂']} fname="transformation f" pfeile={['input for P₂']} ziel={'decider\nfor P₂'} beschriftung="Principle of the reduction P₁ ≤ P₂: the input for P₁ is computably transformed into an input for P₂; the answer for P₂ is the answer for P₁." />
+
+:::caution[The direction is crucial]
+To show that a **new** problem $X$ is undecidable, you reduce a **known** undecidable problem to $X$: $H \le X$. So you translate questions to the halting problem into questions to $X$. The opposite direction $X \le H$ proves nothing at all about $X$, because every decidable problem can be reduced to $H$ as well.
+:::
+
+## The blank-tape halting problem
+
+<span id="das-null-halteproblem" aria-hidden="true"></span>
+
+<Box typ="satz" titel="Undecidability of H₀" video="r1JXs4_nxs8">
+The blank-tape halting problem
+
+$$
+H_0 := \{ g(M) \mid \text{Turing machine } M \text{ halts on input } 0 \}
+$$
+
+is undecidable.
+
+<Einfach>
+We show: whoever can answer $H_0$ can also answer $H_h$. The question “does machine $n$ halt on input $n$?” is translated like this: you build a new machine that first writes the number $n$ on the empty tape and then runs machine $n$ on it. This new machine halts on the empty tape if and only if machine $n$ halts on input $n$.
+</Einfach>
+</Box>
+
+<Beweis>
+We show $H_h \le H_0$. We are looking for a computable function $f$ with $n \in H_h \Leftrightarrow f(n) \in H_0$. For a given $n$, $f(n) = j$ is to be the Gödel number of a machine that halts on empty input if and only if machine $n$ halts on input $n$.
+
+For every $n \in \N$ there is a Turing machine $A_n$ that writes the number $n$ on the empty tape:
+
+$$
+s, \#\underline{\#} \vdash_{A_n}^* h, \#|^n\underline{\#}
+$$
+
+Let $M_{H_h}$ be the machine from the proof “[$H_h$ acceptable](../halteproblem/#das-spezielle-halteproblem)” that **accepts** $H_h$. The composite machine $M_j := A_n M_{H_h}$ behaves as follows:
+
+- On the empty tape, $A_n$ produces the input $n$ for $M_{H_h}$.
+- $M_{H_h}$ halts on input $n$ if and only if $n \in H_h$.
+
+Let $f(n) := g(A_n M_{H_h})$. $f$ is computable, because only the part $A_n$ depends on $n$, and its Gödel word is easy to write down. We have
+
+$$
+\begin{aligned}
+f(n) \in H_0 &\Leftrightarrow A_n M_{H_h} \text{ halts on input } 0 \text{ (tape } \#\underline{\#}) \\
+&\Leftrightarrow M_{H_h} \text{ halts on input } n \text{ (tape } \#|^n\underline{\#}) \\
+&\Leftrightarrow n \in H_h.
+\end{aligned}
+$$
+
+So $H_h \le H_0$, and by the lemma $H_0$ is undecidable.
+</Beweis>
+
+<ReduktionSchema titel="Decider for Hₕ" eingabe="n" f={['Aₙ', 'M_Hh']} fname="machine Mⱼ" pfeile={['f(n) = g(Mⱼ)']} ziel={'decider\nfor H₀'} beschriftung="Reduction Hₕ ≤ H₀: n becomes the Gödel number of the machine Aₙ M_Hh. It is not executed, only passed to the (assumed) decider for H₀." />
+
+## The general halting problem
+
+<span id="das-allgemeine-halteproblem" aria-hidden="true"></span>
+
+<Box typ="satz" titel="General halting problem" video="PSb0VEOxRkQ">
+The general halting problem
+
+$$
+H_i := \{ (g(M), i) \mid \text{Turing machine } M \text{ halts on input } i \}
+$$
+
+is undecidable.
+
+<Einfach>
+$H_0$ is a special case of $H_i$: you simply ask with the input $0$. If even the special case is undecidable, then all the more so the general case.
+</Einfach>
+</Box>
+
+<Beweis>
+We show $H_0 \le H_i$ with the computable function $f(n) = (n, 0)$:
+
+$$
+f(n) = (n, 0) \in H_i \Leftrightarrow \text{the machine with Gödel number } n \text{ halts on input } 0 \Leftrightarrow n \in H_0.
+$$
+
+By the lemma, $H_i$ is undecidable.
+</Beweis>
+
+<ReduktionSchema titel="Decider for H₀" eingabe="n" f={['n ↦ (n, 0)']} fname="f" pfeile={['n', '0']} ziel={'decider\nfor Hᵢ'} beschriftung="Reduction H₀ ≤ Hᵢ: the Gödel number is passed on unchanged, and 0 is added as the input." />
+
+## Does M halt on every input?
+
+<span id="hält-m-bei-jeder-eingabe" aria-hidden="true"></span>
+
+<Box typ="satz" titel="Halting problem for every input">
+$$
+H_{\Sigma^*} := \{ g(M) \mid \text{Turing machine } M \text{ halts on every input} \}
+$$
+
+is undecidable.
+
+<Einfach>
+From $M$ you build a machine that first throws away its input and then computes like $M$ on the empty tape. This machine behaves the same on every input. So it halts on every input if and only if $M$ halts on the empty tape.
+</Einfach>
+</Box>
+
+<Beweis>
+We show $H_0 \le H_{\Sigma^*}$. Let $M_{del}$ be a machine that erases its input: $s, \#w\underline{\#} \vdash_{M_{del}}^* h, \#\underline{\#}$. For a machine $M_n$ with Gödel number $n$ let $M_j := M_{del} M_n$ with Gödel number $j$, and $f(n) := j$. $f$ is computable. We have
+
+$$
+\begin{aligned}
+f(n) = j \in H_{\Sigma^*} &\Leftrightarrow M_{del} M_n \text{ halts on every input from } \Sigma^* \\
+&\Leftrightarrow M_n \text{ halts on input } 0 \\
+&\Leftrightarrow n \in H_0.
+\end{aligned}
+$$
+
+By the lemma, $H_{\Sigma^*}$ is undecidable.
+</Beweis>
+
+<ReduktionSchema titel="Decider for H₀" eingabe="n" f={['M_del', 'Mₙ']} fname="machine Mⱼ" pfeile={['f(n) = g(Mⱼ)']} ziel={'decider\nfor H_Σ*'} beschriftung="Reduction H₀ ≤ H_Σ*: a machine that erases the input is placed in front of the machine Mₙ." />
+
+## Further undecidable questions
+
+<span id="weitere-unentscheidbare-fragen" aria-hidden="true"></span>
+
+Undecidability reaches far. Questions about the **language** a machine accepts are mostly undecidable too, for example whether it is regular.
+
+<Box typ="satz" titel="Regularity is undecidable">
+The set
+
+$$
+REG_{TM} := \{ g(M) \mid \text{for the Turing machine } M,\ L(M) \in \L_3 \}
+$$
+
+is undecidable.
+
+<Einfach>
+For a machine $M$ and an input $i$ you build a new machine $M_2$: it accepts the words $0^k1^k$ in any case, and all other words only if $M$ halts on $i$. If $M$ halts on $i$, $M_2$ accepts everything (regular). If $M$ does not halt, $M_2$ accepts only $\{0^k1^k\}$ (not regular). So the question “regular?” answers the question “does $M$ halt on $i$?”.
+</Einfach>
+</Box>
+
+<Beweis>
+We show $H_i \le REG_{TM}$. Suppose a Turing machine $R$ decides $REG_{TM}$. From it we build a machine $M_{H_i}$ that decides $H_i$. On input $(n, i)$:
+
+1. Construct the machine $M_2$ from $(n, i)$. On input $w \in \{0, 1\}^*$ it works like this:
+   - If $w = 0^k1^k$ for some $k \ge 0$, $M_2$ halts.
+   - Otherwise $M_2$ simulates the machine $M_n$ on input $i$ and halts if it halts.
+
+   This construction is obviously computable, and the test for the form $0^k1^k$ is easy.
+2. Apply $R$ to $g(M_2)$ and output its answer $Y$ or $N$.
+
+We have
+
+$$
+L(M_2) = \begin{cases} \{0, 1\}^* & \text{if } M_n \text{ halts on input } i \\ \{0^k1^k \mid k \ge 0\} & \text{otherwise} \end{cases}
+$$
+
+The first language is regular, the second is not. Hence
+
+$$
+s, \#(n, i)\underline{\#} \vdash_{M_{H_i}}^* \begin{cases} h, \#Y\underline{\#} & \text{if } (n, i) \in H_i \\ h, \#N\underline{\#} & \text{if } (n, i) \notin H_i \end{cases}
+$$
+
+So $M_{H_i}$ decides $H_i$ if $R$ decides the language $REG_{TM}$. Since $H_i$ is undecidable, $R$ cannot exist.
+</Beweis>
+
+The same can be shown for the other language classes, for example for the context-free languages. Comparing two Turing machines is undecidable as well:
+
+<Box typ="satz" titel="Equality of Turing machines is undecidable">
+The set
+
+$$
+EQ_{TM} := \{ (g(M_1), g(M_2)) \mid \text{for the Turing machines } M_1, M_2,\ L(M_1) = L(M_2) \}
+$$
+
+is undecidable.
+
+<Einfach>
+You compare a machine that first erases its input and then computes like $M$ with a machine that always halts. Both accept the same language (namely everything) if and only if $M$ halts on the empty tape. So a comparison program would solve $H_0$.
+</Einfach>
+</Box>
+
+<Beweis>
+We show $H_0 \le EQ_{TM}$. Suppose the Turing machine $M_E$ decides $EQ_{TM}$. Let $M_{all}$ be a machine that halts immediately on every input, so $L(M_{all}) = \Sigma^*$. On input of a Gödel number $n$, $M_{H_0}$ works like this:
+
+1. Construct $M' := M_{del} M_n$: it erases its input and then computes like $M_n$ on the empty tape. $L(M') = \Sigma^*$ if $M_n$ halts on input $0$, and $L(M') = \emptyset$ otherwise.
+2. Apply $M_E$ to $(g(M'), g(M_{all}))$ and pass on its answer. $M_E$ halts in any case.
+
+Thus
+
+$$
+s, \#n\underline{\#} \vdash_{M_{H_0}}^* \begin{cases} h, \#Y\underline{\#} & \text{if } n \in H_0 \text{, because then } L(M') = \Sigma^* = L(M_{all}) \\ h, \#N\underline{\#} & \text{if } n \notin H_0 \text{, because then } L(M') = \emptyset \ne L(M_{all}) \end{cases}
+$$
+
+So $M_{H_0}$ would decide $H_0$. Since $H_0$ is undecidable, $M_E$ cannot exist.
+</Beweis>
+
+:::note[Corrections compared with the lecture notes]
+The proof for $EQ_{TM}$ in the lecture notes compares $M$ with a machine $M_1$ that “halts on input 0 and otherwise not”. But this checks $L(M) = \{0\}$, not “$M$ halts on 0”: a machine that halts on 0 **and** on 1 lies in $H_0$ but has a different language from $M_1$. The proof above therefore compares $M_{del} M$ with a machine that always halts. In the proof for $REG_{TM}$, the case distinction in the lecture notes reads “if $g(M_2) \in REG_{TM}$” instead of “if $(n, i) \in H_i$”, and in the final sentence $M_2$ is confused with $R$. In the proof for $H_0$ the lecture notes additionally contain the assumption “$H_0$ is decidable”, which is never used.
+:::
+
+## Overview
+
+<span id="überblick" aria-hidden="true"></span>
+
+All reductions of this chapter at a glance:
+
+<ReduktionsKarte />
+
+This list could be continued for a long time. A very general statement is provided by [Rice's theorem](../rice/): **every** non-trivial property of the language accepted by a machine is undecidable. Before that we see a [second proof](../diagonalisierung/) for the general halting problem.

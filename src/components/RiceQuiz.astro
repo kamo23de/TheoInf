@@ -3,8 +3,10 @@
  * Quiz: Hilft der Satz von Rice? Für Fragen der Form „Hat die Turing-Maschine M die Eigenschaft …?“
  *   <RiceQuiz />
  */
-const ANTWORTEN = ['Rice greift: unentscheidbar', 'Rice greift nicht: Eigenschaft ist trivial', 'Rice greift nicht: hängt vom Programm ab, nicht nur von L(M)'];
-const FRAGEN: { frage: string; a: number; warum: string }[] = [
+import { spracheVon as __sv, uebersetzer as __ue } from '../lib/i18n';
+const tx = __ue(__sv(Astro));
+const ANTWORTEN = tx(['Rice greift: unentscheidbar', 'Rice greift nicht: Eigenschaft ist trivial', 'Rice greift nicht: hängt vom Programm ab, nicht nur von L(M)'], ['Rice applies: undecidable', 'Rice does not apply: the property is trivial', 'Rice does not apply: depends on the program, not only on L(M)']);
+const FRAGEN_DE: { frage: string; a: number; warum: string }[] = [
   { frage: 'M hält bei Eingabe aaa.', a: 0, warum: 'Das hängt nur von L(M) ab (aaa ∈ L(M)?), und manche Maschinen halten bei aaa, andere nicht.' },
   { frage: 'L(M) ist endlich.', a: 0, warum: 'Eine Eigenschaft der Sprache, die ∅ hat und Σ* nicht.' },
   { frage: 'M hat genau 7 Zustände.', a: 2, warum: 'Zwei Maschinen mit derselben Sprache können verschieden viele Zustände haben. Man liest die Antwort einfach am Programm ab: entscheidbar.' },
@@ -16,15 +18,28 @@ const FRAGEN: { frage: string; a: number; warum: string }[] = [
   { frage: 'L(M) ist entscheidbar.', a: 0, warum: 'Hängt nur von L(M) ab. Manche akzeptierbaren Sprachen sind entscheidbar, das Halteproblem nicht. Also nicht trivial.' },
   { frage: 'L(M) enthält mindestens drei Wörter.', a: 0, warum: 'Eine Eigenschaft der Sprache, nicht trivial. Unentscheidbar, aber immerhin akzeptierbar: Man kann verzahnt nach drei Wörtern suchen.' },
 ];
+const FRAGEN_EN: { frage: string; a: number; warum: string }[] = [
+  { frage: 'M halts on input aaa.', a: 0, warum: 'That depends only on L(M) (aaa ∈ L(M)?), and some machines halt on aaa, others do not.' },
+  { frage: 'L(M) is finite.', a: 0, warum: 'A property of the language that ∅ has and Σ* does not.' },
+  { frage: 'M has exactly 7 states.', a: 2, warum: 'Two machines with the same language can have different numbers of states. You simply read the answer off the program: decidable.' },
+  { frage: 'L(M) is context-free.', a: 0, warum: 'A property of the language; {aⁿbⁿ} has it, {aⁿbⁿcⁿ} does not.' },
+  { frage: 'L(M) is a subset of Σ*.', a: 1, warum: 'This holds for every Turing machine over Σ. The answer is always “yes”, so it is decidable.' },
+  { frage: 'M computes the function n ↦ n + 1.', a: 0, warum: 'A property of the computed function that some machines have and some do not.' },
+  { frage: 'The Gödel word of M has fewer than 100 symbols.', a: 2, warum: 'A property of the program text, not of the behaviour. You simply count.' },
+  { frage: 'On input ε, the first step of M is a move to the left.', a: 2, warum: 'Depends on how M computes, not only on what comes out. You simulate one step and know: decidable.' },
+  { frage: 'L(M) is decidable.', a: 0, warum: 'Depends only on L(M). Some acceptable languages are decidable, the halting problem is not. So not trivial.' },
+  { frage: 'L(M) contains at least three words.', a: 0, warum: 'A property of the language, not trivial. Undecidable, but at least acceptable: you can search for three words with dovetailing.' },
+];
+const FRAGEN = tx(FRAGEN_DE, FRAGEN_EN);
 ---
 <ti-rice class="ti-card ti-rice" data-loesung={JSON.stringify(FRAGEN.map((f) => f.a))} data-warum={JSON.stringify(FRAGEN.map((f) => f.warum))}>
-  <p style="margin-top:0"><strong>Hilft der Satz von Rice?</strong> Gefragt ist jeweils: Ist entscheidbar, ob eine gegebene Turing-Maschine M die Eigenschaft hat?</p>
+  <p style="margin-top:0">{tx(<Fragment><strong>Hilft der Satz von Rice?</strong> Gefragt ist jeweils: Ist entscheidbar, ob eine gegebene Turing-Maschine M die Eigenschaft hat?</Fragment>, <Fragment><strong>Does Rice's theorem help?</strong> The question is always: is it decidable whether a given Turing machine M has the property?</Fragment>)}</p>
   <ol class="rq-liste">
     {FRAGEN.map((f, i) => (
       <li>
         <span class="rq-frage">{f.frage}</span>
-        <select data-i={i} aria-label={`Antwort zu: ${f.frage}`}>
-          <option value="">bitte wählen</option>
+        <select data-i={i} aria-label={tx(`Antwort zu: ${f.frage}`, `Answer to: ${f.frage}`)}>
+          <option value="">{tx('bitte wählen', 'please choose')}</option>
           {ANTWORTEN.map((k, j) => <option value={j}>{k}</option>)}
         </select>
         <div class="rq-rm" data-rm={i} aria-live="polite"></div>
@@ -32,8 +47,8 @@ const FRAGEN: { frage: string; a: number; warum: string }[] = [
     ))}
   </ol>
   <div class="ti-row">
-    <button class="ti-btn primary" data-pruefen>Prüfen</button>
-    <button class="ti-btn" data-reset>Zurücksetzen</button>
+    <button class="ti-btn primary" data-pruefen>{tx('Prüfen', 'Check')}</button>
+    <button class="ti-btn" data-reset>{tx('Zurücksetzen', 'Reset')}</button>
     <span data-erg aria-live="polite"></span>
   </div>
 </ti-rice>
@@ -46,6 +61,7 @@ const FRAGEN: { frage: string; a: number; warum: string }[] = [
 </style>
 
 <script>
+  import { tl } from '../lib/i18n';
   import { meldeErgebnis } from '../lib/fortschritt';
 
   class TiRice extends HTMLElement {
@@ -59,11 +75,11 @@ const FRAGEN: { frage: string; a: number; warum: string }[] = [
         sel.forEach((s, i) => {
           if (s.value === '') { rm(i).innerHTML = ''; return; }
           beantwortet++;
-          if (+s.value === loesung[i]) { richtig++; rm(i).innerHTML = `<span class="ti-ok">Richtig.</span> ${warum[i]}`; }
-          else rm(i).innerHTML = '<span class="ti-bad">Nicht ganz.</span> Frag dich: Haben zwei Maschinen mit derselben Sprache immer dieselbe Antwort? Und gibt es Maschinen mit und ohne die Eigenschaft?';
+          if (+s.value === loesung[i]) { richtig++; rm(i).innerHTML = `<span class="ti-ok">${tl('Richtig.', 'Correct.')}</span> ${warum[i]}`; }
+          else rm(i).innerHTML = tl('<span class="ti-bad">Nicht ganz.</span> Frag dich: Haben zwei Maschinen mit derselben Sprache immer dieselbe Antwort? Und gibt es Maschinen mit und ohne die Eigenschaft?', '<span class="ti-bad">Not quite.</span> Ask yourself: do two machines with the same language always have the same answer? And are there machines with and without the property?');
         });
         const erg = this.querySelector('[data-erg]') as HTMLElement;
-        erg.textContent = beantwortet ? `${richtig} von ${sel.length} richtig.` : 'Bitte zuerst Antworten auswählen.';
+        erg.textContent = beantwortet ? tl(`${richtig} von ${sel.length} richtig.`, `${richtig} of ${sel.length} correct.`) : tl('Bitte zuerst Antworten auswählen.', 'Please choose answers first.');
         if (beantwortet === sel.length) meldeErgebnis('rice', location.pathname, richtig / sel.length);
       });
       this.querySelector('[data-reset]')!.addEventListener('click', () => {

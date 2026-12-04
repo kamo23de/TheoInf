@@ -1,0 +1,247 @@
+---
+title: Chapter 8 – Computability
+description: Exercises on chapter 8 – computable functions, decidability, reductions from the halting problem, Rice's theorem, software verification and Post's correspondence problem.
+sidebar:
+  order: 8
+---
+
+import Abgabe from '../../../../components/Abgabe.astro';
+
+The difficulty is marked with stars: ★ easy, ★★ medium, ★★★ challenging. The exercises C8_… come from the lecture notes, the exercises Z8_… are additional exercises on the additions on the website. Model solutions are not published here.
+
+:::tip[How to approach “Show that … is undecidable”]
+1. Choose a known undecidable problem $H$, usually $H_0$, $H_h$ or $H_i$.
+2. Describe a **computable** transformation $f$: an instance of $H$ (for example the Gödel number $n$ of a machine) becomes an instance of the new problem $X$, often a newly built machine.
+3. Show $n \in H \Leftrightarrow f(n) \in X$, **both** directions.
+4. Conclude with the [reduction lemma](../../skript/berechenbarkeit/reduktion/#reduktion): $X$ is undecidable.
+
+Mind the direction: $H \le X$, not the other way round. For properties of the accepted language, [Rice's theorem](../../skript/berechenbarkeit/rice/) can also help if its conditions are met.
+:::
+
+## Computability
+
+<span id="berechenbarkeit" aria-hidden="true"></span>
+
+### Exercise C8_1A1 ★★
+
+<span id="aufgabe-c8_1a1-" aria-hidden="true"></span>
+
+Which of the following functions are computable, and which possibly not?
+
+1. $f(n) =$ number of elks living in Scandinavia above $100$ metres altitude
+
+2. $g(n) = \begin{cases} 1 & n = p - q \text{ for prime numbers } p, q \\ 0 & \text{otherwise} \end{cases}$
+
+## Decidability and reduction
+
+<span id="entscheidbarkeit-und-reduktion" aria-hidden="true"></span>
+
+### Exercise C8_2A2 ★★★
+
+<span id="aufgabe-c8_2a2-" aria-hidden="true"></span>
+
+Show that
+
+$$
+H_{\Sigma^*} = \{ n \mid \text{the Turing machine with Gödel number } n \text{ halts on every input} \}
+$$
+
+is undecidable.
+
+:::note[Note]
+This theorem is proved in the lecture notes (with the reduction $H_0 \le H_{\Sigma^*}$). Try it yourself first. As an extension: show $H_h \le H_{\Sigma^*}$ directly, without the detour via $H_0$.
+:::
+
+### Exercise C8_2A3 ★★★
+
+<span id="aufgabe-c8_2a3-" aria-hidden="true"></span>
+
+Let $L_{ab} = \{a^nb^n \mid n \in \N\}$. Show that
+
+$$
+H_{L_{ab}} = \{ n \mid \text{for the Turing machine } M \text{ with Gödel number } n,\ L(M) = L_{ab} \}
+$$
+
+is undecidable.
+
+### Exercise C8_2A4 ★★★
+
+<span id="aufgabe-c8_2a4-" aria-hidden="true"></span>
+
+Let $M = (K, \Sigma, \delta, s)$ be a Turing machine, $q \in K$ and $w \in \Sigma^+$. Show, by a suitable reduction of a problem known to be undecidable, that it is undecidable whether the state $q$ is ever reached when $M$ is applied to the input $w$.
+
+### Exercise C8_2A5 ★★
+
+<span id="aufgabe-c8_2a5-" aria-hidden="true"></span>
+
+Which of the following statements are true?
+
+1. Every context-free language is decidable.
+2. Every undecidable language contains a decidable subset.
+3. Every subset of a decidable language is decidable.
+4. For every undecidable language $L$ there is a proper superset that is also undecidable.
+5. From “$L_1$ decidable” and “$L_1 \cap L_2$ decidable” it follows that $L_2$ is decidable too.
+
+### Exercise C8_2A6 ★
+
+<span id="aufgabe-c8_2a6-" aria-hidden="true"></span>
+
+The software company *Verify* offers the following products for software verification:
+
+1. Product $P_1$ checks whether a given program terminates on all inputs.
+2. Product $P_2$ checks whether a given program performs at most 1000 computation steps on a given input.
+3. Product $P_3$ checks whether a given program needs at most 5 GB of memory on a given input.
+4. Product $P_4$ checks whether a given program never produces the output 42.
+
+Which of these products can actually exist and which cannot? Justify your answer.
+
+### Exercise C8_2A7 ★★★
+
+<span id="aufgabe-c8_2a7-" aria-hidden="true"></span>
+
+Let $M = (K, \Sigma, \delta, s)$ be a Turing machine. Show, by a suitable reduction of a problem known to be undecidable, that it is undecidable whether the language accepted by $M$ is empty:
+
+$$
+H_\emptyset = \{ n \mid \text{for the Turing machine } M \text{ with Gödel number } g(M) = n,\ L(M) = \emptyset \}
+$$
+
+### Exercise C8_2A8 ★★★
+
+<span id="aufgabe-c8_2a8-" aria-hidden="true"></span>
+
+Is the following language decidable?
+
+$$
+L_{acc} = \{ g(M) \mid \text{for the Turing machine } M,\ L(M) \text{ is acceptable} \}
+$$
+
+### Exercise C8_2A9 ★★★
+
+<span id="aufgabe-c8_2a9-" aria-hidden="true"></span>
+
+Is the following language decidable?
+
+$$
+L_a = \{ g(M) \mid \text{the Turing machine } M \text{ never writes } a \text{ on the tape} \}
+$$
+
+Here $a$ is an arbitrary but fixed symbol from the set of admissible symbols.
+
+### Exercise C8_2A10 ★★★
+
+<span id="aufgabe-c8_2a10-" aria-hidden="true"></span>
+
+Are the following languages decidable? Give a justification in each case.
+
+- $L_1$ is the set of Gödel numbers $g(M)$ of all Turing machines $M$ that halt on input $\varepsilon$ after **at most** 100 steps.
+- $L_2$ is the set of Gödel numbers $g(M)$ of all Turing machines $M$ that halt on input $\varepsilon$ after **at least** 100 steps.
+
+### Exercise C8_2A11 ★★★
+
+<span id="aufgabe-c8_2a11-" aria-hidden="true"></span>
+
+**Code reachability problem (CRP):** is a certain code fragment $C$ in a program $P$ ever executed? Is the CRP decidable?
+
+### Exercise C8_2A12 ★★★
+
+<span id="aufgabe-c8_2a12-" aria-hidden="true"></span>
+
+**Software verification problem (SVP):** is there a program $V$ that checks, for an arbitrary program $P$, whether it satisfies a set of formal requirements $F$? Is the SVP decidable?
+
+### Exercise C8_2A13 ★★
+
+<span id="aufgabe-c8_2a13-" aria-hidden="true"></span>
+
+Which of the following questions are decidable? Give a justification in each case.
+
+1. Given three numbers $a, b, c$. Is $a + b = c$?
+2. Given two context-free grammars $G, G'$. Does $L(G) = L(G')$ hold?
+3. Given a graph $G$. Is $G$ connected?
+4. Given a natural number $n$. Is $n$ a prime number?
+5. Given a pushdown automaton $A$. Is there a word $w$ that it does not accept?
+6. Given a context-free grammar $G$ and a word $w$. Is $w \in L(G)$?
+7. Given a Turing machine $M$ and a word $w$. Does $M$ halt on input $w$?
+8. Given a chess position. Can a player force a win?
+
+## Additional exercises
+
+<span id="zusatzaufgaben" aria-hidden="true"></span>
+
+### Exercise Z8_1 ★
+
+<span id="aufgabe-z8_1-" aria-hidden="true"></span>
+
+Find a solution for the PCP with the tiles
+
+$$
+\left\{ \pcpstein{a}{aa},\ \pcpstein{aaa}{abb},\ \pcpstein{abb}{b} \right\}
+$$
+
+(tiles 1, 2 and 3 in this order). Solve the exercise without the solver in the [domino game](../../skript/berechenbarkeit/pcp/#ein-dominospiel): with which tile must a solution start, and why?
+
+<Abgabe aufgabe="Z8_1" />
+
+### Exercise Z8_2 ★★
+
+<span id="aufgabe-z8_2-" aria-hidden="true"></span>
+
+Show that the PCP with the tiles
+
+$$
+\left\{ \pcpstein{ab}{a},\ \pcpstein{b}{ba},\ \pcpstein{aa}{bba} \right\}
+$$
+
+has no solution.
+
+### Exercise Z8_3 ★
+
+<span id="aufgabe-z8_3-" aria-hidden="true"></span>
+
+In the proof “acceptable ⇒ recursively enumerable” the computations are interleaved in rounds (see the [animation](../../skript/berechenbarkeit/aufzaehlbar/#rekursiv-aufzählbar)). Suppose the machine $M_L$ halts on $w_1$ after 5 steps, on $w_2$ never, on $w_3$ after 2 steps and on $w_4$ after 1 step.
+
+1. In which round is each of these words enumerated for the first time?
+2. In which order are $w_1$, $w_3$ and $w_4$ enumerated for the first time?
+3. How many computation steps of $M_L$ does $M$ simulate in total in rounds 1 to 5?
+
+### Exercise Z8_4 ★★
+
+<span id="aufgabe-z8_4-" aria-hidden="true"></span>
+
+Show with a reduction (not with Rice's theorem) that
+
+$$
+H_{ab} = \{ g(M) \mid \text{the Turing machine } M \text{ halts on input } ab \}
+$$
+
+is undecidable. Draw the reduction as a diagram as on the page [Reduction](../../skript/berechenbarkeit/reduktion/).
+
+### Exercise Z8_5 ★★
+
+<span id="aufgabe-z8_5-" aria-hidden="true"></span>
+
+Decide in each case whether Rice's theorem is applicable. If so, what follows? If not, which condition is missing, and is the question decidable nevertheless?
+
+1. $L(M)$ contains a palindrome.
+2. $M$ has an even number of states.
+3. $M$ halts on all inputs of length at most 3.
+4. $L(M) = L(M')$ for a fixed machine $M'$ with $L(M') = \{ab\}$.
+5. On input $\varepsilon$, $M$ never visits more than 10 different tape cells.
+
+## Typical exam questions
+
+<span id="typische-prüfungsfragen" aria-hidden="true"></span>
+
+### Exercise C8PF ★
+
+<span id="aufgabe-c8pf-" aria-hidden="true"></span>
+
+1. What do the terms “decidable” and “acceptable” mean? How do they differ? How are they related?
+2. What does the term computability mean?
+3. What does it mean that a function $f(n)$ is computable? Take the function $f(n) = n^2 + 4n - 2$ as an example.
+4. Where are the limits of computability?
+5. What does the reduction of one language to another mean, and what is this reduction used for?
+6. Is the blank-tape halting problem decidable?
+7. What does Church's thesis state?
+8. What is the halting problem? What consequence does it have for computer science?
+
+You can find more guiding questions on this chapter in the [exam simulation](../../pruefung/). There is a quiz on Rice's theorem on the page [Rice's theorem](../../skript/berechenbarkeit/rice/#teste-dich-hilft-der-satz-von-rice).

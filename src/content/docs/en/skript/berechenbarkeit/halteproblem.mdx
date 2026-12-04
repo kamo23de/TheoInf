@@ -1,0 +1,233 @@
+---
+title: The halting problem
+description: From the lab checker to the halting problem. Collatz to try out, the program TRICK as a game, three variants of the halting problem and the proof that the special halting problem is undecidable but acceptable.
+sidebar:
+  label: The halting problem
+  order: 3
+---
+
+import Box from '../../../../../components/Box.astro';
+import Wozu from '../../../../../components/Wozu.astro';
+import Einfach from '../../../../../components/Einfach.astro';
+import Beweis from '../../../../../components/Beweis.astro';
+import YouTube from '../../../../../components/YouTube.astro';
+import BlackBox from '../../../../../components/BlackBox.astro';
+import Collatz from '../../../../../components/Collatz.astro';
+import TrickSpiel from '../../../../../components/TrickSpiel.astro';
+import Flussdiagramm from '../../../../../components/Flussdiagramm.astro';
+
+We have known since [chapter 6](../../turing-maschinen/universelle-tm/#es-gibt-sprachen-die-keine-turing-maschine-akzeptiert), from a counting argument, that there are languages that no Turing machine accepts. On the [previous page](../aufzaehlbar/#akzeptierbar-aber-nicht-entscheidbar) we constructed an acceptable but undecidable language. Both results are rather abstract, though. Now comes the classic, very concrete example: the **halting problem**. The question is: does a given Turing machine (a given program) halt on a given input?
+
+<Wozu>
+The halting problem is **the** standard example of a limit of computer science and comes up in every exam on this topic. It explains why your compiler cannot warn “this loop never ends”, at least not in every case, and why there can be no perfect virus scanner and no perfect testing tool. The proof is short, and the idea (asking a program about itself) reappears in many other proofs.
+</Wozu>
+
+## The lab checker
+
+<span id="der-praktikums-checker" aria-hidden="true"></span>
+
+<YouTube id="5JSQqX_gDCw" title="Introduction to the halting problem (German)" />
+
+Imagine a programming exercise. The task reads something like: “Implement quicksort for arrays of integers read from a text file. Write the sorted array to a text file.” With 40 students, 40 programs come back. If you test each one with 10 data sets and need 30 seconds per test, you are already sitting there for over 3 hours. And even then you cannot be sure: perhaps there is one very special data set on which one of the programs fails.
+
+It would be nicer to have a program do the work: the **lab checker**. For this it needs an unambiguous **specification**, i.e. a precise description of input and output:
+
+| | |
+| --- | --- |
+| **Input** | an arbitrary sequence of integers $a_1, \ldots, a_n$ |
+| **Output** | the same numbers sorted in ascending order, $a_{p(1)} \le \ldots \le a_{p(n)}$ for a permutation $p$ |
+
+<BlackBox eingaben={['program P', 'input w']} titel={'lab\nchecker'} ausgaben={['works correctly', 'works incorrectly']} beschriftung="The lab checker checks whether program P processes input w correctly." />
+
+For a **single** input $w$ this is easy for sorting: run $P$ and check the result. (For hard optimisation problems you often do not even know the correct result.) But what does one correctly processed input say about the next? Nothing; “proof by example” does not work. And you cannot try out all infinitely many inputs. Is there a way in between?
+
+## Two small programs
+
+<span id="zwei-kleine-programme" aria-hidden="true"></span>
+
+Let us simplify the question: does a program halt at all? Two examples, both with a positive integer $X$ as input:
+
+```
+Algorithm A                      Algorithm B
+while X ≠ 1 do                   while X ≠ 1 do
+   X := X − 2                       if even(X) then X := X / 2
+stop                                else X := 3 * X + 1
+                                 stop
+```
+
+**Algorithm A** halts exactly on odd numbers. On an even number the 1 is skipped and the program runs forever. You can see that immediately, and incidentally it shows how easily one programs an infinite loop.
+
+**Algorithm B** halves $X$ as long as $X$ is even and turns an odd number into $3X + 1$. For $X = 3$ this gives 3, 10, 5, 16, 8, 4, 2, 1; for $X = 7$ already 7, 22, 11, 34, 17, 52, 26, 13, 40, 20, 10, 5, 16, 8, 4, 2, 1. The values fluctuate up and down and so far always end at 1. Try it out, for example with 27:
+
+<Collatz />
+
+Algorithm B has been tested on computers for huge numbers. No number has ever been found on which it does not halt, but nobody has been able to prove that it always halts either. Lothar Collatz posed this question in 1937. The **Collatz conjecture** says: every sequence formed this way ends in the cycle $4, 2, 1$, no matter which number $n > 0$ you start with. It has been unsolved for almost 90 years.
+
+:::note[Correction to the lecture notes]
+In the lecture notes, algorithm B has two separate `if`s without `else`. Then `odd(X)` is checked in the same iteration after halving: 2 becomes 1 and immediately 4, and the program circles forever. In this version it only halts on input 1. Choose “B without else” in the component to see this. In addition, the question has been open not “for over 60 years” but for almost 90 years.
+:::
+
+If even such a tiny program causes such difficulties: might there nevertheless be a **halting checker** that decides for every program $P$ and every input $w$ whether $P$ halts on input $w$? It would decide the **halting problem**.
+
+<BlackBox eingaben={['program M', 'input w']} titel={'Does M halt\non input w?'} ausgaben={['yes', 'no']} beschriftung="The halting problem" />
+
+## The program TRICK
+
+<span id="das-programm-trick" aria-hidden="true"></span>
+
+Suppose a clever person had written such a routine:
+
+```
+function boolean HALT(P: program text, w: input)
+// returns yes if P applied to w halts
+// returns no otherwise
+{ … }
+```
+
+Then we can use HALT as a subroutine in another program:
+
+```
+program TRICK(P)
+begin
+   while HALT(P, P) do
+      writeln("I keep going")
+   writeln("I stop now")
+end.
+```
+
+TRICK reads a text $P$ and asks HALT whether the program $P$ halts when it gets **its own text** as input. That is less strange than it sounds: every program is a file, and every file can be read as input. If you open the executable file of a text editor in that text editor, for example, you see lines like
+
+```
+cffa edfe 0700 0001 0300 0080 0200 0000
+1d00 0000 4012 0000 8580 a100 0000 0000
+1900 0000 4800 0000 5f5f 5041 4745 5a45
+```
+
+That is hardly readable for humans, but it is for programs. And now the decisive question: **does TRICK halt when you give it its own text?** Play it through:
+
+<TrickSpiel />
+
+For both possible answers of HALT there is a contradiction:
+
+- **HALT says yes:** then the loop condition is true, and TRICK writes “I keep going” forever. So TRICK does not halt; HALT was wrong.
+- **HALT says no:** then the loop is skipped, TRICK writes “I stop now” and halts. Again HALT was wrong.
+
+Since everything else was correct, the assumption must be wrong: **the routine HALT cannot exist.** The halting problem is undecidable. We now make this line of thought precise with Turing machines.
+
+## Turing machines as numbers
+
+<span id="turing-maschinen-als-zahlen" aria-hidden="true"></span>
+
+In [chapter 6](../../turing-maschinen/universelle-tm/#gödelisierung) we assigned to every Turing machine $M$ its **Gödel word** $g(M)$ over $\{\alpha, \beta, \lambda, \rho, a, |\}$. If you replace the six symbols by the digits 1 to 6, this becomes a natural number, the **Gödel number**. Conversely, every number $n$ can be read as a machine:
+
+$$
+M_n := \begin{cases} M & \text{if } g(M) = n \\ > \# & \text{if there is no } M \text{ with } g(M) = n \end{cases}
+$$
+
+Here $>\#$ is the trivial machine that writes a $\#$ and halts. Whether $n$ is the Gödel number of a machine is easy to check.
+
+<Box typ="bemerkung" titel="Turing machine as a natural number">
+This allows questions about Turing machines to be asked as questions about natural numbers. When we call a number $n$ a Turing machine, we mean the machine $M_n$, i.e. the machine with Gödel number $g(M) = n$.
+
+<Einfach>
+A program is a string, and every string is (as a bit sequence) a number. That is why programs may be treated like numbers in formulas, passed as input or entered into a table.
+</Einfach>
+</Box>
+
+## Three halting problems
+
+<span id="drei-halteprobleme" aria-hidden="true"></span>
+
+<Box typ="satz" titel="Variants of the halting problem" video="1cb_pNUiQlw">
+The following questions are undecidable for every underlying alphabet $\Sigma$.
+
+- The **general halting problem**: does the Turing machine with Gödel number $n$ halt on input $i$?
+
+$$
+H_i := \{ (g(M), i) \mid \text{Turing machine } M \text{ halts on input } i \}
+$$
+
+- The **special halting problem**: does the Turing machine with Gödel number $n$ halt on input $n$, i.e. on its own number?
+
+$$
+H_h := \{ g(M) \mid \text{Turing machine } M \text{ halts on input } g(M) \}
+$$
+
+- The **blank-tape halting problem**: does the Turing machine with Gödel number $n$ halt on input $0$, i.e. on the empty tape?
+
+$$
+H_0 := \{ g(M) \mid \text{Turing machine } M \text{ halts on input } 0 \}
+$$
+
+<Einfach>
+All three ask “does the machine halt?”. They differ only in the input: an arbitrary one ($H_i$), its own number ($H_h$, that is TRICK) or none at all ($H_0$). One might think the special cases are easier. They are not: all three are undecidable.
+</Einfach>
+</Box>
+
+The proofs build on each other. First we show directly that $H_h$ is undecidable. From this, a [reduction](../reduktion/) gives the undecidability of $H_0$, and from that the undecidability of $H_i$.
+
+## The special halting problem
+
+<span id="das-spezielle-halteproblem" aria-hidden="true"></span>
+
+$H_h$ is exactly the language $L$ from the theorem “[acceptable, but complement not acceptable](../aufzaehlbar/#akzeptierbar-aber-nicht-entscheidbar)”, only with Gödel numbers instead of positions in an enumeration.
+
+<Box typ="satz" titel="Special halting problem" video="DpkkQcl0ruk">
+The special halting problem $H_h$ is undecidable.
+
+<Einfach>
+This is the TRICK proof with Turing machines: if there were a machine that decides $H_h$, you could build a machine $M_t$ that does exactly the opposite of what is predicted about it. On its own number it runs into an irresolvable contradiction.
+</Einfach>
+</Box>
+
+<Beweis>
+Suppose there is a Turing machine $M_{H_h}$ that decides $H_h$. So it halts on every input $n$:
+
+$$
+s, \#|^n\underline{\#} \vdash_{M_{H_h}}^* \begin{cases} h, \#Y\underline{\#} & \text{if } n \in H_h \\ h, \#N\underline{\#} & \text{if } n \notin H_h \end{cases}
+$$
+
+Let $M_0$ be the following machine. It moves onto the answer with $L$. If there is a $Y$, it runs to the right forever; if there is an $N$, it takes one step to the right and halts.
+
+<Flussdiagramm statisch beschriftung="The machine M0: on Y forever, on N halt" fluss={`A: L @20,40
+B: R @130,40
+C: R @130,110
+A -Y-> B
+B -> B
+A -N-> C`} />
+
+We put the two in sequence: $M_t := M_{H_h} M_0$.
+
+- $M_t$ gets a number $n$ and first works like $M_{H_h}$. So it decides whether the machine with Gödel number $n$ halts on input $n$. Afterwards there is a $Y$ or an $N$ on the tape.
+- Then $M_0$ works: on $Y$ it runs forever, on $N$ it halts, and so $M_t$ halts too.
+
+$M_t$ is the program TRICK. What does $M_t$ do on its own Gödel number $t := g(M_t)$?
+
+- If $t \in H_h$, then $M_{H_h}$ delivers the result $\#Y\underline{\#}$, and $M_0$ runs forever. So $M_t$ does not halt on input $t$, i.e. $t \notin H_h$. Contradiction.
+- If $t \notin H_h$, then $M_{H_h}$ delivers the result $\#N\underline{\#}$, and $M_0$ halts. So $M_t$ halts on input $t$, i.e. $t \in H_h$. Contradiction.
+
+Both possible cases are contradictory. The assumption was wrong: $M_{H_h}$ does not exist, and $H_h$ is undecidable.
+</Beweis>
+
+<Box typ="satz" titel="Special halting problem acceptable">
+The language $H_h$ is acceptable.
+
+<Einfach>
+To find out whether a machine halts, you can simply let it run. If it halts, you will know eventually. If it does not halt, you wait forever, but that is allowed when accepting.
+</Einfach>
+</Box>
+
+<Beweis>
+If $M_n$ halts on input $n$, this can be determined in finite time by simulating $M_n$ with the [universal Turing machine](../../turing-maschinen/universelle-tm/#die-universelle-turing-maschine) $U$.
+
+- A machine $M_{prep}$ brings the input $n$ into the form that $U$ expects: Gödel word of $M_n$ and input $|^n$.
+- $U$ simulates $M_n$ on input $n$.
+
+For $M' := M_{prep}\,U$: $M'$ halts on input $n$ if and only if $M_n$ halts on input $n$, i.e. if and only if $n \in H_h$. $M'$ accepts $H_h$.
+</Beweis>
+
+Together with the theorem “[decidable = $L$ and complement acceptable](../aufzaehlbar/#entscheidbar-und-akzeptierbar)” it follows that the complement $\overline{H_h}$ is **not** acceptable.
+
+:::note[Correction to the lecture notes]
+In the proof “$H_h$ acceptable”, the lecture notes say one can determine in finite time whether $M$ halts “or not”. That is exactly what is undecidable. All one can determine is **that** $M$ halts, if it halts. In addition, the halting checker in the lecture notes asks whether a program “halts on all its possible inputs”; what is meant, as in the routine HALT, is halting on a given input $w$.
+:::

@@ -1,0 +1,67 @@
+---
+title: 8 Computability
+description: Where are the limits of what computers can do at all? Decidable, acceptable, recursively enumerable; the halting problem, reductions, Rice's theorem and Post's correspondence problem.
+sidebar:
+  label: Overview
+  order: 0
+---
+
+import { LinkCard, CardGrid } from '@astrojs/starlight/components';
+import Wozu from '../../../../../components/Wozu.astro';
+import Selbsttest from '../../../../../components/Selbsttest.astro';
+import ReduktionsKarte from '../../../../../components/ReduktionsKarte.astro';
+
+In the previous chapters the language classes became ever larger and the automata ever more powerful: from the [finite automaton](../endliche-automaten/) via the [pushdown automaton](../kontextfreie-sprachen/kellerautomaten/) to the [Turing machine](../turing-maschinen/). All of them have a control unit with finitely many states. They differ in how much they can store **in addition**: the finite automaton nothing at all, the Turing machine arbitrarily much on its infinite tape.
+
+Now we ask the other way round: how powerful is the Turing machine **in principle**? Are there questions that no machine and no computer can answer, no matter how fast, in which programming language and with how much memory? The answer is yes, and the best-known example is surprisingly everyday: **does this program halt on this input?**
+
+<Wozu titel="What this chapter is about">
+- What is an **algorithmic problem**, and why are only problems with **infinitely many** inputs interesting?
+- What does the **Church–Turing thesis** say?
+- How are **decidable**, **acceptable** and **recursively enumerable** related?
+- Why is the **halting problem** undecidable, and how does the undecidability of many further problems follow from it (**reduction**)?
+- What does **Rice's theorem** say about automatic program checking?
+- Why is a harmless-looking domino game, **Post's correspondence problem**, undecidable?
+</Wozu>
+
+The results of this chapter have tangible consequences for software engineering: there can be no tool that reliably detects for **every** program whether it crashes, whether it gets into an infinite loop, whether a certain piece of code is ever executed or whether it meets its specification. Tools for static analysis and verification exist nevertheless. They work because they restrict themselves to special cases, work with approximations or sometimes answer “don't know”.
+
+## The sections
+
+<span id="die-abschnitte" aria-hidden="true"></span>
+
+<CardGrid>
+  <LinkCard title="What can algorithms do?" href="probleme/" description="Algorithmic problems, finite problems and the Church–Turing thesis." />
+  <LinkCard title="Decidable, acceptable, enumerable" href="aufzaehlbar/" description="How the three notions are related; interleaving computations (dovetailing) as an animation." />
+  <LinkCard title="The halting problem" href="halteproblem/" description="The program TRICK, Collatz to try out and the proof for the special halting problem." />
+  <LinkCard title="Undecidability by reduction" href="reduktion/" description="Transferring an undecidable problem to others: H₀, Hᵢ, H_Σ*, REG_TM and EQ_TM." />
+  <LinkCard title="Halting problem by diagonalisation" href="diagonalisierung/" description="A second proof with the table of all machines and inputs, to click through." />
+  <LinkCard title="Rice's theorem" href="rice/" description="Every non-trivial property of program behaviour is undecidable. With a quiz." />
+  <LinkCard title="Post's correspondence problem" href="pcp/" description="A domino game that is undecidable, with a playing field and a solver." />
+</CardGrid>
+
+## The chapter at a glance
+
+<span id="das-kapitel-auf-einen-blick" aria-hidden="true"></span>
+
+Almost all undecidability proofs in this chapter depend on a single result: the special halting problem $H_h$. From there, undecidability is passed on step by step.
+
+<ReduktionsKarte />
+
+## Test first, then read
+
+<span id="erst-testen-dann-lesen" aria-hidden="true"></span>
+
+<Selbsttest name="berechenbarkeit" />
+
+For practice: [Exercises for chapter 8](../../uebungen/kapitel-8/), [Flashcards chapter 8](../../lernkarten/berechenbarkeit/) and exam questions in the [exam simulation](../../pruefung/).
+
+## Good sources for further reading
+
+<span id="gute-quellen-zum-nachlesen" aria-hidden="true"></span>
+
+- **K. Erk, L. Priese: Theoretische Informatik** (Springer, German): the notation in the lecture notes (Gödel numbers, $H_0$, $H_h$, reduction via numbers) follows this book.
+- **J. Hromkovič: Theoretische Informatik** (Springer Vieweg, German; English edition: Theoretical Computer Science): a very vivid presentation of reduction and diagonalisation.
+- **D. Harel: Algorithmics. The Spirit of Computing** (Addison-Wesley): the examples of algorithmic problems and the program TRICK in a similar form, entirely without formulas.
+- **M. Sipser: Introduction to the Theory of Computation** (Cengage): chapters 4 and 5, particularly clear on reduction and on the PCP (with a complete proof).
+- **J. C. Lagarias: The 3x+1 Problem and its Generalizations** (American Mathematical Monthly, 1985): an overview of the Collatz problem.

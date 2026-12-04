@@ -1,5 +1,7 @@
 // Kapitel 8 (Berechenbarkeit): Collatz, Dovetailing, Post'sches Korrespondenzproblem.
 
+import { tl } from './i18n';
+
 // ---------- Algorithmus A und B (Collatz) ----------
 
 export type CollatzVariante = 'a' | 'b' | 'skript';
@@ -59,11 +61,11 @@ export type Pcp = { oben: string[]; unten: string[] };
 /** Liest „a/ab, b/ca, ca/a“ (Steine durch Komma, Semikolon oder Zeilenumbruch getrennt). */
 export function pcpAusText(text: string): Pcp {
   const teile = text.split(/[,;\n]+/).map((s) => s.trim()).filter(Boolean);
-  if (!teile.length) throw new Error('Bitte mindestens einen Stein angeben, etwa „a/ab, b/ca“.');
+  if (!teile.length) throw new Error(tl('Bitte mindestens einen Stein angeben, etwa „a/ab, b/ca“.', 'Please give at least one tile, e.g. “a/ab, b/ca”.'));
   const oben: string[] = [], unten: string[] = [];
   for (const t of teile) {
     const m = /^(\S+)\s*\/\s*(\S+)$/.exec(t);
-    if (!m) throw new Error(`„${t}“ ist kein Stein. Ein Stein hat die Form oben/unten, etwa „a/ab“.`);
+    if (!m) throw new Error(tl(`„${t}“ ist kein Stein. Ein Stein hat die Form oben/unten, etwa „a/ab“.`, `“${t}” is not a tile. A tile has the form top/bottom, e.g. “a/ab”.`));
     oben.push(m[1]); unten.push(m[2]);
   }
   return { oben, unten };
@@ -93,7 +95,7 @@ export type PcpSuche = { status: 'geloest' | 'keine' | 'offen'; loesung?: number
 export function pcpSuche(p: Pcp, maxLaenge = 30, maxZustaende = 200000): PcpSuche {
   const n = p.oben.length;
   if (p.oben.every((o, i) => o.length > p.unten[i].length) || p.oben.every((o, i) => o.length < p.unten[i].length))
-    return { status: 'keine', zustaende: 0, grund: 'Bei jedem Stein ist eine Seite länger als die andere, und zwar immer dieselbe. Die längere Seite bleibt also immer vorn.' };
+    return { status: 'keine', zustaende: 0, grund: tl('Bei jedem Stein ist eine Seite länger als die andere, und zwar immer dieselbe. Die längere Seite bleibt also immer vorn.', 'On every tile one side is longer than the other, and always the same side. So the longer side always stays ahead.') };
   type Z = { ov: string; seite: 0 | 1 };
   const key = (z: Z) => `${z.seite}:${z.ov}`;
   const pfad = new Map<string, number[]>();
@@ -129,8 +131,8 @@ export function pcpSuche(p: Pcp, maxLaenge = 30, maxZustaende = 200000): PcpSuch
     schicht = neu;
   }
   if (abgeschnitten)
-    return { status: 'offen', zustaende: pfad.size, grund: `Bis zur Länge ${maxLaenge} gibt es keine Lösung. Ob es eine längere gibt, sagt die Suche nicht. Genau das ist die Unentscheidbarkeit: Kein Verfahren weiß für jede Instanz, wann es aufhören darf zu suchen.` };
-  return { status: 'keine', zustaende: pfad.size, grund: `Alle ${pfad.size} möglichen Überhänge sind durchsucht, keiner lässt sich schließen. Diese Instanz hat also beweisbar keine Lösung.` };
+    return { status: 'offen', zustaende: pfad.size, grund: tl(`Bis zur Länge ${maxLaenge} gibt es keine Lösung. Ob es eine längere gibt, sagt die Suche nicht. Genau das ist die Unentscheidbarkeit: Kein Verfahren weiß für jede Instanz, wann es aufhören darf zu suchen.`, `There is no solution up to length ${maxLaenge}. Whether there is a longer one, the search cannot tell. That is exactly the undecidability: no procedure knows for every instance when it may stop searching.`) };
+  return { status: 'keine', zustaende: pfad.size, grund: tl(`Alle ${pfad.size} möglichen Überhänge sind durchsucht, keiner lässt sich schließen. Diese Instanz hat also beweisbar keine Lösung.`, `All ${pfad.size} possible overhangs have been searched, none can be closed. So this instance provably has no solution.`) };
 }
 
 // ---------- Lösungsprüfung (Abgabe): Indexfolge für eine PCP-Instanz ----------
@@ -141,14 +143,15 @@ export type PcpMeldung = { art: 'ok' | 'fehler' | 'hinweis' | 'info'; text: stri
 export function pruefePcp(eingabe: string, steine: string): PcpMeldung[] {
   const p = pcpAusText(steine);
   const t = eingabe.trim();
-  if (!t) return [{ art: 'hinweis', text: 'Gib zuerst deine Indexfolge ein, zum Beispiel «1 3 2».' }];
+  if (!t) return [{ art: 'hinweis', text: tl('Gib zuerst deine Indexfolge ein, zum Beispiel «1 3 2».', 'First enter your index sequence, for example «1 3 2».') }];
   const teile = /^\d+$/.test(t) && p.oben.length < 10 ? t.split('') : t.split(/[\s,;·]+/).filter(Boolean);
   const folge = teile.map(Number);
   const falsch = teile.find((x, i) => !Number.isInteger(folge[i]) || folge[i] < 1 || folge[i] > p.oben.length);
-  if (falsch !== undefined) return [{ art: 'fehler', text: `«${falsch}» ist keine Steinnummer. Erlaubt sind 1 bis ${p.oben.length}.` }];
+  if (falsch !== undefined) return [{ art: 'fehler', text: tl(`«${falsch}» ist keine Steinnummer. Erlaubt sind 1 bis ${p.oben.length}.`, `«${falsch}» is not a tile number. Allowed are 1 to ${p.oben.length}.`) }];
   const r = pcpLege(p, folge);
-  if (r.geloest) return [{ art: 'ok', text: `Richtig, das ist eine Lösung mit ${folge.length} Steinen: Oben und unten steht ${r.oben}.` }];
-  if (!r.passt) return [{ art: 'fehler', text: `Oben steht ${r.oben}, unten ${r.unten}. An Stelle ${r.fehlerBei + 1} unterscheiden sie sich (${r.oben[r.fehlerBei]} gegen ${r.unten[r.fehlerBei]}).` }];
+  if (r.geloest) return [{ art: 'ok', text: tl(`Richtig, das ist eine Lösung mit ${folge.length} Steinen: Oben und unten steht ${r.oben}.`, `Correct, that is a solution with ${folge.length} tiles: top and bottom both read ${r.oben}.`) }];
+  if (!r.passt) return [{ art: 'fehler', text: tl(`Oben steht ${r.oben}, unten ${r.unten}. An Stelle ${r.fehlerBei + 1} unterscheiden sie sich (${r.oben[r.fehlerBei]} gegen ${r.unten[r.fehlerBei]}).`, `The top reads ${r.oben}, the bottom ${r.unten}. They differ at position ${r.fehlerBei + 1} (${r.oben[r.fehlerBei]} versus ${r.unten[r.fehlerBei]}).`) }];
   const lang = r.oben.length > r.unten.length ? 'oben' : 'unten';
-  return [{ art: 'fehler', text: `Bis hierhin passt es (oben ${r.oben}, unten ${r.unten}), aber ${lang} steht noch «${(lang === 'oben' ? r.oben : r.unten).slice(Math.min(r.oben.length, r.unten.length))}» über. Die Folge ist noch nicht fertig.` }];
+  const rest = (lang === 'oben' ? r.oben : r.unten).slice(Math.min(r.oben.length, r.unten.length));
+  return [{ art: 'fehler', text: tl(`Bis hierhin passt es (oben ${r.oben}, unten ${r.unten}), aber ${lang} steht noch «${rest}» über. Die Folge ist noch nicht fertig.`, `It matches so far (top ${r.oben}, bottom ${r.unten}), but «${rest}» still sticks out at the ${lang === 'oben' ? 'top' : 'bottom'}. The sequence is not finished yet.`) }];
 }

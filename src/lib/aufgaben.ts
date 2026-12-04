@@ -318,6 +318,7 @@ export const AUFGABEN: Record<string, Aufgabe> = {
   Z8_1: {
     art: 'pcp',
     aufforderung: 'Gib eine Lösung als Folge von Steinnummern ein, getrennt durch Leerzeichen, zum Beispiel «1 3 2».',
+    aufforderungEn: 'Enter a solution as a sequence of tile numbers, separated by spaces, for example «1 3 2».',
     steine: 'a/aa, aaa/abb, abb/b',
   },
   // ------------------------------------------------------------------ Kapitel 5

@@ -1,0 +1,108 @@
+---
+title: What can algorithms do?
+description: Algorithmic problems, instances and decision problems in eight examples. Why finite problems are always solvable, and what the Church–Turing thesis states.
+sidebar:
+  label: What can algorithms do?
+  order: 1
+---
+
+import Box from '../../../../../components/Box.astro';
+import Wozu from '../../../../../components/Wozu.astro';
+import Einfach from '../../../../../components/Einfach.astro';
+import Beweis from '../../../../../components/Beweis.astro';
+
+An **algorithmic problem** is described by two things:
+
+- a precise description of the **admissible inputs**,
+- a precise description of the **desired output** depending on the input.
+
+If you consider a problem with a concrete input, you speak of an **instance** of the problem.
+
+<Wozu>
+Before asking whether a problem is solvable, you have to say exactly **what** the problem is. You need exactly this precision in everyday software development too: a specification determines which inputs are allowed and what is to come out. And the eight examples below already show that there are very different kinds of problems: computing, sorting, searching, optimising, deciding and even questions about other programs.
+</Wozu>
+
+## Eight problems
+
+<span id="acht-probleme" aria-hidden="true"></span>
+
+| | Input | Output | Kind |
+| --- | --- | --- | --- |
+| 1 | two natural numbers $J$ and $K$ | the number $J^2 + 3K$ | arithmetic |
+| 2 | a natural number $N$ | the sum of the numbers from $1$ to $N$ | arithmetic, the number of computation steps grows with the input |
+| 3 | a natural number $N$ | “yes” if $N$ is a prime number, otherwise “no” | decision problem |
+| 4 | a list $L$ of English words | $L$ sorted alphabetically | ordering words |
+| 5 | two texts in English | the words that occur in both texts | searching |
+| 6 | a road map with distances and two cities $A$, $B$ | a shortest route from $A$ to $B$ | optimisation |
+| 7 | a road map with distances and a number $K$ | “yes” if there is a round trip through all cities that is shorter than $K$ kilometres, otherwise “no” | decision problem |
+| 8 | a program $P$ (say in Java) with input variable $X$ and output variable $Y$, plus a number $K$ | $2K$ if $P$ always sets the value of $Y$ to $X^2$, otherwise $3K$ | a question **about a program** |
+
+The inputs are numbers, words, texts, maps or even other programs. In a **decision problem** the output is only “yes” or “no”.
+
+All eight problems have **infinitely many** admissible inputs. An algorithm **solves** a problem only if it delivers the desired output for **every** admissible input. A sorting procedure that only works for lists of at most 1000 words is not a solution of problem 4.
+
+For most of these problems a solution is easy to find:
+
+- Problems 1 and 2 are simple computations.
+- Problem 3: divide $N$ by $2, 3, \ldots, N-1$ in turn. If a division leaves no remainder, the answer is “no”, otherwise “yes”. (There are much faster methods, but here we only care **whether** it can be done.)
+- Problem 4 is solved by sorting procedures, problem 5 by searching for every word of one text in the other.
+- Problem 6: since there are only finitely many cities, there are also only finitely many routes without detours. You can try them all.
+- Problem 7 can be solved in the same way by trying all round trips, though with astronomical effort. Whether it can be done **substantially** faster is one of the big open questions of computer science (chapter 9, P = NP).
+- Problem 8 is different. It asks about the **behaviour** of an arbitrary program on **all** inputs. At the end of this chapter we will see that there can be **no** algorithm for it: this is a consequence of [Rice's theorem](../rice/).
+
+## Finite problems
+
+<span id="endliche-probleme" aria-hidden="true"></span>
+
+<Box typ="bemerkung" titel="Finite problems">
+If an algorithmic problem has only finitely many possible inputs, it is always solvable (and, as a decision problem, decidable).
+
+<Einfach>
+If there are only finitely many questions, you can write all the answers into a table. The program then just looks them up. Whether **we** can fill in the table is a completely different question. It is enough that the table exists.
+</Einfach>
+</Box>
+
+<Beweis>
+If a decision problem has only the inputs $in_1, in_2, \ldots, in_K$, there is an algorithm that does nothing but look up a fixed table:
+
+| Input | Output |
+| --- | --- |
+| $in_1$ | no |
+| $in_2$ | yes |
+| $in_3$ | no |
+| $\vdots$ | $\vdots$ |
+| $in_K$ | yes |
+
+One of the $2^K$ possible tables is the right one, and the corresponding algorithm solves the problem. How hard it is to find out **which** table is right plays no role for solvability.
+</Beweis>
+
+The proof is a little cheeky: it shows that an algorithm **exists** without giving it. An example: “Is the Collatz conjecture (see [halting problem](../halteproblem/#zwei-kleine-programme)) true?” is a problem without input. One of the two algorithms “output yes” and “output no” solves it; we just do not know which.
+
+So only problems with **infinitely many** inputs are interesting. For them it is not clear from the outset whether a finite algorithm can handle all cases.
+
+## The Church–Turing thesis
+
+<span id="die-church-turing-these" aria-hidden="true"></span>
+
+So far we have used “algorithm” only intuitively. To show that there is **no** algorithm for a problem, you need a precise notion. The obvious choice is the Turing machine. But:
+
+- Is there perhaps a model of computation that can do more than the Turing machine?
+- Is there an algorithm that cannot be programmed on a Turing machine?
+
+<Box typ="bemerkung" titel="Church–Turing thesis">
+The intuitive notion of the computable is captured exactly by the mathematically precise definition “computable by a Turing machine”. Since “intuitively computable” is not a mathematical notion, this statement cannot be proved.
+
+<Einfach>
+Everything that can be computed step by step by any procedure can also be computed by a Turing machine. So far nobody has found a counterexample, although many very different models of computation have been invented. They can all do exactly the same as the Turing machine.
+</Einfach>
+</Box>
+
+The thesis is named after the American mathematician Alonzo Church (1903–1995) and after Alan Turing. There is more on it in [chapter 6](../../turing-maschinen/universelle-tm/#die-church-turing-these). If the thesis is true, which is generally assumed, it follows:
+
+- No model of computation can **compute more functions** than the known models. (It may well compute faster: a quantum computer can solve some tasks much faster, but none that a Turing machine cannot solve at all.)
+- Every algorithm can be executed on every present-day computer, given enough memory.
+- What no Turing machine can do, **no** computer can do. That is why the undecidability results of this chapter are statements about **all** programs.
+
+:::note[Correction to the lecture notes]
+The lecture notes say there can be “no computer model that can do more than the previously known models”. That is too absolute: the thesis only concerns **what** is computable, not how fast. In addition, the primality test in the lecture notes divides by “2 to $K-1$”, although the input is called $N$, and problems 7 and 8 are not resolved there.
+:::

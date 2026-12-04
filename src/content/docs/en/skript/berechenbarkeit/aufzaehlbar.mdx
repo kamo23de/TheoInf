@@ -1,0 +1,200 @@
+---
+title: Decidable, acceptable, recursively enumerable
+description: Every decidable language is acceptable; L is decidable if and only if L and its complement are acceptable; acceptable is the same as recursively enumerable (with a dovetailing animation); there are acceptable languages whose complement is not acceptable.
+sidebar:
+  label: Decidable, acceptable, enumerable
+  order: 2
+---
+
+import Box from '../../../../../components/Box.astro';
+import Wozu from '../../../../../components/Wozu.astro';
+import Einfach from '../../../../../components/Einfach.astro';
+import Beweis from '../../../../../components/Beweis.astro';
+import Flussdiagramm from '../../../../../components/Flussdiagramm.astro';
+import Dovetailing from '../../../../../components/Dovetailing.astro';
+
+In chapter 6 we introduced the notions [decidable and acceptable](../../turing-maschinen/berechenbar/#entscheiden-und-akzeptieren). As a reminder: a Turing machine **decides** $L$ if it halts on every input and answers $Y$ or $N$. It **accepts** $L$ if it halts exactly on the words of $L$. If there is no Turing machine that decides $L$, $L$ is called **undecidable**.
+
+Here we see how the two notions are related and get to know a third one: **recursively enumerable**.
+
+<Wozu>
+These three notions are the tools for the rest of the chapter. “Acceptable but not decidable” is exactly the situation with the halting problem: you can run a program and see **that** it halts, if it halts. But you cannot predict in every case **whether** it halts. And the trick of cleverly interleaving many computations (dovetailing) turns up wherever infinitely many possibilities have to be tried fairly, including in search procedures and operating systems.
+</Wozu>
+
+## Decidable and acceptable
+
+<span id="entscheidbar-und-akzeptierbar" aria-hidden="true"></span>
+
+<Box typ="satz" titel="Acceptance of decidable languages" video="cxbF3oO8oas">
+- Every decidable language is acceptable.
+- The complement of a decidable language is decidable.
+
+<Einfach>
+A machine that always says “yes” or “no” is easy to rebuild: instead of saying “no”, it simply goes round in circles forever. Then it halts exactly on the words of the language, so it accepts. And whoever always says “yes” or “no” can also always say the opposite. That is how you decide the complement.
+</Einfach>
+</Box>
+
+<Beweis>
+Let $L$ be decidable and $M$ a Turing machine that decides $L$. So $M$ always ends in $h, \#Y\underline{\#}$ or $h, \#N\underline{\#}$.
+
+- **Accepting:** the machine $M'$ first works like $M$, then moves onto the answer with $L$ and branches: on $Y$ it halts, on $N$ it runs to the right forever with $R$ (left figure). So $w \in L \Leftrightarrow M$ halts on $w$ with $Y \Leftrightarrow M'$ halts on $w$.
+- **Complement:** the machine $M'$ works like $M$ and swaps the answers $Y$ and $N$ at the end (right figure). It decides $\overline{L}$.
+
+<div style="display:flex;flex-wrap:wrap;gap:1rem;justify-content:center;align-items:center">
+<Flussdiagramm statisch beschriftung="Accepting a decidable language: on N, run to the right forever" fluss={`A: M L @20,40
+B: R @150,40
+C: R @150,110
+A -N-> B
+B -> B
+A -Y-> C`} />
+<Flussdiagramm statisch beschriftung="Deciding the complement: swap the answers" fluss={`A: M L @20,40
+B: N R @150,40
+C: Y R @150,110
+A -Y-> B
+A -N-> C`} />
+</div>
+</Beweis>
+
+<Box typ="satz" titel="Decidable = L and complement acceptable" video="BIVRw3M8w2c">
+A language $L$ is decidable if and only if $L$ and its complement $\overline{L}$ are acceptable.
+
+<Einfach>
+If you have a “yes-finder” for $L$ and a “no-finder” for $\overline{L}$, you let them compute one step each in turn. Every word belongs to exactly one of the two languages, so one of the two is guaranteed to report. Then you know the answer. Alternating is important: if you let one of them run to the end first, you might wait forever.
+</Einfach>
+</Box>
+
+<Beweis>
+**“⇒”:** if $L$ is decidable, so is $\overline{L}$ by the previous theorem. Both are therefore acceptable.
+
+**“⇐”:** let $M_1$ and $M_2$ be Turing machines that accept $L$ and $\overline{L}$ respectively. We build a 2-tape machine $M$ that decides $L$. It starts in $s, \#w\underline{\#}, \underline{\#}$.
+
+1. $M$ copies $w$ to tape 2: $s, \#w\underline{\#}, \underline{\#} \vdash_M^* q, \#w\underline{\#}, \#w\underline{\#}$.
+2. $M$ alternately simulates one step of $M_1$ on tape 1 and one step of $M_2$ on tape 2 until one of the two halts. Since every word lies either in $L$ or in $\overline{L}$, exactly one of the two halts at some point. If $M_1$ halts, $M$ halts with $\#Y\underline{\#}$ on tape 1, otherwise with $\#N\underline{\#}$. In both cases tape 2 is erased.
+
+By the [variants of the Turing machine](../../turing-maschinen/varianten/) there is also a standard one-tape TM that does the same.
+</Beweis>
+
+## Recursively enumerable
+
+<span id="rekursiv-aufzählbar" aria-hidden="true"></span>
+
+So far the machine got a word and was to check it. But you can also have a language **generated**: the machine starts with an empty tape and writes down all words of the language one after the other.
+
+<Box typ="definition" titel="Recursively enumerable" video="PJmDKT4W-oo">
+Let $L$ be a language over $\Sigma_0$ with $\Sigma_0 \cap \{\#, N, Y\} = \emptyset$ and $M = (K, \Sigma, \delta, s)$ a Turing machine.
+
+- $M$ **enumerates $L$** if there is a state $q_0 \in K$ such that
+
+$$
+L = \{ w \in \Sigma_0^* \mid \exists u \in \Sigma^* : s, \underline{\#} \vdash_M^* q_0, \#w\underline{\#}u \}
+$$
+
+- $L$ is called **recursively enumerable** if there is a Turing machine that enumerates $L$.
+
+<Einfach>
+The machine is like a printer that outputs a list: whenever it enters the special state $q_0$, a word of the language stands on the left of the tape, and it counts as “printed”. Then it computes on to the next word. Every word of the language is printed at some point, no other word ever. The order does not matter, and repetitions are allowed.
+</Einfach>
+</Box>
+
+To the right of the enumerated word there may be more ($u$), for example notes on where the machine currently is. The state $q_0$ is also called the **r.e. state** (from *recursively enumerable*).
+
+That a recursively enumerable language is acceptable is plausible: you simply wait until the word you are looking for is printed. The converse is harder, because an accepting machine can get stuck forever on one word.
+
+<Box typ="satz" titel="Acceptable = recursively enumerable">
+A language $L$ is recursively enumerable if and only if $L$ is acceptable.
+
+<Einfach>
+“Enumerating” and “accepting” are two sides of the same coin. From printer to checker: you wait until the word is printed. From checker to printer: you test all words, but not one after another (then you could hang on one word forever) but **interleaved**: a few steps for each word, then a few more, and so on. Every word on which the checker eventually halts thus also gets its turn eventually.
+</Einfach>
+</Box>
+
+<Beweis>
+Without loss of generality let $L \subseteq \Sigma^*$ and $\# \notin \Sigma$.
+
+**“⇒”:** let $L$ be recursively enumerable and $M_L$ a machine that enumerates $L$. A 2-tape machine $M$ starts with $s, \#w\underline{\#}, \underline{\#}$ and simulates the machine $M_L$ on tape 2. Whenever $M_L$ reaches the r.e. state $q_0$, tape 2 holds a word $\#w'\underline{\#}u$ with $w' \in L$. $M$ compares $w$ and $w'$. If they are equal, $w \in L$ and $M$ halts. Otherwise $M$ continues the simulation. If $M_L$ halts at some point (then $L$ is finite and completely enumerated) without having printed $w$, $M$ enters an infinite loop. So $M$ accepts exactly $L$.
+
+**“⇐”:** let $M_L$ be a machine that accepts $L$, and $\Sigma^* = \{w_1, w_2, w_3, \ldots\}$ in shortlex order, i.e. for $\Sigma = \{a, b\}$: $\varepsilon, a, b, aa, ab, ba, bb, aaa, \ldots$
+
+A first idea would be to apply $M_L$ to $w_1, w_2, \ldots$ in turn and enumerate $w_i$ when $M_L$ halts. But $M_L$ does not necessarily halt: if it computes forever on $w_1$, $w_2$ never gets its turn, even if $w_2 \in L$. Letting all infinitely many words compute one step at the same time does not work either. That is why $M$ computes in **rounds**:
+
+- In round 1: 1 step of $M_L$ on $w_1$.
+- In round 2: 2 steps on $w_1$, 1 step on $w_2$.
+- In round 3: 3 steps on $w_1$, 2 on $w_2$, 1 on $w_3$.
+- In round $p$: $p$ steps on $w_1$, $p - 1$ on $w_2$, …, 1 step on $w_p$.
+
+Each computation starts again from the start configuration, because $M$ cannot remember all intermediate states (there are more and more of them). If, during the simulation on $w_i$, $M$ reaches a halting configuration, then $w_i \in L$. $M$ then writes $w_i$ on the tape and enters the state $q_0$, with the configuration $q_0, \#w_i\underline{\#}u_i$. In $u_i$, $M$ remembers which round it is in and where to continue.
+
+We have:
+
+- $M$ starts the simulation for every $w_i$ after a finite time (in round $i$).
+- If $M_L$ halts on $w_i$ after $j$ steps, then $w_i$ gets exactly $p - i + 1$ steps in round $p$, so enough for the first time in round $i + j - 1$. Then $w_i$ is enumerated.
+
+So $M$ enumerates exactly the words on which $M_L$ halts, and these are the words of $L$.
+</Beweis>
+
+In the component you can follow the rounds. Note that the word $a$, on which $M_L$ never halts, does not hold up the computation.
+
+<Dovetailing />
+
+:::note[Correction to the lecture notes]
+In the lecture notes a word is found “in round $i+j$”. By the scheme described, round $i+j-1$ is already enough: in the animation, for example, $w_1 = \varepsilon$ (halts after 1 step) is already found in round 1. The figure in the lecture notes also shows a different order (diagonal without restart) than the text. Both work; here the animation follows the text.
+:::
+
+## Acceptable but not decidable
+
+<span id="akzeptierbar-aber-nicht-entscheidbar" aria-hidden="true"></span>
+
+Every decidable language is acceptable. Does the converse hold too? No. The key is provided by a diagonalisation, as for [$L_D$ in chapter 7](../../sprachklassen/goedel-grammatik/).
+
+<Box typ="satz" titel="Acceptable, but complement not acceptable" video="jQGfQfQp2-Q">
+There is an acceptable language whose complement is not acceptable.
+
+<Einfach>
+You number all Turing machines and check whether the $i$-th machine accepts “its own number”. The language $L$ of these numbers is acceptable: simply check whether machine $i$ halts on input $i$. The complement collects the numbers of the machines that do **not** halt on their own number. If it were itself the language of a machine $M_k$, you would have to ask: does $M_k$ halt on its own number $k$? Both answers lead to a contradiction.
+</Einfach>
+</Box>
+
+<Beweis>
+Let $\Sigma = \{a\}$. By [chapter 6](../../turing-maschinen/universelle-tm/#es-gibt-sprachen-die-keine-turing-maschine-akzeptiert) the set of all Turing machines is countable; we write them as $M_1, M_2, M_3, \ldots$ For every acceptable language over $\Sigma$ there is a machine $M_i$ with $L = L(M_i)$. We set
+
+$$
+L := \{ a^i \mid i \ge 1,\ a^i \in L(M_i) \}, \qquad \overline{L} = \{ a^i \mid i \ge 1,\ a^i \notin L(M_i) \}.
+$$
+
+Here $a^i$ stands for the number $i$. If you read $i$ as the number of the machine $M_i$, $L$ is the language of the machines that accept their own number.
+
+**$\overline{L}$ is not acceptable.** Suppose it is. Then there is a $k$ with $\overline{L} = L(M_k)$. Does $a^k$ belong to $\overline{L}$?
+
+1. If $a^k \in \overline{L} = L(M_k)$, then by the definition of $L$, $a^k \in L$, so $a^k \notin \overline{L}$.
+2. If $a^k \notin \overline{L}$, i.e. $a^k \notin L(M_k)$, then by definition $a^k \notin L$, so $a^k \in \overline{L}$.
+
+Both cases are contradictory. So $\overline{L}$ is not acceptable.
+
+**$L$ is acceptable.** On input $a^i$, a Turing machine counts the $a$s and computes from this (by decoding) the machine $M_i$. Then it uses the [universal Turing machine](../../turing-maschinen/universelle-tm/#die-universelle-turing-maschine) to run $M_i$ on $a^i$. If $a^i \in L$, the simulation halts, and with it the whole machine.
+</Beweis>
+
+<Box typ="satz" titel="Acceptable but not decidable">
+There is an acceptable language that is not decidable.
+
+<Einfach>
+The language $L$ from above is acceptable. If it were also decidable, its complement would be acceptable. But it is not.
+</Einfach>
+</Box>
+
+<Beweis>
+The language $L$ from the previous proof is acceptable, $\overline{L}$ is not. By the theorem “[decidable = $L$ and complement acceptable](#entscheidbar-und-akzeptierbar)”, $L$ cannot be decidable.
+</Beweis>
+
+So for a language $L$ and its complement there are exactly three possibilities:
+
+| $L$ | $\overline{L}$ | Example |
+| --- | --- | --- |
+| decidable | decidable | every context-free language and its complement |
+| acceptable, not decidable | not acceptable | the halting problem and its complement |
+| not acceptable | not acceptable | exists too, e.g. $\{g(M) \mid L(M) = \Sigma^*\}$ |
+
+“$L$ and $\overline{L}$ both acceptable but not decidable” is impossible; that is what the second theorem on this page says.
+
+:::note[Correction to the lecture notes]
+The lecture notes say “$M$ enthält bei Eingabe $w$ mit mit Antwort $Y$” (meant: “$M$ halts on input $w$ with answer $Y$”). In the figures for the first theorem, the $L$ with which the machine moves onto the answer is missing before the branch, and the caption “acceptance of the complement language” should read “decision of the complement language”. In the theorem about the complement, $L$ is a language over $\{a\}$, not “over natural numbers”, and $i$ is the number in the enumeration, not a Gödel number.
+:::

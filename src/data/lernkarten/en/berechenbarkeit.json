@@ -1,0 +1,170 @@
+{
+ "titel": "Chapter 8: Computability",
+ "karten": [
+  {
+   "frage": "How is an algorithmic problem described?",
+   "antwort": "By a precise description of the admissible inputs and a precise description of the desired output depending on the input. A problem with a concrete input is called an instance.",
+   "abschnitt": "probleme"
+  },
+  {
+   "frage": "When does an algorithm solve a problem?",
+   "antwort": "When it delivers the desired output for every admissible input. If it only works for finitely many (or only for some) inputs, it is not a solution.",
+   "abschnitt": "probleme"
+  },
+  {
+   "frage": "Why is every problem with only finitely many inputs solvable?",
+   "antwort": "You can write all the answers into a table; an algorithm just looks them up. One of the finitely many possible tables is right. Whether you know which one plays no role.",
+   "abschnitt": "probleme"
+  },
+  {
+   "frage": "What does the Church–Turing thesis say?",
+   "antwort": "Everything that is computable in the intuitive sense is also computable by a Turing machine. It cannot be proved because “intuitively computable” is not a mathematical notion.",
+   "abschnitt": "probleme"
+  },
+  {
+   "frage": "What follows from the Church–Turing thesis for computers?",
+   "antwort": "What no Turing machine can compute, no computer can compute either, however fast and in whatever programming language. It says nothing about speed.",
+   "abschnitt": "probleme"
+  },
+  {
+   "frage": "How do you turn a machine that decides $L$ into one that accepts $L$?",
+   "antwort": "You attach an infinite loop to the answer $N$. Then the machine halts exactly on the words of $L$.",
+   "abschnitt": "aufzaehlbar"
+  },
+  {
+   "frage": "Why is the complement of a decidable language decidable?",
+   "antwort": "You swap the answers $Y$ and $N$ at the end.",
+   "abschnitt": "aufzaehlbar"
+  },
+  {
+   "frage": "How are “decidable” and “acceptable” related via the complement?",
+   "antwort": "$L$ is decidable if and only if $L$ and $\\overline{L}$ are acceptable. Proof: let both accepting machines compute one step each in turn; one is certain to halt.",
+   "abschnitt": "aufzaehlbar"
+  },
+  {
+   "frage": "What does “$M$ enumerates $L$” mean?",
+   "antwort": "$M$ starts with an empty tape and keeps entering a special state $q_0$. Each time, a word of $L$ stands on the left of the tape. Every word of $L$ appears at some point, no other word ever.",
+   "abschnitt": "aufzaehlbar"
+  },
+  {
+   "frage": "How are “recursively enumerable” and “acceptable” related?",
+   "antwort": "They are equivalent: a language is recursively enumerable if and only if it is acceptable.",
+   "abschnitt": "aufzaehlbar"
+  },
+  {
+   "frage": "What is dovetailing (interleaved computation)?",
+   "antwort": "In round $p$, $w_1$ gets exactly $p$ steps, $w_2$ exactly $p-1$, …, $w_p$ one step, each time from the start. This way every word gets its turn, even if the machine never halts on some. If it halts on $w_i$ after $j$ steps, $w_i$ is found in round $i+j-1$.",
+   "abschnitt": "aufzaehlbar"
+  },
+  {
+   "frage": "Which three possibilities are there for a language $L$ and its complement?",
+   "antwort": "Both decidable; or one acceptable but not decidable and the other not acceptable; or both not acceptable. “Both acceptable but not decidable” is impossible.",
+   "abschnitt": "aufzaehlbar"
+  },
+  {
+   "frage": "How do you construct an acceptable language whose complement is not acceptable?",
+   "antwort": "Diagonally: $L = \\{a^i \\mid a^i \\in L(M_i)\\}$. $L$ is acceptable (universal TM). If $\\overline{L} = L(M_k)$, the question “$a^k \\in \\overline{L}$?” leads to a contradiction in both cases.",
+   "abschnitt": "aufzaehlbar"
+  },
+  {
+   "frage": "What does the program TRICK do?",
+   "antwort": "It reads a program text $P$ and runs forever as long as HALT(P, P) says “yes”; otherwise it stops. For $P$ = TRICK every answer of HALT is wrong. So HALT does not exist.",
+   "abschnitt": "halteproblem"
+  },
+  {
+   "frage": "What is the Collatz conjecture, and what does it have to do with the halting problem?",
+   "antwort": "The sequence “even: halve, odd: $3X+1$” reaches 1 from every starting number. Unproved since 1937. A tiny program of which nobody knows whether it always halts.",
+   "abschnitt": "halteproblem"
+  },
+  {
+   "frage": "What are $H_i$, $H_h$ and $H_0$?",
+   "antwort": "$H_i$: does $M$ halt on input $i$? $H_h$: does $M$ halt on its own Gödel number? $H_0$: does $M$ halt on input 0, i.e. on the empty tape? All three are undecidable.",
+   "abschnitt": "halteproblem"
+  },
+  {
+   "frage": "How do you prove that $H_h$ is undecidable?",
+   "antwort": "From an assumed decider $M_{H_h}$ and a machine $M_0$ (on $Y$ forever, on $N$ halt) you build $M_t = M_{H_h} M_0$. On its own number $t$, both $t \\in H_h$ and $t \\notin H_h$ lead to a contradiction.",
+   "abschnitt": "halteproblem"
+  },
+  {
+   "frage": "Why is $H_h$ acceptable?",
+   "antwort": "A universal Turing machine simulates $M_n$ on input $n$. If $M_n$ halts, the simulation halts. If $M_n$ does not halt, it computes forever, which is allowed when accepting.",
+   "abschnitt": "halteproblem"
+  },
+  {
+   "frage": "What does $L_1 \\le L_2$ mean?",
+   "antwort": "There is a computable function $f$ with $n \\in L_1 \\Leftrightarrow f(n) \\in L_2$ for all $n$. $L_1$ is at most as hard as $L_2$.",
+   "abschnitt": "reduktion"
+  },
+  {
+   "frage": "What does the reduction lemma say?",
+   "antwort": "If $L_1 \\le L_2$ and $L_1$ is undecidable, then $L_2$ is undecidable too. Otherwise $M_f M_2$ would be a decider for $L_1$.",
+   "abschnitt": "reduktion"
+  },
+  {
+   "frage": "Which direction do you need for an undecidability proof?",
+   "antwort": "Known undecidable $\\le$ new, for example $H_0 \\le X$. The opposite direction proves nothing.",
+   "abschnitt": "reduktion"
+  },
+  {
+   "frage": "How do you show $H_h \\le H_0$?",
+   "antwort": "$f(n) = g(A_n M_{H_h})$: $A_n$ writes $n$ on the empty tape, $M_{H_h}$ accepts $H_h$. The machine halts on the empty tape if and only if $n \\in H_h$.",
+   "abschnitt": "reduktion"
+  },
+  {
+   "frage": "How do you show $H_0 \\le H_{\\Sigma^*}$?",
+   "antwort": "You put a machine $M_{del}$ that erases the input in front of $M_n$. $M_{del} M_n$ halts on every input if and only if $M_n$ halts on the empty tape.",
+   "abschnitt": "reduktion"
+  },
+  {
+   "frage": "How do you show that $REG_{TM}$ is undecidable?",
+   "antwort": "For $(n, i)$ you build $M_2$: it always accepts $0^k1^k$, all other words only if $M_n$ halts on $i$. Then $L(M_2)$ is regular ($\\{0,1\\}^*$) if and only if $(n, i) \\in H_i$.",
+   "abschnitt": "reduktion"
+  },
+  {
+   "frage": "How do you show that $EQ_{TM}$ is undecidable?",
+   "antwort": "$H_0 \\le EQ_{TM}$: compare $M' = M_{del} M_n$ with a machine $M_{all}$ that always halts. $L(M') = \\Sigma^* = L(M_{all})$ if and only if $M_n$ halts on the empty tape.",
+   "abschnitt": "reduktion"
+  },
+  {
+   "frage": "How does the diagonal proof for the halting problem work?",
+   "antwort": "Table $T(i, j)$ = “does $M_i$ halt on $w_j$?”. From a decider $H$ you build $B$, which does the opposite of $T(j, j)$ on $w_j$. $B = M_k$ contradicts itself on $w_k$.",
+   "abschnitt": "diagonalisierung"
+  },
+  {
+   "frage": "What is a semantic, non-trivial property?",
+   "antwort": "Semantic: depends only on the computed function or accepted language. Non-trivial: some machines have it, some do not.",
+   "abschnitt": "rice"
+  },
+  {
+   "frage": "What does Rice's theorem say?",
+   "antwort": "Every semantic, non-trivial property of Turing machines is undecidable. Examples: constant function, total function, $L(M)$ regular, $L(M) = \\emptyset$.",
+   "abschnitt": "rice"
+  },
+  {
+   "frage": "Why does “$M$ has more than 5 states” not contradict Rice's theorem?",
+   "antwort": "The property is non-trivial but not semantic: two machines with the same language can have different numbers of states. It is decidable.",
+   "abschnitt": "rice"
+  },
+  {
+   "frage": "What does Rice's theorem mean for software verification?",
+   "antwort": "No program can automatically check a non-trivial property of behaviour, such as correctness, for every program. Tools have to restrict themselves to special cases or approximations.",
+   "abschnitt": "rice"
+  },
+  {
+   "frage": "What is Post's correspondence problem?",
+   "antwort": "Given word pairs $(w_1, v_1), \\ldots, (w_n, v_n)$. Is there an index sequence $i_1, \\ldots, i_k$ with $k \\ge 1$ and $w_{i_1} \\cdots w_{i_k} = v_{i_1} \\cdots v_{i_k}$? Intuitively: domino tiles where the same word must appear at the top and at the bottom.",
+   "abschnitt": "pcp"
+  },
+  {
+   "frage": "Is the PCP decidable?",
+   "antwort": "Not for $|\\Sigma| \\ge 2$. But it is acceptable: try all index sequences by length. For a one-letter alphabet it is decidable.",
+   "abschnitt": "pcp"
+  },
+  {
+   "frage": "Which questions about context-free grammars are undecidable with the help of the PCP?",
+   "antwort": "Is the intersection empty? Equality $L(G_1) = L(G_2)$? Inclusion $L(G_1) \\subseteq L(G_2)$? Ambiguity? $L(G) = \\Sigma^*$? The word problem, emptiness and finiteness, on the other hand, remain decidable.",
+   "abschnitt": "pcp"
+  }
+ ]
+}
