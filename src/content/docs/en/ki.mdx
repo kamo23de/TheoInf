@@ -1,0 +1,24 @@
+---
+title: AI access
+description: Set up your own AI access and learn in a Socratic dialogue with “Reflect with AI”.
+---
+import KiEinstellungen from '../../../components/KiEinstellungen.astro';
+
+At definitions, theorems, algorithms, examples, exercises and exam questions you will find the button **✦ Reflect with AI**. It opens a conversation about exactly that passage. The AI knows the text and leads you to understanding with questions instead of simply handing you a finished explanation. For exercises it is instructed not to reveal solutions.
+
+For this you need your own access to a language model: the address of the interface, an API key and the name of a model.
+
+<KiEinstellungen />
+
+## Good to know
+
+- **Your key stays with you.** It is stored only in your browser and sent only to the address you enter above. The learning site itself has no server and receives neither your key nor your conversations. The key is also not included when you copy your progress.
+- **What is passed on:** the text of the passage and your messages. You can look at it in the dialogue window before you start. Do not write personal data into the dialogue, because your provider's privacy rules apply.
+- **Costs:** most providers charge by the amount of text. It is best to set a spending limit there. A subscription to an AI chat usually does not include an API key.
+- **AI can be wrong.** If in doubt, trust the lecture notes. A contradiction between the two is a good question for the lecture.
+- **No key?** The dialogue window has “Copy prompt”. With it you can have the same conversation in an AI chat of your choice.
+
+## If it does not work
+
+- **“Cannot reach”:** check the address. If it is correct, the provider probably does not allow access directly from the browser (CORS). Then only another provider or “Copy prompt” helps.
+- **Ollama:** a model on your own computer needs no API key. But Ollama must allow requests from this site: set the environment variable `OLLAMA_ORIGINS` to `https://kamo23de.github.io` and restart Ollama. This works only on the computer that runs Ollama, and not in every browser.

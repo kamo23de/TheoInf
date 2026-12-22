@@ -20,10 +20,12 @@ interface Props {
 const { zustaende, kanten = '', beschriftung, simulieren = false, wort = '', skala = 1, aktiv } = Astro.props;
 const a = parse(zustaende, kanten);
 const tx = uebersetzer(spracheVon(Astro));
+// Beschreibung für „Reflektiere mit KI“ (src/lib/ki-kontext.ts): das Diagramm selbst kann ein Sprachmodell nicht lesen
+const ki = `${zustaende.replace(/@[^\s;]+/g, '')} || ${kanten.replace(/\s*\|[^;]*/g, '')}`;
 const html = svg(a, { beschriftung: beschriftung ?? tx('Zustandsdiagramm eines Automaten', 'State diagram of an automaton'), skala });
 ---
 {simulieren ? (
-  <ti-automat class="ti-card ti-automat" data-zu={zustaende} data-ka={kanten}>
+  <ti-automat class="ti-card ti-automat" data-zu={zustaende} data-ka={kanten} data-ki={ki} data-ki-titel={beschriftung}>
     <figure class="ti-figure" set:html={html} />
     <div class="ti-row">
       <label>{tx('Eingabewort:', 'Input word:')} <input data-eingabe value={wort} spellcheck="false" autocomplete="off" /></label>
@@ -36,7 +38,7 @@ const html = svg(a, { beschriftung: beschriftung ?? tx('Zustandsdiagramm eines A
     {beschriftung && <p class="ti-muted">{beschriftung}</p>}
   </ti-automat>
 ) : (
-  <figure class="ti-figure ti-automat-bild" data-aktiv={aktiv}>
+  <figure class="ti-figure ti-automat-bild" data-aktiv={aktiv} data-ki={ki} data-ki-titel={beschriftung}>
     <Fragment set:html={html} />
     {beschriftung && <figcaption>{beschriftung}</figcaption>}
   </figure>

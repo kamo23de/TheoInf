@@ -1,0 +1,57 @@
+/* Seitenfenster „Reflektiere mit KI“ (src/lib/ki-dialog.ts) */
+.ti-kid {
+  position: fixed; inset-block: 0; right: 0; z-index: 40; width: min(28rem, 100vw); display: flex; flex-direction: column;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) 0 0;
+  background: var(--sl-color-bg); color: var(--sl-color-text); border-left: 1px solid var(--sl-color-gray-5); box-shadow: -8px 0 30px rgb(0 0 0 / .18);
+  font-size: var(--sl-text-sm); line-height: 1.55;
+}
+.ti-kid[hidden], .ti-kid [hidden] { display: none !important; }
+.ti-kid p, .ti-kid h2, .ti-kid pre { margin: 0; }
+.ti-kid-kopf { display: flex; align-items: flex-start; gap: .25rem; padding: .8rem .8rem .7rem 1rem; border-bottom: 1px solid var(--sl-color-gray-5); background: var(--sl-color-bg-nav); }
+.ti-kid-kopf > div { flex: 1; min-width: 0; }
+.ti-kid-art { color: var(--sl-color-text-accent); font-weight: 600; font-size: var(--sl-text-xs); }
+.ti-kid-kopf h2 { font-size: var(--sl-text-base); line-height: 1.3; color: var(--sl-color-white); outline: none; overflow-wrap: anywhere; }
+.ti-kid-knopf { flex: none; display: grid; place-items: center; width: 2.25rem; height: 2.25rem; padding: 0; font: inherit; font-size: 1.05rem; cursor: pointer;
+  color: var(--sl-color-gray-2); background: none; border: 1px solid transparent; border-radius: .4rem; text-decoration: none; }
+.ti-kid-knopf:hover { color: var(--sl-color-white); border-color: var(--sl-color-gray-5); }
+.ti-kid-mitte { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: .9rem 1rem; display: flex; flex-direction: column; gap: .9rem; }
+.ti-kid-kontext { flex: none; border: 1px solid var(--sl-color-gray-5); border-radius: .5rem; padding: .35rem .7rem; }
+.ti-kid-kontext summary { cursor: pointer; color: var(--sl-color-gray-2); font-size: var(--sl-text-xs); }
+.ti-kid-kontext pre { max-height: 14rem; overflow: auto; margin-top: .4rem; white-space: pre-wrap; overflow-wrap: anywhere; font-size: .72rem; line-height: 1.5; background: none; padding: 0; }
+.ti-kid [data-start] { display: grid; gap: .9rem; }
+.ti-kid-fehlt { display: grid; gap: .6rem; justify-items: start; padding: .8rem; border: 1px solid var(--sl-color-accent); border-radius: .5rem; background: var(--sl-color-accent-low); }
+.ti-kid a.ti-btn { text-decoration: none; }
+.ti-kid-klein { font-size: var(--sl-text-xs); color: var(--sl-color-gray-3); line-height: 1.45; }
+.ti-kid-link { font: inherit; font-size: var(--sl-text-xs); padding: .2rem 0; background: none; border: 0; color: var(--sl-color-text-accent); text-decoration: underline; cursor: pointer; }
+.ti-kid-verlauf { display: grid; gap: .8rem; }
+.ti-kid-verlauf:empty { display: none; }
+.ti-kid-blase { max-width: 92%; min-width: 0; padding: .6rem .8rem; border-radius: .8rem; overflow-wrap: anywhere; }
+.ti-kid-blase.ki { justify-self: start; background: var(--sl-color-bg-nav); border: 1px solid var(--sl-color-gray-5); border-bottom-left-radius: .2rem; }
+.ti-kid-blase.ich { justify-self: end; background: var(--sl-color-accent-low); border-bottom-right-radius: .2rem; }
+.ti-kid-blase.wartet { color: var(--sl-color-gray-3); font-style: italic; }
+.ti-kid-blase p { white-space: pre-line; }
+.ti-kid-blase > * + * { margin-top: .55rem !important; }
+.ti-kid-blase ul, .ti-kid-blase ol { margin: 0; padding-left: 1.3rem; }
+.ti-kid-blase code { font-family: var(--sl-font-mono); font-size: .92em; background: var(--sl-color-gray-6); padding: .05em .3em; border-radius: .2em; }
+.ti-kid-blase pre { overflow-x: auto; padding: .5rem .7rem; background: var(--sl-color-gray-6); border-radius: .4rem; }
+.ti-kid-blase pre code { padding: 0; background: none; }
+.ti-kid-blase .katex { white-space: normal; }
+.ti-kid-blase .katex-display { margin: .4rem 0; }
+.ti-kid-blase .katex-display .katex { white-space: nowrap; }
+.ti-kid-fehler { display: grid; gap: .6rem; justify-items: start; padding: .7rem .8rem; border: 1px solid #c92a2a; border-radius: .5rem; overflow-wrap: anywhere; }
+.ti-kid-fuss { display: grid; gap: .5rem; padding: .7rem 1rem calc(.8rem + env(safe-area-inset-bottom)); border-top: 1px solid var(--sl-color-gray-5); background: var(--sl-color-bg-nav); }
+.ti-kid-fuss textarea { width: 100%; min-height: 3.6rem; max-height: 40vh; resize: vertical; padding: .5rem .6rem; font: inherit; color: var(--sl-color-white); background: var(--sl-color-bg);
+  border: 1px solid var(--sl-color-gray-4); border-radius: .5rem; field-sizing: content; }
+.ti-kid-zeile { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .9rem; }
+.ti-kid-extra { display: flex; gap: .9rem; margin-left: auto; }
+/* Handy: Fenster füllt den Bildschirm, die Seite dahinter bleibt stehen */
+@media (max-width: 49.99rem) {
+  .ti-kid { width: 100%; height: 100dvh; bottom: auto; border-left: 0; }
+  html[data-ti-ki-offen] { overflow: hidden; }
+}
+/* Breiter Bildschirm: Inhalt rückt neben das Fenster, damit man beim Nachdenken mitlesen kann */
+@media (min-width: 72rem) {
+  html[data-ti-ki-offen] .right-sidebar-container { display: none; }
+  html[data-ti-ki-offen] .main-frame { padding-inline-end: 28rem; }
+  html[data-ti-ki-offen] .main-pane { width: 100%; }
+}

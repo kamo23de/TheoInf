@@ -1,0 +1,24 @@
+---
+title: KI-Zugang
+description: Eigenen KI-Zugang einrichten und mit „Reflektiere mit KI“ im sokratischen Dialog lernen.
+---
+import KiEinstellungen from '../../components/KiEinstellungen.astro';
+
+An Definitionen, Sätzen, Algorithmen, Beispielen, Übungsaufgaben und Prüfungsfragen findest du den Knopf **✦ Reflektiere mit KI**. Er öffnet ein Gespräch genau zu dieser Stelle. Die KI kennt den Text und führt dich mit Fragen zum Verständnis, statt dir einfach eine fertige Erklärung zu liefern. Bei Übungsaufgaben ist sie angewiesen, keine Lösungen zu verraten.
+
+Dafür brauchst du einen eigenen Zugang zu einem Sprachmodell: die Adresse der Schnittstelle, einen API-Key und den Namen eines Modells.
+
+<KiEinstellungen />
+
+## Gut zu wissen
+
+- **Dein Key bleibt bei dir.** Er liegt nur in deinem Browser und wird ausschließlich an die Adresse geschickt, die du oben einträgst. Die Lernseite selbst hat keinen Server und bekommt weder deinen Key noch deine Gespräche. Auch beim Kopieren deines Lernstands ist der Key nicht dabei.
+- **Was übergeben wird:** der Text der jeweiligen Stelle und deine Nachrichten. Du kannst ihn vor dem Start im Dialogfenster ansehen. Schreibe keine persönlichen Daten in den Dialog, denn es gelten die Datenschutzregeln deines Anbieters.
+- **Kosten:** Die meisten Anbieter rechnen nach Textmenge ab. Lege dort am besten ein Ausgabenlimit fest. Ein Abo für einen KI-Chat enthält in der Regel keinen API-Key.
+- **KI kann sich irren.** Im Zweifel gilt das Skript. Ein Widerspruch zwischen beiden ist eine gute Frage für die Vorlesung.
+- **Kein Key?** Im Dialogfenster gibt es „Prompt kopieren“. Damit führst du dasselbe Gespräch in einem KI-Chat deiner Wahl.
+
+## Wenn es nicht klappt
+
+- **„Nicht erreichbar“:** Prüfe die Adresse. Stimmt sie, erlaubt der Anbieter vermutlich keine Zugriffe direkt aus dem Browser (CORS). Dann hilft nur ein anderer Anbieter oder „Prompt kopieren“.
+- **Ollama:** Ein Modell auf dem eigenen Rechner braucht keinen API-Key. Ollama muss aber Anfragen dieser Seite erlauben: Setze die Umgebungsvariable `OLLAMA_ORIGINS` auf `https://kamo23de.github.io` und starte Ollama neu. Das geht nur auf dem Rechner, auf dem Ollama läuft, und nicht in jedem Browser.

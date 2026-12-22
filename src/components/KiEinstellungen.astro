@@ -1,0 +1,146 @@
+---
+/**
+ * Einstellungen für „Reflektiere mit KI“: Anbieter, Adresse, API-Key und Modell der Studierenden.
+ * Logik in src/lib/ki.ts. Bewusst kein .ti-card (kein Lernbaustein: kein ✎, zählt nicht zum Lernfortschritt).
+ */
+import { spracheVon, uebersetzer } from '../lib/i18n';
+const tx = uebersetzer(spracheVon(Astro));
+---
+<ti-ki-einstellungen class="ti-kie not-content">
+  <form data-form autocomplete="off">
+    <label>{tx('Anbieter', 'Provider')}
+      <select data-vorlage>
+        <option value="">{tx('Anderer Anbieter (OpenAI-kompatibel)', 'Other provider (OpenAI-compatible)')}</option>
+        <option value="https://api.openai.com/v1">OpenAI</option>
+        <option value="https://api.anthropic.com/v1" data-art="anthropic">Anthropic (Claude)</option>
+        <option value="http://localhost:11434/v1" data-lokal>{tx('Ollama auf dem eigenen Rechner', 'Ollama on your own computer')}</option>
+      </select>
+    </label>
+    <label>{tx('Adresse (URL) der Schnittstelle', 'Address (URL) of the interface')}
+      <input type="url" data-url required placeholder="https://…/v1" spellcheck="false" autocapitalize="off" autocomplete="off" />
+    </label>
+    <label>API-Key
+      <span class="ti-kie-key">
+        <input type="password" data-key spellcheck="false" autocapitalize="off" autocomplete="off" />
+        <button type="button" class="ti-btn" data-zeigen aria-pressed="false">{tx('Anzeigen', 'Show')}</button>
+      </span>
+    </label>
+    <label>{tx('Modell', 'Model')}
+      <span class="ti-kie-key">
+        <input type="text" data-modell required list="ti-kie-modelle" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder={tx('Name des Modells', 'Name of the model')} />
+        <button type="button" class="ti-btn" data-modelle>{tx('Modelle laden', 'Load models')}</button>
+      </span>
+      <datalist id="ti-kie-modelle"></datalist>
+      <select data-modellwahl hidden aria-label={tx('Verfügbare Modelle', 'Available models')}></select>
+    </label>
+    <label class="ti-kie-haken"><input type="checkbox" data-dauerhaft />
+      <span>{tx('Auf diesem Gerät merken', 'Remember on this device')}<br /><span class="ti-muted">{tx('Ohne Haken wird der Zugang vergessen, sobald du den Tab schließt. Setze den Haken nicht an gemeinsam genutzten Rechnern.', 'Without this, your access is forgotten as soon as you close the tab. Do not tick it on shared computers.')}</span></span>
+    </label>
+    <div class="ti-row">
+      <button type="submit" class="ti-btn primary">{tx('Speichern und testen', 'Save and test')}</button>
+      <button type="button" class="ti-btn" data-loeschen hidden>{tx('Zugang löschen', 'Delete access')}</button>
+    </div>
+    <p data-info role="status"></p>
+  </form>
+</ti-ki-einstellungen>
+
+<style is:global>
+  ti-ki-einstellungen { display: block; margin-block: 1.5rem; }
+  .ti-kie form { display: grid; gap: 1.1rem; padding: 1.2rem 1.25rem; border: 1px solid var(--sl-color-gray-5); border-radius: 1rem; background: var(--sl-color-bg-nav); }
+  .ti-kie label { display: grid; gap: .3rem; font-weight: 600; }
+  .ti-kie [hidden] { display: none !important; }
+  .ti-kie input:not([type='checkbox']), .ti-kie select { width: 100%; min-width: 0; padding: .5rem .6rem; font: inherit; font-weight: 400; color: var(--sl-color-white); background: var(--sl-color-bg);
+    border: 1px solid var(--sl-color-gray-4); border-radius: .5rem; }
+  .ti-kie-key { display: flex; gap: .5rem; }
+  .ti-kie-key input { flex: 1; }
+  .ti-kie-key .ti-btn { flex: none; font-weight: 400; }
+  .ti-kie label.ti-kie-haken { display: flex; gap: .6rem; align-items: baseline; }
+  .ti-kie-haken .ti-muted { font-weight: 400; }
+  .ti-kie [data-info] { margin: 0; overflow-wrap: anywhere; }
+  .ti-kie [data-info]:empty { display: none; }
+</style>
+
+<script>
+  import { ladeZugang, speichereZugang, loescheZugang, pruefeUrl, ladeModelle, frage, anbieter, KiFehler, type Art, type Zugang } from '../lib/ki';
+  import { tl } from '../lib/i18n';
+
+  class TiKiEinstellungen extends HTMLElement {
+    q<T extends HTMLElement = HTMLInputElement>(s: string) { return this.querySelector(s) as T; }
+    get wahl() { return this.q<HTMLSelectElement>('[data-vorlage]'); }
+    connectedCallback() {
+      this.zeige();
+      this.wahl.addEventListener('change', () => {
+        // Anderer Anbieter: Key und Modell leeren, damit ein Key nie beim falschen Anbieter landet
+        this.q('[data-url]').value = this.wahl.value;
+        this.q('[data-key]').value = '';
+        this.q('[data-modell]').value = '';
+        this.modellListe([]);
+        this.info('');
+      });
+      this.q('[data-zeigen]').addEventListener('click', (e) => {
+        const f = this.q('[data-key]'), offen = f.type === 'password', b = e.currentTarget as HTMLElement;
+        f.type = offen ? 'text' : 'password';
+        b.setAttribute('aria-pressed', String(offen));
+        b.textContent = offen ? tl('Verbergen', 'Hide') : tl('Anzeigen', 'Show');
+      });
+      this.q('[data-modelle]').addEventListener('click', () => this.arbeite(async () => {
+        this.info(tl('Lade Modelle …', 'Loading models …'));
+        const liste = await ladeModelle(this.lies());
+        this.modellListe(liste);
+        this.info(liste.length ? tl(`${liste.length} Modelle gefunden. Wähle eines aus der Liste.`, `${liste.length} models found. Choose one from the list.`) : tl('Der Anbieter nennt keine Modelle. Trage den Namen von Hand ein.', 'The provider lists no models. Enter the name by hand.'));
+      }));
+      this.q<HTMLSelectElement>('[data-modellwahl]').addEventListener('change', (e) => { this.q('[data-modell]').value = (e.target as HTMLSelectElement).value; });
+      this.q('[data-form]').addEventListener('submit', (e) => {
+        e.preventDefault();
+        this.arbeite(async () => {
+          const z = this.lies();
+          this.q('[data-url]').value = z.url;
+          try { speichereZugang(z, this.q('[data-dauerhaft]').checked); }
+          catch { throw new KiFehler(tl('Dein Browser erlaubt kein Speichern (privates Fenster?).', 'Your browser does not allow saving (private window?).')); }
+          this.q('[data-loeschen]').hidden = false;
+          this.info(tl('Gespeichert. Teste die Verbindung …', 'Saved. Testing the connection …'));
+          await frage(z, tl('Antworte nur mit dem Wort: Bereit', 'Reply only with the word: Ready'), [{ role: 'user', content: 'Test' }], () => {});
+          this.info(tl(`✓ Gespeichert, und ${anbieter(z)} antwortet. Du findest den Knopf „✦ Reflektiere mit KI“ jetzt im Skript, an den Übungsaufgaben und in der Prüfungssimulation.`,
+            `✓ Saved, and ${anbieter(z)} answers. You will find the “✦ Reflect with AI” button in the lecture notes, at the exercises and in the oral exam practice.`), 'ti-ok');
+        });
+      });
+      this.q('[data-loeschen]').addEventListener('click', () => { loescheZugang(); this.zeige(); this.info(tl('Zugang gelöscht.', 'Access deleted.')); });
+    }
+    zeige() {
+      const z = ladeZugang();
+      this.q('[data-url]').value = z?.url ?? '';
+      this.q('[data-key]').value = z?.key ?? '';
+      this.q('[data-modell]').value = z?.modell ?? '';
+      this.q('[data-dauerhaft]').checked = z?.dauerhaft ?? false;
+      this.q('[data-loeschen]').hidden = !z;
+      this.wahl.value = [...this.wahl.options].find((o) => o.value && o.value === z?.url)?.value ?? '';
+      this.modellListe([]);
+    }
+    lies(): Zugang {
+      const url = pruefeUrl(this.q('[data-url]').value);
+      // Claude hat eine eigene Schnittstelle, alle anderen sprechen die von OpenAI
+      const art: Art = new URL(url).hostname === 'api.anthropic.com' ? 'anthropic' : 'openai';
+      return { art, url, modell: this.q('[data-modell]').value.trim(), key: this.q('[data-key]').value.trim() };
+    }
+    modellListe(liste: string[]) {
+      const s = this.q<HTMLSelectElement>('[data-modellwahl]'), jetzt = this.q('[data-modell]').value;
+      s.replaceChildren(new Option(tl('Modell auswählen …', 'Choose a model …'), ''), ...liste.map((m) => new Option(m, m)));
+      s.value = liste.includes(jetzt) ? jetzt : '';
+      s.hidden = !liste.length;
+      this.q('datalist').replaceChildren(...liste.map((m) => new Option(m, m)));
+    }
+    info(text: string, klasse = '') {
+      const p = this.q<HTMLElement>('[data-info]');
+      p.className = klasse;
+      p.textContent = text;
+    }
+    async arbeite(f: () => Promise<void>) {
+      const knoepfe = [...this.querySelectorAll<HTMLButtonElement>('button')];
+      knoepfe.forEach((b) => (b.disabled = true));
+      try { await f(); }
+      catch (e) { this.info(e instanceof KiFehler ? e.message : tl('Das hat nicht geklappt.', 'That did not work.'), 'ti-bad'); }
+      finally { knoepfe.forEach((b) => (b.disabled = false)); }
+    }
+  }
+  customElements.define('ti-ki-einstellungen', TiKiEinstellungen);
+</script>
