@@ -1,0 +1,31 @@
+---
+title: PCP-Domino
+description: Lernspiel zu Kapitel 8 – Dominosteine zum Post'schen Korrespondenzproblem legen oder begründen, warum es keine Lösung gibt.
+tableOfContents: false
+sidebar:
+  label: PCP-Domino
+  order: 4
+---
+
+import PcpDomino from '../../../components/spielhalle/PcpDomino.astro';
+import Einfach from '../../../components/Einfach.astro';
+
+Lege Steine aneinander, bis oben und unten dasselbe Wort steht. Aber Vorsicht: Manche Rätsel haben **keine** Lösung. Dann gewinnst du, indem du sagst, warum.
+
+<PcpDomino />
+
+## So wird gespielt
+
+- Jeden Stein darfst du beliebig oft verwenden, umdrehen ist verboten.
+- **Drei Sterne** gibt es für die kürzeste Lösung oder für die richtige Begründung im ersten Versuch. Jede falsche Begründung kostet einen Stern.
+- Im **Endlosmodus** (∞) kommen immer neue Zufallsrätsel. Deine Serie endet mit der ersten falschen Begründung.
+
+## Was steckt dahinter?
+
+Das ist das [Post'sche Korrespondenzproblem](../../skript/berechenbarkeit/pcp/), und es ist unentscheidbar: Kein Algorithmus sagt für **jede** Steinmenge richtig voraus, ob es eine Lösung gibt. Trotzdem lassen sich viele einzelne Rätsel entscheiden, eine Lösung findet man irgendwann durch Probieren, und für die Unlösbarkeit gibt es oft einen einfachen Grund. Fünf solche Gründe stehen im Spiel zur Auswahl. Unentscheidbar heißt: Egal wie viele Gründe du sammelst, es bleiben immer unlösbare Rätsel übrig, auf die keiner davon passt.
+
+Das Spiel zeigt dir deshalb nur Rätsel, bei denen die Antwort bekannt ist.
+
+<Einfach>
+Achte auf den Überhang, also auf das Stück, das oben oder unten übersteht. Nur er zählt für den nächsten Stein. Kommt derselbe Überhang zum zweiten Mal, bist du im Kreis gelaufen und kannst abkürzen. Gibt es nur wenige verschiedene Überhänge, hast du bald alle gesehen und weißt Bescheid. Bei manchen Steinen wird der Überhang aber immer länger, und dann weiß man nie, ob er sich nicht doch noch schließt.
+</Einfach>

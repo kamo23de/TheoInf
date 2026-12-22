@@ -103,6 +103,7 @@ export default defineConfig({
         },
         { label: 'Lernkarten', translations: { en: 'Flashcards' }, items: [{ autogenerate: { directory: 'lernkarten' } }] },
         { label: 'Simulatoren', translations: { en: 'Simulators' }, items: [{ autogenerate: { directory: 'simulatoren' } }] },
+        { label: 'Spielhalle', translations: { en: 'Arcade' }, items: [{ autogenerate: { directory: 'spielhalle' } }] },
         { label: 'Übungen', translations: { en: 'Exercises' }, items: [{ autogenerate: { directory: 'uebungen' } }] },
         { label: 'Prüfungssimulation', translations: { en: 'Oral exam practice' }, items: [{ autogenerate: { directory: 'pruefung' } }] },
         { label: 'Als App nutzen', translations: { en: 'Use as an app' }, slug: 'app' },

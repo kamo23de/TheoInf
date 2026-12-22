@@ -1,0 +1,34 @@
+---
+title: Wort-Golf
+description: Lernspiel zu Kapitel 3 – ein Zielwort mit möglichst wenigen Ableitungsschritten aus einer Grammatik ableiten.
+tableOfContents: false
+sidebar:
+  label: Wort-Golf
+  order: 1
+---
+
+import WortGolf from '../../../components/spielhalle/WortGolf.astro';
+import Einfach from '../../../components/Einfach.astro';
+
+Vom Startsymbol zum Zielwort: Jede Regelanwendung ist ein Schlag. Wer die Grammatik durchschaut, braucht weniger.
+
+<WortGolf />
+
+## So wird gespielt
+
+- Wähle eine Regel. Passt sie nur an einer Stelle, wird sie sofort angewendet. Passt sie an mehreren, tippst du auf die gewünschte Stelle.
+- **Drei Sterne** gibt es für die kürzeste Ableitung, **zwei** bis Par, **einen** fürs Ankommen.
+- Zurücknehmen ist erlaubt und kostet nichts. Gezählt wird die Länge der Ableitung, die am Ende dasteht.
+- Der **Caddie** verrät, wie viele Schritte es von deiner Satzform aus noch mindestens sind. Dafür gibt es in dieser Runde höchstens zwei Sterne.
+
+## Was steckt dahinter?
+
+Eine Ableitung $S \Rightarrow w_1 \Rightarrow w_2 \Rightarrow \ldots \Rightarrow w$ ersetzt in jedem Schritt genau eine linke Regelseite durch die rechte ([Grammatiken](../../skript/formale-sprachen/grammatiken/)). Manche Wörter haben verschieden lange Ableitungen, und genau das nutzt das Spiel aus.
+
+Auf den ersten vier Bahnen sind die Grammatiken kontextfrei: Was aus einer Variablen wird, hängt nicht von den Nachbarn ab. Ab Bahn 5 stehen links auch mehrere Symbole. Dann kommt es auf die Reihenfolge an, und du kannst dich in Sackgassen manövrieren. In der [Chomsky-Hierarchie](../../skript/formale-sprachen/chomsky-hierarchie/) steigst du dabei von Typ 2 bis zu Typ 0 auf.
+
+<Einfach>
+Der Caddie probiert alle Möglichkeiten Schritt für Schritt durch: erst alles, was nach einem Schlag geht, dann alles nach zwei Schlägen und so weiter. Taucht das Zielwort auf, kennt er den kürzesten Weg. Das heißt Breitensuche. Bei kleinen Wörtern klappt das prima, bei langen wird die Liste schnell riesig.
+</Einfach>
+
+Eigene Grammatiken kannst du auf dem [Grammatik-Spielplatz](../../skript/formale-sprachen/spielplatz/) ausprobieren.

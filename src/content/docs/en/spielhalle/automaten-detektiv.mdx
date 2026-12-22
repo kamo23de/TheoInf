@@ -1,0 +1,31 @@
+---
+title: Automaton detective
+description: Learning game for chapter 4 – identify the language of a hidden finite automaton with as few test words as possible.
+tableOfContents: false
+sidebar:
+  label: Automaton detective
+  order: 2
+---
+
+import Detektiv from '../../../../components/spielhalle/Detektiv.astro';
+import Einfach from '../../../../components/Einfach.astro';
+
+A finite automaton over $\{a, b\}$ is hiding. It answers only one question: do you accept this word? Find out which language it recognises.
+
+<Detektiv />
+
+## How to play
+
+- **Cases 1 to 6:** One of the suspects is the culprit, and it changes in every game. A good test word halves the list, whatever the answer is.
+- **Cases 7 to 10:** There is no list any more. You state the language yourself as a [regular expression](../../skript/endliche-automaten/regulaere-ausdruecke/). If you are wrong, you get a counterexample, which costs three tests.
+- You get **three stars** if you manage with the number of tests given at the top.
+
+## What is behind it?
+
+Two languages are different as soon as there is **one** word that belongs to one of them but not to the other. For finite automata an algorithm always finds such a separating word, or else we know for certain that the languages are equal ([decidable problems](../../skript/endliche-automaten/entscheidbarkeit/)). This is how the game checks your expression.
+
+The master cases follow a real research idea. In 1987 Dana Angluin showed that every regular language can be learned efficiently if you may ask two kinds of questions: “Does this word belong to it?” and “Is this the right automaton?”, with a counterexample as the answer if not. Her method is called $L^*$ and is based on the [Myhill-Nerode theorem](../../skript/endliche-automaten/myhill-nerode/). Today it is used, for example, to learn models of network protocols in order to find bugs.
+
+<Einfach>
+It is like the game “Who am I?”. Asking “Are you Albert Einstein?” usually rules out just one person. Asking “Are you a fictional character?” removes about half of them. So look for words to which one half of the suspects says yes and the other half says no. With 8 suspects 3 questions are enough, because 8 becomes 4, then 2, then 1.
+</Einfach>

@@ -1,0 +1,31 @@
+---
+title: Automaten-Detektiv
+description: Lernspiel zu Kapitel 4 – die Sprache eines verborgenen endlichen Automaten mit möglichst wenigen Testwörtern bestimmen.
+tableOfContents: false
+sidebar:
+  label: Automaten-Detektiv
+  order: 2
+---
+
+import Detektiv from '../../../components/spielhalle/Detektiv.astro';
+import Einfach from '../../../components/Einfach.astro';
+
+Ein endlicher Automat über $\{a, b\}$ versteckt sich. Er beantwortet nur eine Frage: Akzeptierst du dieses Wort? Finde heraus, welche Sprache er erkennt.
+
+<Detektiv />
+
+## So wird gespielt
+
+- **Fälle 1 bis 6:** Einer der Verdächtigen ist der Täter, und er wechselt bei jedem Spiel. Ein gutes Testwort halbiert die Liste, egal wie die Antwort ausfällt.
+- **Fälle 7 bis 10:** Hier gibt es keine Liste mehr. Du formulierst die Sprache selbst als [regulären Ausdruck](../../skript/endliche-automaten/regulaere-ausdruecke/). Liegst du falsch, bekommst du ein Gegenbeispiel, das kostet drei Tests.
+- **Drei Sterne** gibt es, wenn du mit so vielen Tests auskommst, wie oben angegeben ist.
+
+## Was steckt dahinter?
+
+Zwei Sprachen sind verschieden, sobald es **ein** Wort gibt, das in der einen liegt und in der anderen nicht. Bei endlichen Automaten findet man so ein Trennwort immer mit einem Algorithmus, oder man weiß sicher, dass die Sprachen gleich sind ([Entscheidbare Probleme](../../skript/endliche-automaten/entscheidbarkeit/)). Genau so prüft das Spiel deinen Ausdruck.
+
+Die Meisterfälle folgen einer echten Forschungsidee. Dana Angluin zeigte 1987, dass man jede reguläre Sprache effizient lernen kann, wenn man zwei Arten von Fragen stellen darf: „Gehört dieses Wort dazu?“ und „Ist das der richtige Automat?“, mit einem Gegenbeispiel als Antwort bei Nein. Ihr Verfahren heißt $L^*$ und beruht auf dem [Satz von Myhill-Nerode](../../skript/endliche-automaten/myhill-nerode/). Heute lernt man damit zum Beispiel Modelle von Netzwerkprotokollen, um Fehler zu finden.
+
+<Einfach>
+Es ist wie beim Spiel „Wer bin ich?“. Mit der Frage „Bist du Albert Einstein?“ schließt du meist nur eine Person aus. Mit „Bist du eine erfundene Figur?“ fällt ungefähr die Hälfte weg. Such also nach Wörtern, bei denen die eine Hälfte der Verdächtigen Ja sagt und die andere Nein. Bei 8 Verdächtigen reichen so 3 Fragen, denn 8 wird zu 4, zu 2, zu 1.
+</Einfach>

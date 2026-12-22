@@ -1,0 +1,41 @@
+---
+title: Fleißiger Biber
+description: Lernspiel zu Kapitel 6 – eine kleine Turing-Maschine bauen, die möglichst viele Striche schreibt und trotzdem anhält.
+tableOfContents: false
+sidebar:
+  label: Fleißiger Biber
+  order: 3
+---
+
+import Biber from '../../../components/spielhalle/Biber.astro';
+import Einfach from '../../../components/Einfach.astro';
+
+Das Band ist leer. Baue eine Turing-Maschine mit wenigen Zuständen, die möglichst viele Striche hinterlässt. Der Haken: Sie muss irgendwann **anhalten**.
+
+<Biber />
+
+## So wird gespielt
+
+- Die Maschine arbeitet wie im [Skript](../../skript/turing-maschinen/dtm/): In jedem Schritt schreibt sie ein Zeichen **oder** sie geht nach links oder rechts. Das Band ist hier in [beide Richtungen unendlich](../../skript/turing-maschinen/varianten/), hängen bleiben kann sie also nicht.
+- Der Haltezustand `h` zählt nicht mit. Auch der letzte Übergang nach `h` darf noch schreiben.
+- Felder ohne Eintrag sind erlaubt. Kommt der Biber dort an, bleibt er stecken, und das gilt nicht als Halten.
+- **Drei Sterne** gibt es bei 1 bis 4 Zuständen für den Höchstwert.
+
+## Was steckt dahinter?
+
+Der ungarische Mathematiker Tibor Radó erfand das Spiel 1962. Sei $\Sigma(n)$ die größte Zahl von Strichen, die eine haltende Maschine mit $n$ Zuständen schreiben kann. Diese Zahl gibt es für jedes $n$, denn es gibt nur endlich viele solche Maschinen. Trotzdem ist $\Sigma$ **nicht berechenbar**: Die Funktion wächst schneller als jede berechenbare Funktion. Könnte man die höchste Schrittzahl berechnen, die eine haltende Maschine mit $n$ Zuständen erreicht, dann könnte man auch das [Halteproblem](../../skript/berechenbarkeit/halteproblem/) für ein leeres Band entscheiden: Man ließe jede Maschine so lange laufen, und wer dann nicht gehalten hat, hält nie.
+
+In unserem Modell sind die Höchstwerte 1, 2, 4 und 8 Striche für 1 bis 4 Zustände. In der Literatur darf eine Maschine meist in **einem** Schritt schreiben und gehen. Dann lauten die Werte so:
+
+| Zustände | 1 | 2 | 3 | 4 | 5 | 6 |
+| :-- | :-: | :-: | :-: | :-: | :-: | :-: |
+| Striche $\Sigma(n)$ | 1 | 4 | 6 | 13 | 4098 | unbekannt |
+| Schritte bis zum Halten | 1 | 6 | 21 | 107 | 47 176 870 | unbekannt |
+
+Der Wert für 5 Zustände wurde erst 2024 von einer weltweiten Gruppe von Freiwilligen bewiesen, der [Busy Beaver Challenge](https://bbchallenge.org/). Den Wert für 6 Zustände kennt niemand. Man weiß aber, dass er so groß ist, dass man ihn in gewöhnlicher Schreibweise nicht aufschreiben könnte.
+
+<Einfach>
+Alle Biber mit einer bestimmten Zahl von Zuständen passen auf eine endliche Liste. Man müsste sie nur laufen lassen und die Striche zählen. Aber manche laufen ewig, und man sieht es ihnen nicht immer an: Vielleicht hält der Biber ja nach einer Million Schritten, vielleicht nie. Deshalb scheitert das einfache Abzählen, und deshalb gibt es kein Programm, das für jede Zahl von Zuständen den besten Biber ausrechnet.
+</Einfach>
+
+Größere Maschinen kannst du in der [Turing-Werkstatt](../../skript/turing-maschinen/werkstatt/) bauen.

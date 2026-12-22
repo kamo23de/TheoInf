@@ -1,0 +1,41 @@
+---
+title: Busy beaver
+description: Learning game for chapter 6 – build a small Turing machine that writes as many strokes as possible and still halts.
+tableOfContents: false
+sidebar:
+  label: Busy beaver
+  order: 3
+---
+
+import Biber from '../../../../components/spielhalle/Biber.astro';
+import Einfach from '../../../../components/Einfach.astro';
+
+The tape is empty. Build a Turing machine with few states that leaves as many strokes as possible. The catch: it has to **halt** at some point.
+
+<Biber />
+
+## How to play
+
+- The machine works as in the [lecture notes](../../skript/turing-maschinen/dtm/): in every step it writes a symbol **or** moves to the left or right. Here the tape is [infinite in both directions](../../skript/turing-maschinen/varianten/), so the machine cannot hang.
+- The halting state `h` is not counted. The last transition into `h` may still write.
+- Fields may be left empty. If the beaver gets there, it is stuck, and that does not count as halting.
+- With 1 to 4 states you get **three stars** for the maximum.
+
+## What is behind it?
+
+The Hungarian mathematician Tibor Radó invented the game in 1962. Let $\Sigma(n)$ be the largest number of strokes a halting machine with $n$ states can write. This number exists for every $n$, because there are only finitely many such machines. Nevertheless $\Sigma$ is **not computable**: the function grows faster than every computable function. If you could compute the largest number of steps a halting machine with $n$ states can take, you could also decide the [halting problem](../../skript/berechenbarkeit/halteproblem/) for an empty tape: let every machine run for that long, and whatever has not halted by then never will.
+
+In our model the maxima are 1, 2, 4 and 8 strokes for 1 to 4 states. In the literature a machine may usually write and move in **one** step. Then the values are:
+
+| States | 1 | 2 | 3 | 4 | 5 | 6 |
+| :-- | :-: | :-: | :-: | :-: | :-: | :-: |
+| Strokes $\Sigma(n)$ | 1 | 4 | 6 | 13 | 4098 | unknown |
+| Steps until halting | 1 | 6 | 21 | 107 | 47,176,870 | unknown |
+
+The value for 5 states was only proved in 2024 by a worldwide group of volunteers, the [Busy Beaver Challenge](https://bbchallenge.org/). Nobody knows the value for 6 states. But we do know that it is so large that it could not be written down in ordinary notation.
+
+<Einfach>
+All beavers with a given number of states fit on a finite list. You would only have to let them run and count the strokes. But some run forever, and you cannot always tell: perhaps the beaver halts after a million steps, perhaps never. That is why simple counting fails, and why there is no program that works out the best beaver for every number of states.
+</Einfach>
+
+You can build larger machines in the [Turing workshop](../../skript/turing-maschinen/werkstatt/).

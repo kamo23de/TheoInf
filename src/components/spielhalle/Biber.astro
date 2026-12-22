@@ -1,0 +1,155 @@
+---
+/** Fleißiger Biber (Kapitel 6): Turing-Maschine mit n Zuständen, die viele Striche schreibt und hält. Modell und Rekorde: src/lib/spiele/biber.ts */
+import '../../styles/spielhalle.css';
+import Symbol from './Symbol.astro';
+import { spracheVon, uebersetzer } from '../../lib/i18n';
+const tx = uebersetzer(spracheVon(Astro));
+---
+<ti-biber class="ti-card sh-spiel">
+  <template data-biber-bild><Symbol spiel="biber" groesse={36} /></template>
+  <div data-level></div>
+  <div class="sh-kopf">
+    <p class="sh-titel" data-titel></p>
+    <div class="sh-werte"><span class="sh-wert">{tx('Rekord', 'Record')} <strong data-rekord></strong></span><span class="sh-wert" data-best-box hidden>{tx('Dein Bestwert', 'Your best')} <strong data-best></strong></span></div>
+  </div>
+  <p data-intro style="margin:.5rem 0 0"></p>
+  <div class="sh-biber-grid">
+    <div class="ti-scroll"><table class="sh-tafel" data-tafel></table></div>
+    <figure data-bild></figure>
+  </div>
+  <div class="sh-teich"><div class="sh-band" data-band></div></div>
+  <div class="sh-werte" style="margin-top:.7rem"><span class="sh-wert">{tx('Schritte', 'Steps')} <strong data-schritte>0</strong></span><span class="sh-wert">{tx('Striche', 'Strokes')} <strong data-striche>0</strong></span><span class="sh-wert">{tx('Zustand', 'State')} <strong data-zustand>q0</strong></span></div>
+  <div class="ti-row">
+    <button type="button" class="ti-btn primary" data-los>{tx('Laufen lassen', 'Let it run')}</button>
+    <button type="button" class="ti-btn" data-schritt>{tx('Ein Schritt', 'One step')}</button>
+    <button type="button" class="ti-btn" data-ende>{tx('Ans Ende', 'To the end')}</button>
+    <button type="button" class="ti-btn" data-vorn>{tx('Band leeren', 'Clear tape')}</button>
+    <button type="button" class="ti-btn" data-neu>{tx('Maschine löschen', 'Delete machine')}</button>
+  </div>
+  <div class="sh-ergebnis" data-ergebnis aria-live="polite"></div>
+</ti-biber>
+
+<script>
+  import { tl, zahlFormat, spracheImBrowser } from '../../lib/i18n';
+  import { Biber, laufe, leer, alsText, packe, entpacke, sterne, REKORD, SCHWELLEN, type Programm, type Ergebnis, type Tut } from '../../lib/spiele/biber';
+  import { lies, tmSvg } from '../../lib/turing';
+  import { levelLeiste, startLevel, levelStand, melde, vergib, sterneHtml } from '../../lib/spielhalle';
+
+  const N = 5, ENTWURF = 'ti-spielhalle-biber-v1';
+  const zahl = (n: number) => zahlFormat(n, spracheImBrowser());
+  const striche = (n: number) => tl(`${n} Strich${n === 1 ? '' : 'e'}`, `${n} stroke${n === 1 ? '' : 's'}`);
+  const schritte = (n: number) => tl(`${zahl(n)} Schritt${n === 1 ? '' : 'e'}`, `${zahl(n)} step${n === 1 ? '' : 's'}`);
+  const entwuerfe = (): Record<string, string> => { try { return JSON.parse(localStorage.getItem(ENTWURF) ?? '{}') ?? {}; } catch { return {}; } };
+
+  class TiBiber extends HTMLElement {
+    i = 0; p: Programm = leer(1); b!: Biber; erg!: Ergebnis; timer = 0;
+    q(s: string) { return this.querySelector(s) as HTMLElement; }
+    get n() { return this.i + 1; }
+    connectedCallback() {
+      this.q('[data-tafel]').addEventListener('change', () => this.lesen());
+      this.q('[data-los]').addEventListener('click', () => this.spiele());
+      this.q('[data-schritt]').addEventListener('click', () => { this.halt(); if (this.fertig()) this.zurueck(); this.tick(); });
+      this.q('[data-ende]').addEventListener('click', () => { this.halt(); this.ansEnde(); });
+      this.q('[data-vorn]').addEventListener('click', () => { this.halt(); this.zurueck(); });
+      this.q('[data-neu]').addEventListener('click', () => { this.p = leer(this.n); this.sichere(); this.tafel(); this.zurueck(); });
+      this.lade(startLevel('biber', N));
+    }
+    disconnectedCallback() { this.halt(); }
+    leiste() { levelLeiste(this.q('[data-level]'), 'biber', Array.from({ length: N }, (_, k) => tl(`${k + 1} ${k ? 'Zustände' : 'Zustand'}`, `${k + 1} state${k ? 's' : ''}`)), this.i, (k) => this.lade(k)); }
+    lade(i: number) {
+      this.halt(); this.i = i;
+      const n = this.n;
+      this.p = entpacke(entwuerfe()[n] ?? '', n);
+      this.q('.sh-biber-grid').classList.toggle('breit', n > 3);
+      this.q('[data-titel]').textContent = tl(`Biber mit ${n} ${n === 1 ? 'Zustand' : 'Zuständen'}`, `Beaver with ${n} state${n === 1 ? '' : 's'}`);
+      this.q('[data-rekord]').textContent = n === 5 ? `≥ ${REKORD[4]}` : String(REKORD[i]);
+      this.q('[data-intro]').textContent = n === 5
+        ? tl(`Offener Wettbewerb: Das Beste, was unsere eigene Suche gefunden hat, sind ${REKORD[4]} Striche. Ob mehr möglich ist, haben wir nicht bewiesen. Drei Sterne gibt es ab ${SCHWELLEN[4][1]}.`, `Open competition: the best our own search has found is ${REKORD[4]} strokes. We have not proved whether more is possible. Three stars from ${SCHWELLEN[4][1]}.`)
+        : tl(`Fülle die Tafel aus: Was tut der Biber, wenn er im Zustand links das Zeichen oben liest? Pro Schritt darf er entweder ein Zeichen schreiben oder einen Schritt gehen. Ziel: ${striche(REKORD[i])} auf dem Band und dann der Haltezustand h.`, `Fill in the table: what does the beaver do when it reads the symbol at the top in the state on the left? In each step it may either write a symbol or move. Goal: ${striche(REKORD[i])} on the tape and then the halting state h.`);
+      this.leiste(); this.bestwert(); this.tafel(); this.zurueck();
+    }
+    bestwert() { const s = levelStand('biber', this.i); this.q('[data-best-box]').hidden = !s; if (s) this.q('[data-best]').textContent = String(s.w); }
+    tafel() {
+      const opt = (v: string, t: string, an: boolean) => `<option value="${v}"${an ? ' selected' : ''}>${t}</option>`;
+      const feld = (q: number, a: number) => {
+        const e = this.p[q][a], z = a ? '|' : '#';
+        return `<td data-f="${q},${a}"><span class="paar"><select data-tut aria-label="${tl(`Zustand q${q}, liest ${z}: Aktion`, `State q${q}, reads ${z}: action`)}">${opt('', '–', !e)}${opt('|', tl('schreib |', 'write |'), e?.tut === '|')}${opt('#', tl('schreib #', 'write #'), e?.tut === '#')}${opt('L', '← L', e?.tut === 'L')}${opt('R', '→ R', e?.tut === 'R')}</select><select data-nach aria-label="${tl(`Zustand q${q}, liest ${z}: neuer Zustand`, `State q${q}, reads ${z}: new state`)}">${opt('', '–', !e)}${Array.from({ length: this.n }, (_, k) => opt(String(k), `q${k}`, e?.nach === k)).join('')}${opt('-1', 'h', e?.nach === -1)}</select></span></td>`;
+      };
+      this.q('[data-tafel]').innerHTML = `<thead><tr><th></th><th>${tl('liest', 'reads')} #</th><th>${tl('liest', 'reads')} |</th></tr></thead><tbody>${this.p.map((_, q) => `<tr><th scope="row">q${q}</th>${feld(q, 0)}${feld(q, 1)}</tr>`).join('')}</tbody>`;
+    }
+    lesen() {
+      this.querySelectorAll<HTMLElement>('[data-f]').forEach((td) => {
+        const [q, a] = td.dataset.f!.split(',').map(Number);
+        const t = (td.querySelector('[data-tut]') as HTMLSelectElement).value, n = (td.querySelector('[data-nach]') as HTMLSelectElement).value;
+        this.p[q][a] = t && n !== '' ? { tut: t as Tut, nach: +n } : null;
+      });
+      this.sichere(); this.zurueck();
+    }
+    sichere() { try { localStorage.setItem(ENTWURF, JSON.stringify({ ...entwuerfe(), [this.n]: packe(this.p) })); } catch { /* egal */ } }
+    halt() { if (this.timer) clearInterval(this.timer); this.timer = 0; this.q('[data-los]').textContent = tl('Laufen lassen', 'Let it run'); }
+    zurueck() {
+      this.halt(); this.b = new Biber(this.p); this.erg = laufe(this.p);
+      const e = this.q('[data-ergebnis]'); e.innerHTML = ''; e.classList.remove('gut');
+      this.zeige();
+    }
+    fertig() { return this.b.q < 0 || !this.p[this.b.q][this.b.lies()] || this.b.schritte >= this.schluss(); }
+    /** Bis zu diesem Schritt wird abgespielt (Endlosläufer: so weit, dass man das Muster sieht). */
+    schluss() { const r = this.erg; return r.ende === 'halt' || r.ende === 'stecken' ? r.schritte : r.ende === 'grenze' ? 400 : Math.min(r.schritte + 2 * (r.periode ?? 0) + 4, 400); }
+    spiele() {
+      if (this.timer) return this.halt();
+      if (this.fertig()) this.zurueck();
+      if (this.fertig()) return this.melde();
+      this.q('[data-los]').textContent = tl('Anhalten', 'Pause');
+      const s = this.schluss();
+      this.timer = window.setInterval(() => this.tick(), s < 12 ? 420 : s < 40 ? 230 : 90);
+    }
+    tick() {
+      if (!this.fertig()) this.b.schritt();
+      this.zeige();
+      if (this.fertig()) { this.halt(); this.melde(); }
+    }
+    ansEnde() { const s = this.erg.ende === 'grenze' ? 100000 : this.schluss(); while (this.b.q >= 0 && this.b.schritte < s && this.b.schritt()); this.zeige(); this.melde(); }
+    zeige() {
+      const b = this.b, B = innerWidth < 500 ? 5 : 10;
+      let von = this.erg.min - 2, bis = this.erg.max + 2;
+      // zu breit: Fenster, das dem Kopf folgt; zu schmal: auffüllen
+      if (bis - von > 2 * B) { von = b.kopf - B; bis = b.kopf + B; } else while (bis - von < 2 * B) { von--; if (bis - von < 2 * B) bis++; }
+      const bild = (this.q('[data-biber-bild]') as HTMLTemplateElement).innerHTML;
+      let h = '';
+      for (let k = von; k <= bis; k++) h += `<span class="${b.lies(k) ? 'voll' : ''}${k === b.kopf ? ' kopf' : ''}">${b.lies(k) ? '|' : '#'}${k === b.kopf ? bild : ''}</span>`;
+      this.q('[data-band]').innerHTML = h;
+      this.q('[data-schritte]').textContent = zahl(b.schritte); this.q('[data-striche]').textContent = String(b.striche);
+      this.q('[data-zustand]').textContent = b.q < 0 ? 'h' : `q${b.q}`;
+      this.querySelectorAll<HTMLElement>('[data-f]').forEach((td) => td.classList.toggle('aktiv', td.dataset.f === `${b.q},${b.lies()}`));
+      const voll = this.p.flat().some(Boolean), M = voll ? lies(alsText(this.p)) : null;
+      this.q('[data-bild]').innerHTML = M ? tmSvg(M, { aktiv: b.q < 0 ? 'h' : `q${b.q}`, beschriftung: tl('Zustandsdiagramm deines Bibers', 'State diagram of your beaver') }) : `<p class="ti-muted">${tl('Hier erscheint das Zustandsdiagramm deiner Maschine.', 'The state diagram of your machine will appear here.')}</p>`;
+    }
+    melde() {
+      const r = this.erg, e = this.q('[data-ergebnis]'), n = this.n;
+      let h = '', gut = false;
+      if (r.ende === 'halt') {
+        gut = true;
+        const st = sterne(n, r.striche), neu = melde('biber', this.i, st, r.striche, false);
+        if (n === 3 && r.striche >= 4) vergib('bib-vier');
+        if (r.schritte >= 25) vergib('bib-lang');
+        h = `<p class="gross">🦫 ${tl(`Hält nach ${zahl(r.schritte)} Schritt${r.schritte === 1 ? '' : 'en'} mit ${r.striche} Strich${r.striche === 1 ? '' : 'en'}`, `Halts after ${schritte(r.schritte)} with ${striche(r.striche)}`)} ${sterneHtml(st)}</p><p>${
+          r.striche > REKORD[this.i] ? tl('Neuer Rekord! Mehr, als unsere Suche gefunden hat. Schick uns deine Maschine über den Knopf ✎ oben.', 'New record! More than our search has found. Send us your machine using the ✎ button above.')
+          : r.striche === REKORD[this.i] ? (n === 5 ? tl('Du hast den besten bekannten Wert unserer Suche erreicht!', 'You have reached the best value our search has found!') : tl(`Das ist das Maximum: Kein haltender Biber mit ${n} ${n === 1 ? 'Zustand' : 'Zuständen'} schafft mehr.`, `That is the maximum: no halting beaver with ${n} state${n === 1 ? '' : 's'} can do more.`))
+          : tl('Da geht noch mehr.', 'There is room for more.')}${neu ? tl(' Dein neuer Bestwert.', ' Your new best.') : ''}</p>${this.i < N - 1 && st === 3 ? `<div class="ti-row"><button type="button" class="ti-btn primary" data-weiter>${tl(`Weiter mit ${n + 1} Zuständen`, `On to ${n + 1} states`)}</button></div>` : ''}`;
+      } else if (r.ende === 'stecken') {
+        h = `<p>${tl(`<strong>Der Biber bleibt stecken:</strong> Für (${`q${this.b.q}`}, ${this.b.lies() ? '|' : '#'}) steht nichts in der Tafel. Das ist kein Halten, dafür muss er in den Zustand h.`, `<strong>The beaver gets stuck:</strong> the table has no entry for (${`q${this.b.q}`}, ${this.b.lies() ? '|' : '#'}). That is not halting, for that it has to enter state h.`)}</p>`;
+      } else if (r.ende === 'grenze') {
+        h = `<p>${tl(`<strong>Nach 100 000 Schritten läuft er immer noch.</strong> Hält er irgendwann? Unser Programm kann es nicht beweisen, weder so noch so. Genau das ist das Halteproblem.`, `<strong>It is still running after 100,000 steps.</strong> Will it ever halt? Our program cannot prove it either way. That is exactly the halting problem.`)}</p>`;
+      } else {
+        vergib('bib-ewig');
+        h = `<p>${r.ende === 'schleife'
+          ? tl(`<strong>Der Biber läuft ewig.</strong> Zustand, Kopf und Band sind nach ${schritte(r.schritte)} genau wie nach Schritt ${r.seit}. Ab da wiederholt sich alles.`, `<strong>The beaver runs forever.</strong> After ${schritte(r.schritte)} state, head and tape are exactly as after step ${r.seit}. From then on everything repeats.`)
+          : tl(`<strong>Der Biber läuft ewig.</strong> ${r.periode === 1 ? 'In jedem Schritt' : `Alle ${schritte(r.periode!)}`} macht er dasselbe, nur ein Stück weiter auf dem leeren Band. Das hört nie auf.`, `<strong>The beaver runs forever.</strong> ${r.periode === 1 ? 'In every step' : `Every ${schritte(r.periode!)}`} it does the same thing, just further along the empty tape. This never stops.`)} ${tl('Ewig laufende Biber zählen nicht, egal wie viele Striche sie schreiben.', 'Beavers that run forever do not count, no matter how many strokes they write.')}</p>`;
+      }
+      e.classList.toggle('gut', gut); e.innerHTML = h;
+      e.querySelector('[data-weiter]')?.addEventListener('click', () => this.lade(this.i + 1));
+      this.leiste(); this.bestwert();
+    }
+  }
+  customElements.define('ti-biber', TiBiber);
+</script>

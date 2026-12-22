@@ -1,0 +1,142 @@
+---
+/** PCP-Domino (Kapitel 8): Steine legen oder begründen, warum es keine Lösung gibt. Level: src/lib/spiele/pcp.ts */
+import '../../styles/spielhalle.css';
+import { spracheVon, uebersetzer } from '../../lib/i18n';
+const tx = uebersetzer(spracheVon(Astro));
+---
+<ti-pcpdomino class="ti-card sh-spiel">
+  <div data-level></div>
+  <div class="sh-kopf">
+    <p class="sh-titel" data-titel></p>
+    <div class="sh-werte"><span class="sh-wert">{tx('Steine', 'Tiles')} <strong data-n>0</strong></span><span class="sh-wert" data-best-box hidden><span data-best-text></span> <strong data-best></strong></span></div>
+  </div>
+  <p class="ti-muted" style="margin:.4rem 0 0">{tx('Tippe auf einen Stein, um ihn rechts anzulegen. Jeder Stein ist beliebig oft da.', 'Tap a tile to add it on the right. Every tile is available any number of times.')}</p>
+  <div class="sh-steine" data-steine></div>
+  <div class="sh-kette" data-kette></div>
+  <div class="sh-woerter" data-woerter></div>
+  <p data-status aria-live="polite" style="margin-top:.5rem"></p>
+  <div class="ti-row">
+    <button type="button" class="ti-btn" data-zurueck>{tx('Stein zurücknehmen', 'Take back a tile')}</button>
+    <button type="button" class="ti-btn" data-leeren>{tx('Von vorn', 'Start over')}</button>
+    <button type="button" class="ti-btn" data-nein>🚫 {tx('Unlösbar!', 'Unsolvable!')}</button>
+  </div>
+  <div class="sh-gruende" data-gruende hidden>
+    <p><strong>{tx('Warum gibt es keine Lösung?', 'Why is there no solution?')}</strong></p>
+    <div class="liste">
+      <button type="button" class="ti-btn" data-g="anfang">{tx('Kein Stein kann der erste sein: Auf jedem widersprechen sich oben und unten schon vorne.', 'No tile can come first: on every tile top and bottom already disagree at the front.')}</button>
+      <button type="button" class="ti-btn" data-g="ende">{tx('Kein Stein kann der letzte sein: Auf jedem widersprechen sich oben und unten von hinten gelesen.', 'No tile can come last: on every tile top and bottom disagree when read from the back.')}</button>
+      <button type="button" class="ti-btn" data-g="laenge">{tx('Auf jedem Stein ist dieselbe Seite länger. Die Längen können nie gleich werden.', 'On every tile the same side is longer. The lengths can never become equal.')}</button>
+      <button type="button" class="ti-btn" data-g="zeichen">{tx('Ein Buchstabe kommt auf jedem Stein auf derselben Seite häufiger vor. Seine Anzahlen können nie gleich werden.', 'One letter occurs more often on the same side of every tile. Its counts can never become equal.')}</button>
+      <button type="button" class="ti-btn" data-g="sackgasse">{tx('Ein Anfang ist möglich, aber alle Wege enden nach wenigen Steinen in einem Widerspruch.', 'You can start, but all paths end in a contradiction after a few tiles.')}</button>
+      <button type="button" class="ti-btn" data-g="">{tx('Doch nicht, ich suche weiter.', 'Never mind, I will keep searching.')}</button>
+    </div>
+  </div>
+  <div class="sh-meldung" data-meldung aria-live="polite"></div>
+  <div class="sh-ergebnis" data-ergebnis aria-live="polite"></div>
+</ti-pcpdomino>
+
+<script>
+  import { tl } from '../../lib/i18n';
+  import { pcpAusText, pcpLege, pcpSuche, type Pcp } from '../../lib/berechenbarkeit';
+  import { LEVEL, gruende, zaehlzeichen, zufall, sterne, type Grund } from '../../lib/spiele/pcp';
+  import { levelLeiste, startLevel, levelStand, melde, vergib, rekord, sterneHtml } from '../../lib/spielhalle';
+
+  class TiPcpDomino extends HTMLElement {
+    i = 0; p!: Pcp; best = 0; folge: number[] = []; fehler = 0; fertig = false; serie = 0;
+    q(s: string) { return this.querySelector(s) as HTMLElement; }
+    get endlos() { return this.i === LEVEL.length; }
+    connectedCallback() {
+      this.q('[data-steine]').addEventListener('click', (e) => { const b = (e.target as HTMLElement).closest('[data-s]') as HTMLElement | null; if (b && !this.fertig) { this.folge.push(+b.dataset.s!); this.zeige(); } });
+      this.q('[data-zurueck]').addEventListener('click', () => { this.folge.pop(); this.zeige(); });
+      this.q('[data-leeren]').addEventListener('click', () => { this.folge = []; this.zeige(); });
+      this.q('[data-nein]').addEventListener('click', () => { const g = this.q('[data-gruende]'); g.hidden = !g.hidden; });
+      this.q('[data-gruende]').addEventListener('click', (e) => { const b = (e.target as HTMLElement).closest('[data-g]') as HTMLElement | null; if (b) this.begruende(b.dataset.g as Grund | ''); });
+      this.lade(startLevel('pcp', LEVEL.length));
+    }
+    leiste() { levelLeiste(this.q('[data-level]'), 'pcp', LEVEL.map((l, k) => `Level ${k + 1}: ${tl(l.de, l.en)}`), this.i, (k) => { this.serie = 0; this.lade(k); }, { zeichen: '∞', name: tl('Endlosmodus', 'Endless mode') }); }
+    lade(i: number) {
+      this.i = i;
+      if (this.endlos) { const z = zufall(); this.p = z.p; this.best = z.best; }
+      else { this.p = pcpAusText(LEVEL[i].steine); this.best = LEVEL[i].best; }
+      this.folge = []; this.fehler = 0; this.fertig = false;
+      this.q('[data-titel]').textContent = this.endlos ? tl('Endlosmodus', 'Endless mode') : `Level ${i + 1}: ${tl(LEVEL[i].de, LEVEL[i].en)}`;
+      this.q('[data-ergebnis]').innerHTML = ''; this.q('[data-ergebnis]').classList.remove('gut'); this.q('[data-meldung]').textContent = '';
+      this.q('[data-gruende]').hidden = true;
+      this.leiste(); this.zeige();
+    }
+    stein(k: number, knopf: boolean) {
+      const o = this.p.oben[k - 1], u = this.p.unten[k - 1];
+      return knopf ? `<button type="button" class="sh-stein" data-s="${k}" aria-label="${tl(`Stein: oben ${o}, unten ${u}`, `Tile: top ${o}, bottom ${u}`)}"${this.fertig ? ' disabled' : ''}><span>${o}</span><span>${u}</span></button>` : `<span class="sh-stein"><span>${o}</span><span>${u}</span></span>`;
+    }
+    zeige() {
+      this.q('[data-steine]').innerHTML = this.p.oben.map((_, k) => this.stein(k + 1, true)).join('');
+      this.q('[data-kette]').innerHTML = this.folge.length ? this.folge.map((k) => this.stein(k, false)).join('') : `<span class="ti-muted">${tl('Noch liegt kein Stein.', 'No tile placed yet.')}</span>`;
+      const r = pcpLege(this.p, this.folge), L = Math.min(r.oben.length, r.unten.length), M = Math.max(r.oben.length, r.unten.length);
+      const reihe = (w: string) => Array.from({ length: M }, (_, k) => k >= w.length ? '<i class="luecke"></i>' : `<i class="${k >= L ? 'uebrig' : r.oben[k] === r.unten[k] ? 'passt' : 'falsch'}">${w[k]}</i>`).join('');
+      this.q('[data-woerter]').innerHTML = M ? `<div><span class="was">${tl('oben', 'top')}</span>${reihe(r.oben)}</div><div><span class="was">${tl('unten', 'bottom')}</span>${reihe(r.unten)}</div>` : '';
+      this.q('[data-woerter]').scrollLeft = 1e5;
+      this.q('[data-n]').textContent = String(this.folge.length);
+      const box = this.q('[data-best-box]');
+      if (this.endlos) { box.hidden = false; this.q('[data-best-text]').textContent = tl('Serie', 'Streak'); this.q('[data-best]').textContent = String(this.serie); }
+      else { const s = levelStand('pcp', this.i); box.hidden = !s || !this.best; if (s) { this.q('[data-best-text]').textContent = tl('Dein Bestwert', 'Your best'); this.q('[data-best]').textContent = String(s.w); } }
+      for (const s of ['[data-zurueck]', '[data-leeren]']) (this.q(s) as HTMLButtonElement).disabled = this.fertig || !this.folge.length;
+      (this.q('[data-nein]') as HTMLButtonElement).disabled = this.fertig;
+      const st = this.q('[data-status]');
+      if (!this.folge.length || this.fertig) st.textContent = '';
+      else if (!r.passt) st.innerHTML = tl('<span class="ti-bad">Widerspruch.</span> Daran ändern weitere Steine nichts, nimm den letzten zurück.', '<span class="ti-bad">Contradiction.</span> Further tiles cannot change that, take back the last one.');
+      else if (!r.geloest) st.textContent = tl(`Passt bisher. ${r.oben.length > r.unten.length ? 'Oben' : 'Unten'} steht noch „${(r.oben.length > r.unten.length ? r.oben : r.unten).slice(L)}“ über.`, `It fits so far. “${(r.oben.length > r.unten.length ? r.oben : r.unten).slice(L)}” still sticks out at the ${r.oben.length > r.unten.length ? 'top' : 'bottom'}.`);
+      if (r.geloest && !this.fertig) this.gewonnen(tl(`Oben und unten steht <code>${r.oben}</code>, gelegt mit ${this.folge.length} Steinen.${this.folge.length > this.best ? ` Es geht auch mit ${this.best}.` : ' Kürzer geht es nicht.'}`, `Top and bottom both read <code>${r.oben}</code>, using ${this.folge.length} tiles.${this.folge.length > this.best ? ` It can be done with ${this.best}.` : ' It cannot be done with fewer.'}`));
+    }
+    begruende(g: Grund | '') {
+      this.q('[data-gruende]').hidden = true;
+      const m = this.q('[data-meldung]');
+      if (!g || this.fertig) { m.textContent = ''; return; }
+      const wahr = gruende(this.p);
+      if (this.best || !wahr.includes(g)) {
+        this.fehler++;
+        const warum: Record<Grund, string> = {
+          anfang: tl('Schau noch einmal hin: Mindestens ein Stein könnte ganz vorne liegen.', 'Look again: at least one tile could come first.'),
+          ende: tl('Schau noch einmal hin: Mindestens ein Stein könnte ganz hinten liegen.', 'Look again: at least one tile could come last.'),
+          laenge: tl('Vergleiche die Längen noch einmal: Es ist nicht auf jedem Stein dieselbe Seite länger.', 'Compare the lengths again: it is not the same side that is longer on every tile.'),
+          zeichen: tl('Zähle noch einmal: Kein Buchstabe ist auf jedem Stein auf derselben Seite in der Überzahl.', 'Count again: no letter is in the majority on the same side of every tile.'),
+          sackgasse: tl('Nicht alle Wege enden schnell: Es gibt Folgen, die lange passen.', 'Not all paths end quickly: there are sequences that keep fitting for a long time.'),
+        };
+        if (this.endlos) {
+          this.fertig = true; this.zeige();
+          const l = this.best ? pcpSuche(this.p, 9).loesung! : null;
+          this.schluss(false, `<p class="gross">${tl(`Serie beendet bei ${this.serie}`, `Streak ended at ${this.serie}`)}</p><p>${l ? tl('Dieses Rätsel war lösbar:', 'This puzzle was solvable:') : warum[g]}</p>${l ? `<div class="sh-kette">${l.map((k) => this.stein(k, false)).join('')}</div>` : ''}`);
+          this.serie = 0; return;
+        }
+        m.innerHTML = tl(`<strong>Diese Begründung trägt nicht.</strong> ${warum[g]} Das kostet einen Stern.`, `<strong>This argument does not hold.</strong> ${warum[g]} This costs one star.`);
+        return;
+      }
+      vergib('pcp-nein');
+      const kurz = g === 'sackgasse' ? wahr.find((x) => x !== 'sackgasse') : undefined;
+      this.gewonnen(tl('Richtig begründet: Dieses Rätsel hat keine Lösung.', 'Correct argument: this puzzle has no solution.')
+        + (g === 'zeichen' ? tl(` Der verräterische Buchstabe ist ${zaehlzeichen(this.p)}.`, ` The telltale letter is ${zaehlzeichen(this.p)}.`) : '')
+        + (kurz ? tl(' Es gibt sogar einen Grund, den man ganz ohne Probieren sieht.', ' There is even a reason you can see without trying anything.') : ''));
+    }
+    gewonnen(text: string) {
+      this.fertig = true; this.q('[data-meldung]').textContent = '';
+      if (this.endlos) {
+        this.serie++; const r = rekord('pcp-serie', this.serie);
+        if (this.serie >= 5) vergib('pcp-serie');
+        this.leiste(); this.zeige();
+        return this.schluss(true, `<p class="gross">🎉 ${tl(`Serie: ${this.serie}`, `Streak: ${this.serie}`)}</p><p>${text}</p><p class="ti-muted">${tl(`Deine längste Serie: ${r}`, `Your longest streak: ${r}`)}</p>`);
+      }
+      const st = sterne(this.best, this.folge.length, this.fehler);
+      melde('pcp', this.i, st, this.best ? this.folge.length : 0);
+      this.leiste(); this.zeige();
+      this.schluss(true, `<p class="gross">🎉 ${tl('Geschafft', 'Done')} ${sterneHtml(st)}</p><p>${text}</p>`);
+    }
+    schluss(gut: boolean, html: string) {
+      const e = this.q('[data-ergebnis]');
+      e.classList.toggle('gut', gut);
+      const letzte = this.i === LEVEL.length - 1;
+      e.innerHTML = `${html}<div class="ti-row">${this.endlos ? '' : `<button type="button" class="ti-btn" data-nochmal>${tl('Noch einmal', 'Play again')}</button>`}<button type="button" class="ti-btn primary" data-weiter>${this.endlos ? tl('Nächstes Rätsel', 'Next puzzle') : letzte ? tl('Zum Endlosmodus', 'Go to endless mode') : tl('Nächstes Level', 'Next level')}</button></div>`;
+      e.querySelector('[data-nochmal]')?.addEventListener('click', () => this.lade(this.i));
+      e.querySelector('[data-weiter]')!.addEventListener('click', () => this.lade(this.endlos ? this.i : this.i + 1));
+    }
+  }
+  customElements.define('ti-pcpdomino', TiPcpDomino);
+</script>
