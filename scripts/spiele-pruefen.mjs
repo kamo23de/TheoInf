@@ -1,7 +1,7 @@
 // Prüft die Spieldaten der Spielhalle: node scripts/spiele-pruefen.mjs
-// Wort-Golf (kürzeste Ableitungen), Detektiv (alle Verdächtigen verschieden), Biber (Bestwerte, Endlos-Erkennung), PCP (kürzeste Lösungen, Gründe).
+// Wort-Golf (kürzeste Ableitungen), Detektiv (alle Verdächtigen verschieden), Biber (Bestwerte, Endlos-Erkennung), PCP (kürzeste Lösungen, Gründe), Begriffe.
 import { build } from 'vite';
-import { mkdtempSync, rmSync } from 'node:fs';
+import { existsSync, mkdtempSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
@@ -11,10 +11,10 @@ let fehler = 0;
 const pruefe = (ok, text) => { if (!ok) fehler++; console.log(`${ok ? 'ok    ' : 'FEHLER'} ${text}`); };
 try {
   await build({ root: wurzel, configFile: false, publicDir: false, logLevel: 'error', build: { ssr: true, outDir: out, rollupOptions: {
-    input: [...['golf', 'detektiv', 'biber', 'pcp'].map((n) => join(wurzel, `src/lib/spiele/${n}.ts`)), join(wurzel, 'src/lib/berechenbarkeit.ts')],
+    input: [...['golf', 'detektiv', 'biber', 'pcp', 'begriffe'].map((n) => join(wurzel, `src/lib/spiele/${n}.ts`)), join(wurzel, 'src/lib/berechenbarkeit.ts')],
     output: { entryFileNames: '[name].mjs' }, preserveEntrySignatures: 'strict' } } });
   const lade = (n) => import(pathToFileURL(join(out, `${n}.mjs`)).href);
-  const [golf, det, bib, pcp, ber] = await Promise.all(['golf', 'detektiv', 'biber', 'pcp', 'berechenbarkeit'].map(lade));
+  const [golf, det, bib, pcp, ber, beg] = await Promise.all(['golf', 'detektiv', 'biber', 'pcp', 'berechenbarkeit', 'begriffe'].map(lade));
 
   for (const b of golf.BAHNEN) {
     const g = golf.grammatik(b);
@@ -68,6 +68,16 @@ try {
     if (z.best ? s.loesung?.length !== z.best : s.status === 'geloest' || !pcp.gruende(z.p).length) pruefe(false, `PCP Zufall ${JSON.stringify(z)}`);
   }
   pruefe(true, `PCP: 150 Zufallsrätsel geprüft, Erzeugung höchstens ${lang.toFixed(0)} ms`);
+
+  const { BEGRIFFE, bewerte, tagesBegriff } = beg;
+  for (const b of BEGRIFFE) {
+    const gut = /^[A-ZÄÖÜ]{5,11}$/.test(b.de) && /^[A-Z]{5,11}$/.test(b.en) && existsSync(join(wurzel, 'src/content/docs', b.link.replace(/\/$/, '.mdx')))
+      && !b.textDe.toUpperCase().includes(b.de) && !b.textEn.toUpperCase().includes(b.en);
+    if (!gut) pruefe(false, `Begriff ${b.de}/${b.en}: Länge, Zeichen, Link oder Beschreibung verrät das Wort`);
+  }
+  pruefe(new Set(BEGRIFFE.map((b) => b.de)).size === BEGRIFFE.length, `Begriffe: ${BEGRIFFE.length} verschiedene`);
+  pruefe(new Set(BEGRIFFE.map((_, i) => tagesBegriff(20000 + i))).size === BEGRIFFE.length, 'Begriffe: Wort des Tages wiederholt sich erst nach allen Begriffen');
+  pruefe(bewerte('KLEENE', 'NERODE').join() === 'nein,nein,wo,nein,wo,da', 'Begriffe: doppelte Buchstaben richtig gezählt');
 } finally { rmSync(out, { recursive: true, force: true }); }
 process.exit(fehler ? 1 : 0);
 

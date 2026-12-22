@@ -1,0 +1,30 @@
+---
+title: Begriffsknacker
+description: Lernspiel zu allen Kapiteln – Fachwörter der Theoretischen Informatik in sechs Versuchen erraten, mit Wort des Tages.
+tableOfContents: false
+sidebar:
+  label: Begriffsknacker
+  order: 5
+---
+
+import Begriffsknacker from '../../../components/spielhalle/Begriffsknacker.astro';
+import Einfach from '../../../components/Einfach.astro';
+
+Ein Fachwort aus dem Skript ist versteckt. Du hast sechs Versuche, und jeder verrät dir etwas mehr.
+
+<Begriffsknacker />
+
+## So wird gespielt
+
+- **Grün:** Der Buchstabe steht an der richtigen Stelle. **Orange:** Er kommt vor, aber an einer anderen Stelle. **Grau:** Er kommt nicht (oder nicht noch einmal) vor.
+- Die Zahlen oben sind die Kapitel. Dort kannst du beliebig viele Begriffe raten. Das **Wort des Tages** 📅 ist für alle dasselbe, dafür hast du nur eine Runde pro Tag.
+- Raten darfst du jede Buchstabenfolge der richtigen Länge, sie muss kein echtes Wort sein.
+- **Drei Sterne** gibt es für höchstens vier Versuche, **zwei** für fünf, **einen** für sechs. Mit Tipp sind es höchstens zwei.
+
+## Was steckt dahinter?
+
+Jede Rückmeldung legt eine Sprache fest: die Menge aller Wörter, die noch passen. „Fünf Buchstaben, vorne ein B, irgendwo ein K, kein E“ ist eine Bedingung, die ein [endlicher Automat](../../skript/endliche-automaten/dea/) prüfen kann. Mit jedem Versuch bildest du den [Durchschnitt](../../skript/endliche-automaten/abschlusseigenschaften/) mit einer weiteren solchen Sprache, bis nur noch ein Begriff übrig ist. Wie viele Begriffe aus unserer Liste noch passen, steht unter dem Spielfeld.
+
+<Einfach>
+Ein guter Versuch ist nicht unbedingt der, der am ehesten stimmt, sondern der, der am meisten verrät. Fang also mit Wörtern an, die viele häufige und lauter verschiedene Buchstaben haben, zum Beispiel E, N, R, T, A und I. Das ist dieselbe Idee wie beim [Automaten-Detektiv](../automaten-detektiv/): Jede Antwort soll möglichst viele Verdächtige ausschließen.
+</Einfach>

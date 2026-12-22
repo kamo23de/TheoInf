@@ -1,0 +1,158 @@
+---
+/** Begriffsknacker (Kapitel 2–9): Fachwort in sechs Versuchen erraten, je Kapitel oder als Wort des Tages. Begriffe: src/lib/spiele/begriffe.ts */
+import '../../styles/spielhalle.css';
+import { spracheVon, uebersetzer } from '../../lib/i18n';
+const tx = uebersetzer(spracheVon(Astro));
+---
+<ti-knacker class="ti-card sh-spiel">
+  <div data-level></div>
+  <div class="sh-kopf">
+    <p class="sh-titel" data-titel></p>
+    <div class="sh-werte"><span class="sh-wert" data-stand></span></div>
+  </div>
+  <p class="ti-muted" data-intro style="margin:.4rem 0 0"></p>
+  <div class="sh-brett" data-brett></div>
+  <p class="sh-lage" data-lage aria-live="polite"></p>
+  <div class="sh-tastatur" data-tastatur></div>
+  <div class="ti-row" style="justify-content:center"><button type="button" class="ti-btn" data-tipp>{tx('Tipp: Beschreibung zeigen', 'Hint: show the description')}</button></div>
+  <div class="sh-meldung" data-meldung aria-live="polite"></div>
+  <div class="sh-ergebnis" data-ergebnis aria-live="polite"></div>
+</ti-knacker>
+
+<script>
+  import { tl, link, spracheImBrowser } from '../../lib/i18n';
+  import { BEGRIFFE, KAPITEL, VERSUCHE, bewerte, passend, sterne, tag, tagesBegriff, type Farbe } from '../../lib/spiele/begriffe';
+  import { levelLeiste, startLevel, melde, vergib, rekord, sterneHtml } from '../../lib/spielhalle';
+  import { meldeErgebnis } from '../../lib/fortschritt';
+
+  const KEY = 'ti-spielhalle-knacker-v1', S = spracheImBrowser();
+  interface Stand { g: Record<string, 1>; tag?: { t: number; s: string; v: string[]; tipp: boolean }; serie: number; zuletzt: number }
+  let ram: Stand | null = null;
+  const lese = (): Stand => { if (ram) return ram; try { const s = JSON.parse(localStorage.getItem(KEY) ?? 'null'); if (s?.g) return { serie: 0, zuletzt: 0, ...s }; } catch { /* leer */ } return { g: {}, serie: 0, zuletzt: 0 }; };
+  const schreibe = (s: Stand) => { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch { ram = s; } };
+  const wort = (n: number) => BEGRIFFE[n][S === 'en' ? 'en' : 'de'];
+  const REIHEN = S === 'en' ? ['QWERTYUIOP', 'ASDFGHJKL', 'ZXCVBNM'] : ['QWERTZUIOPÜ', 'ASDFGHJKLÖÄ', 'YXCVBNM'];
+  const ZEICHEN = REIHEN.join('');
+  const FARBTEXT: Record<Farbe, string> = { da: tl('richtige Stelle', 'right place'), wo: tl('andere Stelle', 'other place'), nein: tl('kommt nicht vor', 'not in the word') };
+  const ALLE = [...new Set(BEGRIFFE.map((_, n) => wort(n)))];
+
+  class TiKnacker extends HTMLElement {
+    i = 0; n = 0; v: string[] = []; akt = ''; tipp = false; fertig = false; t = 0; letzter = -1;
+    q(s: string) { return this.querySelector(s) as HTMLElement; }
+    get ziel() { return wort(this.n); }
+    get taeglich() { return this.i === KAPITEL.length; }
+    connectedCallback() {
+      this.q('[data-tastatur]').innerHTML = REIHEN.map((r, k) => `<div>${k === 2 ? `<button type="button" data-z="ok" class="breit">${tl('Raten', 'Guess')}</button>` : ''}${[...r].map((c) => `<button type="button" data-z="${c}">${c}</button>`).join('')}${k === 2 ? `<button type="button" data-z="weg" class="breit" aria-label="${tl('Letzten Buchstaben löschen', 'Delete last letter')}">⌫</button>` : ''}</div>`).join('');
+      this.q('[data-tastatur]').addEventListener('click', (e) => { const b = (e.target as HTMLElement).closest('[data-z]') as HTMLElement | null; if (b) this.taste(b.dataset.z!); });
+      document.addEventListener('keydown', this.tippen);
+      this.q('[data-tipp]').addEventListener('click', () => { this.tipp = true; this.merkeTag(); this.zeige(); });
+      this.lade(new URLSearchParams(location.search).has('heute') ? KAPITEL.length : startLevel('knacker', KAPITEL.length));
+    }
+    disconnectedCallback() { document.removeEventListener('keydown', this.tippen); }
+    tippen = (e: KeyboardEvent) => {
+      if (e.ctrlKey || e.metaKey || e.altKey || e.defaultPrevented || document.querySelector('dialog[open]')) return;
+      const z = e.target as HTMLElement;
+      if (z.closest('input, textarea, select, [contenteditable]')) return;
+      const r = this.getBoundingClientRect();
+      if (r.bottom < 0 || r.top > innerHeight) return;
+      if (e.key === 'Enter') { if (z.closest('a, summary') || (!this.akt && z.closest('button:not([data-z])'))) return; e.preventDefault(); this.taste('ok'); }
+      else if (e.key === 'Backspace') this.taste('weg');
+      else if (e.key.length === 1 && ZEICHEN.includes(e.key.toUpperCase())) this.taste(e.key.toUpperCase());
+    };
+    leiste() {
+      levelLeiste(this.q('[data-level]'), 'knacker', KAPITEL.map(([k, d, e]) => tl(`Kapitel ${k}: ${d}`, `Chapter ${k}: ${e}`)), this.i, (k) => this.lade(k),
+        { zeichen: '📅', name: tl('Wort des Tages', 'Word of the day'), zahl: lese().serie }, KAPITEL.map(([k]) => String(k)));
+    }
+    lade(i: number) {
+      this.i = i; this.v = []; this.akt = ''; this.tipp = false; this.fertig = false;
+      const s = lese();
+      if (this.taeglich) {
+        this.t = tag(); this.n = tagesBegriff(this.t);
+        if (s.tag?.t === this.t && s.tag.s === S) { this.v = [...s.tag.v]; this.tipp = s.tag.tipp; this.fertig = this.v.includes(this.ziel) || this.v.length >= VERSUCHE; }
+      } else {
+        const alle = BEGRIFFE.map((b, n) => n).filter((n) => BEGRIFFE[n].k === KAPITEL[i][0]);
+        const neu = alle.filter((n) => !s.g[BEGRIFFE[n].de] && n !== this.letzter), topf = neu.length ? neu : alle.filter((n) => n !== this.letzter);
+        this.n = topf[Math.floor(Math.random() * topf.length)];
+      }
+      this.letzter = this.n;
+      this.q('[data-titel]').textContent = this.taeglich ? tl('Wort des Tages', 'Word of the day') : tl(`Kapitel ${KAPITEL[i][0]}: ${KAPITEL[i][1]}`, `Chapter ${KAPITEL[i][0]}: ${KAPITEL[i][2]}`);
+      this.q('[data-intro]').textContent = tl(`Gesucht ist ein Fachwort mit ${this.ziel.length} Buchstaben${this.taeglich ? ', heute für alle dasselbe' : ''}.`, `Find a technical term with ${this.ziel.length} letters${this.taeglich ? ', the same for everyone today' : ''}.`);
+      this.leiste(); this.zeige();
+      if (this.fertig) this.schluss();
+    }
+    merkeTag() { if (this.taeglich) schreibe({ ...lese(), tag: { t: this.t, s: S, v: this.v, tipp: this.tipp } }); }
+    taste(z: string) {
+      if (this.fertig) return;
+      if (z === 'weg') this.akt = this.akt.slice(0, -1);
+      else if (z === 'ok') return this.rate();
+      else if (this.akt.length < this.ziel.length) this.akt += z;
+      this.zeige();
+    }
+    rate() {
+      const L = this.ziel.length;
+      if (this.akt.length < L) { this.q('[data-lage]').textContent = tl(`Es fehlen noch ${L - this.akt.length} Buchstaben.`, `${L - this.akt.length} letters are still missing.`); return; }
+      if (this.v.includes(this.akt)) { this.q('[data-lage]').textContent = tl('Das hast du schon versucht.', 'You have already tried that.'); return; }
+      this.v.push(this.akt); this.akt = '';
+      const ja = this.v[this.v.length - 1] === this.ziel;
+      this.fertig = ja || this.v.length >= VERSUCHE;
+      this.merkeTag();
+      if (this.fertig) this.werte(ja);
+      this.zeige(true);
+      if (this.fertig) this.schluss();
+    }
+    werte(ja: boolean) {
+      const s = lese();
+      if (ja) {
+        s.g[BEGRIFFE[this.n].de] = 1;
+        if (this.taeglich) { s.serie = s.zuletzt === this.t - 1 ? s.serie + 1 : s.zuletzt === this.t ? s.serie : 1; s.zuletzt = this.t; }
+      } else if (this.taeglich && s.zuletzt !== this.t) s.serie = 0;
+      schreibe(s);
+      if (!ja) return;
+      if (Object.keys(s.g).length >= 25) vergib('kna-lexikon');
+      if (this.v.length <= 2) vergib('kna-blitz');
+      const st = sterne(this.v.length, this.tipp);
+      if (this.taeglich) { rekord('knacker-serie', s.serie); meldeErgebnis('spielhalle', 'knacker:tag', st / 3); }
+      else melde('knacker', this.i, st, this.v.length);
+      this.leiste();
+    }
+    zeige(neu = false) {
+      const L = this.ziel.length, best = new Map<string, Farbe>(), rang: Record<Farbe, number> = { nein: 0, wo: 1, da: 2 };
+      const brett = this.q('[data-brett]');
+      brett.style.setProperty('--n', String(L));
+      brett.innerHTML = Array.from({ length: VERSUCHE }, (_, r) => {
+        const w = this.v[r], f = w ? bewerte(w, this.ziel) : null, a = !w && r === this.v.length && !this.fertig ? this.akt : '';
+        if (w) [...w].forEach((c, k) => { if (!best.has(c) || rang[f![k]] > rang[best.get(c)!]) best.set(c, f![k]); });
+        return `<div role="img" aria-label="${w ? [...w].map((c, k) => `${c} ${FARBTEXT[f![k]]}`).join(', ') : a || tl('leer', 'empty')}"${neu && r === this.v.length - 1 ? ' class="neu"' : ''}>${Array.from({ length: L }, (_, k) => `<i class="${f ? f[k] : a[k] ? 'tippt' : ''}" style="--k:${k}">${w?.[k] ?? a[k] ?? ''}</i>`).join('')}</div>`;
+      }).join('');
+      this.querySelectorAll<HTMLElement>('[data-tastatur] [data-z]').forEach((b) => {
+        const f = best.get(b.dataset.z!);
+        if (b.dataset.z!.length === 1) { b.className = f ?? ''; b.setAttribute('aria-label', f ? `${b.dataset.z}, ${FARBTEXT[f]}` : b.dataset.z!); }
+        (b as HTMLButtonElement).disabled = this.fertig;
+      });
+      const k = passend(ALLE, this.v, this.ziel).length, g = Object.keys(lese().g).length;
+      this.q('[data-lage]').textContent = this.fertig || !this.v.length ? '' : k === 1 ? tl('Nur noch ein Begriff aus unserer Liste passt.', 'Only one term on our list still fits.') : tl(`Noch ${k} Begriffe aus unserer Liste passen.`, `${k} terms on our list still fit.`);
+      this.q('[data-stand]').innerHTML = `${tl('Geknackt', 'Cracked')} <strong>${g}</strong> / ${BEGRIFFE.length}`;
+      const t = this.q('[data-tipp]') as HTMLButtonElement; t.disabled = this.tipp || this.fertig;
+      const b = BEGRIFFE[this.n];
+      this.q('[data-meldung]').innerHTML = this.tipp && !this.fertig ? `${tl(b.textDe, b.textEn)} <span class="ti-muted">${tl('(Mit Tipp gibt es höchstens zwei Sterne.)', '(With the hint you get at most two stars.)')}</span>` : '';
+      if (!this.fertig) { const e = this.q('[data-ergebnis]'); e.innerHTML = ''; e.classList.remove('gut'); }
+    }
+    schluss() {
+      const ja = this.v.includes(this.ziel), b = BEGRIFFE[this.n], e = this.q('[data-ergebnis]'), s = lese();
+      e.classList.toggle('gut', ja);
+      e.innerHTML = `<p class="gross">${ja ? `🔓 ${tl('Geknackt', 'Cracked')} ${sterneHtml(sterne(this.v.length, this.tipp))}` : tl('Diesmal nicht', 'Not this time')}</p>
+        <p><strong>${this.ziel}</strong>: ${tl(b.textDe, b.textEn)} <a href="${link(b.link, S)}">${tl('Im Skript nachlesen', 'Read it in the lecture notes')}</a></p>
+        ${this.taeglich ? `<p class="ti-muted">${tl(`Morgen gibt es ein neues Wort. Deine Serie: ${s.serie} ${s.serie === 1 ? 'Tag' : 'Tage'}.`, `There is a new word tomorrow. Your streak: ${s.serie} day${s.serie === 1 ? '' : 's'}.`)}</p>` : ''}
+        <div class="ti-row">${this.taeglich ? `<button type="button" class="ti-btn" data-teilen>${tl('Ergebnis kopieren', 'Copy result')}</button>` : `<button type="button" class="ti-btn" data-nochmal>${tl('Neues Wort, gleiches Kapitel', 'New word, same chapter')}</button>`}<button type="button" class="ti-btn primary" data-weiter>${this.taeglich ? tl('Nach Kapiteln spielen', 'Play by chapter') : this.i < KAPITEL.length - 1 ? tl('Nächstes Kapitel', 'Next chapter') : tl('Zum Wort des Tages', 'Go to the word of the day')}</button></div>`;
+      e.querySelector('[data-nochmal]')?.addEventListener('click', () => this.lade(this.i));
+      e.querySelector('[data-weiter]')!.addEventListener('click', () => this.lade(this.taeglich ? 0 : this.i + 1));
+      e.querySelector('[data-teilen]')?.addEventListener('click', async (x) => {
+        const k = x.currentTarget as HTMLButtonElement, bild: Record<Farbe, string> = { da: '🟩', wo: '🟧', nein: '⬜' };
+        const d = new Date(this.t * 864e5).toLocaleDateString(S === 'en' ? 'en-GB' : 'de-DE', { timeZone: 'UTC' });
+        const text = `${tl('Begriffsknacker', 'Term cracker')} ${d}: ${ja ? this.v.length : 'X'}/${VERSUCHE}\n${this.v.map((w) => bewerte(w, this.ziel).map((f) => bild[f]).join('')).join('\n')}\n${location.origin}${location.pathname}?heute`;
+        try { await navigator.clipboard.writeText(text); k.textContent = tl('Kopiert ✓', 'Copied ✓'); } catch { k.textContent = tl('Kopieren nicht möglich', 'Copying not possible'); }
+      });
+    }
+  }
+  customElements.define('ti-knacker', TiKnacker);
+</script>

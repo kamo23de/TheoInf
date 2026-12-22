@@ -10,8 +10,8 @@
 import { tl } from './i18n';
 import { meldeErgebnis } from './fortschritt';
 
-export type SpielId = 'detektiv' | 'golf' | 'biber' | 'pcp';
-export interface Spiel { id: SpielId; pfad: string; kapitel: number; level: number; de: string; en: string; textDe: string; textEn: string }
+export type SpielId = 'detektiv' | 'golf' | 'biber' | 'pcp' | 'knacker';
+export interface Spiel { id: SpielId; pfad: string; kapitel: number | string; level: number; de: string; en: string; textDe: string; textEn: string }
 
 export const SPIELE: Spiel[] = [
   { id: 'golf', pfad: 'spielhalle/wort-golf/', kapitel: 3, level: 9, de: 'Wort-Golf', en: 'Word golf',
@@ -26,6 +26,9 @@ export const SPIELE: Spiel[] = [
   { id: 'pcp', pfad: 'spielhalle/pcp-domino/', kapitel: 8, level: 12, de: 'PCP-Domino', en: 'PCP dominoes',
     textDe: 'Oben und unten soll dasselbe Wort stehen. Oder ist das Rätsel unlösbar? Dann beweise es.',
     textEn: 'Top and bottom must read the same word. Or is the puzzle unsolvable? Then prove it.' },
+  { id: 'knacker', pfad: 'spielhalle/begriffsknacker/', kapitel: '2–9', level: 8, de: 'Begriffsknacker', en: 'Term cracker',
+    textDe: 'Errate das Fachwort in sechs Versuchen. Mit Wort des Tages und kurzer Erklärung zu jedem Begriff.',
+    textEn: 'Guess the technical term in six attempts. With a word of the day and a short explanation of every term.' },
 ];
 
 export interface Abzeichen { id: string; bild: string; de: string; en: string; wieDe: string; wieEn: string; spiel?: SpielId }
@@ -41,6 +44,8 @@ export const ABZEICHEN: Abzeichen[] = [
   { id: 'bib-ewig', bild: '♾️', de: 'Ewigläufer', en: 'Runs forever', spiel: 'biber', wieDe: 'Baue eine Maschine, die nachweislich nie anhält.', wieEn: 'Build a machine that provably never halts.' },
   { id: 'pcp-nein', bild: '🚫', de: 'Unmöglich!', en: 'Impossible!', spiel: 'pcp', wieDe: 'Begründe richtig, warum ein Rätsel unlösbar ist.', wieEn: 'Give a correct reason why a puzzle is unsolvable.' },
   { id: 'pcp-serie', bild: '🔥', de: 'Fünferserie', en: 'Five in a row', spiel: 'pcp', wieDe: 'Löse im Endlosmodus fünf Rätsel hintereinander ohne Fehler.', wieEn: 'Solve five puzzles in a row without a mistake in endless mode.' },
+  { id: 'kna-blitz', bild: '⚡', de: 'Geistesblitz', en: 'Flash of genius', spiel: 'knacker', wieDe: 'Knacke einen Begriff in höchstens zwei Versuchen.', wieEn: 'Crack a term in at most two attempts.' },
+  { id: 'kna-lexikon', bild: '📖', de: 'Wandelndes Lexikon', en: 'Walking dictionary', spiel: 'knacker', wieDe: 'Knacke 25 verschiedene Begriffe.', wieEn: 'Crack 25 different terms.' },
   { id: 'alles', bild: '🏆', de: 'Highscore', en: 'High score', wieDe: 'Hole in einem Spiel in jedem Level drei Sterne.', wieEn: 'Get three stars on every level of one game.' },
 ];
 
@@ -62,7 +67,7 @@ function schreibe(s: Stand) {
   try { localStorage.setItem(KEY, JSON.stringify(s)); } catch { notfall = s; }
   window.dispatchEvent(new CustomEvent(EREIGNIS));
 }
-export function zuruecksetzen() { notfall = null; try { localStorage.removeItem(KEY); } catch { /* egal */ } window.dispatchEvent(new CustomEvent(EREIGNIS)); }
+export function zuruecksetzen() { notfall = null; try { localStorage.removeItem(KEY); localStorage.removeItem('ti-spielhalle-knacker-v1'); } catch { /* egal */ } window.dispatchEvent(new CustomEvent(EREIGNIS)); }
 
 export const levelStand = (spiel: SpielId, level: number): LevelStand | undefined => lese().lv[`${spiel}:${level}`];
 export const sterneSumme = (spiel: SpielId, s = lese()) => {
@@ -130,7 +135,7 @@ function toast(id: string) {
 }
 
 /** Levelauswahl: Knöpfe 1…n mit Sternen, optional ein Zusatzknopf (Endlosmodus). */
-export function levelLeiste(el: HTMLElement, spiel: SpielId, namen: string[], aktiv: number, wahl: (i: number) => void, extra?: { zeichen: string; name: string }) {
+export function levelLeiste(el: HTMLElement, spiel: SpielId, namen: string[], aktiv: number, wahl: (i: number) => void, extra?: { zeichen: string; name: string; zahl: number }, zeichen = namen.map((_, i) => String(i + 1))) {
   const s = lese();
   el.classList.add('sh-level');
   el.setAttribute('role', 'group');
@@ -142,12 +147,12 @@ export function levelLeiste(el: HTMLElement, spiel: SpielId, namen: string[], ak
     b.setAttribute('aria-label', `${name}${i < namen.length ? `, ${tl(`${st} von 3 Sternen`, `${st} of 3 stars`)}` : ''}`);
     if (i === aktiv) b.setAttribute('aria-current', 'true');
     if (st) b.classList.add('fertig');
-    b.innerHTML = `<span>${z}</span>${i < namen.length ? `<small aria-hidden="true">${'★'.repeat(st)}<i>${'★'.repeat(3 - st)}</i></small>` : `<small aria-hidden="true">${s.z['pcp-serie'] ?? 0}</small>`}`;
+    b.innerHTML = `<span>${z}</span>${i < namen.length ? `<small aria-hidden="true">${'★'.repeat(st)}<i>${'★'.repeat(3 - st)}</i></small>` : `<small aria-hidden="true">${extra!.zahl}</small>`}`;
     b.addEventListener('click', () => wahl(i));
     return b;
   };
   const hatte = el.contains(document.activeElement);
-  el.replaceChildren(...namen.map((n, i) => knopf(i, String(i + 1), n)), ...(extra ? [knopf(namen.length, extra.zeichen, extra.name)] : []));
+  el.replaceChildren(...namen.map((n, i) => knopf(i, zeichen[i], n)), ...(extra ? [knopf(namen.length, extra.zeichen, extra.name)] : []));
   if (hatte) (el.querySelector('[aria-current]') as HTMLElement | null)?.focus();
 }
 

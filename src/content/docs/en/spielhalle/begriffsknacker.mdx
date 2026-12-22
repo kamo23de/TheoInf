@@ -1,0 +1,30 @@
+---
+title: Term cracker
+description: Learning game for all chapters – guess technical terms of theoretical computer science in six attempts, with a word of the day.
+tableOfContents: false
+sidebar:
+  label: Term cracker
+  order: 5
+---
+
+import Begriffsknacker from '../../../../components/spielhalle/Begriffsknacker.astro';
+import Einfach from '../../../../components/Einfach.astro';
+
+A technical term from the lecture notes is hidden. You have six attempts, and each of them tells you a little more.
+
+<Begriffsknacker />
+
+## How to play
+
+- **Green:** the letter is in the right place. **Orange:** it occurs, but in another place. **Grey:** it does not occur (or not another time).
+- The numbers at the top are the chapters. There you can guess as many terms as you like. The **word of the day** 📅 is the same for everyone, and you get only one round per day.
+- You may guess any sequence of letters of the right length, it does not have to be a real word.
+- You get **three stars** for at most four attempts, **two** for five, **one** for six. With the hint it is two at most.
+
+## What is behind it?
+
+Every reply determines a language: the set of all words that still fit. “Five letters, B at the front, a K somewhere, no E” is a condition that a [finite automaton](../../skript/endliche-automaten/dea/) can check. With every attempt you form the [intersection](../../skript/endliche-automaten/abschlusseigenschaften/) with another language of this kind, until only one term is left. Below the board you can see how many terms on our list still fit.
+
+<Einfach>
+A good attempt is not necessarily the one most likely to be right, but the one that tells you most. So start with words that have many frequent letters, all of them different, for example E, N, R, T, A and I. It is the same idea as in the [automaton detective](../automaten-detektiv/): every answer should rule out as many suspects as possible.
+</Einfach>
