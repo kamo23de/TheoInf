@@ -99,6 +99,7 @@ export async function speicherBelegt(): Promise<{ belegt: number; frei: number }
   } catch { return null; }
 }
 
+// Der KI-Zugang mit dem API-Key (src/lib/ki.ts) heißt absichtlich nicht „ti-…“ und bleibt damit draußen.
 const LERNSTAND = (k: string) => (k.startsWith('ti-') && k !== STAND) || k === 'starlight-theme';
 
 /** Lernstand als kurzer Text (Base64 von JSON), zum Kopieren in die App oder auf ein anderes Gerät. */

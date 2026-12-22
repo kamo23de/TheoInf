@@ -22,6 +22,15 @@ Gebaut mit [Astro](https://astro.build) und [Starlight](https://starlight.astro.
 | `src/data/selbsttest/*.json` | Selbsttests mit Sofort-Rückmeldung |
 | `src/katex-macros.mjs` | LaTeX-Makros aus dem Skript (`\N`, `\abs`, `\gdw` …) für KaTeX |
 
+## Reflektiere mit KI
+
+An Definitionen, Sätzen, Lemmata, Algorithmen, Beispielen, Übungsaufgaben und Prüfungsfragen sitzt ein Knopf „Reflektiere mit KI“. Er übergibt den Text des Elements (bei Sätzen samt Beweis) an ein Sprachmodell, das einen sokratischen Dialog führt. Adresse, Modell und API-Key tragen die Studierenden selbst unter `/ki/` ein. Anfragen gehen direkt vom Browser an den Anbieter, die Seite hat keinen Server.
+
+- `src/lib/ki-kontext.ts`: Auslesen des Kontexts und **die Anweisung für das Gespräch** (Deutsch und Englisch)
+- `src/lib/ki.ts`: Einstellungen und Anfragen (OpenAI-kompatibel und Anthropic)
+- `src/lib/ki-dialog.ts`, `src/lib/ki-markdown.ts`: Dialogfenster
+- Der API-Key liegt unter `ki-zugang-v1`, absichtlich ohne das Präfix `ti-`: Alles mit `ti-` landet im kopierbaren Lernstand.
+
 ## Inhalte ergänzen
 
 - **Video einbinden** (in einer `.mdx`-Seite):

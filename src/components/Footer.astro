@@ -3,6 +3,7 @@
  * Fußzeile der Seiten: Starlight-Standard plus Rückmeldung zur ganzen Seite.
  * Das Skript unten hängt außerdem an jedes Element mit [data-feedback], an jedes interaktive
  * Element (.ti-card) und an jede Aufgabenüberschrift einen kleinen Rückmelde-Knopf.
+ * Definitionen, Sätze, Lemmata, Algorithmen, Beispiele und Aufgaben bekommen dazu den Knopf „Reflektiere mit KI“.
  * Die Links öffnen ein vorausgefülltes GitHub-Issue (Vorlagen in .github/ISSUE_TEMPLATE).
  */
 import Default from '@astrojs/starlight/components/Footer.astro';
@@ -39,6 +40,15 @@ const en = oberflaecheVon(Astro) === 'en';
   .ti-card > .ti-fb { position: absolute; top: 0; right: .9rem; transform: translateY(-50%); z-index: 5; }
   .ti-card > .ti-fb > summary { background: var(--sl-color-bg-nav); border-color: var(--sl-color-gray-5); padding: 0 .4rem; line-height: 1.3; }
   .ti-card > .ti-fb > summary:hover, .ti-card > .ti-fb[open] > summary { border-color: var(--sl-color-gray-3); }
+  .ti-ki { font: inherit; font-size: var(--sl-text-xs); font-weight: 600; line-height: 1.4; margin: 0 !important; padding: .1rem .55rem; border-radius: 1rem; white-space: nowrap; cursor: pointer;
+    color: var(--sl-color-text-accent); background: var(--sl-color-bg); border: 1px solid var(--sl-color-accent); }
+  .ti-ki:hover { background: var(--sl-color-accent-low); color: var(--sl-color-white); }
+  .ti-box-head > span:first-child { margin-right: auto; }
+  .ti-box-head > * { margin-top: 0 !important; }
+  .ti-ki-aufgabe { margin-left: .75rem !important; vertical-align: middle; }
+  @media (max-width: 30rem) { .ti-ki .lang { display: none; } }
+  @media (pointer: coarse) { .ti-ki { padding-block: .35rem; } }
+  @media print { .ti-ki, .ti-fb { display: none; } }
   .ti-fb-aufgabe { margin-left: .5rem; vertical-align: middle; }
 </style>
 
@@ -125,11 +135,28 @@ const en = oberflaecheVon(Astro) === 'en';
     return d;
   }
 
+  /** Knopf „Reflektiere mit KI“: das Dialogfenster (mit KaTeX) wird erst beim Klick geladen. */
+  function kiKnopf(element: string, art: 'Kasten' | 'Aufgabe', quelle: HTMLElement) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'ti-ki not-content';
+    b.innerHTML = `<span aria-hidden="true">✦ </span><span class="lang">${tx('Reflektiere mit ', 'Reflect with ')}</span>${tx('KI', 'AI')}`;
+    b.setAttribute('aria-label', `${tx('Reflektiere mit KI', 'Reflect with AI')}: ${element}`);
+    b.addEventListener('click', async () => {
+      const [{ oeffneKi }, k] = await Promise.all([import('../lib/ki-dialog'), import('../lib/ki-kontext')]);
+      oeffneKi(art === 'Kasten' ? k.kontextKasten(quelle, element) : k.kontextAufgabe(quelle, element), b);
+    });
+    return b;
+  }
+
   function einbauen() {
     // Seite
     document.querySelectorAll<HTMLElement>('[data-feedback-seite]').forEach((el) => el.append(menue(el.dataset.feedback!, false)));
     // Boxen (Definition, Satz, Beispiel …)
-    document.querySelectorAll<HTMLElement>('.ti-box-head[data-feedback]').forEach((el) => el.append(menue(el.dataset.feedback!, true)));
+    document.querySelectorAll<HTMLElement>('.ti-box-head[data-feedback]').forEach((el) => {
+      if (/^(definition|satz|lemma|algorithmus|beispiel)$/.test(el.dataset.kiKasten ?? '')) el.append(kiKnopf(el.dataset.feedback!, 'Kasten', el.parentElement!));
+      el.append(menue(el.dataset.feedback!, true));
+    });
     // Interaktive Elemente
     document.querySelectorAll<HTMLElement>('.ti-card').forEach((el) => {
       if (el.querySelector(':scope > .ti-fb')) return;
@@ -142,7 +169,9 @@ const en = oberflaecheVon(Astro) === 'en';
       if (!m) return;
       const fb = menue(`${m[1]} ${m[2]}`, true);
       fb.classList.add('ti-fb-aufgabe');
-      h.append(fb);
+      const ki = kiKnopf(`${m[1]} ${m[2]}`, 'Aufgabe', h);
+      ki.classList.add('ti-ki-aufgabe');
+      h.append(ki, fb);
     });
   }
   einbauen();

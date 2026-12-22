@@ -106,6 +106,7 @@ export default defineConfig({
         { label: 'Spielhalle', translations: { en: 'Arcade' }, items: [{ autogenerate: { directory: 'spielhalle' } }] },
         { label: 'Übungen', translations: { en: 'Exercises' }, items: [{ autogenerate: { directory: 'uebungen' } }] },
         { label: 'Prüfungssimulation', translations: { en: 'Oral exam practice' }, items: [{ autogenerate: { directory: 'pruefung' } }] },
+        { label: 'KI-Zugang', translations: { en: 'AI access' }, slug: 'ki' },
         { label: 'Als App nutzen', translations: { en: 'Use as an app' }, slug: 'app' },
       ],
     }),

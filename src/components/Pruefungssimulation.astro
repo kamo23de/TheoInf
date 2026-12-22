@@ -69,6 +69,7 @@ const standard = Math.min(anzahl, fragen.length);
     <div class="ti-row">
       <button class="ti-btn" data-more>{tx('Nachfrage stellen', 'Ask a follow-up question')}</button>
       <button class="ti-btn" data-reveal>{tx('Erwartungshorizont zeigen', 'Show expected answer')}</button>
+      <button class="ti-btn" data-ki-frage>✦ {tx('Reflektiere mit KI', 'Reflect with AI')}</button>
       <button class="ti-btn primary" data-next>{tx('Nächste Frage', 'Next question')}</button>
     </div>
     <div data-stichpunkte hidden style="margin-top: 1rem">
@@ -114,6 +115,7 @@ const standard = Math.min(anzahl, fragen.length);
       this.q('[data-start]').addEventListener('click', () => this.start());
       this.q('[data-more]').addEventListener('click', () => this.more());
       this.q('[data-reveal]').addEventListener('click', () => (this.q('[data-stichpunkte]').hidden = false));
+      this.q('[data-ki-frage]').addEventListener('click', () => this.ki());
       this.q('[data-next]').addEventListener('click', () => this.next());
       this.querySelectorAll('[data-r]').forEach((b) =>
         b.addEventListener('click', () => {
@@ -202,6 +204,16 @@ const standard = Math.min(anzahl, fragen.length);
       ul.innerHTML = '';
       f.stichpunkte.forEach((s) => { const li = document.createElement('li'); li.textContent = s; ul.append(li); });
       this.math(this.q('[data-body]'));
+    }
+    /** Dialog zur aktuellen Frage; der (ohnehin sichtbare) Erwartungshorizont dient der KI nur zur Orientierung. */
+    async ki() {
+      const f = this.fragen[this.order[this.idx]];
+      const { oeffneKi } = await import('../lib/ki-dialog');
+      const punkte = (l: string[]) => l.map((s) => `- ${s}`).join('\n');
+      oeffneKi({
+        art: 'pruefung', titel: tl(`Prüfungsfrage: ${f.thema}`, `Exam question: ${f.thema}`),
+        text: `${tl('Leitfrage', 'Main question')}: ${f.frage}\n\n${tl('Mögliche Nachfragen', 'Possible follow-up questions')}:\n${punkte(f.nachfragen)}\n\n${tl('Erwartete Punkte', 'Expected points')}:\n${punkte(f.stichpunkte)}`,
+      }, this.q('[data-ki-frage]'));
     }
     more() {
       const f = this.fragen[this.order[this.idx]];
