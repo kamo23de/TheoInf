@@ -6,7 +6,7 @@ import KiEinstellungen from '../../../components/KiEinstellungen.astro';
 
 At definitions, theorems, algorithms, examples, exercises and exam questions you will find the button **✦ Reflect with AI**. It opens a conversation about exactly that passage. The AI knows the text and leads you to understanding with questions instead of simply handing you a finished explanation. For exercises it is instructed not to reveal solutions.
 
-For this you need your own access to a language model: the address of the interface, an API key and the name of a model.
+For this you need your own access to a language model: the address of the interface, an API key and the name of a model. The AI service of Osnabrück University of Applied Sciences is preselected. You can also choose another provider.
 
 <KiEinstellungen />
 
@@ -20,5 +20,5 @@ For this you need your own access to a language model: the address of the interf
 
 ## If it does not work
 
-- **“Cannot reach”:** check the address. If it is correct, the provider probably does not allow access directly from the browser (CORS). Then only another provider or “Copy prompt” helps.
+- **“Cannot reach”:** check the address. If it is correct, the provider probably does not allow access directly from the browser (CORS). The providers in the list above do allow it. Otherwise only another provider or “Copy prompt” helps.
 - **Ollama:** a model on your own computer needs no API key. But Ollama must allow requests from this site: set the environment variable `OLLAMA_ORIGINS` to `https://kamo23de.github.io` and restart Ollama. This works only on the computer that runs Ollama, and not in every browser.

@@ -10,10 +10,15 @@ const tx = uebersetzer(spracheVon(Astro));
   <form data-form autocomplete="off">
     <label>{tx('Anbieter', 'Provider')}
       <select data-vorlage>
-        <option value="">{tx('Anderer Anbieter (OpenAI-kompatibel)', 'Other provider (OpenAI-compatible)')}</option>
+        {/* Alle geprüft am 2026-12-22: Zugriff direkt aus dem Browser (CORS) ist erlaubt */}
+        <option value="https://litellm.hs-osnabrueck.de/v1">{tx('Hochschule Osnabrück (LiteLLM)', 'Osnabrück University of Applied Sciences (LiteLLM)')}</option>
+        <option value="https://chat-ai.academiccloud.de/v1">Academic Cloud (Chat AI)</option>
         <option value="https://api.openai.com/v1">OpenAI</option>
-        <option value="https://api.anthropic.com/v1" data-art="anthropic">Anthropic (Claude)</option>
-        <option value="http://localhost:11434/v1" data-lokal>{tx('Ollama auf dem eigenen Rechner', 'Ollama on your own computer')}</option>
+        <option value="https://api.anthropic.com/v1">Anthropic (Claude)</option>
+        <option value="https://api.mistral.ai/v1">Mistral</option>
+        <option value="https://openrouter.ai/api/v1">OpenRouter</option>
+        <option value="http://localhost:11434/v1">{tx('Ollama auf dem eigenen Rechner', 'Ollama on your own computer')}</option>
+        <option value="">{tx('Anderer Anbieter (OpenAI-kompatibel)', 'Other provider (OpenAI-compatible)')}</option>
       </select>
     </label>
     <label>{tx('Adresse (URL) der Schnittstelle', 'Address (URL) of the interface')}
@@ -108,12 +113,13 @@ const tx = uebersetzer(spracheVon(Astro));
     }
     zeige() {
       const z = ladeZugang();
-      this.q('[data-url]').value = z?.url ?? '';
+      // Ohne gespeicherten Zugang ist der Dienst der Hochschule (erste Vorlage) eingetragen
+      this.q('[data-url]').value = z?.url ?? this.wahl.options[0].value;
       this.q('[data-key]').value = z?.key ?? '';
       this.q('[data-modell]').value = z?.modell ?? '';
       this.q('[data-dauerhaft]').checked = z?.dauerhaft ?? false;
       this.q('[data-loeschen]').hidden = !z;
-      this.wahl.value = [...this.wahl.options].find((o) => o.value && o.value === z?.url)?.value ?? '';
+      this.wahl.value = [...this.wahl.options].find((o) => o.value && o.value === this.q('[data-url]').value)?.value ?? '';
       this.modellListe([]);
     }
     lies(): Zugang {

@@ -89,6 +89,8 @@ async function anfrage(z: Zugang, pfad: string, init: RequestInit): Promise<Resp
     if ((e as Error)?.name === 'AbortError') throw e;
     throw new KiFehler(navigator.onLine === false
       ? tx('Du bist gerade offline. Für den Dialog mit der KI brauchst du Internet.', 'You are offline. You need internet for the dialogue with the AI.')
+      // OpenAI schickt bei einem falschen Key keine CORS-Kopfzeilen, der Browser zeigt den Grund dann nicht (geprüft 2026-12-22)
+      : anbieter(z) === 'api.openai.com' ? tx('OpenAI hat die Anfrage abgewiesen, ohne einen Grund zu nennen. Meistens ist der API-Key falsch.', 'OpenAI rejected the request without giving a reason. Usually the API key is wrong.')
       : tx(`${anbieter(z)} ist nicht erreichbar. Entweder stimmt die Adresse nicht, oder der Anbieter erlaubt keine Zugriffe direkt aus dem Browser (CORS).`,
         `Cannot reach ${anbieter(z)}. Either the address is wrong, or the provider does not allow access directly from the browser (CORS).`));
   }
