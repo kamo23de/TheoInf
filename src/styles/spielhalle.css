@@ -131,3 +131,21 @@ button.sh-stein:disabled { opacity: .5; cursor: default; transform: none; }
 .sh-gruende p { margin: 0; }
 .sh-gruende .liste { display: grid; gap: .45rem; margin-top: .6rem; }
 .sh-gruende .liste > * { margin: 0; text-align: left; white-space: normal; }
+
+/* Begriffsknacker */
+.sh-brett { display: grid; gap: 5px; margin: 1.1rem auto 0; width: min(100%, calc(var(--n) * 3.2rem)); }
+.sh-brett > div { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 5px; margin: 0; }
+.sh-brett i { font-style: normal; font-weight: 700; font-size: clamp(.95rem, calc(26vw / var(--n) + .35rem), 1.5rem); aspect-ratio: 1; display: grid; place-items: center; margin: 0; border: 2px solid var(--sl-color-gray-5); border-radius: .35rem; background: var(--sl-color-bg); color: var(--sl-color-white); line-height: 1; }
+.sh-brett i.tippt { border-color: var(--sl-color-gray-3); }
+.sh-brett i.da, .sh-tastatur .da { background: #2b8a3e; border-color: #2b8a3e; color: #fff; }
+.sh-brett i.wo, .sh-tastatur .wo { background: #ffc078; border-color: #b35309; border-style: dashed; color: #3b1d00; }
+.sh-brett i.nein, .sh-tastatur .nein { background: #5c636a; border-color: #5c636a; color: #fff; }
+.sh-tastatur .nein { opacity: .45; }
+.sh-brett .neu i { animation: sh-dreh .4s calc(var(--k) * 70ms) backwards; }
+@keyframes sh-dreh { from { transform: rotateX(90deg); } }
+@media (prefers-reduced-motion: reduce) { .sh-brett .neu i { animation: none; } }
+.sh-lage { min-height: 1.7em; margin: .6rem 0 0; text-align: center; font-size: var(--sl-text-sm); }
+.sh-tastatur { display: grid; gap: 6px; max-width: 34rem; margin: .4rem auto 0; }
+.sh-tastatur > div { display: flex; justify-content: center; gap: 4px; margin: 0; }
+.sh-tastatur button { font: inherit; font-weight: 600; flex: 1 1 0; min-width: 0; max-width: 2.9rem; height: 3rem; margin: 0; padding: 0; border: 1px solid var(--sl-color-gray-5); border-radius: .4rem; background: var(--sl-color-bg); color: var(--sl-color-white); cursor: pointer; }
+.sh-tastatur button.breit { flex: 1.7 1 0; max-width: 5rem; font-size: var(--sl-text-xs); }

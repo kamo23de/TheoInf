@@ -53,7 +53,7 @@ const tx = uebersetzer(spracheVon(Astro));
       this.q('[data-gruende]').addEventListener('click', (e) => { const b = (e.target as HTMLElement).closest('[data-g]') as HTMLElement | null; if (b) this.begruende(b.dataset.g as Grund | ''); });
       this.lade(startLevel('pcp', LEVEL.length));
     }
-    leiste() { levelLeiste(this.q('[data-level]'), 'pcp', LEVEL.map((l, k) => `Level ${k + 1}: ${tl(l.de, l.en)}`), this.i, (k) => { this.serie = 0; this.lade(k); }, { zeichen: '∞', name: tl('Endlosmodus', 'Endless mode') }); }
+    leiste() { levelLeiste(this.q('[data-level]'), 'pcp', LEVEL.map((l, k) => `Level ${k + 1}: ${tl(l.de, l.en)}`), this.i, (k) => { this.serie = 0; this.lade(k); }, { zeichen: '∞', name: tl('Endlosmodus', 'Endless mode'), zahl: rekord('pcp-serie', 0) }); }
     lade(i: number) {
       this.i = i;
       if (this.endlos) { const z = zufall(); this.p = z.p; this.best = z.best; }
