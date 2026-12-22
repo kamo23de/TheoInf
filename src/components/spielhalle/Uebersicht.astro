@@ -1,0 +1,100 @@
+---
+/** Eingang der Spielhalle: die vier Spiele mit Sternen, Abzeichen-Wand und Zurücksetzen. Stand: src/lib/spielhalle.ts */
+import '../../styles/spielhalle.css';
+import Symbol from './Symbol.astro';
+import { SPIELE, ABZEICHEN } from '../../lib/spielhalle';
+import { spracheVon, uebersetzer, link } from '../../lib/i18n';
+const s = spracheVon(Astro), tx = uebersetzer(s);
+---
+<ti-spielhalle class="sh-halle not-content">
+  <div class="sh-spiele">
+    {SPIELE.map((g) => (
+      <a href={link(g.pfad, s)} data-spiel={g.id}>
+        <span class="bild"><Symbol spiel={g.id} /></span>
+        <span class="inhalt">
+          <span class="kap">{tx('Kapitel', 'Chapter')} {g.kapitel}</span>
+          <strong>{tx(g.de, g.en)}</strong>
+          <span class="text">{tx(g.textDe, g.textEn)}</span>
+          <span class="stand"><span class="balken"><span data-balken></span></span><span data-text>{tx(`${g.level} Level`, `${g.level} levels`)}</span></span>
+        </span>
+      </a>
+    ))}
+  </div>
+  <h2 id={tx('abzeichen', 'badges')}>{tx('Deine Abzeichen', 'Your badges')} <small data-anzahl></small></h2>
+  <ul class="sh-abzeichen">
+    {ABZEICHEN.map((a) => (
+      <li data-abzeichen={a.id}>
+        <span class="bild" aria-hidden="true">{a.bild}</span>
+        <span><strong>{tx(a.de, a.en)}</strong><small>{tx(a.wieDe, a.wieEn)}</small></span>
+        <span class="sr-only" data-status>{tx('noch offen', 'not yet earned')}</span>
+      </li>
+    ))}
+  </ul>
+  <p class="fuss">
+    {tx('Sterne, Bestwerte und Abzeichen bleiben nur in diesem Browser, nichts wird übertragen.', 'Stars, best scores and badges stay in this browser only, nothing is transmitted.')}
+    <button type="button" class="ti-btn" data-reset hidden>{tx('Spielstand löschen', 'Delete scores')}</button>
+  </p>
+</ti-spielhalle>
+
+<style is:global>
+  .sh-halle { display: block; }
+  .sh-spiele { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); gap: 1rem; }
+  .sh-spiele a { display: flex; gap: 1rem; padding: 1.1rem; border-radius: .9rem; border: 1px solid var(--sl-color-gray-5); background: var(--sl-color-bg-nav); color: var(--sl-color-gray-2); text-decoration: none; transition: transform .15s, border-color .15s, box-shadow .15s; }
+  .sh-spiele a:hover, .sh-spiele a:focus-visible { transform: translateY(-3px); border-color: var(--sl-color-accent); box-shadow: 0 8px 24px -12px var(--sl-color-accent); }
+  @media (prefers-reduced-motion: reduce) { .sh-spiele a { transition: none; } .sh-spiele a:hover, .sh-spiele a:focus-visible { transform: none; } }
+  .sh-spiele .bild { color: var(--sl-color-white); flex: none; }
+  .sh-spiele .inhalt { display: flex; flex-direction: column; gap: .2rem; flex: 1; min-width: 0; }
+  .sh-spiele .kap { font-size: var(--sl-text-xs); color: var(--sl-color-text-accent); font-weight: 600; }
+  .sh-spiele strong { font-size: var(--sl-text-lg); line-height: 1.2; color: var(--sl-color-white); }
+  .sh-spiele .text { font-size: var(--sl-text-sm); line-height: 1.5; }
+  .sh-spiele .stand { display: flex; align-items: center; gap: .6rem; margin-top: auto; padding-top: .5rem; font-size: var(--sl-text-xs); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .sh-spiele .balken { flex: 1; height: .45rem; border-radius: 9px; background: var(--sl-color-gray-5); overflow: hidden; }
+  .sh-spiele .balken > span { display: block; height: 100%; width: 0; background: var(--sh-gold); }
+  .sh-halle h2 { font-size: var(--sl-text-h3); margin: 2.2rem 0 .8rem; color: var(--sl-color-white); }
+  .sh-halle h2 small { font-size: var(--sl-text-sm); font-weight: 400; color: var(--sl-color-gray-3); }
+  .sh-abzeichen { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr)); gap: .7rem; }
+  .sh-abzeichen li { display: flex; gap: .8rem; align-items: center; padding: .65rem .8rem; border-radius: .7rem; border: 1px dashed var(--sl-color-gray-5); }
+  .sh-abzeichen .bild { font-size: 1.8rem; line-height: 1; width: 2.3rem; text-align: center; filter: grayscale(1); opacity: .4; }
+  .sh-abzeichen strong { display: block; font-size: var(--sl-text-sm); color: var(--sl-color-gray-2); }
+  .sh-abzeichen small { display: block; font-size: var(--sl-text-xs); line-height: 1.4; color: var(--sl-color-gray-3); }
+  .sh-abzeichen li.da { border: 1px solid var(--sh-gold); background: color-mix(in srgb, var(--sh-gold) 9%, transparent); }
+  .sh-abzeichen li.da .bild { filter: none; opacity: 1; }
+  .sh-abzeichen li.da strong { color: var(--sl-color-white); }
+  .sh-halle .fuss { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1rem; margin-top: 1.2rem; font-size: var(--sl-text-sm); color: var(--sl-color-gray-3); }
+</style>
+
+<script>
+  import { SPIELE, EREIGNIS, lese, sterneSumme, zuruecksetzen } from '../../lib/spielhalle';
+  import { tl } from '../../lib/i18n';
+  class TiSpielhalle extends HTMLElement {
+    connectedCallback() {
+      const reset = this.querySelector('[data-reset]') as HTMLButtonElement;
+      const zeige = () => {
+        const s = lese();
+        for (const g of SPIELE) {
+          const a = this.querySelector(`[data-spiel="${g.id}"]`)!, n = sterneSumme(g.id, s), max = 3 * g.level;
+          (a.querySelector('[data-balken]') as HTMLElement).style.width = `${(100 * n) / max}%`;
+          if (n) a.querySelector('[data-text]')!.textContent = tl(`★ ${n} von ${max}`, `★ ${n} of ${max}`);
+          else a.querySelector('[data-text]')!.textContent = tl(`${g.level} Level`, `${g.level} levels`);
+        }
+        const alle = this.querySelectorAll<HTMLElement>('[data-abzeichen]');
+        let n = 0;
+        alle.forEach((li) => {
+          const da = !!s.ab[li.dataset.abzeichen!];
+          if (da) n++;
+          li.classList.toggle('da', da);
+          li.querySelector('[data-status]')!.textContent = da ? tl('erreicht', 'earned') : tl('noch offen', 'not yet earned');
+        });
+        this.querySelector('[data-anzahl]')!.textContent = tl(`${n} von ${alle.length}`, `${n} of ${alle.length}`);
+        reset.hidden = !Object.keys(s.lv).length && !Object.keys(s.ab).length;
+      };
+      reset.addEventListener('click', () => {
+        if (confirm(tl('Alle Sterne, Bestwerte und Abzeichen der Spielhalle löschen?', 'Delete all stars, best scores and badges of the arcade?'))) zuruecksetzen();
+      });
+      window.addEventListener(EREIGNIS, zeige);
+      window.addEventListener('pageshow', zeige);
+      zeige();
+    }
+  }
+  customElements.define('ti-spielhalle', TiSpielhalle);
+</script>

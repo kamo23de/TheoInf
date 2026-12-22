@@ -1,0 +1,135 @@
+---
+/** Wort-Golf (Kapitel 3): Zielwort mit möglichst wenigen Ableitungsschritten erreichen. Bahnen: src/lib/spiele/golf.ts */
+import '../../styles/spielhalle.css';
+import { spracheVon, uebersetzer } from '../../lib/i18n';
+const tx = uebersetzer(spracheVon(Astro));
+---
+<ti-golf class="ti-card sh-spiel">
+  <div data-level></div>
+  <div class="sh-kopf">
+    <p class="sh-titel" data-titel></p>
+    <div class="sh-werte"><span class="sh-wert">{tx('Schläge', 'Strokes')} <strong data-schlaege>0</strong></span><span class="sh-wert">Par <strong data-par></strong></span><span class="sh-wert" data-best-box hidden>{tx('Dein Bestwert', 'Your best')} <strong data-best></strong></span></div>
+  </div>
+  <div class="sh-ziel"><span>{tx('Ziel', 'Target')} ⛳</span><span class="wort" data-ziel></span></div>
+  <div class="sh-gruen"><div class="sh-form" data-form></div></div>
+  <p class="ti-muted" data-hilfe aria-live="polite" style="margin-top:.5rem"></p>
+  <div class="sh-regeln" data-regeln></div>
+  <div class="ti-row">
+    <button type="button" class="ti-btn" data-zurueck>{tx('Schlag zurücknehmen', 'Take back a stroke')}</button>
+    <button type="button" class="ti-btn" data-neu>{tx('Von vorn', 'Start over')}</button>
+    <button type="button" class="ti-btn" data-tipp>{tx('Tipp', 'Hint')}</button>
+    <button type="button" class="ti-btn" data-caddie>{tx('Caddie fragen', 'Ask the caddie')}</button>
+  </div>
+  <div class="sh-meldung" data-meldung aria-live="polite"></div>
+  <div class="sh-ergebnis" data-ergebnis aria-live="polite"></div>
+  <p class="sh-ableitung" data-ableitung></p>
+  <details>
+    <summary>{tx('Scorekarte', 'Scorecard')}</summary>
+    <div class="sh-karte" data-karte></div>
+  </details>
+</ti-golf>
+
+<script>
+  import { tl } from '../../lib/i18n';
+  import { BAHNEN, grammatik, restweg, sterne } from '../../lib/spiele/golf';
+  import { schritte, istVariable, zeige, regelText, typ, type Grammatik, type Sym, type Schritt } from '../../lib/grammatik';
+  import { levelLeiste, startLevel, levelStand, melde, vergib, sterneHtml } from '../../lib/spielhalle';
+
+  const golfwort = (n: number, best: number, par: number) => n === best ? tl('Perfekt, kürzer geht es nicht!', 'Perfect, it cannot be done in fewer steps!')
+    : n < par ? tl('Unter Par, stark!', 'Under par, great!') : n === par ? tl('Genau Par.', 'Exactly par.') : tl(`${n - par} über Par.`, `${n - par} over par.`);
+
+  class TiGolf extends HTMLElement {
+    i = 0; g!: Grammatik; formen: Sym[][] = []; regel = -1; caddie = false; fertig = false; neuVon = 0; neuBis = 0;
+    q(s: string) { return this.querySelector(s) as HTMLElement; }
+    get b() { return BAHNEN[this.i]; }
+    get w() { return this.formen[this.formen.length - 1]; }
+    connectedCallback() {
+      this.q('[data-zurueck]').addEventListener('click', () => { if (this.formen.length > 1) { this.formen.pop(); this.fertig = false; this.regel = -1; this.neuBis = this.neuVon = 0; this.zeige(); } });
+      this.q('[data-neu]').addEventListener('click', () => this.lade(this.i));
+      this.q('[data-tipp]').addEventListener('click', () => { this.q('[data-meldung]').textContent = tl(this.b.tippDe, this.b.tippEn); });
+      this.q('[data-caddie]').addEventListener('click', () => this.frage());
+      this.q('[data-regeln]').addEventListener('click', (e) => { const b = (e.target as HTMLElement).closest('[data-r]') as HTMLElement | null; if (b) this.waehle(+b.dataset.r!); });
+      this.q('[data-form]').addEventListener('click', (e) => { const b = (e.target as HTMLElement).closest('.hier') as HTMLElement | null; if (b) { const m = this.moeglich(), p = +b.dataset.p!; this.schlage(m.find((s) => s.pos === p) ?? m.find((s) => this.trifft(s, p))!); }; });
+      this.lade(startLevel('golf', BAHNEN.length));
+    }
+    lade(i: number) {
+      this.i = i; this.g = grammatik(this.b); this.formen = [[this.g.S]]; this.regel = -1; this.caddie = false; this.fertig = false; this.neuVon = this.neuBis = 0;
+      levelLeiste(this.q('[data-level]'), 'golf', BAHNEN.map((b, k) => tl(`Bahn ${k + 1}: ${b.de}`, `Hole ${k + 1}: ${b.en}`)), i, (k) => this.lade(k));
+      this.q('[data-titel]').textContent = tl(`Bahn ${i + 1}: ${this.b.de}`, `Hole ${i + 1}: ${this.b.en}`);
+      this.q('[data-par]').textContent = String(this.b.par);
+      this.q('[data-ziel]').textContent = this.b.ziel;
+      this.zeige(); this.karte();
+    }
+    moeglich() { return this.regel < 0 ? [] : schritte(this.g, this.w).filter((s) => s.regel === this.regel); }
+    trifft(s: Schritt, p: number) { return p >= s.pos && p < s.pos + this.g.R[s.regel].l.length; }
+    waehle(r: number) {
+      if (this.regel === r) { this.regel = -1; return this.zeige(); }
+      this.regel = r;
+      const m = this.moeglich();
+      if (m.length === 1) this.schlage(m[0]); else this.zeige();
+    }
+    schlage(s: Schritt) {
+      if (!s || this.fertig) return;
+      this.formen.push(s.ergebnis); this.neuVon = s.pos; this.neuBis = s.pos + this.g.R[s.regel].r.length; this.regel = -1;
+      if (s.ergebnis.join('') === this.b.ziel) this.fertig = true;
+      this.zeige();
+      if (this.fertig) this.gewonnen();
+    }
+    zeige() {
+      const alle = schritte(this.g, this.w), m = this.moeglich(), n = this.formen.length - 1;
+      this.q('[data-schlaege]').textContent = String(n);
+      const st = levelStand('golf', this.i);
+      this.q('[data-best-box]').hidden = !st; if (st) this.q('[data-best]').textContent = String(st.w);
+      this.q('[data-form]').innerHTML = this.w.length ? this.w.map((x, p) => {
+        const hier = m.some((s) => this.trifft(s, p));
+        return `<button type="button" data-p="${p}" class="${istVariable(x) ? 'var' : ''}${hier ? ' hier' : ''}${p >= this.neuVon && p < this.neuBis ? ' neu' : ''}"${hier ? ` aria-label="${tl(`Regel an Stelle ${p + 1} (${x}) anwenden`, `Apply rule at position ${p + 1} (${x})`)}"` : ' tabindex="-1" disabled'}>${x}</button>`;
+      }).join('') : '<span>ε</span>';
+      this.q('[data-regeln]').innerHTML = this.g.R.map((r, k) => `<button type="button" class="ti-btn" data-r="${k}" aria-pressed="${k === this.regel}"${this.fertig || !alle.some((s) => s.regel === k) ? ' disabled' : ''}>${regelText(r)}</button>`).join('');
+      this.q('[data-ableitung]').textContent = this.formen.map(zeige).join(' ⇒ ');
+      (this.q('[data-zurueck]') as HTMLButtonElement).disabled = !n;
+      (this.q('[data-caddie]') as HTMLButtonElement).disabled = this.fertig;
+      this.q('[data-ergebnis]').innerHTML = ''; this.q('[data-ergebnis]').classList.remove('gut');
+      const h = this.q('[data-hilfe]'), meld = this.q('[data-meldung]');
+      meld.textContent = '';
+      if (this.fertig) h.textContent = '';
+      else if (m.length > 1) h.textContent = tl('Die Regel passt an mehreren Stellen. Tippe auf die Stelle, an der du sie anwenden willst.', 'The rule fits in several places. Tap the place where you want to apply it.');
+      else if (!alle.length) {
+        h.textContent = '';
+        meld.textContent = this.w.some(istVariable)
+          ? tl('Im Bunker! Es stehen noch Variablen da, aber keine Regel passt mehr. Nimm Schläge zurück.', 'In the bunker! There are still variables, but no rule fits any more. Take back some strokes.')
+          : tl(`Du bist bei ${zeige(this.w)} gelandet, das ist nicht das Zielwort. Nimm Schläge zurück oder fang von vorn an.`, `You ended up at ${zeige(this.w)}, which is not the target word. Take back some strokes or start over.`);
+      } else h.textContent = n ? '' : tl(`Wähle eine Regel, sie ersetzt ihre linke Seite durch die rechte. Diese Grammatik ist ${typ(this.g).name}.`, `Choose a rule, it replaces its left-hand side by the right-hand side. This grammar is ${typ(this.g).name}.`);
+    }
+    frage() {
+      this.caddie = true;
+      const r = restweg(this.g, this.w, this.b.ziel, this.b.maxLen);
+      this.q('[data-meldung]').textContent = (Array.isArray(r) ? tl(`Caddie: „Von hier sind es noch mindestens ${r.length - 1} Schläge.“`, `Caddie: “From here it takes at least ${r.length - 1} more strokes.”`)
+        : r === null && this.w.length <= this.b.maxLen ? tl('Caddie: „Von hier kommst du nicht mehr zum Ziel. Nimm Schläge zurück.“', 'Caddie: “You cannot reach the target from here any more. Take back some strokes.”')
+        : tl('Caddie: „Das ist sehr weit weg vom Ziel. Ich würde zurückgehen.“', 'Caddie: “That is very far from the target. I would go back.”'))
+        + tl(' (Mit Caddie gibt es auf dieser Runde höchstens zwei Sterne.)', ' (With the caddie you get at most two stars in this round.)');
+    }
+    gewonnen() {
+      const n = this.formen.length - 1, b = this.b;
+      const st = Math.min(sterne(b, n), this.caddie ? 2 : 3);
+      melde('golf', this.i, st, n);
+      const alle = BAHNEN.map((_, k) => levelStand('golf', k));
+      if (alle.every(Boolean) && alle.reduce((s, x) => s + x!.w, 0) < BAHNEN.reduce((s, x) => s + x.par, 0)) vergib('golf-par');
+      const e = this.q('[data-ergebnis]');
+      e.classList.add('gut');
+      e.innerHTML = `<p class="gross">⛳ ${tl('Eingelocht', 'In the hole')} ${sterneHtml(st)}</p><p>${tl(`${n} Schritte bei Par ${b.par}.`, `${n} steps, par ${b.par}.`)} ${golfwort(n, b.best, b.par)}${n > b.best ? tl(' Es geht noch kürzer.', ' It can be done in fewer steps.') : ''}</p><div class="ti-row"><button type="button" class="ti-btn" data-nochmal>${tl('Noch einmal', 'Play again')}</button>${this.i < BAHNEN.length - 1 ? `<button type="button" class="ti-btn primary" data-weiter>${tl('Nächste Bahn', 'Next hole')}</button>` : ''}</div>`;
+      e.querySelector('[data-nochmal]')!.addEventListener('click', () => this.lade(this.i));
+      e.querySelector('[data-weiter]')?.addEventListener('click', () => this.lade(this.i + 1));
+      levelLeiste(this.q('[data-level]'), 'golf', BAHNEN.map((x, k) => tl(`Bahn ${k + 1}: ${x.de}`, `Hole ${k + 1}: ${x.en}`)), this.i, (k) => this.lade(k));
+      const s2 = levelStand('golf', this.i)!; this.q('[data-best-box]').hidden = false; this.q('[data-best]').textContent = String(s2.w);
+      this.karte();
+    }
+    karte() {
+      const st = BAHNEN.map((_, k) => levelStand('golf', k));
+      const g = st.reduce((s, x) => s + (x?.w ?? 0), 0), p = BAHNEN.reduce((s, x, k) => s + (st[k] ? x.par : 0), 0), d = g - p;
+      this.q('[data-karte]').innerHTML = `<table><thead><tr><th>${tl('Bahn', 'Hole')}</th>${BAHNEN.map((_, k) => `<th>${k + 1}</th>`).join('')}<th>${tl('Gesamt', 'Total')}</th></tr></thead><tbody>
+        <tr><td>Par</td>${BAHNEN.map((b) => `<td>${b.par}</td>`).join('')}<td>${BAHNEN.reduce((s, x) => s + x.par, 0)}</td></tr>
+        <tr><td>${tl('Du', 'You')}</td>${st.map((x) => `<td>${x ? `<strong>${x.w}</strong>` : '–'}</td>`).join('')}<td><strong>${g || '–'}</strong>${g ? ` (${d > 0 ? '+' : d < 0 ? '−' : '±'}${Math.abs(d)})` : ''}</td></tr></tbody></table>`;
+    }
+  }
+  customElements.define('ti-golf', TiGolf);
+</script>

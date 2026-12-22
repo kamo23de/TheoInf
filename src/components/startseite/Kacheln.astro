@@ -2,6 +2,7 @@
 // Große, ganz anklickbare Kacheln für die Startseite
 import { Icon } from '@astrojs/starlight/components';
 import { spracheVon, link, zahlFormat } from '../../lib/i18n';
+import { SPIELE } from '../../lib/spielhalle';
 const s = spracheVon(Astro);
 
 // Anzahlen werden beim Build aus den (deutschen) Inhalten gezählt, nichts davon ist hart codiert.
@@ -35,6 +36,9 @@ const fragen = [...new Set(genutzt)].flatMap((n) => pools[`../../data/pruefung/$
 const leitfragen = fragen.length;
 const nachfragen = fragen.reduce((n, f) => n + f.nachfragen.length, 0);
 
+// Spielhalle
+const spielLevel = SPIELE.reduce((n, g) => n + g.level, 0);
+
 const zahl = (n: number, eins: string, mehr: string) => `${zahlFormat(n, s)} ${n === 1 ? eins : mehr}`;
 
 const kacheln = s === 'en' ? [
@@ -44,6 +48,8 @@ const kacheln = s === 'en' ? [
     zahlen: [zahl(lernkarten, 'card', 'cards')] },
   { titel: 'Simulators', icon: 'puzzle', link: 'simulatoren/', text: 'Try out automata, grammars and Turing machines yourself.',
     zahlen: [zahl(simulatoren, 'simulator', 'simulators')] },
+  { titel: 'Arcade', icon: 'rocket', link: 'spielhalle/', text: 'Learning games with stars and badges: win by applying the theory.',
+    zahlen: [zahl(SPIELE.length, 'game', 'games'), zahl(spielLevel, 'level', 'levels')] },
   { titel: 'Exercises', icon: 'pencil', link: 'uebungen/', text: 'Exercises for every chapter, to puzzle over alone or in a group.',
     zahlen: [zahl(aufgaben, 'exercise', 'exercises')] },
   { titel: 'Oral exam practice', icon: 'comment-alt', link: 'pruefung/', text: 'Typical questions of the oral exam with follow-up questions and a time limit.',
@@ -55,6 +61,8 @@ const kacheln = s === 'en' ? [
     zahlen: [zahl(lernkarten, 'Karte', 'Karten')] },
   { titel: 'Simulatoren', icon: 'puzzle', link: 'simulatoren/', text: 'Automaten, Grammatiken und Turingmaschinen selbst ausprobieren.',
     zahlen: [zahl(simulatoren, 'Simulator', 'Simulatoren')] },
+  { titel: 'Spielhalle', icon: 'rocket', link: 'spielhalle/', text: 'Lernspiele mit Sternen und Abzeichen: Gewinnen kannst du, wenn du den Stoff anwendest.',
+    zahlen: [zahl(SPIELE.length, 'Spiel', 'Spiele'), zahl(spielLevel, 'Level', 'Level')] },
   { titel: 'Übungen', icon: 'pencil', link: 'uebungen/', text: 'Aufgaben zu jedem Kapitel, zum Knobeln allein oder in der Gruppe.',
     zahlen: [zahl(aufgaben, 'Aufgabe', 'Aufgaben')] },
   { titel: 'Prüfungssimulation', icon: 'comment-alt', link: 'pruefung/', text: 'Typische Fragen der mündlichen Prüfung mit Nachfragen und Zeitvorgabe.',
@@ -81,7 +89,6 @@ const kacheln = s === 'en' ? [
   }
   @media (min-width: 40rem) {
     .kacheln { grid-template-columns: repeat(2, 1fr); }
-    .kachel:first-child { grid-column: span 2; }
   }
   @media (min-width: 64rem) {
     .kacheln { grid-template-columns: repeat(3, 1fr); }

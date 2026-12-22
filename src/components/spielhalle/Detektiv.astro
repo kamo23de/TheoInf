@@ -1,0 +1,163 @@
+---
+/** Automaten-Detektiv (Kapitel 4): verborgene reguläre Sprache mit möglichst wenigen Wort-Tests überführen. Fälle: src/lib/spiele/detektiv.ts */
+import '../../styles/spielhalle.css';
+import { spracheVon, uebersetzer } from '../../lib/i18n';
+const tx = uebersetzer(spracheVon(Astro));
+---
+<ti-detektiv class="ti-card sh-spiel">
+  <div data-level></div>
+  <div class="sh-kopf">
+    <p class="sh-titel" data-titel></p>
+    <div class="sh-werte"><span class="sh-wert">Tests <strong data-tests>0</strong></span><span class="sh-wert">{tx('für drei Sterne', 'for three stars')} ≤ <strong data-par></strong></span><span class="sh-wert" data-best-box hidden>{tx('Dein Bestwert', 'Your best')} <strong data-best></strong></span></div>
+  </div>
+  <p data-intro></p>
+  <div class="sh-eingabe">
+    <label for="sh-det-wort">{tx('Testwort', 'Test word')}</label>
+    <input id="sh-det-wort" data-wort maxlength="16" placeholder="ε" autocomplete="off" autocapitalize="none" spellcheck="false" />
+    <button type="button" class="ti-btn" data-t="a">a</button><button type="button" class="ti-btn" data-t="b">b</button><button type="button" class="ti-btn" data-t="" aria-label={tx('Letztes Zeichen löschen', 'Delete last symbol')}>⌫</button>
+    <button type="button" class="ti-btn primary" data-testen>{tx('Testen', 'Test')}</button>
+  </div>
+  <p class="ti-muted" style="margin:.4rem 0 0">{tx('Ein leeres Feld testet das leere Wort ε.', 'An empty field tests the empty word ε.')}</p>
+  <div class="sh-spuren" aria-live="polite">
+    <div class="sh-spur ja"><strong>✓ {tx('akzeptiert', 'accepted')}</strong><ul data-ja></ul></div>
+    <div class="sh-spur nein"><strong>✗ {tx('abgelehnt', 'rejected')}</strong><ul data-nein></ul></div>
+  </div>
+  <div data-liste-box style="margin-top:1rem">
+    <strong>{tx('Die Verdächtigen', 'The suspects')}</strong>
+    <span class="ti-muted" style="margin-left:.6rem">{tx('Tippe auf einen Verdächtigen, um ihn für dich durchzustreichen.', 'Tap a suspect to cross it out for yourself.')}</span>
+    <ul class="sh-verdacht" data-liste></ul>
+  </div>
+  <div data-meister-box hidden>
+    <div class="sh-eingabe">
+      <label for="sh-det-re">{tx('Sprache als regulärer Ausdruck', 'Language as a regular expression')}</label>
+      <input id="sh-det-re" data-re placeholder="(a+b)*ab" autocomplete="off" autocapitalize="none" spellcheck="false" />
+      <button type="button" class="ti-btn primary" data-anklage>{tx('Anklagen', 'Accuse')}</button>
+      <button type="button" class="ti-btn" data-aufgeben>{tx('Akte schließen', 'Close the file')}</button>
+    </div>
+    <p class="ti-muted" style="margin:.4rem 0 0">{tx('Schreibweise: + für „oder“, * für beliebig oft, ⁺ oder ^+ für mindestens einmal, ? für höchstens einmal, ε, Klammern.', 'Notation: + for “or”, * for any number of times, ⁺ or ^+ for at least once, ? for at most once, ε, brackets.')}</p>
+  </div>
+  <div class="sh-meldung" data-meldung aria-live="polite"></div>
+  <div class="sh-ergebnis" data-ergebnis aria-live="polite"></div>
+</ti-detektiv>
+
+<script>
+  import { tl } from '../../lib/i18n';
+  import { FAELLE, automat, testet, trennwort, besteStrategie, minimalerDea, deaSvg, reText, sterne, type Verdacht } from '../../lib/spiele/detektiv';
+  import type { Maschine } from '../../lib/automat';
+  import { levelLeiste, startLevel, levelStand, melde, vergib, sterneHtml } from '../../lib/spielhalle';
+
+  const eps = (w: string) => w || 'ε';
+  const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+  const BUCHSTABEN = 'ABCDEFGH';
+
+  class TiDetektiv extends HTMLElement {
+    i = 0; ms: Maschine[] = []; taeter = 0; tests = 0; par = 0; spuren: [string, boolean][] = []; raus = new Set<number>(); fertig = false; letzter: Record<number, number> = {};
+    q<T extends HTMLElement = HTMLElement>(s: string) { return this.querySelector(s) as T; }
+    get f() { return FAELLE[this.i]; }
+    get T() { return this.ms[this.taeter]; }
+    connectedCallback() {
+      const wort = this.q<HTMLInputElement>('[data-wort]');
+      wort.addEventListener('input', () => { wort.value = wort.value.toLowerCase().replace(/[^ab]/g, ''); });
+      wort.addEventListener('keydown', (e) => { if (e.key === 'Enter') this.teste(); });
+      this.querySelectorAll<HTMLElement>('[data-t]').forEach((b) => b.addEventListener('click', () => { wort.value = b.dataset.t ? (wort.value + b.dataset.t).slice(0, 16) : wort.value.slice(0, -1); }));
+      this.q('[data-testen]').addEventListener('click', () => this.teste());
+      this.q('[data-liste]').addEventListener('click', (e) => {
+        const z = e.target as HTMLElement, k = z.closest('[data-k]') as HTMLElement | null;
+        if (!k || this.fertig) return;
+        const n = +k.dataset.k!;
+        if (z.closest('[data-klage]')) return this.klageListe(n);
+        if (z.closest('.wer')) { if (this.raus.has(n)) this.raus.delete(n); else this.raus.add(n); this.liste(); (this.q(`[data-k="${n}"] .wer`))?.focus(); }
+      });
+      this.q('[data-anklage]').addEventListener('click', () => this.klageAusdruck());
+      this.q('[data-re]').addEventListener('keydown', (e) => { if ((e as KeyboardEvent).key === 'Enter') this.klageAusdruck(); });
+      this.q('[data-aufgeben]').addEventListener('click', () => { if (!this.fertig) this.ende(0); });
+      this.lade(startLevel('detektiv', FAELLE.length));
+    }
+    leiste() { levelLeiste(this.q('[data-level]'), 'detektiv', FAELLE.map((f, k) => tl(`Fall ${k + 1}: ${f.de}`, `Case ${k + 1}: ${f.en}`)), this.i, (k) => this.lade(k)); }
+    lade(i: number) {
+      this.i = i;
+      const f = this.f, n = f.verdacht.length;
+      this.ms = f.verdacht.map((v) => automat(v.re));
+      // zufälliger Täter, nicht zweimal hintereinander derselbe
+      do this.taeter = Math.floor(Math.random() * n); while (n > 1 && this.taeter === this.letzter[i]);
+      this.letzter[i] = this.taeter;
+      this.tests = 0; this.spuren = []; this.raus.clear(); this.fertig = false;
+      this.par = f.par ?? besteStrategie(this.ms);
+      const meister = f.art === 'meister';
+      this.q('[data-titel]').textContent = tl(`Fall ${i + 1}: ${f.de}`, `Case ${i + 1}: ${f.en}`);
+      this.q('[data-par]').textContent = String(this.par);
+      this.q('[data-intro]').textContent = meister
+        ? tl(`Diesmal gibt es keine Verdächtigenliste. Sicher ist nur: Der gesuchte minimale vollständige DEA über {a, b} hat ${minimalerDea(this.T).n} Zustände. Eine falsche Anklage kostet 3 Tests, liefert dir aber ein Gegenbeispiel.`, `No list of suspects this time. All we know: the minimal complete DFA over {a, b} we are looking for has ${minimalerDea(this.T).n} states. A wrong accusation costs 3 tests but gives you a counterexample.`)
+        : tl(`Einer der ${n} Verdächtigen steckt hinter dem Automaten. Teste Wörter, bis nur noch einer zu allen Spuren passt, und klage ihn dann an. Raten zählt nicht: Eine Anklage braucht Beweise.`, `One of the ${n} suspects is behind the automaton. Test words until only one suspect fits all the clues, then accuse it. Guessing does not count: an accusation needs evidence.`);
+      this.q('[data-liste-box]').hidden = meister; this.q('[data-meister-box]').hidden = !meister;
+      this.q<HTMLInputElement>('[data-wort]').value = ''; this.q<HTMLInputElement>('[data-re]').value = '';
+      this.q('[data-ergebnis]').innerHTML = ''; this.q('[data-ergebnis]').classList.remove('gut');
+      this.sage(''); this.leiste(); this.liste(); this.zeige();
+    }
+    name(v: Verdacht) { return v.de ? tl(v.de, v.en!) : `<span class="re">${reText(v.re)}</span>`; }
+    liste() {
+      if (this.f.art === 'meister') { this.q('[data-liste]').innerHTML = ''; return; }
+      this.q('[data-liste]').innerHTML = this.f.verdacht.map((v, k) => `<li data-k="${k}" class="${this.f.art === 'bild' ? 'bild ' : ''}${this.raus.has(k) ? 'raus' : ''}${this.fertig && k === this.taeter ? ' taeter' : ''}"><strong>${BUCHSTABEN[k]}</strong><button type="button" class="wer" aria-pressed="${this.raus.has(k)}" title="${tl('durchstreichen', 'cross out')}">${this.f.art === 'bild' ? deaSvg(this.ms[k], tl(`Verdächtiger ${BUCHSTABEN[k]}: Zustandsdiagramm`, `Suspect ${BUCHSTABEN[k]}: state diagram`), .85) : this.name(v)}</button><button type="button" class="ti-btn" data-klage aria-label="${tl(`${BUCHSTABEN[k]} anklagen`, `Accuse ${BUCHSTABEN[k]}`)}"${this.fertig ? ' disabled' : ''}>${tl('Anklagen', 'Accuse')}</button></li>`).join('');
+    }
+    zeige() {
+      const li = (ja: boolean) => this.spuren.filter(([, x]) => x === ja).map(([w]) => `<li${this.spuren[this.spuren.length - 1][0] === w ? ' class="neu"' : ''}>${eps(w)}</li>`).join('');
+      this.q('[data-ja]').innerHTML = li(true); this.q('[data-nein]').innerHTML = li(false);
+      this.q('[data-tests]').textContent = String(this.tests);
+      const st = levelStand('detektiv', this.i);
+      this.q('[data-best-box]').hidden = !st; if (st) this.q('[data-best]').textContent = String(st.w);
+      this.q<HTMLButtonElement>('[data-testen]').disabled = this.fertig;
+      this.q<HTMLButtonElement>('[data-anklage]').disabled = this.fertig; this.q<HTMLButtonElement>('[data-aufgeben]').disabled = this.fertig;
+    }
+    sage(h: string) { this.q('[data-meldung]').innerHTML = h; }
+    teste() {
+      if (this.fertig) return;
+      const feld = this.q<HTMLInputElement>('[data-wort]'), w = feld.value;
+      if (this.spuren.some(([x]) => x === w)) return this.sage(tl(`<code>${eps(w)}</code> hast du schon getestet.`, `You have already tested <code>${eps(w)}</code>.`));
+      this.tests++; this.spuren.push([w, testet(this.T, w)]);
+      feld.value = ''; this.sage(''); this.zeige();
+      if (matchMedia('(pointer: fine)').matches) feld.focus();
+    }
+    klageListe(k: number) {
+      const wid = this.spuren.find(([w, x]) => testet(this.ms[k], w) !== x);
+      if (wid) {
+        this.tests++; this.raus.add(k); this.liste(); this.zeige();
+        return this.sage(tl(`<strong>${BUCHSTABEN[k]} hat ein Alibi:</strong> Das Wort <code>${eps(wid[0])}</code> würde ${BUCHSTABEN[k]} ${wid[1] ? 'ablehnen' : 'akzeptieren'}, der gesuchte Automat hat es aber ${wid[1] ? 'akzeptiert' : 'abgelehnt'}. Das kostet einen Test.`, `<strong>${BUCHSTABEN[k]} has an alibi:</strong> ${BUCHSTABEN[k]} would ${wid[1] ? 'reject' : 'accept'} the word <code>${eps(wid[0])}</code>, but the automaton we are looking for has ${wid[1] ? 'accepted' : 'rejected'} it. This costs one test.`));
+      }
+      const offen = this.ms.filter((m, j) => j !== k && this.spuren.every(([w, x]) => testet(m, w) === x)).length;
+      if (offen) return this.sage(tl(`<strong>Die Beweise reichen noch nicht.</strong> Außer ${BUCHSTABEN[k]} ${offen === 1 ? 'passt noch ein weiterer Verdächtiger' : `passen noch ${offen} weitere Verdächtige`} zu allen Spuren. Suche ein Wort, bei dem sie sich unterscheiden.`, `<strong>The evidence is not sufficient yet.</strong> Apart from ${BUCHSTABEN[k]}, ${offen === 1 ? 'one more suspect fits' : `${offen} more suspects fit`} all the clues. Look for a word on which they differ.`));
+      this.ende(sterne(this.par, this.tests));
+    }
+    klageAusdruck() {
+      if (this.fertig) return;
+      const re = this.q<HTMLInputElement>('[data-re]').value;
+      let m: Maschine;
+      try { m = automat(re); if (/[^ab+|*⁺?()εeps^∅\s]/.test(re)) throw new Error(tl('Das Alphabet ist {a, b}.', 'The alphabet is {a, b}.')); } catch (e) { return this.sage(esc((e as Error).message)); }
+      const wid = this.spuren.find(([w, x]) => testet(m, w) !== x);
+      if (wid) return this.sage(tl(`Das passt nicht zu deinen Spuren: <code>${eps(wid[0])}</code> wurde ${wid[1] ? 'akzeptiert, dein Ausdruck enthält es aber nicht' : 'abgelehnt, dein Ausdruck enthält es aber'}. (Kostenlos, weil du es selbst hättest sehen können.)`, `That does not fit your clues: <code>${eps(wid[0])}</code> was ${wid[1] ? 'accepted, but your expression does not contain it' : 'rejected, but your expression contains it'}. (Free of charge, since you could have seen it yourself.)`));
+      const g = trennwort(m, this.T);
+      if (g === null) return this.ende(sterne(this.par, this.tests));
+      const x = testet(this.T, g);
+      this.tests += 3; this.spuren.push([g, x]); this.zeige();
+      this.sage(tl(`<strong>Freispruch!</strong> Gegenbeispiel: Der gesuchte Automat ${x ? 'akzeptiert' : 'verwirft'} <code>${eps(g)}</code>, dein Ausdruck ${x ? 'enthält es nicht' : 'enthält es'}. Das Wort steht jetzt bei den Spuren (3 Tests).`, `<strong>Acquitted!</strong> Counterexample: the automaton we are looking for ${x ? 'accepts' : 'rejects'} <code>${eps(g)}</code>, your expression ${x ? 'does not contain it' : 'contains it'}. The word has been added to the clues (3 tests).`));
+    }
+    ende(st: number) {
+      this.fertig = true;
+      const v = this.f.verdacht[this.taeter], e = this.q('[data-ergebnis]'), meister = this.f.art === 'meister';
+      this.sage('');
+      if (st) {
+        melde('detektiv', this.i, st, this.tests);
+        if (st === 3) vergib('det-scharf');
+        if (meister) vergib('det-meister');
+      }
+      this.liste(); this.zeige(); this.leiste();
+      e.classList.toggle('gut', st > 0);
+      e.innerHTML = `<p class="gross">${st ? `🔍 ${tl('Fall gelöst', 'Case solved')} ${sterneHtml(st)}` : tl('Akte geschlossen', 'File closed')}</p>
+        <p>${tl('Der Täter:', 'The culprit:')} ${v.de ? `${this.name(v)}, ` : ''}<code>${reText(v.re)}</code>. ${st ? (meister ? tl(`Du hast ${this.tests} Tests gebraucht.`, `You needed ${this.tests} tests.`) : tl(`Du hast ${this.tests} Tests gebraucht. Mit bester Strategie reichen immer ${this.par}.`, `You needed ${this.tests} tests. With the best strategy ${this.par} are always enough.`)) : ''}</p>
+        <figure class="ti-figure" style="margin-block:.6rem">${deaSvg(this.T, tl('Minimaler DEA des Täters', 'Minimal DFA of the culprit'))}</figure>
+        <div class="ti-row"><button type="button" class="ti-btn" data-nochmal>${tl('Neuer Täter, gleicher Fall', 'New culprit, same case')}</button>${this.i < FAELLE.length - 1 ? `<button type="button" class="ti-btn primary" data-weiter>${tl('Nächster Fall', 'Next case')}</button>` : ''}</div>`;
+      e.querySelector('[data-nochmal]')!.addEventListener('click', () => this.lade(this.i));
+      e.querySelector('[data-weiter]')?.addEventListener('click', () => this.lade(this.i + 1));
+    }
+  }
+  customElements.define('ti-detektiv', TiDetektiv);
+</script>

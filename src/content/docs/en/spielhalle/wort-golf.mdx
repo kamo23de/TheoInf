@@ -1,0 +1,34 @@
+---
+title: Word golf
+description: Learning game for chapter 3 – derive a target word from a grammar in as few steps as possible.
+tableOfContents: false
+sidebar:
+  label: Word golf
+  order: 1
+---
+
+import WortGolf from '../../../../components/spielhalle/WortGolf.astro';
+import Einfach from '../../../../components/Einfach.astro';
+
+From the start symbol to the target word: every application of a rule is a stroke. If you see through the grammar, you need fewer of them.
+
+<WortGolf />
+
+## How to play
+
+- Choose a rule. If it fits in only one place, it is applied at once. If it fits in several, tap the place you want.
+- You get **three stars** for a shortest derivation, **two** up to par, **one** for arriving.
+- Taking back strokes is allowed and free. What counts is the length of the derivation you end up with.
+- The **caddie** tells you how many steps it takes at least from your sentential form. In return you get at most two stars in that round.
+
+## What is behind it?
+
+A derivation $S \Rightarrow w_1 \Rightarrow w_2 \Rightarrow \ldots \Rightarrow w$ replaces exactly one left-hand side of a rule by its right-hand side in every step ([grammars](../../skript/formale-sprachen/grammatiken/)). Some words have derivations of different lengths, and that is what the game exploits.
+
+On the first four holes the grammars are context-free: what becomes of a variable does not depend on its neighbours. From hole 5 on there are also several symbols on the left. Then the order matters, and you can manoeuvre yourself into dead ends. In the [Chomsky hierarchy](../../skript/formale-sprachen/chomsky-hierarchie/) you climb from type 2 up to type 0.
+
+<Einfach>
+The caddie tries all possibilities step by step: first everything that is possible after one stroke, then everything after two strokes and so on. When the target word turns up, the caddie knows the shortest way. This is called breadth-first search. For small words it works very well, for long ones the list quickly becomes huge.
+</Einfach>
+
+You can try out your own grammars in the [grammar playground](../../skript/formale-sprachen/spielplatz/).

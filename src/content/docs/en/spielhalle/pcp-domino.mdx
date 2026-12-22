@@ -1,0 +1,31 @@
+---
+title: PCP dominoes
+description: Learning game for chapter 8 – solve instances of Post's correspondence problem with dominoes or argue why there is no solution.
+tableOfContents: false
+sidebar:
+  label: PCP dominoes
+  order: 4
+---
+
+import PcpDomino from '../../../../components/spielhalle/PcpDomino.astro';
+import Einfach from '../../../../components/Einfach.astro';
+
+Put tiles next to each other until top and bottom read the same word. But beware: some puzzles have **no** solution. Then you win by saying why.
+
+<PcpDomino />
+
+## How to play
+
+- You may use every tile as often as you like, turning tiles around is not allowed.
+- You get **three stars** for a shortest solution or for the correct argument at the first attempt. Every wrong argument costs one star.
+- In **endless mode** (∞) there are always new random puzzles. Your streak ends with the first wrong argument.
+
+## What is behind it?
+
+This is [Post's correspondence problem](../../skript/berechenbarkeit/pcp/), and it is undecidable: no algorithm correctly predicts for **every** set of tiles whether there is a solution. Still, many individual puzzles can be decided: a solution is found sooner or later by trying, and for unsolvability there is often a simple reason. The game offers five such reasons. Undecidable means: no matter how many reasons you collect, there will always be unsolvable puzzles that none of them fits.
+
+That is why the game only shows you puzzles for which the answer is known.
+
+<Einfach>
+Watch the overhang, that is, the piece sticking out at the top or bottom. It is all that matters for the next tile. If the same overhang comes up a second time, you have gone round in a circle and can take a shortcut. If there are only a few different overhangs, you have soon seen them all and know the answer. With some tiles, however, the overhang keeps growing, and then you never know whether it might close after all.
+</Einfach>
