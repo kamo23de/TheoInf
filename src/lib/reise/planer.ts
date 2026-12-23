@@ -106,4 +106,32 @@ export function planeReise(
   return out;
 }
 
+// ---------- Umplanen: ändert nur offene Einheiten ----------
+const nachDatum = (l: Einheit[]) => [...l].sort((a, b) => a.w - b.w || a.d.localeCompare(b.d));
+
+/** Nächste Einheit einen Tag später (frühestens morgen); nur wo es eng wird, rutschen die folgenden mit. */
+export function verschiebe(l: Einheit[], ab: string): Einheit[] {
+  const offen = nachDatum(l.filter((e) => !e.fertig));
+  let letzter = '';
+  const neu = new Map(offen.map((e, i) => {
+    const d = i === 0 ? plusTage(e.d < ab ? ab : e.d, 1) : e.d <= letzter ? plusTage(letzter, 1) : e.d;
+    letzter = d;
+    return [e.id, d];
+  }));
+  return l.map((e) => (neu.has(e.id) ? { ...e, d: neu.get(e.id)! } : e));
+}
+
+/** Alle offenen Einheiten um ganze Wochen nach hinten, so dass die nächsten sieben Tage frei sind (bei Verzug mehr als eine). */
+export function ruhewoche(l: Einheit[], ab: string): { einheiten: Einheit[]; tage: number } {
+  const erste = nachDatum(l.filter((e) => !e.fertig))[0];
+  let tage = 7;
+  if (erste) while (plusTage(erste.d, tage) < plusTage(ab, 7)) tage += 7;
+  return { einheiten: l.map((e) => (e.fertig ? e : { ...e, d: plusTage(e.d, tage) })), tage };
+}
+
+/** Offene Einheiten einer Woche behalten nur Kernschritte und schon Erledigtes; leere fallen weg. */
+export function nurKern(l: Einheit[], w: number, kern: Set<string>, erledigt: Record<string, number>): Einheit[] {
+  return l.map((e) => (e.w === w && !e.fertig ? { ...e, s: e.s.filter((id) => kern.has(id) || erledigt[id]) } : e)).filter((e) => e.s.length);
+}
+
 export const minuten = summe;

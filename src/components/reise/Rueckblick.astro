@@ -1,0 +1,97 @@
+---
+/** Lernreise, Wochenrückblick (?w=3): geplante und genutzte Zeit, Einschätzungen, Vorsätze, Fragen für den Präsenztermin, Entscheidung. */
+---
+<ti-reise-rueckblick class="tr tr-block not-content"></ti-reise-rueckblick>
+
+<script>
+  import { ergaenze, leseTagebuch, nummer, schreibeTagebuch, type Eintrag, type Stand } from '../../lib/reise/stand';
+  import { daten, datum, dauer, einzelneSchritte, esc, messtext, messung, schrittZeile, seite } from '../../lib/reise/ui';
+  import { fragentext, SICHER } from '../../lib/reise/fragen';
+  import { minuten } from '../../lib/reise/planer';
+  import { kiKnopf } from '../../lib/ki-knopf';
+  import { tl } from '../../lib/i18n';
+  const { schritte, etappen } = daten();
+
+  customElements.define('ti-reise-rueckblick', class extends HTMLElement {
+    connectedCallback() {
+      const s = ergaenze(schritte);
+      const fertig = etappen.map((x) => x.nr).filter((nr) => s?.einheiten.some((e) => e.w === nr && e.fertig));
+      const w = Number(new URLSearchParams(location.search).get('w')) || fertig.at(-1);
+      if (!s || !w || !fertig.includes(w)) {
+        this.innerHTML = `<section class="tr-karte"><p>${tl('Sobald du die erste Einheit einer Woche abgeschlossen hast, kannst du hier auf sie zurückblicken.', 'As soon as you have finished the first unit of a week, you can look back on it here.')}</p>
+          <div class="ti-row"><a class="ti-btn primary" href="${seite()}">${tl('Zum Reiseplan', 'To the journey')}</a></div></section>`;
+        return;
+      }
+      this.zeige(s, w);
+    }
+    zeige(s: Stand, w: number) {
+      const $ = <T extends HTMLElement>(q: string) => this.querySelector(q) as T;
+      const eta = etappen.find((x) => x.nr === w)!;
+      const einheiten = s.einheiten.filter((e) => e.w === w && e.fertig).sort((a, b) => a.d.localeCompare(b.d));
+      const buch = leseTagebuch(), eintraege = buch.filter((x) => x.w === w && !x.e.startsWith('r'));
+      const ids = einheiten.flatMap((e) => [`wdh-${e.id}`, ...e.s]);
+      const { m, text } = messtext(s, ids);
+      const vorsaetze = eintraege.filter((x) => x.vorsatz), fragen = eintraege.filter((x) => x.frage === 'hilfe' && x.antwort);
+      const mein = buch.find((x) => x.e === `r${w}`);
+      // Zum Wiederholen: was am schlechtesten lief, sonst die Karten der Woche
+      const schwach = schritte.filter((x) => x.w === w && x.art !== 'lesen')
+        .map((x) => ({ x, a: messung(s, [x.id]).anteil })).filter((y) => y.a !== null && y.a < 0.8).sort((a, b) => a.a! - b.a!).map((y) => y.x);
+      const nochmal = (schwach.length ? schwach : schritte.filter((x) => x.w === w && x.art === 'karten')).slice(0, 3);
+      const geklappt = tl(['diesmal nicht', 'teilweise', 'geklappt'], ['not this time', 'partly', 'worked out']);
+      this.innerHTML = `<h2>${tl('Woche', 'Week')} ${w}: ${esc(eta.name)}</h2>
+        <p>${esc(eta.frage)}</p>
+        <section class="tr-karte"><h3>${tl('Deine Woche', 'Your week')}</h3>
+          <table><thead><tr><th>${tl('Einheit', 'Unit')}</th><th>${tl('Geplant', 'Planned')}</th><th>${tl('Aktiv auf der Seite', 'Active on the site')}</th><th>${tl('Könnte ich erklären', 'Could explain it')}</th></tr></thead><tbody>
+          ${einheiten.map((e) => {
+            const x = eintraege.find((y) => y.e === e.id);
+            return `<tr><th scope="row">${nummer(s, e)} · ${datum(e.d)}</th><td class="zahl">${dauer(minuten(schritte.filter((y) => e.s.includes(y.id))) + 10)}</td><td class="zahl">${dauer(messung(s, [`wdh-${e.id}`, ...e.s]).min)}</td><td>${x?.sicher ? SICHER()[x.sicher - 1] : '–'}</td></tr>`;
+          }).join('')}</tbody></table>
+          ${text ? `<p>${text}</p>` : ''}
+          <p class="ti-muted">${tl('Zeit auf Papier und an anderen Geräten zählt hier nicht mit.', 'Time on paper and on other devices is not counted here.')}</p></section>
+        ${vorsaetze.length ? `<section class="tr-karte"><h3>${tl('Deine Vorsätze', 'Your resolutions')}</h3>${vorsaetze.map((x) => `<blockquote>${esc(x.vorsatz!)}${x.geklappt === undefined ? '' : `\n<small>${geklappt[x.geklappt]}</small>`}</blockquote>`).join('')}</section>` : ''}
+        ${fragen.length ? `<section class="tr-karte"><h3>${tl('Fragen für den Präsenztermin', 'Questions for class')}</h3>${fragen.map((x) => `<blockquote>${esc(x.antwort!)}</blockquote>`).join('')}
+          <div class="ti-row"><button type="button" class="ti-btn" data-fragen>${tl('Fragen kopieren', 'Copy questions')}</button><span role="status" data-kopiert></span></div></section>` : ''}
+        <section class="tr-karte heute">${mein ? this.fertig(mein) : `<h3>${tl('Und jetzt?', 'What now?')}</h3>
+          <div class="tr-teil"><label for="tr-woche">1. ${fragentext('woche')}</label><textarea id="tr-woche" rows="3"></textarea></div>
+          <fieldset><legend>2. ${tl('Wie geht es weiter?', 'How will you continue?')}</legend><div class="tr-skala">
+            ${([['so', tl('Plan beibehalten', 'Keep the plan')], ['zeiten', tl('Zeiten ändern', 'Change times')], ['wiederholen', tl('Ein Thema wiederholen', 'Revise a topic')]]).map(([v, t]) => `<label><input type="radio" name="weiter" value="${v}">${t}</label>`).join('')}</div></fieldset>
+          <div class="ti-row"><button type="button" class="ti-btn primary" data-speichern>${tl('Rückblick speichern', 'Save review')}</button><span data-ki></span></div><p role="status" data-meldung></p>`}
+          <div data-folge></div></section>`;
+      $('[data-fragen]')?.addEventListener('click', async () => {
+        try { await navigator.clipboard.writeText(fragen.map((x) => `- ${x.antwort}`).join('\n')); $('[data-kopiert]').textContent = tl('Kopiert.', 'Copied.'); }
+        catch { $('[data-kopiert]').textContent = tl('Kopieren ist hier nicht erlaubt.', 'Copying is not allowed here.'); }
+      });
+      const folge = (was?: string) => {
+        $('[data-folge]').innerHTML = was === 'zeiten' ? `<div class="ti-row"><a class="ti-btn" href="${seite('plan/')}">${tl('Zum Trainingsplan', 'To the training plan')}</a></div>`
+          : was === 'wiederholen' && nochmal.length ? `<ol class="tr-schritte">${nochmal.map((x) => schrittZeile(x, s)).join('')}</ol>` : '';
+      };
+      folge(mein?.weiter);
+      einzelneSchritte($('[data-folge]'), w, nochmal);
+      if (mein) return;
+      const eintrag = (): Eintrag => {
+        const x: Eintrag = { e: `r${w}`, w, nr: 0, t: Date.now() };
+        const a = $<HTMLTextAreaElement>('#tr-woche').value.trim(), v = $<HTMLInputElement>('[name="weiter"]:checked')?.value;
+        if (a) { x.frage = 'woche'; x.antwort = a; }
+        if (v) x.weiter = v as Eintrag['weiter'];
+        return x;
+      };
+      this.querySelectorAll<HTMLInputElement>('[name="weiter"]').forEach((r) => r.addEventListener('change', () => { $('[data-meldung]').textContent = ''; folge(r.value); }));
+      $('[data-speichern]').addEventListener('click', () => {
+        const x = eintrag();
+        if (!x.antwort && !x.weiter) { $('[data-meldung]').textContent = tl('Beantworte mindestens eine der beiden Fragen.', 'Answer at least one of the two questions.'); return; }
+        if (!schreibeTagebuch([...leseTagebuch(), x])) { $('[data-meldung]').textContent = tl('Dein Browser konnte das nicht speichern. Kopiere deinen Text, bevor du die Seite verlässt.', 'Your browser could not save this. Copy your text before you leave the page.'); return; }
+        this.zeige(s, w);
+        $('.heute').scrollIntoView({ block: 'nearest' });
+      });
+      const titel = tl('Wochenrückblick', 'Weekly review');
+      const lies = () => [`${tl('Woche', 'Week')} ${w}: ${eta.name}`, text && `${tl('Von der Seite gemessen', 'Measured by the site')}: ${text}`,
+        ...eintraege.map((x) => `${tl('Einheit', 'Unit')} ${x.nr}: ${[x.sicher && `${tl('könnte es erklären', 'could explain it')}: ${x.sicher}/5`, x.antwort && `${fragentext(x.frage)} ${x.antwort}`, x.vorsatz && `${tl('Vorsatz', 'Resolution')}: ${x.vorsatz}`].filter(Boolean).join('; ')}`),
+        eintrag().antwort && `${fragentext('woche')} ${eintrag().antwort}`].filter(Boolean).join('\n\n');
+      $('[data-ki]').append(kiKnopf(titel, () => ({ art: 'reflexion', titel, text: lies(), frisch: lies, id: `rueckblick-${w}-${s.start}` })));
+    }
+    fertig(x: Eintrag) {
+      return `<h3>${tl('Rückblick gespeichert', 'Review saved')}</h3>${x.antwort ? `<blockquote>${esc(x.antwort)}</blockquote>` : ''}
+        <div class="ti-row"><a class="ti-btn primary" href="${seite()}">${tl('Zum Reiseplan', 'To the journey')}</a></div>`;
+    }
+  });
+</script>

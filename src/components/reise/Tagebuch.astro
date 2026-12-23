@@ -6,17 +6,18 @@
 <script>
   import { leseTagebuch, loescheTagebuch, schreibeTagebuch, type Eintrag } from '../../lib/reise/stand';
   import { esc, seite } from '../../lib/reise/ui';
-  import { FRAGEN, SICHER } from '../../lib/reise/fragen';
+  import { fragentext, SICHER } from '../../lib/reise/fragen';
   import { tl } from '../../lib/i18n';
 
   const tag = (t: number) => new Date(t).toLocaleDateString(tl('de-DE', 'en-GB'), { weekday: 'short', day: 'numeric', month: 'long', year: 'numeric' });
-  const kopf = (x: Eintrag) => `${tl('Woche', 'Week')} ${x.w}, ${tl('Einheit', 'Unit')} ${x.nr}`;
+  const kopf = (x: Eintrag) => (x.e.startsWith('r') ? tl(`Rückblick auf Woche ${x.w}`, `Review of week ${x.w}`) : `${tl('Woche', 'Week')} ${x.w}, ${tl('Einheit', 'Unit')} ${x.nr}`);
   /** Überschrift → Text, für Anzeige und Kopie */
   const teile = (x: Eintrag): [string, string][] => ([
     [tl('So sicher könnte ich es erklären', 'How confidently I could explain it'), x.sicher ? `${SICHER()[x.sicher - 1]} (${x.sicher}/5)` : ''],
-    [FRAGEN().find((q) => q.id === x.frage)?.text ?? '', x.antwort ?? ''],
+    [fragentext(x.frage), x.antwort ?? ''],
     [tl('Beim nächsten Mal werde ich …', 'Next time I will …'), x.vorsatz ?? ''],
     [tl('Hat der Vorsatz geklappt?', 'Did the resolution work out?'), x.geklappt === undefined ? '' : tl(['diesmal nicht', 'teilweise', 'ja'], ['not this time', 'partly', 'yes'])[x.geklappt]],
+    [tl('So geht es weiter', 'How I will continue'), x.weiter ? { so: tl('Plan beibehalten', 'Keep the plan'), zeiten: tl('Zeiten ändern', 'Change times'), wiederholen: tl('Ein Thema wiederholen', 'Revise a topic') }[x.weiter] : ''],
   ] as [string, string][]).filter(([, t]) => t);
 
   customElements.define('ti-reise-tagebuch', class extends HTMLElement {

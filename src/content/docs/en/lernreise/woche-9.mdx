@@ -1,0 +1,24 @@
+---
+title: "Week 9: From stack to tape"
+description: "Why is the stack not enough?"
+tableOfContents: false
+prev: false
+next: false
+---
+import Rahmen from '../../../../components/reise/Rahmen.astro';
+import Etappe from '../../../../components/reise/Etappe.astro';
+
+<Rahmen />
+
+**Why is the stack not enough?**
+
+Equal numbers of a’s, b’s and c’s in a row: even the stack fails here, because after the first comparison it is empty. This week you prove this and then meet a machine that may move back and forth on a tape, read and write.
+
+After this stage you can
+
+- use the pumping lemma to show that a language is not context-free,
+- say under which operations the context-free languages are closed,
+- check with the CYK algorithm whether a word belongs to the language,
+- follow the steps of a simple Turing machine.
+
+<Etappe woche={9} />

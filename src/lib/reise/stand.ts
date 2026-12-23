@@ -7,7 +7,7 @@
  */
 import type { ReiseSchritt } from './aufloesen';
 import { TAGEBUCH } from '../app';
-import { heute, planeReise, type Einheit, type Tage } from './planer';
+import { heute, planeReise, plusTage, type Einheit, type Tage } from './planer';
 
 export interface Stand {
   start: string; tage: Tage; einheiten: Einheit[];
@@ -17,17 +17,25 @@ export interface Stand {
   zeit: Record<string, number>;
   /** Schritt → Ergebnis-ID → 0..1 */
   erg: Record<string, Record<string, number>>;
+  /** Wochen, die auf den Kern gekürzt sind */
+  kern?: number[];
+  /** Tag der mündlichen Prüfung, für die Prüfungsphase */
+  pruefung?: string;
 }
 export interface Eintrag {
+  /** Einheit „e5“ oder Wochenrückblick „r3“ (dann nr 0) */
   e: string; w: number; nr: number; t: number;
   /** 1–5: könnte ich es erklären? */
   sicher?: number;
   frage?: string; antwort?: string; vorsatz?: string;
   /** hat der Vorsatz der vorigen Einheit geklappt? 0 nein · 1 teils · 2 ja */
   geklappt?: number;
+  /** Wochenrückblick: wie es weitergeht */
+  weiter?: 'so' | 'zeiten' | 'wiederholen';
 }
-export interface AktivSchritt extends ReiseSchritt { wdh?: boolean }
-export interface Aktiv { e: string; w: number; nr: number; url: string; schritte: AktivSchritt[] }
+export interface AktivSchritt extends ReiseSchritt { wdh?: boolean; /** Karten: höchstens so viele, schwache zuerst */ anzahl?: number }
+/** e leer: einzelne Schritte außerhalb einer Einheit, `titel` nennt sie in der Schrittleiste */
+export interface Aktiv { titel?: string; e: string; w: number; nr: number; url: string; schritte: AktivSchritt[] }
 
 const KEY = 'ti-lernreise-v1', AKTIV = 'ti-lernreise-aktiv-v1';
 const lies = (k: string) => { try { return JSON.parse(localStorage.getItem(k) ?? 'null'); } catch { return null; } };
@@ -36,7 +44,7 @@ const schreib = (k: string, v: unknown) => { try { localStorage.setItem(k, JSON.
 
 export function lese(): Stand | null {
   const s = lies(KEY);
-  return s && typeof s === 'object' && Array.isArray(s.einheiten) ? { start: s.start, tage: s.tage ?? {}, einheiten: s.einheiten, erledigt: s.erledigt ?? {}, zeit: s.zeit ?? {}, erg: s.erg ?? {} } : null;
+  return s && typeof s === 'object' && Array.isArray(s.einheiten) ? { start: s.start, tage: s.tage ?? {}, einheiten: s.einheiten, erledigt: s.erledigt ?? {}, zeit: s.zeit ?? {}, erg: s.erg ?? {}, kern: s.kern, pruefung: s.pruefung } : null;
 }
 export const schreibe = (s: Stand) => schreib(KEY, s);
 export function aendere(f: (s: Stand) => void) { const s = lese(); if (!s) return; f(s); schreibe(s); }
@@ -53,10 +61,27 @@ export function loescheReise() { try { localStorage.removeItem(KEY); localStorag
 export const nachWochen = (l: ReiseSchritt[]) => [...new Set(l.map((x) => x.w))].map((w) => ({ w, s: l.filter((x) => x.w === w) }));
 
 /** Plan anlegen oder ändern; Erledigtes bleibt erledigt. */
-export function plane(l: ReiseSchritt[], start: string, tage: Tage): Stand {
+export function plane(l: ReiseSchritt[], start: string, tage: Tage, kern = lese()?.kern): Stand {
   const alt = lese();
-  const s: Stand = alt ? { ...alt, start, tage } : { start, tage, einheiten: [], erledigt: {}, zeit: {}, erg: {} };
-  s.einheiten = planeReise(nachWochen(l), start, tage, heute(), alt?.einheiten ?? [], s.erledigt);
+  const s: Stand = alt ? { ...alt, start, tage, kern } : { start, tage, einheiten: [], erledigt: {}, zeit: {}, erg: {} };
+  s.einheiten = planeReise(nachWochen(l.filter((x) => x.rang < 2 || !kern?.includes(x.w))), start, tage, heute(), alt?.einheiten ?? [], s.erledigt);
+  return s;
+}
+
+/** Pläne aus der Pilotzeit kennen nur die Wochen 1 bis 3: neue Wochen hinten anhängen, Bestehendes nicht anfassen. */
+export function ergaenze(l: ReiseSchritt[]): Stand | null {
+  const s = lese();
+  if (!s?.einheiten.length) return s;
+  const bis = Math.max(...s.einheiten.map((e) => e.w));
+  const neu = nachWochen(l).filter((x) => x.w > bis);
+  if (!neu.length) return s;
+  // am gleichen Wochentag wie bisher, frühestens nach der letzten Einheit
+  let start = s.start;
+  const letzter = s.einheiten.reduce((a, e) => (e.d > a ? e.d : a), '');
+  while (start <= letzter) start = plusTage(start, 7);
+  const alt = new Set(s.einheiten.map((e) => e.id));
+  s.einheiten.push(...planeReise(neu, start, s.tage, heute(), s.einheiten, s.erledigt).filter((e) => !alt.has(e.id)));
+  schreibe(s);
   return s;
 }
 

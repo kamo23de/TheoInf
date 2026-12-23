@@ -9,3 +9,5 @@ export const FRAGEN = () => [
 ];
 /** Antworten auf „Wie sicher könntest du das erklären?“, gespeichert als 1–5 */
 export const SICHER = () => tl(['gar nicht', 'eher nicht', 'in Teilen', 'ziemlich sicher', 'sehr sicher'], ['not at all', 'rather not', 'in parts', 'fairly confidently', 'very confidently']);
+/** Text zur gespeicherten Frage-ID, auch für den Wochenrückblick */
+export const fragentext = (id?: string) => (id === 'woche' ? tl('Was hat diese Woche gut funktioniert, und was nicht?', 'What worked well this week, and what did not?') : FRAGEN().find((q) => q.id === id)?.text ?? '');

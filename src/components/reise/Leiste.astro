@@ -26,7 +26,7 @@ const tx = uebersetzer(oberflaecheVon(Astro));
       <button type="button" class="ti-btn primary" data-weiter><span class="lang">{tx('Erledigt, ', 'Done, ')}</span><span data-wohin>{tx('weiter', 'next')}</span> ›</button>
     </div>
     <div class="zeile frage" data-frage hidden>
-      <span>{tx('Wie lief die Aufgabe?', 'How did the exercise go?')}</span>
+      <span>{tx('Wie lief es?', 'How did it go?')}</span>
       <button type="button" class="ti-btn" data-wert="1">✓ {tx('Gelöst', 'Solved')}</button>
       <button type="button" class="ti-btn" data-wert="0.5">◐ {tx('Teilweise', 'Partly')}</button>
       <button type="button" class="ti-btn" data-wert="0">✗ {tx('Noch nicht', 'Not yet')}</button>
@@ -125,7 +125,7 @@ const tx = uebersetzer(oberflaecheVon(Astro));
     if (!gefunden) kinder.forEach((k) => k.classList.remove('ti-fokus-weg'));
     h.setAttribute('data-ti-fokus', 'an');
     dispatchEvent(new Event('resize'));
-    if (s.karten) customElements.whenDefined('ti-lernkarten').then(() => (document.querySelector('ti-lernkarten') as any)?.nurDiese(s.karten, s.wdh ? 5 : 0));
+    if (s.karten) customElements.whenDefined('ti-lernkarten').then(() => (document.querySelector('ti-lernkarten') as any)?.nurDiese(s.karten, s.anzahl ?? (s.wdh ? 5 : 0)));
     if (s.art === 'leitfrage') customElements.whenDefined('ti-pruefung').then(() => (document.querySelector('ti-pruefung') as any)?.nurFrage(s.pool, s.nr, s.min));
     if (s.art === 'beweis') {
       const b = [...inhalt.querySelectorAll<HTMLDetailsElement>('details.ti-beweis')].filter((d) => !d.closest('.ti-fokus-weg'));
@@ -142,9 +142,9 @@ const tx = uebersetzer(oberflaecheVon(Astro));
     const q = <T extends HTMLElement>(x: string) => nav.querySelector(x) as T;
     h.setAttribute('data-ti-reise', '');
     q('[data-weg]').style.width = `${((i + 1) / n) * 100}%`;
-q('[data-wo]').textContent = `${tx('Woche', 'Week')} ${a.w} · ${a.e ? `${tx('Einheit', 'Unit')} ${a.nr} · ` : ''}`;
-    q('[data-schritt]').textContent = a.e ? `${tx('Schritt', 'Step')} ${i + 1} ${tx('von', 'of')} ${n}` : '';
-    q('[data-min]').textContent = `${a.e ? ' · ' : ''}${s.min} min`;
+q('[data-wo]').textContent = `${a.titel ?? `${tx('Woche', 'Week')} ${a.w}`} · ${a.e ? `${tx('Einheit', 'Unit')} ${a.nr} · ` : ''}`;
+    q('[data-schritt]').textContent = n > 1 ? `${tx('Schritt', 'Step')} ${i + 1} ${tx('von', 'of')} ${n}` : '';
+    q('[data-min]').textContent = `${n > 1 ? ' · ' : ''}${s.min} min`;
     q('[data-titel]').textContent = s.titel;
     q<HTMLAnchorElement>('[data-einheit]').href = hier(a.url);
     q<HTMLAnchorElement>('[data-zurueck]').href = hier(i ? a.schritte[i - 1].url : a.url);
@@ -161,11 +161,11 @@ q('[data-wo]').textContent = `${tx('Woche', 'Week')} ${a.w} · ${a.e ? `${tx('Ei
       dispatchEvent(new Event('resize'));
     });
     const weiter = () => {
-      aendere((st) => { st.erledigt[s.id] ??= Date.now(); });
+      aendere((st) => { if (s.id.startsWith('pr-')) st.erledigt[s.id] = Date.now(); else st.erledigt[s.id] ??= Date.now(); });
       location.href = i + 1 < n ? hier(a.schritte[i + 1].url) : hier(a.url) + (a.e ? '#reflexion' : '');
     };
     q('[data-weiter]').addEventListener('click', () => {
-      const offen = s.art === 'aufgabe' && !Object.keys(lese()?.erg[s.id] ?? {}).length;
+      const offen = (s.art === 'aufgabe' || s.id.startsWith('pr-') && s.art === 'leitfrage') && !Object.keys(lese()?.erg[s.id] ?? {}).length;
       const frage = q('[data-frage]');
       if (offen && frage.hidden) { frage.hidden = false; q('[data-wert]').focus(); } else if (!offen) weiter();
     });
@@ -173,7 +173,7 @@ q('[data-wo]').textContent = `${tx('Woche', 'Week')} ${a.w} · ${a.e ? `${tx('Ei
       aendere((st) => { (st.erg[s.id] ??= {}).selbst = Number(b.dataset.wert); });
       weiter();
     }));
-    if (i + 1 === n) q('[data-wohin]').textContent = a.e ? tx('zur Reflexion', 'on to reflection') : tx('zur Etappe', 'back to the stage');
+    if (i + 1 === n) q('[data-wohin]').textContent = a.e ? tx('zur Reflexion', 'on to reflection') : tx('zurück', 'back');
     document.body.append(nav);
     // DE|EN: derselbe Schritt in der anderen Sprache
     document.querySelectorAll<HTMLAnchorElement>('.ti-sprache a').forEach((x) => { x.href += location.search; });

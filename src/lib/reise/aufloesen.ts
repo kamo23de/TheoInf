@@ -3,7 +3,7 @@
  * Fehler brechen den Build ab, damit eine geänderte Skriptseite nicht unbemerkt die Reise verschiebt.
  */
 import { getEntry, render } from 'astro:content';
-import { AUFGABEN, SCHRITTE, SPAETER, OHNE, WOCHEN, type Art, type Rang } from './daten';
+import { AUFGABEN, SCHRITTE, OHNE, WOCHEN, type Art, type Rang } from './daten';
 import { link, type Sprache } from '../i18n';
 
 export interface ReiseSchritt {
@@ -20,7 +20,7 @@ const decks = import.meta.glob<{ titel: string; karten: { abschnitt?: string }[]
 const pools = import.meta.glob<{ fragen: { frage: string; thema: string }[] }>('../../data/pruefung/**/*.json', { eager: true, import: 'default' });
 
 type Kopf = { depth: number; text: string };
-const seiten = new Map<string, Promise<{ titel: string; h2: string[]; aufgaben: string[] }>>();
+const seiten = new Map<string, Promise<{ titel: string; h2: string[]; aufgaben: string[]; sterne: Record<string, string> }>>();
 function seite(pfad: string, s: Sprache) {
   // Kapitelstartseiten heißen in der Sammlung ohne /index
   const id = (s === 'en' ? 'en/' : '') + pfad.replace(/\/index$/, '');
@@ -28,13 +28,22 @@ function seite(pfad: string, s: Sprache) {
     const e = await getEntry('docs', id);
     if (!e) throw new Error(`Lernreise: Seite „${id}“ gibt es nicht.`);
     const { headings } = await render(e) as unknown as { headings: Kopf[] };
+    const kopf = headings.map((h) => h.text.match(/^(?:Aufgabe|Exercise) ([A-Z]\d+_?\w*)\s*(★*)/)).filter((m) => !!m);
     return {
       titel: e.data.title,
       h2: headings.filter((h) => h.depth === 2).map((h) => h.text),
-      aufgaben: headings.map((h) => h.text.match(/^(?:Aufgabe|Exercise) ([A-Z]\d+_?\w*)/)?.[1]).filter((x): x is string => !!x),
+      aufgaben: kopf.map((m) => m[1]),
+      sterne: Object.fromEntries(kopf.map((m) => [m[1], m[2]])),
     };
   })());
   return seiten.get(id)!;
+}
+
+/** Formeln in Titeln lesbar machen: Listen und Schrittleiste zeigen nur Text */
+const ZEICHEN: Record<string, string> = { epsilon: 'ε', varepsilon: 'ε', L: 'ℒ', P: 'P', NP: 'NP', Sigma: 'Σ', mid: '|', in: '∈', N: 'ℕ', to: '→', cdot: '·', bigO: 'O', No: 'ℕ₀', subset: '⊂', subseteq: '⊆', neq: '≠', le: '≤', ge: '≥', '{': '{', '}': '}' };
+function ohneTex(t: string) {
+  return t.replace(/\$([^$]*)\$/g, (_, f: string) => f.replace(/_\{?(\d)\}?/g, (_m, d) => '₀₁₂₃₄₅₆₇₈₉'[d]).replace(/\^\{?([a-z0-9*])\}?/g, (_m, c) => ({ '*': '*', n: 'ⁿ', 2: '²' })[c as string] ?? `^${c}`)
+    .replace(/\\([A-Za-z]+|[{}])( ?)/g, (m, n, l) => { if (!(n in ZEICHEN)) throw new Error(`Lernreise: LaTeX-Befehl ${m} in „${t}“ in ZEICHEN ergänzen.`); return ZEICHEN[n] + l; }));
 }
 
 let geprueft: Promise<void> | undefined;
@@ -53,12 +62,8 @@ function pruefe() {
       if (x.art === 'aufgabe') merke(`${x.seite}#${x.aufgabe}`, x.id);
       if (x.art === 'lesen' || x.art === 'selbsttest') x.teile.forEach((t) => merke(`${x.seite}#${t}`, x.id));
     }
-    for (const x of SPAETER) {
-      x.teile?.forEach((t) => merke(`${x.seite}#${t}`, `später (Woche ${x.woche})`));
-      x.aufgaben?.forEach((a) => merke(`${x.seite}#${a}`, `später (Woche ${x.woche})`));
-    }
     for (const x of OHNE) x.teile.forEach((t) => merke(`${x.seite}#${t}`, 'ohne'));
-    for (const p of new Set([...benutzt, ...SPAETER.map((x) => x.seite), ...OHNE.map((x) => x.seite)])) {
+    for (const p of new Set([...benutzt, ...OHNE.map((x) => x.seite)])) {
       const de = await seite(p, 'de'), en = await seite(p, 'en');
       const uebung = p.startsWith('uebungen/');
       if (!uebung && de.h2.length !== en.h2.length) fehler.push(`${p}: Deutsch hat ${de.h2.length} ##-Überschriften, Englisch ${en.h2.length}`);
@@ -85,9 +90,10 @@ export async function reiseSchritte(s: Sprache): Promise<ReiseSchritt[]> {
     if (x.art === 'aufgabe') {
       const name = AUFGABEN[x.aufgabe];
       if (!name) throw new Error(`Lernreise: Aufgabe ${x.aufgabe} hat keinen Namen (AUFGABEN in daten.ts).`);
-      // Dauer ↔ Sterne siehe daten.ts
-      const sterne = '★'.repeat(x.rang === 5 ? 3 : x.rang === 1 ? 1 : 2);
-      out.push({ ...basis, titel: `${tx('Aufgabe', 'Exercise')} ${x.aufgabe} ${sterne}: ${tx(...name)}`, url: url(x.seite), aufgabe: x.aufgabe });
+      const { [x.aufgabe]: sterne } = (await seite(x.seite, s)).sterne;
+      const erwartet = x.rang === 5 ? 3 : x.rang === 1 ? 1 : 2;
+      if (sterne && sterne.length !== erwartet) throw new Error(`Lernreise: Aufgabe ${x.aufgabe} hat auf der Übungsseite ${sterne.length} Sterne, in daten.ts ${erwartet}.`);
+      out.push({ ...basis, titel: `${tx('Aufgabe', 'Exercise')} ${x.aufgabe}${sterne && ` ${sterne}`}: ${tx(...name)}`, url: url(x.seite), aufgabe: x.aufgabe });
     } else if (x.art === 'karten') {
       const d = decks[`../../data/lernkarten/${s === 'en' ? 'en/' : ''}${x.deck}.json`];
       if (!d) throw new Error(`Lernreise: Stapel „${x.deck}“ fehlt (${s}).`);
@@ -103,7 +109,7 @@ export async function reiseSchritte(s: Sprache): Promise<ReiseSchritt[]> {
     } else if (x.art === 'leitfrage') {
       const f = pools[`../../data/pruefung/${s === 'en' ? 'en/' : ''}${x.pool}.json`]?.fragen[x.nr];
       if (!f) throw new Error(`Lernreise: Leitfrage ${x.pool}/${x.nr} fehlt (${s}).`);
-      out.push({ ...basis, titel: `${tx('Leitfrage der Woche', 'Main question of the week')}: ${f.frage}`, url: url('pruefung'), pool: x.pool, nr: x.nr });
+      out.push({ ...basis, titel: `${tx('Leitfrage der Woche', 'Main question of the week')}: ${ohneTex(f.frage)}`, url: url('pruefung'), pool: x.pool, nr: x.nr });
     } else {
       const p = await seite(x.seite, s);
       // Beginnt der Schritt nicht am Seitenanfang, nennt der Titel die Zwischenüberschrift
@@ -114,4 +120,14 @@ export async function reiseSchritte(s: Sprache): Promise<ReiseSchritt[]> {
     }
   }
   return out;
+}
+
+/** Alle Leitfragen der Prüfungssimulation für die Prüfungsphase; `w` ist hier das Kapitel. */
+export function leitfragen(s: Sprache): ReiseSchritt[] {
+  return [3, 4, 5, 6, 7, 8, 9].flatMap((k) => {
+    const f = pools[`../../data/pruefung/${s === 'en' ? 'en/' : ''}kapitel-${k}.json`];
+    if (!f) throw new Error(`Lernreise: Leitfragen zu Kapitel ${k} fehlen (${s}).`);
+    return f.fragen.map((x, nr) => ({ id: `pr-${k}-${nr}`, w: k, art: 'leitfrage' as const, min: 8, rang: 1 as const, titel: ohneTex(x.frage),
+      url: `${link('pruefung/', s)}?reise=pr-${k}-${nr}`, pool: `kapitel-${k}`, nr }));
+  });
 }

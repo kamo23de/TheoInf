@@ -1,6 +1,6 @@
 ---
 /** Lernreise, Startseite: nächste Einheit, Karte der 14 Etappen, Liste der Etappen. */
-import { ETAPPEN, WOCHEN } from '../../lib/reise/daten';
+import { ETAPPEN } from '../../lib/reise/daten';
 import { link, spracheVon, uebersetzer } from '../../lib/i18n';
 const s = spracheVon(Astro);
 const tx = uebersetzer(s);
@@ -31,7 +31,7 @@ const karten = [{ art: 'quer', ...weg(7, 100, 120) }, { art: 'hoch', ...weg(4, 9
         <path class="schnee" d={`M${gipfel.x - 21.8} ${gipfel.y - 34} L${gipfel.x} ${gipfel.y - 62} L${gipfel.x + 21.8} ${gipfel.y - 34} l-11 7 l-11 -7 l-11 7 Z`} />
         <path class="pfad" d={d} />
         {ETAPPEN.map((e, i) => (
-          <g data-etappe={e.nr} class:list={{ offen: WOCHEN.includes(e.nr) }}>
+          <g data-etappe={e.nr} class="offen">
             <title>{`${e.nr} · ${tx(e.de, e.en)}`}</title>
             <circle cx={p[i].x} cy={p[i].y} r="19" /><text x={p[i].x} y={p[i].y}>{e.nr}</text>
           </g>
@@ -39,18 +39,14 @@ const karten = [{ art: 'quer', ...weg(7, 100, 120) }, { art: 'hoch', ...weg(4, 9
       </svg>
     ))}
     <ol class="tr-etappen">
-      {ETAPPEN.map((e) => {
-        const da = WOCHEN.includes(e.nr);
-        const T = da ? 'a' : 'div';
-        return <li><T href={da ? link(`lernreise/woche-${e.nr}/`, s) : undefined}><b>{e.nr} · {tx(e.de, e.en)}</b><span>{da ? tx(e.frageDe, e.frageEn) : tx('kommt noch', 'coming later')}</span></T></li>;
-      })}
+      {ETAPPEN.map((e) => <li><a href={link(`lernreise/woche-${e.nr}/`, s)}><b>{e.nr} · {tx(e.de, e.en)}</b><span>{tx(e.frageDe, e.frageEn)}</span></a></li>)}
     </ol>
   </section>
 </ti-reise-uebersicht>
 
 <script>
-  import { lese, naechste, nummer, plane, schreibe } from '../../lib/reise/stand';
-  import { heute } from '../../lib/reise/planer';
+  import { ergaenze, leseTagebuch, naechste, nummer, plane, schreibe, type Stand } from '../../lib/reise/stand';
+  import { heute, nurKern, plusTage, ruhewoche, verschiebe } from '../../lib/reise/planer';
   import { daten, datum, dauer, esc, schrittZeile, seite } from '../../lib/reise/ui';
   import { tl } from '../../lib/i18n';
 
@@ -58,7 +54,7 @@ const karten = [{ art: 'quer', ...weg(7, 100, 120) }, { art: 'hoch', ...weg(4, 9
     connectedCallback() { this.zeige(); }
     zeige() {
       const kopf = this.querySelector('[data-kopf]')!;
-      const s = lese(), { schritte, etappen } = daten();
+      const { schritte, etappen } = daten(), s = ergaenze(schritte);
       if (!s?.einheiten.length) {
         kopf.innerHTML = `<section class="tr-karte heute"><h2>${tl('Wie viel Zeit hast du?', 'How much time do you have?')}</h2>
           <p>${tl('Du wählst Tage und Zeiten, daraus entstehen deine Einheiten. Das dauert eine Minute und lässt sich jederzeit ändern.', 'You choose days and times, and your units are built from them. It takes a minute and you can change it at any time.')}</p>
@@ -70,6 +66,11 @@ const karten = [{ art: 'quer', ...weg(7, 100, 120) }, { art: 'hoch', ...weg(4, 9
       const balken = `<div class="tr-balken"><i style="width:${(100 * geschafft) / Math.max(1, alle.length)}%"></i></div>
         <p class="ti-muted">${tl(`${geschafft} von ${alle.length} Schritten erledigt`, `${geschafft} of ${alle.length} steps done`)}</p>`;
       const e = naechste(s);
+      // Zuletzt abgeschlossene Woche ohne Rückblick
+      const zu = etappen.map((x) => x.nr).filter((nr) => { const w = s.einheiten.filter((x) => x.w === nr); return w.length && w.every((x) => x.fertig); }).at(-1);
+      const rueckblick = zu && !leseTagebuch().some((x) => x.e === `r${zu}`) ? `<section class="tr-karte"><h3>${tl(`Rückblick auf Woche ${zu}`, `Review of week ${zu}`)}</h3>
+        <p>${tl('Etwa zehn Minuten: Wie lief die Woche, und passt dein Plan noch?', 'About ten minutes: how did the week go, and does your plan still fit?')}</p>
+        <div class="ti-row"><a class="ti-btn" href="${seite(`rueckblick/?w=${zu}`)}">${tl('Zum Wochenrückblick', 'To the weekly review')}</a></div></section>` : '';
       for (const { nr } of etappen) {
         const w = s.einheiten.filter((x) => x.w === nr);
         this.querySelectorAll(`[data-etappe="${nr}"]`).forEach((g) => {
@@ -78,13 +79,16 @@ const karten = [{ art: 'quer', ...weg(7, 100, 120) }, { art: 'hoch', ...weg(4, 9
         });
       }
       if (!e) {
-        kopf.innerHTML = `<section class="tr-karte heute"><h2>${tl('Alle bisherigen Etappen geschafft', 'All stages so far completed')}</h2>
-          <p>${tl('Die nächsten Etappen kommen noch. Bis dahin findest du auf den Etappenseiten, was du noch offen gelassen hast.', 'The next stages are still to come. Until then, the stage pages show what you left open.')}</p>${balken}</section>`;
+        kopf.innerHTML = `<section class="tr-karte heute"><h2>${tl('Du stehst auf dem Gipfel', 'You have reached the summit')}</h2>
+          <p>${tl('Alle Etappen sind geschafft. In der Prüfungsphase übst du gemischte Leitfragen bis zu deinem Prüfungstermin. Was du offen gelassen hast, steht auf den Etappenseiten.', 'All stages are completed. In the exam phase you practise mixed questions until your exam date. What you left open is listed on the stage pages.')}</p>
+          <div class="ti-row"><a class="ti-btn primary" href="${seite('pruefung/')}">${tl('Zur Prüfungsphase', 'To the exam phase')}</a></div>${balken}</section>${rueckblick}`;
         return;
       }
       const eta = etappen.find((x) => x.nr === e.w)!;
       const angefangen = e.s.some((x) => s.erledigt[x]);
       const spaeter = s.einheiten.filter((x) => !x.fertig && x !== e).sort((a, b) => a.d.localeCompare(b.d)).slice(0, 3);
+      const kern = new Set(schritte.filter((x) => x.rang < 2).map((x) => x.id));
+      const kuerzbar = s.einheiten.some((x) => x.w === e.w && !x.fertig && x.s.some((id) => !kern.has(id) && !s.erledigt[id]));
       const verspaetet = e.d < heute();
       kopf.innerHTML = `<section class="tr-karte heute">
           <p class="tr-ober">${e.d === heute() ? tl('Heute', 'Today') : datum(e.d)} · ${dauer(e.min)}</p>
@@ -94,10 +98,40 @@ const karten = [{ art: 'quer', ...weg(7, 100, 120) }, { art: 'hoch', ...weg(4, 9
           ${e.s.length > 4 ? `<p class="ti-muted">${tl(`und ${e.s.length - 4} weitere`, `and ${e.s.length - 4} more`)}</p>` : ''}
           <div class="ti-row"><a class="ti-btn primary" href="${seite(`einheit/?e=${e.id}`)}">${angefangen ? tl('Einheit fortsetzen', 'Resume unit') : tl('Einheit beginnen', 'Start unit')}</a></div>
           ${balken}
-        </section>
+        </section>${rueckblick}
         ${verspaetet ? `<div class="tr-hinweis">${tl('Dein Plan liegt etwas hinter dem Kalender. Du kannst einfach weitermachen oder die offenen Einheiten ab heute neu verteilen.', 'Your plan is a little behind the calendar. You can simply carry on or spread the open units again from today.')}
           <div class="ti-row"><button type="button" class="ti-btn" data-neu>${tl('Ab heute neu verteilen', 'Spread again from today')}</button></div></div>` : ''}
+        <details class="tr-karte"><summary>${tl('Es passt gerade nicht?', 'Not a good time?')}</summary>
+          <p>${tl('Kein Problem. Wähle, was dir hilft; Erledigtes bleibt erledigt.', 'No problem. Choose what helps; what is done stays done.')}</p>
+          <div class="ti-row"><button type="button" class="ti-btn" data-um="tag">${tl('Nächste Einheit einen Tag später', 'Next unit one day later')}</button>
+            ${kuerzbar ? `<button type="button" class="ti-btn" data-um="kern">${tl(`Woche ${e.w} auf den Kern kürzen`, `Cut week ${e.w} to the core`)}</button>` : ''}
+            <button type="button" class="ti-btn" data-um="ruhe">${tl('Ruhewoche einlegen', 'Take a week off')}</button>
+            <a class="ti-btn" href="${seite('plan/')}">${tl('Tage und Zeiten ändern', 'Change days and times')}</a></div></details>
+        <div class="tr-hinweis" role="status" data-getan hidden></div>
         ${spaeter.length ? `<section class="tr-karte"><h3>${tl('Danach', 'After that')}</h3><ul class="tr-schritte">${spaeter.map((x) => `<li><a href="${seite(`einheit/?e=${x.id}`)}"><span class="was">${datum(x.d)} · ${tl('Woche', 'Week')} ${x.w}, ${tl('Einheit', 'Unit')} ${nummer(s, x)}</span><span class="min">${dauer(x.min)}</span></a></li>`).join('')}</ul></section>` : ''}`;
+      kopf.querySelectorAll<HTMLElement>('[data-um]').forEach((b) => b.addEventListener('click', () => {
+        const vorher = JSON.stringify(s), neu: Stand = JSON.parse(vorher);
+        let was = '';
+        if (b.dataset.um === 'tag') {
+          neu.einheiten = verschiebe(neu.einheiten, heute());
+          was = tl(`Die nächste Einheit ist jetzt am ${datum(naechste(neu)!.d)}.`, `The next unit is now on ${datum(naechste(neu)!.d)}.`);
+        } else if (b.dataset.um === 'ruhe') {
+          const r = ruhewoche(neu.einheiten, heute());
+          neu.einheiten = r.einheiten;
+          neu.start = plusTage(neu.start, r.tage);
+          was = tl(`Weiter geht es am ${datum(naechste(neu)!.d)}. Erhol dich gut!`, `You continue on ${datum(naechste(neu)!.d)}. Have a good rest!`);
+        } else {
+          neu.kern = [...(neu.kern ?? []), e.w];
+          neu.einheiten = nurKern(neu.einheiten, e.w, kern, neu.erledigt);
+          was = tl(`Woche ${e.w} enthält jetzt nur noch den Kern. Das Übrige steht auf der Seite der Etappe.`, `Week ${e.w} now contains only the core. The rest is listed on the stage page.`);
+        }
+        schreibe(neu);
+        this.zeige();
+        const m = kopf.querySelector<HTMLElement>('[data-getan]')!;
+        m.hidden = false;
+        m.innerHTML = `${was.replace('..', '.')} <button type="button" class="tr-link">${tl('Rückgängig', 'Undo')}</button>`;
+        m.querySelector('button')!.addEventListener('click', () => { schreibe(JSON.parse(vorher)); this.zeige(); });
+      }));
       kopf.querySelector('[data-neu]')?.addEventListener('click', () => { schreibe(plane(schritte, s.start, s.tage)); this.zeige(); });
     }
   });
