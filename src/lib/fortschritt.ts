@@ -76,6 +76,8 @@ export function meldeErgebnis(quelle: string, id: string, wert: number) {
   if (!Number.isFinite(wert)) return;
   const w = Math.min(1, Math.max(0, wert));
   const k = `${quelle}:${id}`;
+  // Jedes Ergebnis, auch ein schlechteres: die Lernreise hält fest, wie es heute lief
+  window.dispatchEvent(new CustomEvent('ti-ergebnis', { detail: { quelle, id, wert: w } }));
   aendere((s) => {
     if (s.ergebnisse[k] !== undefined && s.ergebnisse[k] >= w) return false;
     s.ergebnisse[k] = w;

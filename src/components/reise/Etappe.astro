@@ -1,0 +1,51 @@
+---
+/** Lernreise, eine Woche: Einheiten mit ihren Schritten, was nicht in den Plan passt und freiwillige Extras. */
+import { ETAPPEN } from '../../lib/reise/daten';
+import { link, spracheVon, uebersetzer } from '../../lib/i18n';
+interface Props { woche: number }
+const { woche } = Astro.props;
+const s = spracheVon(Astro);
+const tx = uebersetzer(s);
+const e = ETAPPEN[woche - 1];
+---
+<ti-reise-etappe class="tr tr-block not-content" data-woche={woche}>
+  <div data-einheiten></div>
+  {e.extras && (
+    <section class="tr-karte">
+      <h3>{tx('Freiwillige Abstecher', 'Optional detours')}</h3>
+      <p class="ti-muted">{tx('Sie zählen nicht zu deiner Trainingszeit.', 'They do not count towards your training time.')}</p>
+      <ul class="tr-schritte">{e.extras.map((x) => <li><a href={link(x.pfad, s)}><span class="was">{tx(x.de, x.en)}</span></a></li>)}</ul>
+    </section>
+  )}
+</ti-reise-etappe>
+
+<script>
+  import { lese, nummer } from '../../lib/reise/stand';
+  import { daten, datum, dauer, einzelneSchritte, schrittZeile, seite, stufe } from '../../lib/reise/ui';
+  import { tl } from '../../lib/i18n';
+
+  customElements.define('ti-reise-etappe', class extends HTMLElement {
+    connectedCallback() {
+      const w = Number(this.dataset.woche), s = lese(), ort = this.querySelector<HTMLElement>('[data-einheiten]')!;
+      const alle = daten().schritte.filter((x) => x.w === w);
+      if (!s) {
+        ort.innerHTML = `<section class="tr-karte"><h3>${tl('Alle Schritte dieser Etappe', 'All steps of this stage')}</h3>
+          <p>${tl('Mit einem Trainingsplan werden daraus Einheiten, die in deine Woche passen.', 'With a training plan these become units that fit into your week.')}</p>
+          <div class="ti-row"><a class="ti-btn primary" href="${seite('plan/')}">${tl('Reise planen', 'Plan your journey')}</a></div>
+          <ol class="tr-schritte">${alle.map((x) => schrittZeile(x, null, stufe(x.rang))).join('')}</ol></section>`;
+        return;
+      }
+      const einheiten = s.einheiten.filter((x) => x.w === w).sort((a, b) => a.d.localeCompare(b.d));
+      const drin = new Set(einheiten.flatMap((x) => x.s));
+      const rest = alle.filter((x) => !drin.has(x.id));
+      ort.innerHTML = einheiten.map((e) => `<section class="tr-karte"><p class="tr-ober">${datum(e.d)} · ${dauer(e.min)}${e.fertig ? ` · ✓ ${tl('geschafft', 'completed')}` : ''}</p>
+          <h3>${tl('Einheit', 'Unit')} ${nummer(s, e)}</h3>
+          <ol class="tr-schritte">${alle.filter((x) => e.s.includes(x.id)).map((x) => schrittZeile(x, s)).join('')}</ol>
+          <div class="ti-row"><a class="ti-btn${e.fertig ? '' : ' primary'}" href="${seite(`einheit/?e=${e.id}`)}">${e.fertig ? tl('Ansehen', 'View') : tl('Zur Einheit', 'To the unit')}</a></div></section>`).join('')
+        + (rest.length ? `<section class="tr-karte"><h3>${tl('Wenn du noch Zeit hast', 'If you have time left')}</h3>
+          <p class="ti-muted">${tl('Diese Schritte stehen nicht in deinen Einheiten.', 'These steps are not part of your units.')}</p>
+          <ol class="tr-schritte">${rest.map((x) => schrittZeile(x, s, stufe(x.rang))).join('')}</ol></section>` : '');
+      einzelneSchritte(ort, w, alle);
+    }
+  });
+</script>

@@ -102,12 +102,15 @@ export async function speicherBelegt(): Promise<{ belegt: number; frei: number }
 // Der KI-Zugang mit dem API-Key (src/lib/ki.ts) heißt absichtlich nicht „ti-…“ und bleibt damit draußen.
 const LERNSTAND = (k: string) => (k.startsWith('ti-') && k !== STAND) || k === 'starlight-theme';
 
+// Reisetagebuch der Lernreise: persönlich, deshalb ohne „ti-“ und nur auf ausdrücklichen Wunsch im Export
+export const TAGEBUCH = 'reise-tagebuch-v1';
+
 /** Lernstand als kurzer Text (Base64 von JSON), zum Kopieren in die App oder auf ein anderes Gerät. */
-export function lernstandExport(): { text: string; anzahl: number } {
+export function lernstandExport(mitTagebuch = false): { text: string; anzahl: number } {
   const daten: Record<string, string> = {};
   for (let i = 0; i < localStorage.length; i++) {
     const k = localStorage.key(i)!;
-    if (LERNSTAND(k)) daten[k] = localStorage.getItem(k)!;
+    if (LERNSTAND(k) || (mitTagebuch && k === TAGEBUCH)) daten[k] = localStorage.getItem(k)!;
   }
   const json = JSON.stringify({ ti: 1, zeit: new Date().toISOString(), daten });
   const bytes = new TextEncoder().encode(json);
@@ -124,6 +127,6 @@ export function lernstandImport(text: string): number {
   const obj = JSON.parse(new TextDecoder().decode(bytes));
   if (obj?.ti !== 1 || typeof obj.daten !== 'object') throw new Error('kein Lernstand');
   let n = 0;
-  for (const [k, v] of Object.entries(obj.daten)) if (LERNSTAND(k) && typeof v === 'string') { localStorage.setItem(k, v); n++; }
+  for (const [k, v] of Object.entries(obj.daten)) if ((LERNSTAND(k) || k === TAGEBUCH) && typeof v === 'string') { localStorage.setItem(k, v); n++; }
   return n;
 }

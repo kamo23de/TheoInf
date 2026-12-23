@@ -1,0 +1,88 @@
+---
+/** Lernreise, Trainingsplan: Startdatum, Tage und Zeiten, sofortige Vorschau je Woche. */
+import { spracheVon, uebersetzer } from '../../lib/i18n';
+const tx = uebersetzer(spracheVon(Astro));
+---
+<ti-reise-plan class="tr tr-block not-content">
+  <section class="tr-karte">
+    <h2>{tx('Wann geht es los?', 'When do you start?')}</h2>
+    <p><input type="date" data-start aria-label={tx('Startdatum', 'Start date')} /></p>
+    <h2 style="margin-top: 1.5rem">{tx('An welchen Tagen, und wie lange?', 'On which days, and for how long?')}</h2>
+    <div class="tr-tage" data-tage></div>
+  </section>
+  <section class="tr-karte" aria-live="polite" data-vorschau></section>
+  <div class="ti-row">
+    <button type="button" class="ti-btn primary" data-speichern></button>
+    <button type="button" class="ti-btn" data-loeschen hidden>{tx('Reise löschen …', 'Delete journey …')}</button>
+  </div>
+  <p data-meldung role="status"></p>
+</ti-reise-plan>
+
+<script>
+  import { lese, loescheReise, nachWochen, plane, schreibe } from '../../lib/reise/stand';
+  import { heute, minuten, naechsterMontag, planeWoche, termine, type Tage } from '../../lib/reise/planer';
+  import { daten, dauer, seite, wochentagName } from '../../lib/reise/ui';
+  import { tl } from '../../lib/i18n';
+
+  customElements.define('ti-reise-plan', class extends HTMLElement {
+    connectedCallback() {
+      const $ = <T extends HTMLElement>(q: string) => this.querySelector(q) as T;
+      const alt = lese(), { schritte } = daten();
+      const wahl: Tage = alt?.tage ?? { 1: 120, 3: 120, 5: 120 };
+      const start = $<HTMLInputElement>('[data-start]');
+      start.value = alt?.start ?? naechsterMontag(heute());
+      $('[data-speichern]').textContent = alt ? tl('Plan ändern', 'Change plan') : tl('Reise beginnen', 'Start the journey');
+      $('[data-loeschen]').hidden = !alt;
+
+      const stufen = [30, 45, 60, 75, 90, 105, 120, 150, 180, 210, 240];
+      $('[data-tage]').innerHTML = [1, 2, 3, 4, 5, 6, 7].map((n) => {
+        const m = wahl[n] ?? 0;
+        return `<div><label><input type="checkbox" data-tag="${n}"${m ? ' checked' : ''}> ${wochentagName(n)}</label>
+          <select data-min="${n}" aria-label="${tl('Minuten am', 'Minutes on')} ${wochentagName(n)}"${m ? '' : ' disabled'}>${stufen.map((x) => `<option value="${x}"${x === (m || 60) ? ' selected' : ''}>${x} min</option>`).join('')}</select></div>`;
+      }).join('');
+      const tage = () => {
+        const t: Tage = {};
+        this.querySelectorAll<HTMLInputElement>('[data-tag]').forEach((c) => {
+          const w = $<HTMLSelectElement>(`[data-min="${c.dataset.tag}"]`);
+          w.disabled = !c.checked;
+          if (c.checked) t[c.dataset.tag!] = Number(w.value);
+        });
+        return t;
+      };
+
+      const vorschau = () => {
+        const t = tage(), summe = Object.values(t).reduce((a, b) => a + b, 0);
+        const ok = summe > 0 && !!start.value;
+        $<HTMLButtonElement>('[data-speichern]').disabled = !ok;
+        $('[data-meldung]').textContent = '';
+        if (!ok) { $('[data-vorschau]').innerHTML = `<p>${tl('Wähle ein Startdatum und mindestens einen Tag.', 'Choose a start date and at least one day.')}</p>`; return; }
+        const zeilen = nachWochen(schritte).map(({ w, s }) => {
+          const p = planeWoche(s, termine(start.value, t));
+          const drin = p.tage.flatMap((x) => x.s);
+          const kern = s.filter((x) => x.rang < 2), fehlt = kern.filter((x) => p.offen.includes(x));
+          const mehr = drin.filter((x) => x.rang >= 2).length, mehrAlle = s.length - kern.length;
+          return `<tr><th scope="row">${w}</th><td>${p.tage.length}</td><td style="white-space:nowrap">${dauer(minuten(drin) + p.tage.length * 10)}</td>
+            <td>${fehlt.length ? `<span class="knapp">${tl(`knapp, ${fehlt.length} von ${kern.length} Schritten bleiben offen`, `tight, ${fehlt.length} of ${kern.length} steps stay open`)}</span>` : `<span class="passt" style="white-space:nowrap">✓ ${tl('passt', 'fits')}</span>`}</td>
+            <td>${mehrAlle ? `${mehr} ${tl('von', 'of')} ${mehrAlle}` : '–'}</td></tr>`;
+        });
+        $('[data-vorschau]').innerHTML = `<h2>${tl('Das passt hinein', 'What fits in')}: ${dauer(summe)} ${tl('pro Woche', 'per week')}</h2>
+          <div style="overflow-x:auto"><table><thead><tr><th>${tl('Woche', 'Week')}</th><th>${tl('Einheiten', 'Units')}</th><th>${tl('Zeit', 'Time')}</th><th>${tl('Kern', 'Core')}</th><th>${tl('Vertiefung und Gipfel', 'In depth and summit')}</th></tr></thead><tbody>${zeilen.join('')}</tbody></table></div>
+          ${summe < 300 ? `<div class="tr-hinweis">${tl('Ab etwa 5 Stunden pro Woche passt der Kern in alle 14 Wochen. Mit weniger Zeit wird es in manchen Wochen eng. Was nicht passt, steht auf der Seite der Etappe unter „Wenn du noch Zeit hast“.', 'From about 5 hours per week the core fits into all 14 weeks. With less time some weeks get tight. Whatever does not fit is listed on the stage page under “If you have time left”.')}</div>` : ''}
+          ${Object.values(t).some((m) => m >= 90) ? `<p class="ti-muted">${tl('Plane bei Einheiten ab 90 Minuten eine Pause ein.', 'Plan a break in units of 90 minutes or more.')}</p>` : ''}
+          <p class="ti-muted">${tl('Die Zeiten sind Schätzungen. In jeder Einheit sind 10 Minuten für Ankommen und Reflexion enthalten.', 'All times are estimates. Every unit includes 10 minutes for arriving and reflecting.')}</p>`;
+      };
+      this.addEventListener('input', vorschau);
+      vorschau();
+
+      $('[data-speichern]').addEventListener('click', () => {
+        if (schreibe(plane(schritte, start.value, tage()))) location.href = seite();
+        else $('[data-meldung]').textContent = tl('Dein Browser erlaubt hier kein Speichern. In einem privaten Fenster funktioniert die Lernreise nicht.', 'Your browser does not allow storing data here. The learning journey does not work in a private window.');
+      });
+      $('[data-loeschen]').addEventListener('click', () => {
+        if (!confirm(tl('Plan und Fortschritt der Reise löschen? Dein Reisetagebuch bleibt erhalten, du kannst es dort löschen.', 'Delete the plan and progress of your journey? Your travel journal is kept; you can delete it there.'))) return;
+        loescheReise();
+        location.href = seite();
+      });
+    }
+  });
+</script>

@@ -1,0 +1,51 @@
+---
+/** Lernreise, Reisetagebuch: Reflexionen lesen, kopieren, löschen. */
+---
+<ti-reise-tagebuch class="tr tr-block not-content"></ti-reise-tagebuch>
+
+<script>
+  import { leseTagebuch, loescheTagebuch, schreibeTagebuch, type Eintrag } from '../../lib/reise/stand';
+  import { esc, seite } from '../../lib/reise/ui';
+  import { FRAGEN, SICHER } from '../../lib/reise/fragen';
+  import { tl } from '../../lib/i18n';
+
+  const tag = (t: number) => new Date(t).toLocaleDateString(tl('de-DE', 'en-GB'), { weekday: 'short', day: 'numeric', month: 'long', year: 'numeric' });
+  const kopf = (x: Eintrag) => `${tl('Woche', 'Week')} ${x.w}, ${tl('Einheit', 'Unit')} ${x.nr}`;
+  /** Überschrift → Text, für Anzeige und Kopie */
+  const teile = (x: Eintrag): [string, string][] => ([
+    [tl('So sicher könnte ich es erklären', 'How confidently I could explain it'), x.sicher ? `${SICHER()[x.sicher - 1]} (${x.sicher}/5)` : ''],
+    [FRAGEN().find((q) => q.id === x.frage)?.text ?? '', x.antwort ?? ''],
+    [tl('Beim nächsten Mal werde ich …', 'Next time I will …'), x.vorsatz ?? ''],
+    [tl('Hat der Vorsatz geklappt?', 'Did the resolution work out?'), x.geklappt === undefined ? '' : tl(['diesmal nicht', 'teilweise', 'ja'], ['not this time', 'partly', 'yes'])[x.geklappt]],
+  ] as [string, string][]).filter(([, t]) => t);
+
+  customElements.define('ti-reise-tagebuch', class extends HTMLElement {
+    connectedCallback() { this.zeige(); }
+    zeige() {
+      const t = leseTagebuch().sort((a, b) => b.t - a.t);
+      if (!t.length) {
+        this.innerHTML = `<section class="tr-karte"><p>${tl('Noch keine Einträge. Am Ende jeder Einheit kannst du kurz festhalten, wie du gelernt hast.', 'No entries yet. At the end of every unit you can briefly note how you learned.')}</p>
+          <div class="ti-row"><a class="ti-btn primary" href="${seite()}">${tl('Zum Reiseplan', 'To the journey')}</a></div></section>`;
+        return;
+      }
+      this.innerHTML = `<div class="ti-row"><button type="button" class="ti-btn" data-kopieren>${tl('Alles kopieren', 'Copy everything')}</button>
+          <button type="button" class="ti-btn" data-alle>${tl('Alles löschen …', 'Delete everything …')}</button><span role="status" data-meldung></span></div>
+        ${t.map((x) => `<article class="tr-karte"><p class="tr-ober">${tag(x.t)}</p><h2>${kopf(x)}</h2>
+          <dl>${teile(x).map(([a, b]) => `<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join('')}</dl>
+          <button type="button" class="tr-link" style="margin-top:.8rem" data-weg="${x.t}" aria-label="${tl('Eintrag löschen', 'Delete entry')}: ${kopf(x)}">${tl('Eintrag löschen', 'Delete entry')}</button></article>`).join('')}`;
+      const meldung = this.querySelector('[data-meldung]')!;
+      this.querySelector('[data-kopieren]')!.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(t.map((x) => [`${kopf(x)} · ${tag(x.t)}`, ...teile(x).map(([a, b]) => `${a}\n${b}`)].join('\n\n')).join('\n\n———\n\n'));
+          meldung.textContent = tl('Kopiert.', 'Copied.');
+        } catch { meldung.textContent = tl('Kopieren ist hier nicht erlaubt. Markiere den Text und kopiere ihn von Hand.', 'Copying is not allowed here. Select the text and copy it by hand.'); }
+      });
+      this.querySelector('[data-alle]')!.addEventListener('click', () => {
+        if (confirm(tl('Alle Einträge endgültig löschen?', 'Delete all entries for good?'))) { loescheTagebuch(); this.zeige(); }
+      });
+      this.querySelectorAll<HTMLElement>('[data-weg]').forEach((b) => b.addEventListener('click', () => {
+        if (confirm(tl('Diesen Eintrag endgültig löschen?', 'Delete this entry for good?'))) { schreibeTagebuch(leseTagebuch().filter((x) => String(x.t) !== b.dataset.weg)); this.zeige(); }
+      }));
+    }
+  });
+</script>

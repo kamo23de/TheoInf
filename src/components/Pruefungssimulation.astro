@@ -167,6 +167,12 @@ const standard = Math.min(anzahl, fragen.length);
       renderMathInElement(el, { macros: { ...katexMacros }, delimiters: [{ left: '$$', right: '$$', display: true }, { left: '$', right: '$', display: false }] });
     }
 
+    /** Lernreise: nur eine bestimmte Frage (Position im Pool), ohne die gemerkte Auswahl zu ändern. */
+    nurFrage(pool: string, nr: number, minuten: number) {
+      const k = this.namen().indexOf(pool);
+      const i = this.fragen.map((f, i) => ({ f, i })).filter((x) => x.f.k === k)[nr]?.i;
+      if (i !== undefined) this.los([i], minuten);
+    }
     start() {
       const k = this.gewaehlteKapitel();
       const kandidaten = this.fragen.map((_, i) => i).filter((i) => k.has(this.fragen[i].k));
@@ -175,10 +181,13 @@ const standard = Math.min(anzahl, fragen.length);
         const j = Math.floor(Math.random() * (i + 1));
         [kandidaten[i], kandidaten[j]] = [kandidaten[j], kandidaten[i]];
       }
-      this.order = kandidaten.slice(0, Math.min(this.gewuenscht(), kandidaten.length));
+      this.los(kandidaten.slice(0, Math.min(this.gewuenscht(), kandidaten.length)), Number(this.dataset.minuten));
+    }
+    los(order: number[], minuten: number) {
+      this.order = order;
       this.idx = 0;
       this.ratings = [];
-      this.endsAt = Date.now() + Number(this.dataset.minuten) * 60_000;
+      this.endsAt = Date.now() + minuten * 60_000;
       clearInterval(this.timer);
       this.timer = window.setInterval(() => this.tick(), 1000);
       this.tick();

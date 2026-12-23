@@ -1,0 +1,165 @@
+---
+/** Lernreise, eine Einheit: Ankommen, Schritte, Reflexion. Welche Einheit steht in ?e=…, sonst die nächste offene. */
+---
+<ti-reise-einheit class="tr tr-block not-content"></ti-reise-einheit>
+
+<script>
+  import { lese, leseTagebuch, naechste, nummer, plane, schreibe, schreibeAktiv, schreibeTagebuch, wiederholung, type Eintrag, type Stand, type AktivSchritt } from '../../lib/reise/stand';
+  import type { Einheit } from '../../lib/reise/planer';
+  import { daten, datum, dauer, esc, messung, schrittZeile, seite } from '../../lib/reise/ui';
+  import { FRAGEN, SICHER } from '../../lib/reise/fragen';
+  import { kiKnopf } from '../../lib/ki-knopf';
+  import { tl } from '../../lib/i18n';
+
+  const { schritte, etappen } = daten();
+
+  customElements.define('ti-reise-einheit', class extends HTMLElement {
+    connectedCallback() {
+      const s = lese();
+      const e = s && (s.einheiten.find((x) => x.id === new URLSearchParams(location.search).get('e')) ?? naechste(s));
+      if (!s || !e) {
+        this.innerHTML = `<section class="tr-karte"><p>${s ? tl('Alle Einheiten sind geschafft.', 'All units are done.') : tl('Du hast noch keinen Plan.', 'You do not have a plan yet.')}</p>
+          <div class="ti-row"><a class="ti-btn primary" href="${seite(s ? '' : 'plan/')}">${s ? tl('Zum Reiseplan', 'To the journey') : tl('Reise planen', 'Plan your journey')}</a></div></section>`;
+        return;
+      }
+      this.zeige(s, e);
+      // Aus dem letzten Schritt kommend direkt zur Reflexion (sie entsteht erst jetzt)
+      if (location.hash === '#reflexion') this.querySelector('#reflexion')?.scrollIntoView();
+    }
+
+    zeige(s: Stand, e: Einheit) {
+      const nr = nummer(s, e), eta = etappen.find((x) => x.nr === e.w)!;
+      const eigene = e.s.map((id) => schritte.find((x) => x.id === id)).filter((x) => !!x) as AktivSchritt[];
+      const alt = wiederholung(s, e, schritte);
+      if (alt) alt.titel = tl('Fünf Karten aus früheren Einheiten', 'Five cards from earlier units');
+      const liste = alt ? [alt, ...eigene] : eigene;
+      schreibeAktiv({ e: e.id, w: e.w, nr, url: seite(`einheit/?e=${e.id}`), schritte: liste });
+
+      const tagebuch = leseTagebuch();
+      const mein = tagebuch.find((x) => x.e === e.id);
+      const vorher = tagebuch.filter((x) => x.e !== e.id && x.vorsatz && (!mein || x.t < mein.t)).at(-1);
+      const offen = liste.find((x) => !s.erledigt[x.id]);
+      const angefangen = liste.some((x) => s.erledigt[x.id]);
+
+      this.innerHTML = `
+        <p class="tr-ober">${datum(e.d)} · ${dauer(e.min)}</p>
+        <h2>${tl('Woche', 'Week')} ${e.w}, ${tl('Einheit', 'Unit')} ${nr}: ${esc(eta.name)}</h2>
+        <p>${esc(eta.frage)} <a href="${seite(`woche-${e.w}/`)}">${tl('Zur Etappe', 'To the stage')}</a></p>
+        ${vorher && !mein ? `<section class="tr-karte"><h3>${tl('Ankommen', 'Arrive')}</h3>
+          <p>${tl('Dein Vorsatz vom letzten Mal:', 'Your resolution from last time:')}</p><blockquote>${esc(vorher.vorsatz!)}</blockquote>
+          <fieldset><legend>${tl('Hat es geklappt?', 'Did it work out?')}</legend><div class="tr-skala">
+          ${[[2, tl('Ja', 'Yes')], [1, tl('Teilweise', 'Partly')], [0, tl('Diesmal nicht', 'Not this time')]].map(([v, t]) => `<label><input type="radio" name="geklappt" value="${v}"${vorher.geklappt === v ? ' checked' : ''}>${t}</label>`).join('')}</div></fieldset></section>` : ''}
+        <section class="tr-karte${e.fertig ? '' : ' heute'}"><h3>${tl('Deine Schritte', 'Your steps')}</h3>
+          <ol class="tr-schritte">${liste.map((x) => schrittZeile(x, s, x.wdh ? tl('Ankommen', 'Arrive') : undefined)).join('')}</ol>
+          ${e.min >= 90 && !e.fertig ? `<p class="ti-muted">${tl('Mach etwa nach der Hälfte eine Pause.', 'Take a break about halfway through.')}</p>` : ''}
+          ${offen ? `<div class="ti-row"><a class="ti-btn primary" href="${esc(offen.url)}">${angefangen ? tl('Weiter mit', 'Continue with') : tl('Los geht’s mit', 'Start with')} ${tl('Schritt', 'step')} ${liste.indexOf(offen) + 1}</a></div>` : ''}
+        </section>
+        <section class="tr-karte" id="reflexion" style="scroll-margin-top: 5rem">${mein || e.fertig ? this.rueckblick(s, e, mein) : this.formular(tagebuch.length)}</section>`;
+      this.querySelectorAll<HTMLInputElement>('[name="geklappt"]').forEach((r) => r.addEventListener('change', () => {
+        const t = leseTagebuch(), x = t.find((y) => y.t === vorher!.t);
+        if (x) { x.geklappt = Number(r.value); schreibeTagebuch(t); }
+      }));
+      if (!mein && !e.fertig) this.verdrahte(s, e, liste, nr, tagebuch.length);
+      else if (mein) this.ki(this.querySelector('[data-ki]')!, () => mein, s, liste, e);
+    }
+
+    formular(n: number) {
+      return `<h3>${tl('Reflektieren', 'Reflect')}</h3>
+        <p class="ti-muted">${tl('Drei kurze Fragen zu deinem Lernen, etwa 5 Minuten. Was du schreibst, bleibt in deinem Browser.', 'Three short questions about your learning, about 5 minutes. What you write stays in your browser.')}</p>
+        <fieldset><legend>1. ${tl('Wie sicher könntest du das heutige Thema jemandem erklären?', 'How confidently could you explain today’s topic to someone?')}</legend>
+          <div class="tr-skala">${SICHER().map((t, i) => `<label><input type="radio" name="sicher" value="${i + 1}">${t}</label>`).join('')}</div></fieldset>
+        <div class="tr-messung" data-messung role="status" hidden></div>
+        <div class="tr-teil"><label for="tr-antwort">2. <span data-frage>${esc(FRAGEN()[n % FRAGEN().length].text)}</span></label>
+          <textarea id="tr-antwort" rows="3" placeholder="${tl('Ein bis drei Sätze genügen.', 'One to three sentences are enough.')}"></textarea>
+          <button type="button" class="tr-link" data-andere>${tl('Andere Frage', 'Different question')}</button></div>
+        <div class="tr-teil"><label for="tr-vorsatz">3. ${tl('Beim nächsten Mal werde ich …', 'Next time I will …')}</label>
+          <textarea id="tr-vorsatz" rows="2" placeholder="${tl('z. B. erst zehn Minuten selbst probieren, bevor ich nachschaue', 'e.g. try for ten minutes on my own before looking something up')}"></textarea></div>
+        <p class="ti-muted" data-rest></p>
+        <div class="ti-row"><button type="button" class="ti-btn primary" data-fertig>${tl('Einheit abschließen', 'Finish unit')}</button>
+          <button type="button" class="ti-btn" data-ohne>${tl('Ohne Reflexion abschließen', 'Finish without reflecting')}</button><span data-ki></span></div>
+        <p data-meldung role="status"></p>`;
+    }
+
+    verdrahte(s: Stand, e: Einheit, liste: AktivSchritt[], nr: number, n: number) {
+      const $ = <T extends HTMLElement>(q: string) => this.querySelector(q) as T;
+      let f = n % FRAGEN().length;
+      const eintrag = (): Eintrag => {
+        const antwort = $<HTMLTextAreaElement>('#tr-antwort').value.trim();
+        const x: Eintrag = { e: e.id, w: e.w, nr, t: Date.now() };
+        const sicher = $<HTMLInputElement>('[name="sicher"]:checked');
+        if (sicher) x.sicher = Number(sicher.value);
+        if (antwort) { x.frage = FRAGEN()[f].id; x.antwort = antwort; }
+        const v = $<HTMLTextAreaElement>('#tr-vorsatz').value.trim();
+        if (v) x.vorsatz = v;
+        return x;
+      };
+      // Erst die eigene Einschätzung, dann die Messung: sonst schätzt man nur das Ergebnis ab
+      this.querySelectorAll<HTMLInputElement>('[name="sicher"]').forEach((r) => r.addEventListener('change', () => {
+        $('[data-messung]').hidden = false;
+        $('[data-messung]').innerHTML = this.vergleich(s, liste, Number(r.value));
+      }));
+      $('[data-andere]').addEventListener('click', () => { f = (f + 1) % FRAGEN().length; $('[data-frage]').textContent = FRAGEN()[f].text; $('#tr-antwort').focus(); });
+      const rest = e.s.filter((id) => !s.erledigt[id]);
+      const folgt = s.einheiten.some((x) => x.w === e.w && x !== e && !x.fertig);
+      if (rest.length) $('[data-rest]').textContent = (rest.length === 1 ? tl('Ein Schritt ist noch offen. ', 'One step is still open. ') : tl(`${rest.length} Schritte sind noch offen. `, `${rest.length} steps are still open. `))
+        + (folgt ? tl('Schließt du jetzt ab, verteilt der Plan das Offene auf die restlichen Einheiten der Woche.', 'If you finish now, the plan spreads what is open over the remaining units of the week.')
+          : tl('Schließt du jetzt ab, findest du das Offene auf der Seite der Etappe.', 'If you finish now, you will find what is open on the stage page.'));
+      const ende = (mit: boolean) => {
+        const x = eintrag();
+        if (mit && !x.sicher && !x.antwort && !x.vorsatz) { $('[data-meldung]').textContent = tl('Beantworte mindestens eine Frage oder schließe ohne Reflexion ab.', 'Answer at least one question or finish without reflecting.'); return; }
+        let neu = lese()!;
+        const da = neu.einheiten.find((y) => y.id === e.id)!;
+        da.fertig = Date.now();
+        if (rest.length && folgt) { da.s = da.s.filter((id) => neu.erledigt[id]); schreibe(neu); neu = plane(schritte, neu.start, neu.tage); }
+        const gut = schreibe(neu) && (!mit || schreibeTagebuch([...leseTagebuch(), x]));
+        if (!gut) { $('[data-meldung]').textContent = tl('Dein Browser konnte das nicht speichern. Kopiere deinen Text, bevor du die Seite verlässt.', 'Your browser could not save this. Copy your text before you leave the page.'); return; }
+        this.zeige(neu, neu.einheiten.find((y) => y.id === e.id)!);
+        this.querySelector('#reflexion')!.scrollIntoView();
+      };
+      $('[data-fertig]').addEventListener('click', () => ende(true));
+      $('[data-ohne]').addEventListener('click', () => ende(false));
+      this.ki($('[data-ki]'), eintrag, s, liste, e);
+    }
+
+    messwerte(s: Stand, liste: AktivSchritt[]) {
+      const m = messung(s, liste.map((x) => x.id)), t: string[] = [], a = m.aufgaben, alle = a.ja + a.teils + a.nein;
+      if (alle) t.push(tl(`${a.ja} von ${alle} bearbeiteten Aufgaben gelöst${a.teils ? `, ${a.teils} teilweise` : ''}`, `${a.ja} of ${alle} attempted exercises solved${a.teils ? `, ${a.teils} partly` : ''}`));
+      if (m.karten.alle) t.push(tl(`${m.karten.ja} von ${m.karten.alle} Lernkarten gewusst`, `${m.karten.ja} of ${m.karten.alle} flashcards known`));
+      if (m.fragen.alle) t.push(tl(`${m.fragen.ja} von ${m.fragen.alle} Fragen sicher beantwortet`, `${m.fragen.ja} of ${m.fragen.alle} questions answered confidently`));
+      if (m.min) t.push(tl(`${m.min} Minuten aktiv`, `${m.min} active minutes`));
+      return { m, text: t.join(' · ') };
+    }
+    vergleich(s: Stand, liste: AktivSchritt[], sicher: number) {
+      const { m, text } = this.messwerte(s, liste);
+      const satz = m.anteil === null ? tl('Heute gibt es noch keine Ergebnisse zum Vergleichen. Probiere es selbst: Erkläre das Wichtigste laut in drei Sätzen, ohne nachzusehen.', 'There are no results to compare with today. Try it yourself: explain the main point aloud in three sentences without looking it up.')
+        : sicher >= 4 && m.anteil < 0.6 ? tl('Du fühlst dich sicherer, als es die Ergebnisse zeigen. Woran könnte das liegen?', 'You feel more confident than the results suggest. What might be the reason?')
+        : sicher <= 2 && m.anteil >= 0.8 ? tl('Die Ergebnisse sind besser als dein Gefühl. Was fehlt dir noch, um es erklären zu können?', 'The results are better than your feeling. What is still missing for you to explain it?')
+        : tl('Einschätzung und Ergebnisse liegen nah beieinander.', 'Your estimate and the results are close together.');
+      return `${text ? `<b>${tl('Heute festgehalten', 'Recorded today')}:</b> ${text}<br>` : ''}${satz}`;
+    }
+
+    rueckblick(s: Stand, e: Einheit, x?: Eintrag) {
+      const n = naechste(s);
+      return `<h3>${tl('Einheit geschafft', 'Unit completed')}</h3>
+        ${x ? `<dl>${x.sicher ? `<dt>${tl('So sicher fühlst du dich', 'How confident you feel')}</dt><dd>${SICHER()[x.sicher - 1]}</dd>` : ''}
+          ${x.antwort ? `<dt>${esc(FRAGEN().find((q) => q.id === x.frage)?.text ?? '')}</dt><dd>${esc(x.antwort)}</dd>` : ''}
+          ${x.vorsatz ? `<dt>${tl('Beim nächsten Mal werde ich …', 'Next time I will …')}</dt><dd>${esc(x.vorsatz)}</dd>` : ''}</dl>` : ''}
+        ${n ? `<p>${tl('Als Nächstes', 'Next')}: ${tl('Woche', 'Week')} ${n.w}, ${tl('Einheit', 'Unit')} ${nummer(s, n)} ${tl('am', 'on')} ${datum(n.d)}.</p>` : `<p>${tl('Das war die letzte Einheit, die es bisher gibt.', 'That was the last unit available so far.')}</p>`}
+        <div class="ti-row"><a class="ti-btn primary" href="${seite()}">${tl('Zum Reiseplan', 'To the journey')}</a><a class="ti-btn" href="${seite('tagebuch/')}">${tl('Reisetagebuch', 'Travel journal')}</a><span data-ki></span></div>`;
+    }
+
+    /** Reflexion im Gespräch weiterführen; ein Text verlässt den Browser erst, wenn man im Dialog abschickt. */
+    ki(ort: Element, eintrag: () => Eintrag, s: Stand, liste: AktivSchritt[], e: Einheit) {
+      const titel = tl('Selbstreflexion', 'Self-reflection');
+      const lies = () => {
+        const x = eintrag(), { text } = this.messwerte(s, liste);
+        return [`${tl('Themen der Einheit', 'Topics of the unit')}: ${liste.filter((y) => !y.wdh).map((y) => y.titel).join('; ')}`,
+          text && `${tl('Von der Seite gemessen', 'Measured by the site')}: ${text}`,
+          x.sicher && `${tl('Könnte das Thema erklären', 'Could explain the topic')}: ${SICHER()[x.sicher - 1]} (${x.sicher}/5)`,
+          x.antwort && `${FRAGEN().find((q) => q.id === x.frage)?.text}\n${x.antwort}`,
+          x.vorsatz && `${tl('Vorsatz für das nächste Mal', 'Resolution for next time')}: ${x.vorsatz}`].filter(Boolean).join('\n\n');
+      };
+      ort.append(kiKnopf(titel, () => ({ art: 'reflexion', titel, text: lies(), frisch: lies, id: `reflexion-${e.id}-${s.start}` })));
+    }
+  });
+</script>
