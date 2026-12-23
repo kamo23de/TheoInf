@@ -156,7 +156,8 @@ const tx = uebersetzer(oberflaecheVon(Astro));
   let endeGesehen = false;
   let erledigt = lese().seiten[pfad] === 2;
   function lesen() {
-    if (erledigt) return;
+    // Fokusansicht der Lernreise zeigt nur einen Teil der Seite: zählt nicht als ganz gelesen
+    if (erledigt || document.documentElement.hasAttribute('data-ti-fokus')) return;
     const inhalt = document.querySelector('.sl-markdown-content') ?? document.querySelector('main');
     if (inhalt && inhalt.getBoundingClientRect().bottom <= window.innerHeight + 80) endeGesehen = true;
     if (endeGesehen && Date.now() - geladen >= 15000) {

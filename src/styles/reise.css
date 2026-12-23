@@ -1,0 +1,87 @@
+/* Lernreise: Seiten unter /lernreise/ (Import in components/reise/Rahmen.astro) */
+.tr :where(ul, ol) { list-style: none; padding: 0; margin: 0; }
+.tr h2, .tr h3 { margin: 0; }
+.tr h2 { font-size: var(--sl-text-h3); }
+.tr h3 { font-size: var(--sl-text-lg); }
+.tr p { margin: .5rem 0 0; }
+.tr a.ti-btn { text-decoration: none; display: inline-block; }
+.tr-nav { display: flex; flex-wrap: wrap; gap: .4rem; margin-bottom: 1.5rem; }
+.tr-nav > * { margin: 0 !important; }
+.tr-nav a { padding: .3rem .9rem; border-radius: 2rem; border: 1px solid var(--sl-color-gray-5); text-decoration: none; color: var(--sl-color-text); font-size: var(--sl-text-sm); }
+.tr-nav a[aria-current] { background: var(--sl-color-accent-low); border-color: var(--sl-color-accent); color: var(--sl-color-white); font-weight: 600; }
+.tr-block { display: block; }
+.tr-karte { border: 1px solid var(--sl-color-gray-5); border-radius: .75rem; padding: 1.1rem 1.25rem; background: var(--sl-color-bg-nav); margin-top: 1.25rem !important; }
+.tr-karte.heute { border: 2px solid var(--sl-color-accent); }
+.tr-karte > :first-child { margin-top: 0 !important; }
+.tr-ober { font-size: var(--sl-text-xs); font-weight: 600; letter-spacing: .04em; color: var(--sl-color-text-accent); margin: 0 !important; }
+.tr-balken { height: .5rem; border-radius: 1rem; background: var(--sl-color-gray-6); overflow: hidden; margin-top: .9rem !important; }
+.tr-balken i { display: block; height: 100%; background: var(--sl-color-accent); }
+.tr-hinweis { border-left: 3px solid var(--ti-neu); background: color-mix(in srgb, var(--ti-neu-bg) 40%, transparent); padding: .6rem .9rem; border-radius: 0 .4rem .4rem 0; margin-top: 1rem !important; }
+
+/* Schritte */
+.tr-schritte { margin-top: .7rem !important; }
+.tr-schritte li { margin: 0 !important; border-top: 1px solid var(--sl-color-gray-6); }
+.tr-schritte li:first-child { border-top: 0; }
+.tr-schritte a { display: flex; align-items: center; gap: .75rem; padding: .55rem .25rem; text-decoration: none; color: var(--sl-color-text); line-height: 1.35; }
+.tr-schritte a > * { margin: 0 !important; }
+.tr-schritte a:hover .was { text-decoration: underline; }
+.tr-schritte .haken { flex: none; display: grid; place-items: center; width: 1.35rem; height: 1.35rem; border-radius: 50%; border: 1.5px solid var(--sl-color-gray-4); font-size: .8rem; font-weight: 700; }
+.tr-schritte .fertig .haken { background: var(--ti-ok-bg); border-color: var(--ti-ok); color: var(--ti-ok); }
+.tr-schritte .was { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.tr-schritte .was small { display: block; color: var(--sl-color-gray-3); font-size: var(--sl-text-xs); }
+.tr-schritte .min { flex: none; font-size: var(--sl-text-sm); color: var(--sl-color-gray-3); font-variant-numeric: tabular-nums; }
+
+/* Karte der Reise */
+.tr-weg svg { display: block; width: 100%; height: auto; }
+.tr-weg .hoch { display: none; }
+@media (max-width: 40rem) { .tr-weg .hoch { display: block; } .tr-weg .quer { display: none; } }
+.tr-weg .pfad { fill: none; stroke: var(--sl-color-gray-5); stroke-width: 5; stroke-linecap: round; stroke-dasharray: 1 11; }
+.tr-weg circle { fill: var(--sl-color-bg); stroke: var(--sl-color-gray-4); stroke-width: 2; }
+.tr-weg text { fill: var(--sl-color-gray-3); font-size: 17px; font-weight: 600; text-anchor: middle; dominant-baseline: central; }
+.tr-weg .offen circle { stroke: var(--sl-color-accent); }
+.tr-weg .offen text { fill: var(--sl-color-text); }
+.tr-weg .jetzt circle { fill: var(--sl-color-accent); }
+.tr-weg .jetzt text { fill: var(--sl-color-black); }
+.tr-weg .fertig circle { fill: var(--ti-ok-bg); stroke: var(--ti-ok); }
+.tr-weg .fertig text { fill: var(--ti-ok); }
+.tr-weg .berg { fill: var(--sl-color-gray-6); }
+.tr-weg .schnee { fill: var(--sl-color-bg); }
+.tr-etappen { display: grid; grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr)); gap: .6rem; margin-top: 1rem !important; }
+.tr-etappen li { margin: 0 !important; }
+.tr-etappen a, .tr-etappen div { display: block; height: 100%; padding: .6rem .8rem; border-radius: .5rem; border: 1px solid var(--sl-color-gray-5); text-decoration: none; color: var(--sl-color-text); line-height: 1.4; }
+.tr-etappen a { border-color: var(--sl-color-accent); }
+.tr-etappen a:hover { background: var(--sl-color-accent-low); }
+.tr-etappen b { display: block; }
+.tr-etappen span { font-size: var(--sl-text-sm); }
+.tr-etappen div { color: var(--sl-color-gray-3); border-style: dashed; }
+
+/* Trainingsplan */
+.tr-tage { display: grid; gap: .3rem; max-width: 26rem; margin-top: .6rem !important; }
+.tr-tage > div { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 2.6rem; margin: 0 !important; }
+.tr-tage > div > * { margin: 0 !important; }
+.tr-tage label { display: flex; align-items: center; gap: .6rem; flex: 1; }
+.tr-tage input { width: 1.15rem; height: 1.15rem; accent-color: var(--sl-color-accent); }
+.tr select, .tr input[type='date'], .tr textarea { font: inherit; color: var(--sl-color-text); background: var(--sl-color-bg); border: 1px solid var(--sl-color-gray-4); border-radius: .4rem; padding: .35rem .6rem; }
+.tr select:disabled { opacity: .35; }
+.tr table { display: table; width: 100%; margin-top: .6rem; }
+.tr :where(th, td) { text-align: start; }
+.tr .knapp { color: var(--ti-neu); font-weight: 600; }
+.tr .passt { color: var(--ti-ok); font-weight: 600; }
+
+/* Reflexion */
+.tr-teil { margin-top: 1.5rem !important; }
+.tr-teil > label, .tr-teil > legend, .tr fieldset legend { font-weight: 600; padding: 0; color: var(--sl-color-white); }
+.tr fieldset { border: 0; padding: 0; margin: 1.5rem 0 0; min-width: 0; }
+.tr textarea { width: 100%; margin-top: .5rem; min-height: 4.5rem; resize: vertical; }
+.tr-skala { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .6rem; }
+.tr-skala > * { margin: 0 !important; }
+.tr-skala label { position: relative; padding: .4rem .8rem; border: 1px solid var(--sl-color-gray-4); border-radius: .5rem; cursor: pointer; font-size: var(--sl-text-sm); }
+.tr-skala input { position: absolute; opacity: 0; inset: 0; cursor: pointer; }
+.tr-skala label:has(:checked) { background: var(--sl-color-accent-low); border-color: var(--sl-color-accent); color: var(--sl-color-white); font-weight: 600; }
+.tr-skala label:has(:focus-visible) { outline: 2px solid var(--sl-color-accent); outline-offset: 2px; }
+.tr-messung { margin-top: .8rem !important; padding: .7rem 1rem; border-radius: .5rem; background: var(--sl-color-accent-low); }
+.tr-link { font: inherit; font-size: var(--sl-text-sm); background: none; border: 0; padding: 0; color: var(--sl-color-text-accent); text-decoration: underline; cursor: pointer; }
+.tr blockquote { margin: .5rem 0 0; padding-left: .9rem; border-left: 3px solid var(--sl-color-accent); white-space: pre-wrap; overflow-wrap: anywhere; }
+.tr dt { font-size: var(--sl-text-sm); color: var(--sl-color-gray-3); margin-top: .6rem; }
+.tr dd { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+@media (pointer: coarse) { .tr-skala label { padding-block: .6rem; } }

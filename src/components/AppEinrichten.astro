@@ -60,6 +60,7 @@ const plus = `<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"
   <section class="ti-app-karte" data-lernstand>
     <h2>{tx('3 · Lernstand mitnehmen', '3 · Take your progress with you')}</h2>
     <p>{tx('Dein Lernstand (Lernkarten, Abgaben, Einstellungen) liegt nur auf diesem Gerät. Auf iPhone und iPad hat die App vom Home-Bildschirm einen eigenen Speicher, getrennt von Safari. Kopiere den Lernstand hier und füge ihn in der App oder auf einem anderen Gerät wieder ein.', 'Your progress (flashcards, submissions, settings) is stored on this device only. On iPhone and iPad the home-screen app has its own storage, separate from Safari. Copy your progress here and paste it into the app or on another device.')}</p>
+    <label data-tagebuch hidden><input type="checkbox" /> {tx('Auch mein Reisetagebuch mitnehmen (deine persönlichen Reflexionen stehen dann im kopierten Text)', 'Include my travel journal (your personal reflections will then be part of the copied text)')}</label>
     <div class="ti-row">
       <button type="button" class="ti-btn" data-kopieren>{tx('Lernstand kopieren', 'Copy progress')}</button>
       <button type="button" class="ti-btn" data-einfuegen-zeigen>{tx('Lernstand einfügen …', 'Paste progress …')}</button>
@@ -99,7 +100,7 @@ const plus = `<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"
 </style>
 
 <script>
-  import { istApp, istIOS, kannOffline, offlineSpeichern, offlineLoeschen, offlineStand, speicherBelegt, lernstandExport, lernstandImport } from '../lib/app';
+  import { istApp, istIOS, kannOffline, offlineSpeichern, offlineLoeschen, offlineStand, speicherBelegt, lernstandExport, lernstandImport, TAGEBUCH } from '../lib/app';
   import { tl } from '../lib/i18n';
 
   const mb = (b: number) => (b / 1e6).toLocaleString(tl('de-DE', 'en-GB'), { maximumFractionDigits: 1 }) + ' MB';
@@ -174,8 +175,9 @@ const plus = `<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"
       // --- Lernstand übertragen ---
       const lInfo = $('[data-lernstand-info]');
       const feld = $<HTMLTextAreaElement>('textarea');
+      try { $('[data-tagebuch]').hidden = !localStorage.getItem(TAGEBUCH); } catch { /* ohne Speicher kein Tagebuch */ }
       $('[data-kopieren]').addEventListener('click', async () => {
-        const { text, anzahl } = lernstandExport();
+        const { text, anzahl } = lernstandExport($<HTMLInputElement>('[data-tagebuch] input').checked);
         try {
           await navigator.clipboard.writeText(text);
           lInfo.textContent = tl(`Kopiert (${anzahl} Einträge). Öffne jetzt die App bzw. das andere Gerät, gehe auf diese Seite und tippe auf „Lernstand einfügen“.`,

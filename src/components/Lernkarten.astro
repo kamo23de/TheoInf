@@ -264,6 +264,14 @@ for (const k of data.karten) {
       this.sitzung(liste);
     }
 
+    /** Lernreise: Sitzung nur mit diesen Karten (Positionen im Stapel); bei `anzahl` zuerst unsichere, dann am längsten nicht gesehene. */
+    nurDiese(nummern: number[], anzahl = 0) {
+      let liste = nummern.filter((i) => this.karten[i]);
+      const s = (i: number) => this.stand.karten[this.ids[i]];
+      if (anzahl) liste = liste.sort((a, b) => (s(a)?.b ?? 0) - (s(b)?.b ?? 0) || (s(a)?.t ?? 0) - (s(b)?.t ?? 0)).slice(0, anzahl);
+      if (liste.length) this.sitzung(liste);
+    }
+
     // ---------- Sitzung ----------
     sitzung(liste: number[]) {
       this.queue = mischen([...liste]);

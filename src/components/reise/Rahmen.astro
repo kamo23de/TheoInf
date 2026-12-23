@@ -1,0 +1,19 @@
+---
+/** Lernreise: gemeinsamer Kopf der Seiten unter /lernreise/: Navigation und die beim Build aufgelösten Schritte als JSON. */
+import '../../styles/reise.css';
+import { reiseSchritte } from '../../lib/reise/aufloesen';
+import { ETAPPEN } from '../../lib/reise/daten';
+import { link, spracheVon, uebersetzer } from '../../lib/i18n';
+const s = spracheVon(Astro);
+const tx = uebersetzer(s);
+const json = JSON.stringify({
+  schritte: await reiseSchritte(s),
+  etappen: ETAPPEN.map((e) => ({ nr: e.nr, name: tx(e.de, e.en), frage: tx(e.frageDe, e.frageEn) })),
+}).replace(/</g, '\\u003c');
+const seiten = [['', tx('Reiseplan', 'Journey')], ['plan/', tx('Trainingsplan', 'Training plan')], ['tagebuch/', tx('Reisetagebuch', 'Travel journal')]];
+---
+<nav class="tr tr-nav not-content" aria-label={tx('Lernreise', 'Learning journey')}>
+  {seiten.map(([p, name]) => <a href={link(`lernreise/${p}`, s)} aria-current={Astro.url.pathname.replace(/\/?$/, '/') === link(`lernreise/${p}`, s) ? 'page' : undefined}>{name}</a>)}
+</nav>
+<script type="application/json" id="ti-reise-daten" set:html={json} is:inline />
+<noscript><p>{tx('Die Lernreise braucht JavaScript, weil dein Plan nur in deinem Browser entsteht.', 'The learning journey needs JavaScript because your plan is created only in your browser.')}</p></noscript>

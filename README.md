@@ -32,6 +32,16 @@ An Definitionen, Sätzen, Lemmata, Algorithmen, Beispielen, Übungsaufgaben, Sim
 - `src/lib/ki-dialog.ts`, `src/lib/ki-markdown.ts`: Dialogfenster
 - Der API-Key liegt unter `ki-zugang-v1`, absichtlich ohne das Präfix `ti-`: Alles mit `ti-` landet im kopierbaren Lernstand.
 
+## Lernreise (Pilot, Wochen 1–3)
+
+Zweite Route durch dieselben Seiten: `/lernreise/` (noch nicht verlinkt). Trainingsplan, Fokusansicht, Selbstreflexion und Tagebuch laufen nur im Browser.
+
+- `src/lib/reise/daten.ts`: Zuordnung der Abschnitte, Aufgaben und Karten zu Wochen, Dauer und Stufe. Hier kommen neue Wochen dazu, außerdem je eine Seite `lernreise/woche-N.mdx` (DE und EN).
+- Der Build bricht ab, wenn auf einer benutzten Seite ein `##`-Abschnitt oder eine Aufgabe dazukommt, wegfällt oder nicht zugeordnet ist. Dann `daten.ts` anpassen.
+- Planer prüfen: `node scripts/reise-pruefen.mjs`
+- Schrittleiste und Fokusansicht: `src/components/reise/Leiste.astro`, nur aktiv mit `?reise=…` in der Adresse.
+- Speicher: `ti-lernreise-v1` (Plan, Fortschritt), `reise-tagebuch-v1` (Reflexionen, absichtlich ohne `ti-`, damit sie nur auf Wunsch im Lernstand-Export landen).
+
 ## Inhalte ergänzen
 
 - **Video einbinden** (in einer `.mdx`-Seite):

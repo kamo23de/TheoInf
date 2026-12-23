@@ -1,0 +1,104 @@
+---
+/** Lernreise, Startseite: nächste Einheit, Karte der 14 Etappen, Liste der Etappen. */
+import { ETAPPEN, WOCHEN } from '../../lib/reise/daten';
+import { link, spracheVon, uebersetzer } from '../../lib/i18n';
+const s = spracheVon(Astro);
+const tx = uebersetzer(s);
+/** Serpentinen: `n` Stationen je Reihe, von unten nach oben, die letzte auf dem Gipfel */
+function weg(n: number, dx: number, dy: number) {
+  const reihen = Math.ceil(14 / n), b = dx * n, h = dy * reihen + 60;
+  const p = ETAPPEN.map((_, i) => {
+    const r = Math.floor(i / n), k = i % n;
+    return { x: dx / 2 + (r % 2 ? n - 1 - k : k) * dx, y: h - 34 - r * dy - (k / n) * dy * 0.55 };
+  });
+  // weiche Kurve durch alle Punkte (Catmull-Rom)
+  let d = `M${p[0].x} ${p[0].y}`;
+  for (let i = 0; i < p.length - 1; i++) {
+    const a = p[i - 1] ?? p[i], c = p[i + 1], e = p[i + 2] ?? c;
+    d += ` C${(p[i].x + (c.x - a.x) / 6).toFixed(1)} ${(p[i].y + (c.y - a.y) / 6).toFixed(1)} ${(c.x - (e.x - p[i].x) / 6).toFixed(1)} ${(c.y - (e.y - p[i].y) / 6).toFixed(1)} ${c.x} ${c.y.toFixed(1)}`;
+  }
+  return { b, h, p, d, gipfel: p[13] };
+}
+const karten = [{ art: 'quer', ...weg(7, 100, 120) }, { art: 'hoch', ...weg(4, 90, 95) }];
+---
+<ti-reise-uebersicht class="tr tr-block not-content">
+  <div data-kopf aria-live="polite"></div>
+  <section class="tr-karte tr-weg">
+    <h2>{tx('Deine Route', 'Your route')}</h2>
+    {karten.map(({ art, b, h, p, d, gipfel }) => (
+      <svg class={art} viewBox={`-50 0 ${b + 60} ${h}`} role="img" aria-label={tx('Karte mit 14 Etappen bis zum Gipfel; die Etappen stehen unten als Liste', 'Map with 14 stages up to the summit; the stages are listed below')}>
+        <path class="berg" d={`M${gipfel.x - 95} ${gipfel.y + 60} L${gipfel.x} ${gipfel.y - 62} L${gipfel.x + 95} ${gipfel.y + 60} Z`} />
+        <path class="schnee" d={`M${gipfel.x - 21.8} ${gipfel.y - 34} L${gipfel.x} ${gipfel.y - 62} L${gipfel.x + 21.8} ${gipfel.y - 34} l-11 7 l-11 -7 l-11 7 Z`} />
+        <path class="pfad" d={d} />
+        {ETAPPEN.map((e, i) => (
+          <g data-etappe={e.nr} class:list={{ offen: WOCHEN.includes(e.nr) }}>
+            <title>{`${e.nr} · ${tx(e.de, e.en)}`}</title>
+            <circle cx={p[i].x} cy={p[i].y} r="19" /><text x={p[i].x} y={p[i].y}>{e.nr}</text>
+          </g>
+        ))}
+      </svg>
+    ))}
+    <ol class="tr-etappen">
+      {ETAPPEN.map((e) => {
+        const da = WOCHEN.includes(e.nr);
+        const T = da ? 'a' : 'div';
+        return <li><T href={da ? link(`lernreise/woche-${e.nr}/`, s) : undefined}><b>{e.nr} · {tx(e.de, e.en)}</b><span>{da ? tx(e.frageDe, e.frageEn) : tx('kommt noch', 'coming later')}</span></T></li>;
+      })}
+    </ol>
+  </section>
+</ti-reise-uebersicht>
+
+<script>
+  import { lese, naechste, nummer, plane, schreibe } from '../../lib/reise/stand';
+  import { heute } from '../../lib/reise/planer';
+  import { daten, datum, dauer, esc, schrittZeile, seite } from '../../lib/reise/ui';
+  import { tl } from '../../lib/i18n';
+
+  customElements.define('ti-reise-uebersicht', class extends HTMLElement {
+    connectedCallback() { this.zeige(); }
+    zeige() {
+      const kopf = this.querySelector('[data-kopf]')!;
+      const s = lese(), { schritte, etappen } = daten();
+      if (!s?.einheiten.length) {
+        kopf.innerHTML = `<section class="tr-karte heute"><h2>${tl('Wie viel Zeit hast du?', 'How much time do you have?')}</h2>
+          <p>${tl('Du wählst Tage und Zeiten, daraus entstehen deine Einheiten. Das dauert eine Minute und lässt sich jederzeit ändern.', 'You choose days and times, and your units are built from them. It takes a minute and you can change it at any time.')}</p>
+          <div class="ti-row"><a class="ti-btn primary" href="${seite('plan/')}">${tl('Reise planen', 'Plan your journey')}</a></div></section>`;
+        return;
+      }
+      const alle = s.einheiten.flatMap((e) => e.s);
+      const geschafft = alle.filter((x) => s.erledigt[x]).length;
+      const balken = `<div class="tr-balken"><i style="width:${(100 * geschafft) / Math.max(1, alle.length)}%"></i></div>
+        <p class="ti-muted">${tl(`${geschafft} von ${alle.length} Schritten erledigt`, `${geschafft} of ${alle.length} steps done`)}</p>`;
+      const e = naechste(s);
+      for (const { nr } of etappen) {
+        const w = s.einheiten.filter((x) => x.w === nr);
+        this.querySelectorAll(`[data-etappe="${nr}"]`).forEach((g) => {
+          g.classList.toggle('fertig', w.length > 0 && w.every((x) => x.fertig));
+          g.classList.toggle('jetzt', e?.w === nr);
+        });
+      }
+      if (!e) {
+        kopf.innerHTML = `<section class="tr-karte heute"><h2>${tl('Alle bisherigen Etappen geschafft', 'All stages so far completed')}</h2>
+          <p>${tl('Die nächsten Etappen kommen noch. Bis dahin findest du auf den Etappenseiten, was du noch offen gelassen hast.', 'The next stages are still to come. Until then, the stage pages show what you left open.')}</p>${balken}</section>`;
+        return;
+      }
+      const eta = etappen.find((x) => x.nr === e.w)!;
+      const angefangen = e.s.some((x) => s.erledigt[x]);
+      const spaeter = s.einheiten.filter((x) => !x.fertig && x !== e).sort((a, b) => a.d.localeCompare(b.d)).slice(0, 3);
+      const verspaetet = e.d < heute();
+      kopf.innerHTML = `<section class="tr-karte heute">
+          <p class="tr-ober">${e.d === heute() ? tl('Heute', 'Today') : datum(e.d)} · ${dauer(e.min)}</p>
+          <h2>${tl('Weiter', 'Continue')}: ${tl('Woche', 'Week')} ${e.w}, ${tl('Einheit', 'Unit')} ${nummer(s, e)}</h2>
+          <p>${tl(`Etappe „${esc(eta.name)}“`, `Stage “${esc(eta.name)}”`)}: ${esc(eta.frage)}</p>
+          <ol class="tr-schritte">${e.s.map((id) => schritte.find((x) => x.id === id)).filter((x) => !!x).slice(0, 4).map((x) => schrittZeile(x, s).replace(/href="[^"]*"/, `href="${seite(`einheit/?e=${e.id}`)}"`)).join('')}</ol>
+          ${e.s.length > 4 ? `<p class="ti-muted">${tl(`und ${e.s.length - 4} weitere`, `and ${e.s.length - 4} more`)}</p>` : ''}
+          <div class="ti-row"><a class="ti-btn primary" href="${seite(`einheit/?e=${e.id}`)}">${angefangen ? tl('Einheit fortsetzen', 'Resume unit') : tl('Einheit beginnen', 'Start unit')}</a></div>
+          ${balken}
+        </section>
+        ${verspaetet ? `<div class="tr-hinweis">${tl('Dein Plan liegt etwas hinter dem Kalender. Du kannst einfach weitermachen oder die offenen Einheiten ab heute neu verteilen.', 'Your plan is a little behind the calendar. You can simply carry on or spread the open units again from today.')}
+          <div class="ti-row"><button type="button" class="ti-btn" data-neu>${tl('Ab heute neu verteilen', 'Spread again from today')}</button></div></div>` : ''}
+        ${spaeter.length ? `<section class="tr-karte"><h3>${tl('Danach', 'After that')}</h3><ul class="tr-schritte">${spaeter.map((x) => `<li><a href="${seite(`einheit/?e=${x.id}`)}"><span class="was">${datum(x.d)} · ${tl('Woche', 'Week')} ${x.w}, ${tl('Einheit', 'Unit')} ${nummer(s, x)}</span><span class="min">${dauer(x.min)}</span></a></li>`).join('')}</ul></section>` : ''}`;
+      kopf.querySelector('[data-neu]')?.addEventListener('click', () => { schreibe(plane(schritte, s.start, s.tage)); this.zeige(); });
+    }
+  });
+</script>

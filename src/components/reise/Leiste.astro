@@ -1,0 +1,201 @@
+---
+/**
+ * Lernreise auf den vorhandenen Seiten: Fokusansicht und Schrittleiste. Eingebunden über Suche.astro, also überall.
+ *
+ * Aktiv nur mit ?reise=<Schritt> in der Adresse und einer laufenden Einheit (ti-lernreise-aktiv-v1). Dann zeigt die Seite
+ * nur den gebrauchten Abschnitt oder die eine Aufgabe, unten steht „Schritt 3 von 7“. Ohne den Zusatz bleibt jede Seite,
+ * wie sie ist; wer aus einem Schritt heraus einem Link folgt, bekommt im selben Tab nur einen kleinen Rückweg.
+ */
+import { oberflaecheVon, uebersetzer } from '../../lib/i18n';
+const tx = uebersetzer(oberflaecheVon(Astro));
+---
+<script is:inline>
+  // Vor dem ersten Zeichnen: Inhalt verbergen, bis die Fokusansicht steht (höchstens 2 s)
+  if (/[?&]reise=/.test(location.search)) {
+    document.documentElement.setAttribute('data-ti-fokus', 'laedt');
+    setTimeout(function () { var h = document.documentElement; if (h.getAttribute('data-ti-fokus') === 'laedt') h.removeAttribute('data-ti-fokus'); }, 2000);
+  }
+</script>
+<template id="ti-reise-leiste">
+  <nav class="ti-reise-leiste not-content" aria-label={tx('Lernreise', 'Learning journey')} data-pagefind-ignore>
+    <div class="weg" aria-hidden="true"><i data-weg></i></div>
+    <div class="zeile">
+      <a class="wo" data-einheit title={tx('Zur Übersicht der Einheit', 'Back to the unit overview')}><b><span class="lang" data-wo></span><span data-schritt></span><span class="lang" data-min></span></b><span data-titel></span></a>
+      <button type="button" class="ti-btn ganz" data-ganz aria-pressed="false">{tx('Ganze Seite', 'Whole page')}</button>
+      <a class="ti-btn" data-zurueck aria-label={tx('Vorheriger Schritt', 'Previous step')}>‹</a>
+      <button type="button" class="ti-btn primary" data-weiter><span class="lang">{tx('Erledigt, ', 'Done, ')}</span><span data-wohin>{tx('weiter', 'next')}</span> ›</button>
+    </div>
+    <div class="zeile frage" data-frage hidden>
+      <span>{tx('Wie lief die Aufgabe?', 'How did the exercise go?')}</span>
+      <button type="button" class="ti-btn" data-wert="1">✓ {tx('Gelöst', 'Solved')}</button>
+      <button type="button" class="ti-btn" data-wert="0.5">◐ {tx('Teilweise', 'Partly')}</button>
+      <button type="button" class="ti-btn" data-wert="0">✗ {tx('Noch nicht', 'Not yet')}</button>
+    </div>
+  </nav>
+</template>
+
+<style is:global>
+  html[data-ti-fokus='laedt'] .sl-markdown-content { visibility: hidden; }
+  html[data-ti-fokus='an'] .ti-fokus-weg { display: none !important; }
+  /* Im Fokus nur Inhalt: Navigation, Abschnittsliste und Vor/Zurück der Seite treten zurück */
+  @media (min-width: 50rem) { html[data-ti-fokus='an'] .sidebar-pane { display: none !important; } html[data-ti-fokus='an'] .main-frame { padding-inline-start: 0; } }
+  html[data-ti-fokus='an'] .right-sidebar-container, html[data-ti-fokus='an'] mobile-starlight-toc, html[data-ti-fokus='an'] .pagination-links { display: none !important; }
+  html[data-ti-fokus='an'] .main-pane { width: 100%; }
+  html[data-ti-fokus='an'] main .sl-container { margin-inline: auto; }
+  html[data-ti-reise] .ti-tabs, html[data-ti-reise] .ti-app-hinweis { display: none; }
+  html[data-ti-reise] body { padding-bottom: 6.5rem; }
+
+  .ti-reise-leiste { position: fixed; inset-inline: 0; bottom: 0; z-index: 25; background: var(--sl-color-bg-nav); border-top: 1px solid var(--sl-color-gray-5);
+    box-shadow: 0 -4px 18px rgb(0 0 0 / .12); padding-bottom: env(safe-area-inset-bottom); }
+  .ti-reise-leiste .weg { height: 4px; background: var(--sl-color-gray-6); }
+  .ti-reise-leiste .weg i { display: block; height: 100%; background: var(--sl-color-accent); }
+  .ti-reise-leiste .zeile { display: flex; align-items: center; gap: .5rem; max-width: 64rem; margin-inline: auto; padding: .55rem 1rem; }
+  .ti-reise-leiste .zeile[hidden] { display: none; }
+  .ti-reise-leiste .wo { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.3; text-decoration: none; color: var(--sl-color-text); font-size: var(--sl-text-sm); }
+  .ti-reise-leiste .wo b { font-size: var(--sl-text-xs); color: var(--sl-color-text-accent); }
+  .ti-reise-leiste .wo span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ti-reise-leiste .ti-btn { flex: none; text-decoration: none; font-size: var(--sl-text-sm); line-height: 1.4; }
+  .ti-reise-leiste .frage { justify-content: flex-end; flex-wrap: wrap; padding-top: 0; font-size: var(--sl-text-sm); }
+  html[data-ti-tippt] .ti-reise-leiste { position: static; }
+  .ti-reise-rueck { position: fixed; z-index: 25; right: 1rem; bottom: calc(var(--ti-tabs-hoehe, 0px) + 1rem); padding: .5rem .9rem; border-radius: 2rem; text-decoration: none;
+    font-size: var(--sl-text-sm); font-weight: 600; background: var(--sl-color-accent); color: var(--sl-color-black); box-shadow: var(--sl-shadow-lg); }
+  @media (max-width: 40rem) {
+    .ti-reise-leiste .zeile { padding-inline: .7rem; gap: .4rem; }
+    .ti-reise-leiste .lang { display: none; }
+    .ti-reise-leiste [data-wohin] { display: inline-block; }
+    .ti-reise-leiste [data-wohin]::first-letter { text-transform: uppercase; }
+    .ti-reise-leiste .ganz { font-size: var(--sl-text-xs); padding-inline: .5rem; }
+  }
+  @media print { .ti-reise-leiste, .ti-reise-rueck { display: none; } }
+</style>
+
+<script>
+  import { aendere, lese, leseAktiv, type AktivSchritt } from '../../lib/reise/stand';
+  import { andereSprache, oberflaecheImBrowser, uebersetzer } from '../../lib/i18n';
+  const h = document.documentElement;
+  const tx = uebersetzer(oberflaecheImBrowser());
+  /** Die Einheit wurde vielleicht in der anderen Sprache begonnen */
+  const hier = (u: string) => { const [p, q] = u.split('?'); return andereSprache(p, oberflaecheImBrowser()) + (q ? `?${q}` : ''); };
+  const TAB = 'ti-lernreise-tab';
+  const id = new URLSearchParams(location.search).get('reise');
+  const aktiv = leseAktiv();
+  const nr = aktiv && id ? aktiv.schritte.findIndex((s) => s.id === id) : -1;
+
+  if (aktiv && nr >= 0 && lese()) {
+    try { sessionStorage.setItem(TAB, aktiv.schritte[nr].url); } catch { /* dann ohne Rückweg */ }
+    fokus(aktiv.schritte[nr]);
+    leiste(nr);
+  } else {
+    h.removeAttribute('data-ti-fokus');
+    rueckweg();
+  }
+
+  // ---------- Ergebnisse festhalten ----------
+  addEventListener('ti-ergebnis', (e) => {
+    const { quelle, id: was, wert } = (e as CustomEvent).detail as { quelle: string; id: string; wert: number };
+    aendere((s) => {
+      if (aktiv && nr >= 0) (s.erg[id!] ??= {})[`${quelle}:${was}`] = wert;
+      // Klassisch gelöst zählt auch: eine vollständig richtige Abgabe hakt die Aufgabe in der Reise ab
+      if (quelle === 'abgabe' && wert === 1 && s.einheiten.some((x) => x.s.includes(`a-${was}`))) {
+        (s.erg[`a-${was}`] ??= {})[`${quelle}:${was}`] = 1;
+        s.erledigt[`a-${was}`] ??= Date.now();
+      }
+    });
+  });
+
+  // ---------- Fokusansicht ----------
+  function fokus(s: AktivSchritt) {
+    const inhalt = document.querySelector('main .sl-markdown-content');
+    if (!inhalt) { h.removeAttribute('data-ti-fokus'); return; }
+    const kopf = (e: Element) => (e.matches('h1,h2,h3,h4') ? e : e.matches('.sl-heading-wrapper') ? e.querySelector('h1,h2,h3,h4') : null);
+    const kinder = [...inhalt.children].filter((e) => !e.matches('script, style, link'));
+    let gefunden = true;
+    if (s.aufgabe) {
+      let an = false; gefunden = false;
+      for (const k of kinder) {
+        const u = kopf(k);
+        if (u && u.tagName <= 'H3') { an = new RegExp(`^(Aufgabe|Exercise) ${s.aufgabe}(?!\\w)`).test(u.textContent!.trim()); gefunden ||= an; }
+        k.classList.toggle('ti-fokus-weg', !an);
+      }
+    } else if (s.teile) {
+      let teil = 0;
+      for (const k of kinder) { if (kopf(k)?.tagName === 'H2') teil++; k.classList.toggle('ti-fokus-weg', !s.teile.includes(teil)); }
+    }
+    // Lieber die ganze Seite als eine leere, falls sich der Aufbau geändert hat
+    if (!gefunden) kinder.forEach((k) => k.classList.remove('ti-fokus-weg'));
+    h.setAttribute('data-ti-fokus', 'an');
+    dispatchEvent(new Event('resize'));
+    if (s.karten) customElements.whenDefined('ti-lernkarten').then(() => (document.querySelector('ti-lernkarten') as any)?.nurDiese(s.karten, s.wdh ? 5 : 0));
+    if (s.art === 'leitfrage') customElements.whenDefined('ti-pruefung').then(() => (document.querySelector('ti-pruefung') as any)?.nurFrage(s.pool, s.nr, s.min));
+    if (s.art === 'beweis') {
+      const b = [...inhalt.querySelectorAll<HTMLDetailsElement>('details.ti-beweis')].filter((d) => !d.closest('.ti-fokus-weg'));
+      b.forEach((d) => { d.open = true; });
+      // etwas oberhalb beginnen, damit der Satz zum Beweis noch zu sehen ist
+      requestAnimationFrame(() => (b[0]?.previousElementSibling ?? b[0])?.scrollIntoView({ block: 'start' }));
+    }
+  }
+
+  // ---------- Leiste ----------
+  function leiste(i: number) {
+    const a = aktiv!, s = a.schritte[i], n = a.schritte.length;
+    const nav = document.querySelector<HTMLTemplateElement>('#ti-reise-leiste')!.content.firstElementChild!.cloneNode(true) as HTMLElement;
+    const q = <T extends HTMLElement>(x: string) => nav.querySelector(x) as T;
+    h.setAttribute('data-ti-reise', '');
+    q('[data-weg]').style.width = `${((i + 1) / n) * 100}%`;
+q('[data-wo]').textContent = `${tx('Woche', 'Week')} ${a.w} · ${a.e ? `${tx('Einheit', 'Unit')} ${a.nr} · ` : ''}`;
+    q('[data-schritt]').textContent = a.e ? `${tx('Schritt', 'Step')} ${i + 1} ${tx('von', 'of')} ${n}` : '';
+    q('[data-min]').textContent = `${a.e ? ' · ' : ''}${s.min} min`;
+    q('[data-titel]').textContent = s.titel;
+    q<HTMLAnchorElement>('[data-einheit]').href = hier(a.url);
+    q<HTMLAnchorElement>('[data-zurueck]').href = hier(i ? a.schritte[i - 1].url : a.url);
+    const ganz = q<HTMLButtonElement>('[data-ganz]');
+    // Bei Karten und Leitfrage gibt es nichts auszublenden
+    ganz.hidden = !s.teile && !s.aufgabe;
+    ganz.addEventListener('click', () => {
+      const an = h.getAttribute('data-ti-fokus') === 'an';
+      if (an) h.removeAttribute('data-ti-fokus'); else h.setAttribute('data-ti-fokus', 'an');
+      ganz.setAttribute('aria-pressed', String(an));
+      ganz.textContent = an ? tx('Nur diesen Teil', 'This part only') : tx('Ganze Seite', 'Whole page');
+      const ziel = document.querySelector('.sl-markdown-content > :not(.ti-fokus-weg)');
+      if (an) ziel?.scrollIntoView({ block: 'start' }); else scrollTo(0, 0);
+      dispatchEvent(new Event('resize'));
+    });
+    const weiter = () => {
+      aendere((st) => { st.erledigt[s.id] ??= Date.now(); });
+      location.href = i + 1 < n ? hier(a.schritte[i + 1].url) : hier(a.url) + (a.e ? '#reflexion' : '');
+    };
+    q('[data-weiter]').addEventListener('click', () => {
+      const offen = s.art === 'aufgabe' && !Object.keys(lese()?.erg[s.id] ?? {}).length;
+      const frage = q('[data-frage]');
+      if (offen && frage.hidden) { frage.hidden = false; q('[data-wert]').focus(); } else if (!offen) weiter();
+    });
+    nav.querySelectorAll<HTMLElement>('[data-wert]').forEach((b) => b.addEventListener('click', () => {
+      aendere((st) => { (st.erg[s.id] ??= {}).selbst = Number(b.dataset.wert); });
+      weiter();
+    }));
+    if (i + 1 === n) q('[data-wohin]').textContent = a.e ? tx('zur Reflexion', 'on to reflection') : tx('zur Etappe', 'back to the stage');
+    document.body.append(nav);
+    // DE|EN: derselbe Schritt in der anderen Sprache
+    document.querySelectorAll<HTMLAnchorElement>('.ti-sprache a').forEach((x) => { x.href += location.search; });
+
+    // Aktive Zeit: Seite sichtbar und in den letzten drei Minuten benutzt
+    let zuletzt = Date.now();
+    for (const e of ['pointerdown', 'pointermove', 'keydown', 'scroll']) addEventListener(e, () => { zuletzt = Date.now(); }, { passive: true });
+    setInterval(() => {
+      if (document.visibilityState === 'visible' && Date.now() - zuletzt < 180_000) aendere((st) => { st.zeit[s.id] = (st.zeit[s.id] ?? 0) + 5; });
+    }, 5000);
+  }
+
+  // ---------- Rückweg von einer verlinkten Seite ----------
+  function rueckweg() {
+    let ziel: string | null = null;
+    try { ziel = sessionStorage.getItem(TAB); } catch { /* egal */ }
+    if (location.pathname.includes('/lernreise/')) { try { sessionStorage.removeItem(TAB); } catch { /* egal */ } return; }
+    if (!ziel || !aktiv) return;
+    const a = document.createElement('a');
+    a.className = 'ti-reise-rueck not-content';
+    a.href = hier(ziel);
+    a.textContent = `↩ ${tx('Zurück zur Lernreise', 'Back to the journey')}`;
+    document.body.append(a);
+  }
+</script>
