@@ -1,0 +1,42 @@
+---
+title: Du gegen den Algorithmus
+description: Lernspiel zu Kapitel 9 – Rundreisen, Teilsummen, 3-Färbungen und Knotenüberdeckungen von Hand lösen, im Wettlauf mit dem Durchprobieren.
+tableOfContents: false
+sidebar:
+  label: Du gegen den Algorithmus
+  order: 8
+---
+
+import Duell from '../../../components/spielhalle/Duell.astro';
+import Einfach from '../../../components/Einfach.astro';
+
+Du und der Rechner bekommt dieselbe Aufgabe. Er probiert stur alle Möglichkeiten durch, du hast Augen und Verstand. Wer ist schneller?
+
+<Duell />
+
+## So wird gespielt
+
+- **Mit „Los!“ startet ihr gleichzeitig.** Jede Aufgabe wird frisch ausgewürfelt.
+- **Bei Lastwagen, Landkarte und Museum** zählt die Zeit. Drei Sterne gibt es, wenn du vor dem Rechner fertig bist, bei den großen Aufgaben gilt eine Zeitgrenze.
+- **Bei den Rundreisen** zählt die Länge. Drei Sterne gibt es nur für die kürzeste Tour, zwei bei höchstens 6 % Umweg, einen bei höchstens 25 %. Ist der Rechner schon fertig, sind noch zwei Sterne möglich.
+
+Der Rechner ist absichtlich gebremst, damit du ihm zusehen kannst. Wie lange ein echter Computer bräuchte, steht nach jedem Duell in der Tabelle.
+
+## Was steckt dahinter?
+
+Alle vier Aufgaben gehören zu den [NP-vollständigen Problemen](../../skript/komplexitaet/np-vollstaendig/), beim TSP und beim Museum ist damit die Fassung mit Schranke gemeint:
+
+| Im Spiel | In der Theorie |
+|---|---|
+| Rundreise | Problem des Handlungsreisenden (TSP) |
+| Lastwagen | Teilsummenproblem, ein Sonderfall des Rucksackproblems |
+| Landkarte | 3-Färbbarkeit eines Graphen |
+| Museum | Knotenüberdeckung (Vertex Cover) |
+
+Typisch ist: Eine fertige Lösung ist sofort **geprüft**, aber sie zu **finden** kann dauern. Kleine Aufgaben schafft das Durchprobieren mühelos. Mit jeder weiteren Stadt wächst die Zahl der Rundreisen jedoch so schnell, dass auch der schnellste Computer keine Chance hat.
+
+Zwei Dinge solltest du mitnehmen. Erstens gibt es deutlich klügere Verfahren als dieses sture Durchprobieren. Aber für keines dieser Probleme ist ein Verfahren bekannt, das immer in Polynomialzeit fertig wird. Zweitens ist eine gute Rundreise noch keine bewiesen kürzeste. Dein Auge findet oft eine sehr gute, die Sicherheit liefert erst die Rechnung.
+
+<Einfach>
+Ein Puzzle zu prüfen geht schnell: Du siehst sofort, ob es fertig ist. Es zu legen dauert. Der Rechner im Spiel legt die Teile in jeder denkbaren Anordnung, eine nach der anderen. Bei 6 Teilen klappt das, bei 60 nicht mehr. Du suchst dagegen gezielt, etwa zuerst den Rand. Solche Faustregeln nennt man Heuristiken.
+</Einfach>

@@ -19,7 +19,8 @@ export const leer = (n: number): Programm => Array.from({ length: n }, () => [nu
 export class Biber {
   band = new Map<number, 1>();
   q = 0; kopf = 0; schritte = 0;
-  constructor(public p: Programm) {}
+  /** eingabe: so viele Striche stehen anfangs direkt links vom Kopf (0 = leeres Band) */
+  constructor(public p: Programm, eingabe = 0) { for (let i = 1; i <= eingabe; i++) this.band.set(-i, 1); }
   lies(i = this.kopf): 0 | 1 { return this.band.has(i) ? 1 : 0; }
   get striche() { return this.band.size; }
   /** Ein Schritt; liefert den benutzten Eintrag oder null (hält oder steckt). */
@@ -40,9 +41,9 @@ export class Biber {
  * „wandert“: dasselbe Muster wiederholt sich um einige Zellen verschoben auf frischem Band.
  * „grenze“ heißt nur: bis maxSchritte nicht gehalten. Ob sie je hält, bleibt offen.
  */
-export function laufe(p: Programm, maxSchritte = 100000, beweisBis = 1500): Ergebnis {
-  const b = new Biber(p);
-  let min = 0, max = 0;
+export function laufe(p: Programm, maxSchritte = 100000, beweisBis = 1500, eingabe = 0): Ergebnis {
+  const b = new Biber(p, eingabe);
+  let min = -eingabe, max = 0; // die Eingabe zählt nicht als frisches Band
   const gesehen = new Map<string, number>();
   const orte: number[] = [0];
   type Marke = { t: number; pos: number; band: Map<number, 1> };
@@ -58,6 +59,7 @@ export function laufe(p: Programm, maxSchritte = 100000, beweisBis = 1500): Erge
     }
     if (b.schritte >= maxSchritte) return erg('grenze');
     if (!b.schritt()) return erg('stecken');
+    // Kopf auf nie besuchtem, leerem Band?
     const seite = b.kopf > max ? 1 : b.kopf < min ? -1 : 0;
     min = Math.min(min, b.kopf); max = Math.max(max, b.kopf);
     if (b.schritte > beweisBis) continue;

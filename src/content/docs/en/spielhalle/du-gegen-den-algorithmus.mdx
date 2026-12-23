@@ -1,0 +1,42 @@
+---
+title: You versus the algorithm
+description: Learning game for chapter 9 – solve round trips, subset sums, 3-colourings and vertex covers by hand, racing against exhaustive search.
+tableOfContents: false
+sidebar:
+  label: You versus the algorithm
+  order: 8
+---
+
+import Duell from '../../../../components/spielhalle/Duell.astro';
+import Einfach from '../../../../components/Einfach.astro';
+
+You and the computer get the same puzzle. It stubbornly tries every possibility, you have eyes and a mind. Who is faster?
+
+<Duell />
+
+## How to play
+
+- **“Go!” starts both of you at the same time.** Every puzzle is freshly generated at random.
+- **For truck, map and museum** the time counts. You get three stars if you finish before the computer; the big puzzles have a time limit instead.
+- **For the round trips** the length counts. Only the shortest tour earns three stars, a detour of at most 6 % earns two and of at most 25 % one. Once the computer has finished, two stars are still possible.
+
+The computer is slowed down on purpose so that you can watch it. After every duel the table shows how long a real computer would need.
+
+## What is behind it?
+
+All four puzzles belong to the [NP-complete problems](../../skript/komplexitaet/np-vollstaendig/); for the TSP and the museum this refers to the version with a bound:
+
+| In the game | In theory |
+|---|---|
+| Round trip | Travelling salesman problem (TSP) |
+| Truck | Subset sum, a special case of the knapsack problem |
+| Map | 3-colourability of a graph |
+| Museum | Vertex cover |
+
+This is typical: a finished solution is **checked** at once, but **finding** it can take a long time. Exhaustive search handles small puzzles with ease. With every further city, however, the number of round trips grows so fast that even the fastest computer has no chance.
+
+Take two things with you. First, there are much smarter methods than this stubborn search. But for none of these problems is a method known that always finishes in polynomial time. Second, a good round trip is not yet proven to be the shortest. Your eye often finds a very good one, but only the computation gives certainty.
+
+<Einfach>
+Checking a jigsaw puzzle is quick: you see at once whether it is finished. Putting it together takes time. The computer in this game lays the pieces in every conceivable arrangement, one after the other. That works with 6 pieces but no longer with 60. You search with a plan instead, for example the edge first. Such rules of thumb are called heuristics.
+</Einfach>

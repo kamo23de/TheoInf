@@ -13,7 +13,7 @@ Gebaut mit [Astro](https://astro.build) und [Starlight](https://starlight.astro.
 | `src/content/docs/skript/` | Skriptkapitel als Markdown/MDX, Formeln in LaTeX-Schreibweise (`$...$`, `$$...$$`) |
 | `src/content/docs/lernkarten/` | Seiten der Lernkarten-Stapel |
 | `src/content/docs/simulatoren/` | Seiten der Simulatoren |
-| `src/content/docs/spielhalle/` | Lernspiele; Bausteine in `src/components/spielhalle/`, Level und Spiellogik in `src/lib/spiele/`, Sterne und Abzeichen in `src/lib/spielhalle.ts`. Nach Änderungen an Leveln `node scripts/spiele-pruefen.mjs` laufen lassen |
+| `src/content/docs/spielhalle/` | Lernspiele; Bausteine in `src/components/spielhalle/`, Level und Spiellogik in `src/lib/spiele/`, Sterne, Abzeichen und die Uhr für Spiele mit Zeit (`takt`) in `src/lib/spielhalle.ts`. Nach Änderungen an Leveln `node scripts/spiele-pruefen.mjs` laufen lassen |
 | `src/content/docs/uebungen/` | Übungsaufgaben (ohne Musterlösungen) |
 | `src/content/docs/pruefung/` | Prüfungssimulation |
 | `src/data/lernkarten/*.json` | Die Lernkarten selbst (`frage`, `antwort`) |

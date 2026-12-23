@@ -1,0 +1,33 @@
+---
+title: Türsteher
+description: Lernspiel zu Kapitel 4 – unter Zeitdruck entscheiden, welche Wörter ein endlicher Automat akzeptiert.
+tableOfContents: false
+sidebar:
+  label: Türsteher
+  order: 3
+---
+
+import Tuersteher from '../../../components/spielhalle/Tuersteher.astro';
+import Einfach from '../../../components/Einfach.astro';
+
+Heute Nacht bist du der endliche Automat. Vor der Tür stehen Wörter Schlange, und an der Wand hängt die Regel. Wer akzeptiert wird, darf hinein.
+
+<Tuersteher />
+
+## So wird gespielt
+
+- **Sieh dir den Automaten in Ruhe an.** Die Uhr läuft erst, wenn du die Tür öffnest. Lange Wörter bekommen mehr Zeit als kurze.
+- **Eine Schicht hat zwölf Gäste.** Ohne Fehler gibt es drei Sterne, bei höchstens zwei Fehlern zwei, bei höchstens vier einen. Wer schnell entscheidet, sammelt mehr Punkte.
+- **Kein Freund von Zeitdruck?** Schalte die Uhr ab. Dann sind zwei Sterne möglich.
+- **Nach der Schicht** siehst du für jeden Fehler, welchen Weg das Wort durch den Automaten nimmt.
+- **Der Endlosmodus (∞)** würfelt immer neue Automaten aus.
+
+## Was steckt dahinter?
+
+Du löst hier zwölfmal das **Wortproblem**: Liegt das Wort $w$ in der Sprache $L(A)$? Für einen [deterministischen Automaten](../../skript/endliche-automaten/dea/) ist das die leichteste Aufgabe der ganzen Vorlesung. Er liest jedes Zeichen genau einmal und braucht so viele Schritte, wie das Wort Zeichen hat. In den Schichten 6 bis 8 ist der Automat [nichtdeterministisch](../../skript/endliche-automaten/ndea/). Dann hilft es, alle gerade möglichen Zustände gleichzeitig zu verfolgen. Genau das macht die [Potenzmengenkonstruktion](../../skript/endliche-automaten/potenzmengenkonstruktion/).
+
+Schicht 8 zeigt eine beliebte Falle. Beim [Komplement](../../skript/endliche-automaten/abschlusseigenschaften/) darf man nur bei einem vollständigen deterministischen Automaten einfach die Endzustände vertauschen.
+
+<Einfach>
+Ein Automat ist ein Türsteher ohne Notizblock. Er merkt sich nur, in welchem Zustand er gerade ist, und schaut nie zurück. Schnell wirst du, wenn du nicht mehr jedem Pfeil folgst, sondern verstehst, was sich der Zustand merkt, zum Beispiel „es kam schon ein b“. Dann reicht ein Blick auf das Wort.
+</Einfach>

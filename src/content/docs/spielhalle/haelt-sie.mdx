@@ -1,0 +1,36 @@
+---
+title: Hält sie oder hält sie nicht?
+description: Lernspiel zu Kapitel 8 – vorhersagen, ob kleine Turing-Maschinen und Programme anhalten.
+tableOfContents: false
+sidebar:
+  label: Hält sie oder nicht?
+  order: 6
+---
+
+import Halten from '../../../components/spielhalle/Halten.astro';
+import Einfach from '../../../components/Einfach.astro';
+
+Eine Turing-Maschine startet. Wird sie jemals anhalten? Sieh dir die Tabelle an und gib deinen Tipp ab.
+
+<Halten />
+
+## So wird gespielt
+
+- **Bei Maschinen gibt es drei Möglichkeiten:** Sie hält an, sie dreht sich im Kreis (dieselbe Konfiguration kommt wieder), oder sie wandert davon (dasselbe Muster wiederholt sich, nur verschoben).
+- **Ein richtiger Tipp bringt drei Punkte.** Du darfst die Maschine zweimal fünf Schritte weit laufen lassen, das kostet je einen Punkt.
+- **Drei Sterne** gibt es ab 13 von 15 Punkten, zwei ab 9. Zum Bestehen brauchst du drei richtige Tipps.
+- **In den letzten beiden Runden** geht es um Programme. In Runde 8 ist auch „weiß niemand“ eine mögliche Antwort.
+
+Alle Maschinen arbeiten wie im Skript: In jedem Schritt schreiben sie ein Zeichen **oder** sie bewegen den Kopf. Anders als bei der Standardmaschine ist das Band hier [nach beiden Seiten unbegrenzt](../../skript/turing-maschinen/varianten/).
+
+## Was steckt dahinter?
+
+Das ist das [Halteproblem](../../skript/berechenbarkeit/halteproblem/). Beobachtest du, dass eine Maschine hält, bist du fertig. Beobachtest du, dass sie noch läuft, weißt du nichts: Vielleicht hält sie im nächsten Schritt. Deshalb ist das Halteproblem akzeptierbar, aber nicht entscheidbar.
+
+Wie kann das Spiel dann die Antworten kennen? Es stellt dir nur Maschinen, bei denen ein Beweis gelingt. Findet es weder ein Ende noch ein Muster, das sich wiederholt, wirft es die Maschine weg. Für einzelne Maschinen klappt so etwas oft. Ein Verfahren, das bei **jeder** Maschine die richtige Antwort liefert, kann es nicht geben.
+
+Die offenen Programme aus Runde 8 zeigen, warum das niemanden überraschen sollte. Wer das Halteproblem lösen könnte, hätte damit auch die Goldbachsche Vermutung entschieden. Welche Fragen offen sind, entspricht dem Stand vom Dezember 2026.
+
+<Einfach>
+Du wartest an einer Haltestelle auf den Bus. Kommt er, ist alles klar. Kommt er nicht, weißt du nie, ob er nur spät ist oder gar nicht mehr fährt. Sicher weißt du es erst, wenn du einen Grund findest, etwa ein Schild „Linie eingestellt“. Bei Maschinen ist dieser Grund ein Muster, das sich wiederholt.
+</Einfach>

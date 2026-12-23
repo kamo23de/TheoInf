@@ -35,4 +35,24 @@ const { spiel, groesse = 72 } = Astro.props;
     <rect x="6" y="38" width="18" height="18" rx="4" fill="#2b8a3e" stroke="#2b8a3e" /><rect x="27" y="38" width="18" height="18" rx="4" fill="#2b8a3e" stroke="#2b8a3e" /><rect x="48" y="38" width="18" height="18" rx="4" fill="#2b8a3e" stroke="#2b8a3e" />
     <g font-size="14" font-weight="700" text-anchor="middle" stroke="none" fill="#fff"><text x="15" y="28">D</text><text x="36" y="28" fill="#3b1d00">A</text><text x="57" y="28" fill="currentColor">S</text><text x="15" y="52">D</text><text x="36" y="52">E</text><text x="57" y="52">A</text></g>
   </Fragment>)}
+  {spiel === 'tuersteher' && (<Fragment>
+    <path d="M12 64V22a18 18 0 0 1 36 0v42z" fill="#4c6ef5" fill-opacity=".18" /><path d="M6 64h60" />
+    <circle cx="30" cy="30" r="8.5" fill="#f1c8a0" /><path d="M23 29h14" stroke-width="5" /><path d="M17 64V50c0-7 5-10 13-10s13 3 13 10v14" fill="#343a40" stroke="#868e96" />
+    <path d="M55 64V44M66 64V44" stroke="#b7791f" stroke-width="3" /><path d="M55 47c2 8 9 8 11 0" stroke="#e03131" stroke-width="3" />
+  </Fragment>)}
+  {spiel === 'stapler' && (<Fragment>
+    <rect x="42" y="44" width="21" height="15" rx="2" fill="#ffc078" stroke="#b35309" /><rect x="42" y="28" width="21" height="15" rx="2" fill="#ffc078" stroke="#b35309" /><rect x="42" y="12" width="21" height="15" rx="2" fill="#4c6ef5" fill-opacity=".45" />
+    <path d="M36 8v52h30" stroke-width="3" /><path d="M8 42h8l4-14h12v26H8z" fill="#e8590c" fill-opacity=".85" stroke="#e8590c" />
+    <path d="M22 32h7v9h-9z" fill="#fff" stroke="none" /><circle cx="14" cy="58" r="5.5" fill="#343a40" /><circle cx="28" cy="58" r="5.5" fill="#343a40" />
+  </Fragment>)}
+  {spiel === 'halten' && (<Fragment>
+    <path d="M25 6h22l15 15v22L47 58H25L10 43V21z" fill="#e03131" fill-opacity=".85" stroke="#e03131" />
+    <path d="M28 25a8.5 8.5 0 1 1 11.5 8c-2.5 1-3.5 2.5-3.5 5.5" stroke="#fff" stroke-width="4.5" /><circle cx="36" cy="47" r="3" fill="#fff" stroke="none" />
+    <path d="M36 58v9" stroke-width="4" />
+  </Fragment>)}
+  {spiel === 'duell' && (<Fragment>
+    <path d="M14 52L8 26l16-14 16 10-6 22z" stroke="#e8590c" stroke-dasharray="4 4" />
+    <circle cx="14" cy="52" r="4.5" fill="#e8590c" stroke="none" /><circle cx="8" cy="26" r="4.5" fill="#e8590c" stroke="none" /><circle cx="24" cy="12" r="4.5" fill="#e8590c" stroke="none" /><circle cx="40" cy="22" r="4.5" fill="#e8590c" stroke="none" /><circle cx="34" cy="44" r="4.5" fill="#e8590c" stroke="none" />
+    <rect x="42" y="38" width="24" height="18" rx="3" fill="#4c6ef5" fill-opacity=".25" /><path d="M38 62h32M48 45v3M60 45v3M50 51h8" />
+  </Fragment>)}
 </svg>
