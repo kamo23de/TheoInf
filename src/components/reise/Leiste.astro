@@ -71,6 +71,7 @@ const tx = uebersetzer(oberflaecheVon(Astro));
 
 <script>
   import { aendere, lese, leseAktiv, type AktivSchritt } from '../../lib/reise/stand';
+  import { aendere as aendereSitzung, meldeLesezeit } from '../../lib/fortschritt';
   import { andereSprache, oberflaecheImBrowser, uebersetzer } from '../../lib/i18n';
   const h = document.documentElement;
   const tx = uebersetzer(oberflaecheImBrowser());
@@ -171,6 +172,7 @@ q('[data-wo]').textContent = `${a.titel ?? `${tx('Woche', 'Week')} ${a.w}`} · $
     });
     nav.querySelectorAll<HTMLElement>('[data-wert]').forEach((b) => b.addEventListener('click', () => {
       aendere((st) => { (st.erg[s.id] ??= {}).selbst = Number(b.dataset.wert); });
+      aendereSitzung((st) => { const k = `reise:${s.id}`; st.ergebnisse[k] = Math.max(st.ergebnisse[k] ?? 0, Number(b.dataset.wert)); });
       weiter();
     }));
     if (i + 1 === n) q('[data-wohin]').textContent = a.e ? tx('zur Reflexion', 'on to reflection') : tx('zurück', 'back');
@@ -182,7 +184,11 @@ q('[data-wo]').textContent = `${a.titel ?? `${tx('Woche', 'Week')} ${a.w}`} · $
     let zuletzt = Date.now();
     for (const e of ['pointerdown', 'pointermove', 'keydown', 'scroll']) addEventListener(e, () => { zuletzt = Date.now(); }, { passive: true });
     setInterval(() => {
-      if (document.visibilityState === 'visible' && Date.now() - zuletzt < 180_000) aendere((st) => { st.zeit[s.id] = (st.zeit[s.id] ?? 0) + 5; });
+      if (document.visibilityState === 'visible' && Date.now() - zuletzt < 180_000) {
+        aendere((st) => { st.zeit[s.id] = (st.zeit[s.id] ?? 0) + 5; });
+        // Karten, Tests und Aufgaben zählen in der Kopfzeile über ihre Ergebnisse
+        if (s.art === 'lesen' || s.art === 'beweis') meldeLesezeit(s.id, s.min, 5, s.art === 'beweis');
+      }
     }, 5000);
   }
 
