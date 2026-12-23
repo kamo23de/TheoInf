@@ -5,12 +5,13 @@
  * verschwindet, sobald der Browser-Tab geschlossen wird. Jede Sitzung beginnt bei 0.
  *
  * Zwei Werte (je 0–100 %):
- *  - Lernfortschritt: geöffnete und durchgescrollte Seiten plus die Bewertung der Übungen.
+ *  - Lernfortschritt: gelesene Seiten und Abschnitte plus die Bewertung der Übungen.
  *  - Vertieftes Lernen: bearbeitete Übungen, aufgeklappte Beweise, Interaktion mit
  *    interaktiven Elementen und Animationen, aufgeklappte Erklärungen und Videos.
  *
  * Was automatisch mitzählt (src/components/Fortschritt.astro, auf jeder Seite):
- *  - Seite geöffnet / bis zum Ende gescrollt,
+ *  - Seite mindestens 15 s angesehen / bis zum Ende gelesen (mit Mindestzeit je nach Länge),
+ *  - Lernreise: aktive Zeit je Leseschritt (Leiste.astro); Planungsseiten unter /lernreise/ zählen nicht,
  *  - <details class="ti-beweis"> aufgeklappt (Komponente Beweis),
  *  - andere <details> im Inhalt aufgeklappt (Einfach erklärt, Video …),
  *  - jeder Klick und jede Eingabe in einem Element mit class="ti-card" oder "ti-algo".
@@ -19,12 +20,12 @@
  * wenn er eine Antwort prüft oder sich jemand selbst bewertet:
  *     import { meldeErgebnis } from '../lib/fortschritt';
  *     meldeErgebnis('abgabe', 'A3.5', 0.75);   // Quelle, eindeutige ID, Wert 0..1
- * Pro ID zählt der beste Wert der Sitzung.
+ * Pro ID zählt der beste Wert der Sitzung. Kleinteilige Quellen (einzelne Karten, einzelne Fragen) stehen in GEWICHT.
  */
 
 export type Stand = {
   start: number;
-  /** Pfad → 1 = geöffnet, 2 = durchgescrollt */
+  /** Pfad → 1 = angesehen, 2 = bis zum Ende gelesen */
   seiten: Record<string, 1 | 2>;
   /** "quelle:id" → bester Wert 0..1 */
   ergebnisse: Record<string, number>;
@@ -34,13 +35,15 @@ export type Stand = {
   aufgeklappt: Record<string, 1>;
   /** "pfad#n" interaktives Element → Zahl der Aktionen */
   elemente: Record<string, number>;
+  /** Leseschritt der Lernreise → geschätzte Minuten, aktive Sekunden, Beweis? */
+  schritte: Record<string, { min: number; sek: number; beweis?: boolean }>;
 };
 
 const KEY = 'ti-fortschritt-v1';
 export const EREIGNIS = 'ti-fortschritt';
 
 function leer(): Stand {
-  return { start: Date.now(), seiten: {}, ergebnisse: {}, beweise: {}, aufgeklappt: {}, elemente: {} };
+  return { start: Date.now(), seiten: {}, ergebnisse: {}, beweise: {}, aufgeklappt: {}, elemente: {}, schritte: {} };
 }
 
 export function lese(): Stand {
@@ -84,11 +87,20 @@ export function meldeErgebnis(quelle: string, id: string, wert: number) {
   });
 }
 
-/** Punkte → Prozent. Wächst anfangs schnell und nähert sich 100 % an. */
-const kurve = (p: number, k: number) => Math.round(100 * (1 - Math.exp(-p / k)));
+/** Punkte → Prozent, nähert sich 100 % an. Zwei Stunden konzentriertes Lernen ergeben etwa ein Drittel. */
+const kurve = (p: number) => Math.round(100 * (1 - Math.exp(-p / 60)));
+
+/** Anteil einer ganzen Aufgabe, den ein Ergebnis dieser Quelle zählt (sonst 1). */
+const GEWICHT: Record<string, number> = { lernkarten: 1 / 6, selbsttest: 1 / 3 };
+const gewicht = (k: string) => GEWICHT[k.slice(0, k.indexOf(':'))] ?? 1;
+
+/** Aktive Zeit für einen Leseschritt der Lernreise gutschreiben. */
+export function meldeLesezeit(id: string, min: number, sek: number, beweis: boolean) {
+  aendere((s) => { s.schritte[id] = { min, sek: (s.schritte[id]?.sek ?? 0) + sek, ...(beweis && { beweis }) }; });
+}
 
 /** Höchstens so viele Aktionen zählen pro Element (sonst lohnt Dauerklicken). */
-const MAX_AKTIONEN = 15;
+const MAX_AKTIONEN = 10;
 
 export function auswertung(s: Stand) {
   const seiten = Object.values(s.seiten);
@@ -98,20 +110,25 @@ export function auswertung(s: Stand) {
   const uebungen = werte.length;
   const summe = werte.reduce((a, b) => a + b, 0);
   const quote = uebungen ? summe / uebungen : 0;
-  const beweise = Object.keys(s.beweise).length;
+  const punkte = Object.entries(s.ergebnisse).reduce((a, [k, w]) => a + gewicht(k) * w, 0);
+  const bearbeitet = Object.keys(s.ergebnisse).reduce((a, k) => a + gewicht(k), 0);
+  // Ein Leseschritt zählt voll, sobald die Hälfte der geschätzten Zeit gelesen wurde, vorher anteilig
+  const schritte = Object.values(s.schritte).map((x) => ({ ...x, anteil: Math.min(1, x.sek / (x.min * 30)) }));
+  const lesen = schritte.filter((x) => !x.beweis), nachvollzogen = schritte.filter((x) => x.beweis);
+  const beweise = Object.keys(s.beweise).length + nachvollzogen.filter((x) => x.anteil === 1).length;
   const aufgeklappt = Object.keys(s.aufgeklappt).length;
   const elemente = Object.keys(s.elemente).length;
   const aktionen = Object.values(s.elemente).reduce((a, b) => a + Math.min(b, MAX_AKTIONEN), 0);
 
-  // Lernfortschritt: Seite öffnen 1, ganz lesen +2, Übung bis zu 3 Punkte je nach Ergebnis.
-  const pLern = geoeffnet + 2 * durch + 3 * summe;
-  // Vertieftes Lernen: Übung bearbeiten 4, Beweis 3, neues Element 2, jede Aktion 0,25, Erklärung 1.
-  const pTief = 4 * uebungen + 3 * beweise + 2 * elemente + 0.25 * aktionen + aufgeklappt;
+  // Lernfortschritt: Seite ansehen 0,5, ganz gelesen 3, Leseschritt der Lernreise 1 je 6 Minuten, Übung bis zu 3 je nach Ergebnis.
+  const pLern = 0.5 * geoeffnet + 2.5 * durch + lesen.reduce((a, x) => a + (x.anteil * x.min) / 6, 0) + 3 * punkte;
+  // Vertieftes Lernen: Übung bearbeiten 4, Beweis 3, neues Element 1, jede Aktion 0,2, Erklärung 1.
+  const pTief = 4 * bearbeitet + 3 * (Object.keys(s.beweise).length + nachvollzogen.reduce((a, x) => a + x.anteil, 0)) + elemente + 0.2 * aktionen + aufgeklappt;
 
   return {
-    lern: kurve(pLern, 40),
-    tief: kurve(pTief, 40),
-    geoeffnet, durch, uebungen, quote, beweise, aufgeklappt, elemente, aktionen,
+    lern: kurve(pLern),
+    tief: kurve(pTief),
+    geoeffnet, durch, abschnitte: lesen.filter((x) => x.anteil === 1).length, uebungen, quote, beweise, aufgeklappt, elemente, aktionen,
     minuten: Math.max(0, Math.round((Date.now() - s.start) / 60000)),
   };
 }

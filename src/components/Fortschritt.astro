@@ -34,8 +34,9 @@ const tx = uebersetzer(oberflaecheVon(Astro));
       <div class="ti-fs-balken"><i data-balken="lern"></i></div>
       <p class="ti-fs-stufe" data-stufe="lern"></p>
       <ul>
-        <li>{tx('Seiten geöffnet', 'Pages opened')}: <b data-n="geoeffnet">0</b>, {tx('davon bis zum Ende gelesen', 'read to the end')}: <b data-n="durch">0</b></li>
-        <li>{tx('Übungen mit Bewertung', 'Exercises with a score')}: <b data-n="uebungen">0</b><span data-quote></span></li>
+        <li>{tx('Seiten angesehen', 'Pages viewed')}: <b data-n="geoeffnet">0</b>, {tx('davon bis zum Ende gelesen', 'read to the end')}: <b data-n="durch">0</b></li>
+        <li>{tx('Abschnitte der Lernreise gelesen', 'Learning journey sections read')}: <b data-n="abschnitte">0</b></li>
+        <li>{tx('Übungen, Karten und Fragen mit Bewertung', 'Exercises, cards and questions with a score')}: <b data-n="uebungen">0</b><span data-quote></span></li>
       </ul>
     </div>
 
@@ -44,8 +45,8 @@ const tx = uebersetzer(oberflaecheVon(Astro));
       <div class="ti-fs-balken tief"><i data-balken="tief"></i></div>
       <p class="ti-fs-stufe" data-stufe="tief"></p>
       <ul>
-        <li>{tx('Übungen bearbeitet', 'Exercises worked on')}: <b data-n="uebungen">0</b></li>
-        <li>{tx('Beweise aufgeklappt', 'Proofs opened')}: <b data-n="beweise">0</b></li>
+        <li>{tx('Übungen, Karten und Fragen bearbeitet', 'Exercises, cards and questions worked on')}: <b data-n="uebungen">0</b></li>
+        <li>{tx('Beweise aufgeklappt oder nachvollzogen', 'Proofs opened or worked through')}: <b data-n="beweise">0</b></li>
         <li>{tx('Interaktive Elemente benutzt', 'Interactive elements used')}: <b data-n="elemente">0</b> (<span data-n="aktionen">0</span> {tx('Aktionen', 'actions')})</li>
         <li>{tx('Erklärungen und Videos aufgeklappt', 'Explanations and videos opened')}: <b data-n="aufgeklappt">0</b></li>
       </ul>
@@ -55,14 +56,14 @@ const tx = uebersetzer(oberflaecheVon(Astro));
       <summary>{tx('Wie wird gezählt?', 'How is it counted?')}</summary>
       {tx(
         <Fragment>
-          <p><b>Lernfortschritt:</b> Jede geöffnete Seite zählt, eine Seite, die du bis zum Ende gelesen hast, zählt dreifach. Dazu kommen deine Übungsergebnisse: Lösungsprüfungen, Lernkarten, Selbsttests, Kreuzworträtsel und Prüfungssimulation. Je besser das Ergebnis, desto mehr zählt es.</p>
+          <p><b>Lernfortschritt:</b> Eine Seite zählt ein wenig, wenn du sie mindestens 15 Sekunden ansiehst, und richtig, wenn du sie bis zum Ende liest. Bloßes Durchscrollen reicht nicht. In der Lernreise zählt die Zeit, die du mit einem Abschnitt verbringst. Dazu kommen deine Übungsergebnisse: Lösungsprüfungen, Lernkarten, Selbsttests, Kreuzworträtsel und Prüfungssimulation. Je besser das Ergebnis, desto mehr zählt es. Eine einzelne Karte oder Selbsttest-Frage zählt weniger als eine ganze Aufgabe.</p>
           <p><b>Vertieftes Lernen:</b> Steigt umso schneller, je mehr Übungen du bearbeitest, je mehr Beweise du aufklappst und je mehr du mit Simulatoren und Animationen ausprobierst.</p>
-          <p>Beide Werte steigen anfangs schnell und nähern sich dann langsam 100 % an.</p>
+          <p>Zwei Stunden konzentriertes Lernen ergeben beim Lernfortschritt etwa ein Drittel. Danach nähern sich die Werte immer langsamer 100 % an.</p>
         </Fragment>,
         <Fragment>
-          <p><b>Learning progress:</b> Every page you open counts, a page you have read to the end counts three times. Your exercise results are added: solution checks, flashcards, self-tests, crosswords and oral exam practice. The better the result, the more it counts.</p>
+          <p><b>Learning progress:</b> A page counts a little once you have looked at it for at least 15 seconds, and properly once you have read it to the end. Just scrolling through is not enough. In the learning journey, the time you spend on a section counts. Your exercise results are added: solution checks, flashcards, self-tests, crosswords and oral exam practice. The better the result, the more it counts. A single card or self-test question counts less than a whole exercise.</p>
           <p><b>Deeper learning:</b> Rises faster the more exercises you work on, the more proofs you open and the more you experiment with simulators and animations.</p>
-          <p>Both values rise quickly at first and then slowly approach 100 %.</p>
+          <p>Two hours of focused learning give about a third for learning progress. After that the values approach 100 % more and more slowly.</p>
         </Fragment>
       )}
     </details>
@@ -85,8 +86,10 @@ const tx = uebersetzer(oberflaecheVon(Astro));
   .ti-fs-ring > span { position: relative; }
   .ti-fs-ring.tief, .ti-fs-balken.tief { --f: #2f9e44; }
   .ti-fs-panel { position: fixed; z-index: 30; top: calc(var(--sl-nav-height) - .25rem); right: .5rem; width: min(23rem, calc(100vw - 1rem));
-    max-height: calc(100vh - var(--sl-nav-height)); overflow: auto; padding: .9rem 1rem; background: var(--sl-color-bg);
+    max-height: calc(100dvh - var(--sl-nav-height) - var(--ti-tabs-hoehe, 0px)); overflow: auto; padding: .9rem 1rem; background: var(--sl-color-bg);
     border: 1px solid var(--sl-color-gray-4); border-radius: .6rem; box-shadow: 0 6px 24px rgb(0 0 0 / .2); color: var(--sl-color-text); white-space: normal; }
+  /* Schrittleiste der Lernreise verdeckt sonst das Ende */
+  html[data-ti-reise] .ti-fs-panel { max-height: calc(100dvh - var(--sl-nav-height) - 5rem); }
   .ti-fs-panel p, .ti-fs-panel ul { margin: 0; }
   .ti-fs-titel { font-weight: 700; font-size: var(--sl-text-base); }
   .ti-fs-hinweis { margin-top: .4rem !important; padding: .45rem .6rem; border-radius: .4rem; font-size: var(--sl-text-xs);
@@ -148,26 +151,31 @@ const tx = uebersetzer(oberflaecheVon(Astro));
   });
 
   // ---------- Erfassung ----------
-  // Seite geöffnet
-  aendere((s) => { if (s.seiten[pfad]) return false; s.seiten[pfad] = 1; });
-
-  // Seite bis zum Ende gelesen: Ende des Inhalts war sichtbar und die Seite war mindestens 15 s offen.
-  const geladen = Date.now();
+  // Seite angesehen: 15 s sichtbar. Bis zum Ende gelesen: Ende des Inhalts war zu sehen, und die Seite war so lange sichtbar,
+  // wie man zum zügigen Überfliegen braucht (ein Viertel der Lesezeit bei 200 Wörtern je Minute, 15 s bis 3 min).
+  // Planungsseiten der Lernreise sind kein Lernstoff; in der Fokusansicht zählt die Schrittleiste die Zeit (Leiste.astro).
+  const zaehlt = !/^\/(en\/)?lernreise\//.test(pfad.slice(import.meta.env.BASE_URL.replace(/\/$/, '').length));
+  const inhalt = document.querySelector<HTMLElement>('.sl-markdown-content') ?? document.querySelector<HTMLElement>('main');
+  const woerter = inhalt?.textContent?.split(/\s+/).length ?? 0;
+  const mindestens = Math.min(180, Math.max(15, (woerter / 200) * 60 / 4));
+  let sichtbar = 0;
   let endeGesehen = false;
-  let erledigt = lese().seiten[pfad] === 2;
+  const imFokus = () => document.documentElement.hasAttribute('data-ti-fokus') || document.documentElement.hasAttribute('data-ti-reise');
   function lesen() {
-    // Fokusansicht der Lernreise zeigt nur einen Teil der Seite: zählt nicht als ganz gelesen
-    if (erledigt || document.documentElement.hasAttribute('data-ti-fokus')) return;
-    const inhalt = document.querySelector('.sl-markdown-content') ?? document.querySelector('main');
-    if (inhalt && inhalt.getBoundingClientRect().bottom <= window.innerHeight + 80) endeGesehen = true;
-    if (endeGesehen && Date.now() - geladen >= 15000) {
-      erledigt = true;
-      aendere((s) => { s.seiten[pfad] = 2; });
-    }
+    if (!imFokus() && inhalt && inhalt.getBoundingClientRect().bottom <= window.innerHeight + 80) endeGesehen = true;
   }
-  window.addEventListener('scroll', lesen, { passive: true });
-  const takt = window.setInterval(() => { lesen(); if (erledigt) clearInterval(takt); }, 3000);
-  lesen();
+  if (zaehlt && lese().seiten[pfad] !== 2) {
+    window.addEventListener('scroll', lesen, { passive: true });
+    const takt = window.setInterval(() => {
+      if (document.visibilityState !== 'visible' || imFokus()) return;
+      sichtbar += 3;
+      lesen();
+      if (sichtbar < 15) return;
+      const wert = endeGesehen && sichtbar >= mindestens ? 2 : 1;
+      aendere((s) => { if ((s.seiten[pfad] ?? 0) >= wert) return false; s.seiten[pfad] = wert; });
+      if (wert === 2) clearInterval(takt);
+    }, 3000);
+  }
 
   // Erst echte Bedienung zählt (der Browser meldet vorab geöffnete <details> sonst schon beim Laden).
   let bedient = false;
