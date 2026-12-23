@@ -4,10 +4,10 @@
 <ti-reise-einheit class="tr tr-block not-content"></ti-reise-einheit>
 
 <script>
-  import { lese, leseTagebuch, naechste, nummer, plane, schreibe, schreibeAktiv, schreibeTagebuch, wiederholung, type Eintrag, type Stand, type AktivSchritt } from '../../lib/reise/stand';
+  import { ergaenze, lese, leseTagebuch, naechste, nummer, plane, schreibe, schreibeAktiv, schreibeTagebuch, wiederholung, type Eintrag, type Stand, type AktivSchritt } from '../../lib/reise/stand';
   import type { Einheit } from '../../lib/reise/planer';
-  import { daten, datum, dauer, esc, messung, schrittZeile, seite } from '../../lib/reise/ui';
-  import { FRAGEN, SICHER } from '../../lib/reise/fragen';
+  import { daten, datum, dauer, esc, messtext, schrittZeile, seite } from '../../lib/reise/ui';
+  import { FRAGEN, fragentext, SICHER } from '../../lib/reise/fragen';
   import { kiKnopf } from '../../lib/ki-knopf';
   import { tl } from '../../lib/i18n';
 
@@ -15,7 +15,7 @@
 
   customElements.define('ti-reise-einheit', class extends HTMLElement {
     connectedCallback() {
-      const s = lese();
+      const s = ergaenze(schritte);
       const e = s && (s.einheiten.find((x) => x.id === new URLSearchParams(location.search).get('e')) ?? naechste(s));
       if (!s || !e) {
         this.innerHTML = `<section class="tr-karte"><p>${s ? tl('Alle Einheiten sind geschafft.', 'All units are done.') : tl('Du hast noch keinen Plan.', 'You do not have a plan yet.')}</p>
@@ -121,16 +121,8 @@
       this.ki($('[data-ki]'), eintrag, s, liste, e);
     }
 
-    messwerte(s: Stand, liste: AktivSchritt[]) {
-      const m = messung(s, liste.map((x) => x.id)), t: string[] = [], a = m.aufgaben, alle = a.ja + a.teils + a.nein;
-      if (alle) t.push(tl(`${a.ja} von ${alle} bearbeiteten Aufgaben gelöst${a.teils ? `, ${a.teils} teilweise` : ''}`, `${a.ja} of ${alle} attempted exercises solved${a.teils ? `, ${a.teils} partly` : ''}`));
-      if (m.karten.alle) t.push(tl(`${m.karten.ja} von ${m.karten.alle} Lernkarten gewusst`, `${m.karten.ja} of ${m.karten.alle} flashcards known`));
-      if (m.fragen.alle) t.push(tl(`${m.fragen.ja} von ${m.fragen.alle} Fragen sicher beantwortet`, `${m.fragen.ja} of ${m.fragen.alle} questions answered confidently`));
-      if (m.min) t.push(tl(`${m.min} Minuten aktiv`, `${m.min} active minutes`));
-      return { m, text: t.join(' · ') };
-    }
     vergleich(s: Stand, liste: AktivSchritt[], sicher: number) {
-      const { m, text } = this.messwerte(s, liste);
+      const { m, text } = messtext(s, liste.map((x) => x.id));
       const satz = m.anteil === null ? tl('Heute gibt es noch keine Ergebnisse zum Vergleichen. Probiere es selbst: Erkläre das Wichtigste laut in drei Sätzen, ohne nachzusehen.', 'There are no results to compare with today. Try it yourself: explain the main point aloud in three sentences without looking it up.')
         : sicher >= 4 && m.anteil < 0.6 ? tl('Du fühlst dich sicherer, als es die Ergebnisse zeigen. Woran könnte das liegen?', 'You feel more confident than the results suggest. What might be the reason?')
         : sicher <= 2 && m.anteil >= 0.8 ? tl('Die Ergebnisse sind besser als dein Gefühl. Was fehlt dir noch, um es erklären zu können?', 'The results are better than your feeling. What is still missing for you to explain it?')
@@ -142,9 +134,10 @@
       const n = naechste(s);
       return `<h3>${tl('Einheit geschafft', 'Unit completed')}</h3>
         ${x ? `<dl>${x.sicher ? `<dt>${tl('So sicher fühlst du dich', 'How confident you feel')}</dt><dd>${SICHER()[x.sicher - 1]}</dd>` : ''}
-          ${x.antwort ? `<dt>${esc(FRAGEN().find((q) => q.id === x.frage)?.text ?? '')}</dt><dd>${esc(x.antwort)}</dd>` : ''}
+          ${x.antwort ? `<dt>${esc(fragentext(x.frage))}</dt><dd>${esc(x.antwort)}</dd>` : ''}
           ${x.vorsatz ? `<dt>${tl('Beim nächsten Mal werde ich …', 'Next time I will …')}</dt><dd>${esc(x.vorsatz)}</dd>` : ''}</dl>` : ''}
-        ${n ? `<p>${tl('Als Nächstes', 'Next')}: ${tl('Woche', 'Week')} ${n.w}, ${tl('Einheit', 'Unit')} ${nummer(s, n)} ${tl('am', 'on')} ${datum(n.d)}.</p>` : `<p>${tl('Das war die letzte Einheit, die es bisher gibt.', 'That was the last unit available so far.')}</p>`}
+        ${s.einheiten.every((y) => y.w !== e.w || y.fertig) ? `<p>${tl('Damit ist die Etappe geschafft. Nimm dir zehn Minuten für den Wochenrückblick.', 'That completes the stage. Take ten minutes for the weekly review.')} <a href="${seite(`rueckblick/?w=${e.w}`)}">${tl('Zum Wochenrückblick', 'To the weekly review')}</a></p>` : ''}
+        ${n ? `<p>${tl('Als Nächstes', 'Next')}: ${tl('Woche', 'Week')} ${n.w}, ${tl('Einheit', 'Unit')} ${nummer(s, n)} ${tl('am', 'on')} ${datum(n.d)}.</p>` : `<p>${tl('Das war die letzte Einheit. Du stehst auf dem Gipfel!', 'That was the last unit. You have reached the summit!')}</p>`}
         <div class="ti-row"><a class="ti-btn primary" href="${seite()}">${tl('Zum Reiseplan', 'To the journey')}</a><a class="ti-btn" href="${seite('tagebuch/')}">${tl('Reisetagebuch', 'Travel journal')}</a><span data-ki></span></div>`;
     }
 
@@ -152,11 +145,11 @@
     ki(ort: Element, eintrag: () => Eintrag, s: Stand, liste: AktivSchritt[], e: Einheit) {
       const titel = tl('Selbstreflexion', 'Self-reflection');
       const lies = () => {
-        const x = eintrag(), { text } = this.messwerte(s, liste);
+        const x = eintrag(), { text } = messtext(s, liste.map((x) => x.id));
         return [`${tl('Themen der Einheit', 'Topics of the unit')}: ${liste.filter((y) => !y.wdh).map((y) => y.titel).join('; ')}`,
           text && `${tl('Von der Seite gemessen', 'Measured by the site')}: ${text}`,
           x.sicher && `${tl('Könnte das Thema erklären', 'Could explain the topic')}: ${SICHER()[x.sicher - 1]} (${x.sicher}/5)`,
-          x.antwort && `${FRAGEN().find((q) => q.id === x.frage)?.text}\n${x.antwort}`,
+          x.antwort && `${fragentext(x.frage)}\n${x.antwort}`,
           x.vorsatz && `${tl('Vorsatz für das nächste Mal', 'Resolution for next time')}: ${x.vorsatz}`].filter(Boolean).join('\n\n');
       };
       ort.append(kiKnopf(titel, () => ({ art: 'reflexion', titel, text: lies(), frisch: lies, id: `reflexion-${e.id}-${s.start}` })));

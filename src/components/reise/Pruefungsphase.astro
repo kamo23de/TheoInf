@@ -1,0 +1,68 @@
+---
+/** Lernreise, Prüfungsphase: gemischte Leitfragen aller Kapitel und Lernkarten bis zum Prüfungstermin. */
+import { leitfragen } from '../../lib/reise/aufloesen';
+import { spracheVon } from '../../lib/i18n';
+const json = JSON.stringify(leitfragen(spracheVon(Astro))).replace(/</g, '\\u003c');
+---
+<script type="application/json" id="ti-reise-leitfragen" set:html={json} is:inline />
+<ti-reise-pruefung class="tr tr-block not-content"></ti-reise-pruefung>
+
+<script>
+  import { ergaenze, naechste, schreibe, schreibeAktiv, type AktivSchritt, type Stand } from '../../lib/reise/stand';
+  import type { ReiseSchritt } from '../../lib/reise/aufloesen';
+  import { heute, plusTage, wochentag } from '../../lib/reise/planer';
+  import { daten, esc, messung, schrittZeile, seite } from '../../lib/reise/ui';
+  import { link, spracheImBrowser, tl } from '../../lib/i18n';
+  const { schritte } = daten();
+  const fragen: ReiseSchritt[] = JSON.parse(document.querySelector('#ti-reise-leitfragen')!.textContent!);
+
+  customElements.define('ti-reise-pruefung', class extends HTMLElement {
+    connectedCallback() { this.zeige(); }
+    zeige() {
+      const s = ergaenze(schritte);
+      if (!s) {
+        this.innerHTML = `<section class="tr-karte"><p>${tl('Die Prüfungsphase gehört zu deiner Lernreise. Lege zuerst einen Trainingsplan an. Ohne Plan kannst du jederzeit in der Prüfungssimulation üben.', 'The exam phase is part of your learning journey. Create a training plan first. Without a plan you can practise in the oral exam simulation at any time.')}</p>
+          <div class="ti-row"><a class="ti-btn primary" href="${seite('plan/')}">${tl('Reise planen', 'Plan your journey')}</a><a class="ti-btn" href="${link('pruefung/', spracheImBrowser())}">${tl('Zur Prüfungssimulation', 'To the oral exam practice')}</a></div></section>`;
+        return;
+      }
+      const runde = this.runde(s);
+      schreibeAktiv({ titel: tl('Prüfungsphase', 'Exam phase'), e: '', w: 0, nr: 0, url: location.pathname, schritte: runde });
+      const wert = (x: ReiseSchritt) => messung(s, [x.id]).anteil;
+      const kapitel = [...new Set(fragen.map((x) => x.w))];
+      const e = naechste(s), t = s.pruefung, noch = t ? Math.round((Date.parse(t) - Date.parse(heute())) / 864e5) : null;
+      // Übungstage bis zum Vortag der Prüfung, an den Trainingstagen des Plans
+      let tage = 0;
+      if (noch) for (let i = 0; i < Math.min(noch, 400); i++) if (s.tage[wochentag(plusTage(heute(), i))]) tage++;
+      const offen = fragen.filter((x) => (wert(x) ?? 0) < 1).length;
+      this.innerHTML = `${e ? `<div class="tr-hinweis">${tl('Du bist noch unterwegs. Die Prüfungsphase ist für die Zeit nach Woche 14 gedacht, du kannst aber jederzeit hineinschauen.', 'You are still on your way. The exam phase is meant for the time after week 14, but you can take a look at any time.')}</div>` : ''}
+        <section class="tr-karte"><h2>${tl('Wann ist deine Prüfung?', 'When is your exam?')}</h2>
+          <p><input type="date" data-termin min="${heute()}" value="${esc(t ?? '')}" aria-label="${tl('Prüfungstermin', 'Exam date')}"></p>
+          ${noch === null ? '' : noch < 0 ? `<p>${tl('Der Termin ist vorbei. Hoffentlich lief es gut!', 'The date has passed. Hopefully it went well!')}</p>`
+            : noch === 0 ? `<p>${tl('Heute ist es so weit. Viel Erfolg!', 'Today is the day. Good luck!')}</p>`
+            : `<p>${noch === 1 ? tl('Noch 1 Tag', '1 day left') : tl(`Noch ${noch} Tage`, `${noch} days left`)}${tage ? `, ${tage === 1 ? tl('davon 1 Trainingstag', 'including 1 training day') : tl(`davon ${tage} Trainingstage`, `including ${tage} training days`)}. ${offen ? tl(`Mit etwa ${Math.ceil(offen / tage)} Leitfragen je Trainingstag schaffst du alle, die noch nicht sitzen.`, `With about ${Math.ceil(offen / tage)} questions per training day you cover all that are not yet secure.`) : ''}` : '.'}</p>`}
+        </section>
+        <section class="tr-karte heute"><h2>${tl('Deine nächste Runde', 'Your next round')}</h2>
+          <p>${tl('Drei gemischte Leitfragen und zehn Karten. Antworte laut, wie in der mündlichen Prüfung.', 'Three mixed questions and ten cards. Answer aloud, as in the oral exam.')}</p>
+          <ol class="tr-schritte">${runde.map((x) => schrittZeile(x, { ...s, erledigt: {} })).join('')}</ol>
+          <div class="ti-row"><a class="ti-btn primary" href="${esc(runde[0].url)}">${tl('Runde beginnen', 'Start round')}</a><button type="button" class="ti-btn" data-andere>${tl('Andere Fragen', 'Other questions')}</button></div></section>
+        <section class="tr-karte"><h2>${tl('So sitzen die Leitfragen', 'How secure the questions are')}</h2>
+          <table><thead><tr><th>${tl('Kapitel', 'Chapter')}</th><th>${tl('Geübt', 'Practised')}</th><th>${tl('Sitzt', 'Secure')}</th></tr></thead><tbody>
+          ${kapitel.map((k) => { const l = fragen.filter((x) => x.w === k), g = l.filter((x) => wert(x) !== null); return `<tr><th scope="row">${k}</th><td class="zahl">${g.length} ${tl('von', 'of')} ${l.length}</td><td class="zahl">${g.filter((x) => wert(x)! >= 1).length}</td></tr>`; }).join('')}</tbody></table>
+          <p class="ti-muted">${tl('Es zählt deine letzte Selbsteinschätzung in der Prüfungsphase.', 'Your latest self-assessment in the exam phase counts.')}</p></section>`;
+      this.querySelector<HTMLInputElement>('[data-termin]')!.addEventListener('change', (ev) => { s.pruefung = (ev.target as HTMLInputElement).value || undefined; schreibe(s); this.zeige(); });
+      this.querySelector('[data-andere]')!.addEventListener('click', () => this.zeige());
+    }
+    /** Noch nie geübte zuerst, dann schwache, dann lange nicht gesehene; aus drei verschiedenen Kapiteln. */
+    runde(s: Stand): AktivSchritt[] {
+      const rang = (x: ReiseSchritt) => { const a = messung(s, [x.id]).anteil; return a === null ? 0 : a < 0.8 ? 1 : 2; };
+      const liste = fragen.map((x) => ({ x, r: rang(x), t: rang(x) ? s.erledigt[x.id] ?? 0 : 0, z: Math.random() })).sort((a, b) => a.r - b.r || a.t - b.t || a.z - b.z).map((y) => y.x);
+      const wahl: ReiseSchritt[] = [];
+      for (const x of liste) if (wahl.length < 3 && !wahl.some((y) => y.w === x.w)) wahl.push(x);
+      const stapel = schritte.filter((x) => x.art === 'karten'), decks = [...new Set(stapel.map((x) => x.deck!))];
+      const deck = decks[Math.floor(Math.random() * decks.length)], k = stapel.filter((x) => x.deck === deck);
+      const karten: AktivSchritt = { ...k[0], id: `pr-karten-${deck}`, w: 0, min: 10, anzahl: 10, karten: k.flatMap((x) => x.karten!),
+        titel: tl('Zehn Karten, unsichere zuerst', 'Ten cards, uncertain ones first'), url: k[0].url.replace(/\?reise=.*/, `?reise=pr-karten-${deck}`) };
+      return [karten, ...wahl];
+    }
+  });
+</script>

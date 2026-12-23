@@ -45,6 +45,7 @@ export default defineConfig({
       components: { Footer: './src/components/Footer.astro', Search: './src/components/Suche.astro', LanguageSelect: './src/components/SprachwahlLeer.astro' },
       customCss: ['katex/dist/katex.min.css', './src/styles/custom.css'],
       sidebar: [
+        { label: 'Lernreise', translations: { en: 'Learning journey' }, slug: 'lernreise' },
         {
           label: 'Skript',
           translations: { en: 'Lecture notes' },

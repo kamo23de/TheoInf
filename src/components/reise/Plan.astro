@@ -16,18 +16,28 @@ const tx = uebersetzer(spracheVon(Astro));
     <button type="button" class="ti-btn" data-loeschen hidden>{tx('Reise löschen …', 'Delete journey …')}</button>
   </div>
   <p data-meldung role="status"></p>
+  <section class="tr-karte" data-kalender hidden>
+    <h2>{tx('In deinen Kalender', 'Into your calendar')}</h2>
+    <p>{tx('Die Seite kann dich nicht erinnern, dein Kalender schon. Lade deine offenen Einheiten als Kalenderdatei.', 'This site cannot remind you, but your calendar can. Download your open units as a calendar file.')}</p>
+    <div class="ti-row">
+      <label>{tx('Beginn um', 'Start at')} <input type="time" data-zeit value="17:00" required /></label>
+      <button type="button" class="ti-btn" data-ics>{tx('Kalenderdatei laden', 'Download calendar file')}</button>
+    </div>
+    <p class="ti-muted">{tx('Die Datei ändert sich nicht mit, wenn du umplanst. Lege die Termine am besten in einen eigenen Kalender, dann kannst du sie leicht ersetzen.', 'The file does not follow later changes to your plan. It is best to put the units into a separate calendar so that you can easily replace them.')}</p>
+  </section>
 </ti-reise-plan>
 
 <script>
-  import { lese, loescheReise, nachWochen, plane, schreibe } from '../../lib/reise/stand';
+  import { ergaenze, loescheReise, nachWochen, nummer, plane, schreibe } from '../../lib/reise/stand';
   import { heute, minuten, naechsterMontag, planeWoche, termine, type Tage } from '../../lib/reise/planer';
   import { daten, dauer, seite, wochentagName } from '../../lib/reise/ui';
+  import { kalender } from '../../lib/reise/kalender';
   import { tl } from '../../lib/i18n';
 
   customElements.define('ti-reise-plan', class extends HTMLElement {
     connectedCallback() {
       const $ = <T extends HTMLElement>(q: string) => this.querySelector(q) as T;
-      const alt = lese(), { schritte } = daten();
+      const { schritte } = daten(), alt = ergaenze(schritte);
       const wahl: Tage = alt?.tage ?? { 1: 120, 3: 120, 5: 120 };
       const start = $<HTMLInputElement>('[data-start]');
       start.value = alt?.start ?? naechsterMontag(heute());
@@ -75,8 +85,23 @@ const tx = uebersetzer(spracheVon(Astro));
       vorschau();
 
       $('[data-speichern]').addEventListener('click', () => {
-        if (schreibe(plane(schritte, start.value, tage()))) location.href = seite();
+        if (schreibe(plane(schritte, start.value, tage(), []))) location.href = seite();
         else $('[data-meldung]').textContent = tl('Dein Browser erlaubt hier kein Speichern. In einem privaten Fenster funktioniert die Lernreise nicht.', 'Your browser does not allow storing data here. The learning journey does not work in a private window.');
+      });
+      $('[data-kalender]').hidden = !alt?.einheiten.some((e) => !e.fertig);
+      $('[data-ics]').addEventListener('click', () => {
+        const zeit = $<HTMLInputElement>('[data-zeit]').value || '17:00', titel = new Map(schritte.map((x) => [x.id, x.titel]));
+        const offen = alt!.einheiten.filter((e) => !e.fertig).sort((a, b) => a.d.localeCompare(b.d));
+        const text = kalender(offen.map((e) => ({
+          id: e.id, d: e.d, min: e.min, url: location.origin + seite(`einheit/?e=${e.id}`),
+          titel: `${tl('Lernreise', 'Learning journey')}: ${tl('Woche', 'Week')} ${e.w}, ${tl('Einheit', 'Unit')} ${nummer(alt!, e)}`,
+          text: e.s.map((id) => `- ${titel.get(id)}`).join('\n'),
+        })), zeit);
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(new Blob([text], { type: 'text/calendar' }));
+        a.download = tl('lernreise.ics', 'learning-journey.ics');
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 10_000);
       });
       $('[data-loeschen]').addEventListener('click', () => {
         if (!confirm(tl('Plan und Fortschritt der Reise löschen? Dein Reisetagebuch bleibt erhalten, du kannst es dort löschen.', 'Delete the plan and progress of your journey? Your travel journal is kept; you can delete it there.'))) return;

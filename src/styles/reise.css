@@ -61,7 +61,7 @@
 .tr-tage > div > * { margin: 0 !important; }
 .tr-tage label { display: flex; align-items: center; gap: .6rem; flex: 1; }
 .tr-tage input { width: 1.15rem; height: 1.15rem; accent-color: var(--sl-color-accent); }
-.tr select, .tr input[type='date'], .tr textarea { font: inherit; color: var(--sl-color-text); background: var(--sl-color-bg); border: 1px solid var(--sl-color-gray-4); border-radius: .4rem; padding: .35rem .6rem; }
+.tr select, .tr input[type='date'], .tr input[type='time'], .tr textarea { font: inherit; color: var(--sl-color-text); background: var(--sl-color-bg); border: 1px solid var(--sl-color-gray-4); border-radius: .4rem; padding: .35rem .6rem; }
 .tr select:disabled { opacity: .35; }
 .tr table { display: table; width: 100%; margin-top: .6rem; }
 .tr :where(th, td) { text-align: start; }
@@ -85,3 +85,5 @@
 .tr dt { font-size: var(--sl-text-sm); color: var(--sl-color-gray-3); margin-top: .6rem; }
 .tr dd { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
 @media (pointer: coarse) { .tr-skala label { padding-block: .6rem; } }
+.tr details.tr-karte > summary { cursor: pointer; font-weight: 600; }
+.tr-karte td.zahl { font-variant-numeric: tabular-nums; }

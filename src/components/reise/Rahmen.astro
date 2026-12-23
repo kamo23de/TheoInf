@@ -10,7 +10,7 @@ const json = JSON.stringify({
   schritte: await reiseSchritte(s),
   etappen: ETAPPEN.map((e) => ({ nr: e.nr, name: tx(e.de, e.en), frage: tx(e.frageDe, e.frageEn) })),
 }).replace(/</g, '\\u003c');
-const seiten = [['', tx('Reiseplan', 'Journey')], ['plan/', tx('Trainingsplan', 'Training plan')], ['tagebuch/', tx('Reisetagebuch', 'Travel journal')]];
+const seiten = [['', tx('Reiseplan', 'Journey')], ['plan/', tx('Trainingsplan', 'Training plan')], ['tagebuch/', tx('Reisetagebuch', 'Travel journal')], ['pruefung/', tx('Prüfungsphase', 'Exam phase')]];
 ---
 <nav class="tr tr-nav not-content" aria-label={tx('Lernreise', 'Learning journey')}>
   {seiten.map(([p, name]) => <a href={link(`lernreise/${p}`, s)} aria-current={Astro.url.pathname.replace(/\/?$/, '/') === link(`lernreise/${p}`, s) ? 'page' : undefined}>{name}</a>)}

@@ -20,13 +20,13 @@ const e = ETAPPEN[woche - 1];
 </ti-reise-etappe>
 
 <script>
-  import { lese, nummer } from '../../lib/reise/stand';
+  import { ergaenze, nummer } from '../../lib/reise/stand';
   import { daten, datum, dauer, einzelneSchritte, schrittZeile, seite, stufe } from '../../lib/reise/ui';
   import { tl } from '../../lib/i18n';
 
   customElements.define('ti-reise-etappe', class extends HTMLElement {
     connectedCallback() {
-      const w = Number(this.dataset.woche), s = lese(), ort = this.querySelector<HTMLElement>('[data-einheiten]')!;
+      const w = Number(this.dataset.woche), s = ergaenze(daten().schritte), ort = this.querySelector<HTMLElement>('[data-einheiten]')!;
       const alle = daten().schritte.filter((x) => x.w === w);
       if (!s) {
         ort.innerHTML = `<section class="tr-karte"><h3>${tl('Alle Schritte dieser Etappe', 'All steps of this stage')}</h3>

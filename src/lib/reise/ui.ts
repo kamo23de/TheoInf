@@ -61,3 +61,13 @@ export function messung(st: Stand, ids: string[]) {
   }
   return { aufgaben, karten, fragen, min: Math.round(sek / 60), anteil: werte.length ? werte.reduce((a, b) => a + b, 0) / werte.length : null };
 }
+
+/** Dasselbe als Satz für die Reflexion */
+export function messtext(st: Stand, ids: string[]) {
+  const m = messung(st, ids), t: string[] = [], a = m.aufgaben, alle = a.ja + a.teils + a.nein;
+  if (alle) t.push(tl(`${a.ja} von ${alle} bearbeiteten Aufgaben gelöst${a.teils ? `, ${a.teils} teilweise` : ''}`, `${a.ja} of ${alle} attempted exercises solved${a.teils ? `, ${a.teils} partly` : ''}`));
+  if (m.karten.alle) t.push(tl(`${m.karten.ja} von ${m.karten.alle} Lernkarten gewusst`, `${m.karten.ja} of ${m.karten.alle} flashcards known`));
+  if (m.fragen.alle) t.push(tl(`${m.fragen.ja} von ${m.fragen.alle} Fragen sicher beantwortet`, `${m.fragen.ja} of ${m.fragen.alle} questions answered confidently`));
+  if (m.min) t.push(tl(`${m.min} Minuten aktiv`, `${m.min} active minutes`));
+  return { m, text: t.join(' · ') };
+}

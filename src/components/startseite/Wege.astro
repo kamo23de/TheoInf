@@ -1,0 +1,48 @@
+---
+// Zwei gleichwertige Zugänge zum selben Stoff: klassischer Aufbau oder Lernreise.
+// Wer schon einen Reiseplan hat, sieht statt „Lernreise beginnen“ die nächste Einheit.
+import { spracheVon, uebersetzer, link } from '../../lib/i18n';
+const s = spracheVon(Astro);
+const tx = uebersetzer(s);
+---
+<section class="wege not-content" aria-labelledby="wege-titel">
+  <h2 id="wege-titel">{tx('Zwei Wege durch denselben Stoff', 'Two ways through the same material')}</h2>
+  <ul>
+    <li>
+      <h3>{tx('Klassischer Aufbau', 'Classic structure')}</h3>
+      <p class="motto">{tx('„Ich weiß, was ich suche.“', '“I know what I am looking for.”')}</p>
+      <p>{tx('Nach Kapiteln und Bausteinen geordnet: Skript, Übungen, Lernkarten und Simulatoren, frei wählbar.', 'Arranged by chapters and building blocks: notes, exercises, flashcards and simulators, in any order you like.')}</p>
+      <a href={link('skript/', s)}>{tx('Zum Skript', 'Go to the notes')} <span aria-hidden="true">→</span></a>
+    </li>
+    <li>
+      <h3>{tx('Lernreise', 'Learning journey')}</h3>
+      <p class="motto">{tx('„Führe mich durch den Stoff.“', '“Guide me through the material.”')}</p>
+      <p>{tx('In 14 Wochen von Einheit zu Einheit, mit deinem eigenen Trainingsplan und kurzer Selbstreflexion.', 'Unit by unit in 14 weeks, with your own training plan and short self-reflection.')}</p>
+      <a href={link('lernreise/', s)}><ti-reise-weiter>{tx('Zur Lernreise', 'Go to the learning journey')}</ti-reise-weiter> <span aria-hidden="true">→</span></a>
+    </li>
+  </ul>
+</section>
+
+<script>
+  import { lese, naechste, nummer } from '../../lib/reise/stand';
+  import { tl } from '../../lib/i18n';
+  customElements.define('ti-reise-weiter', class extends HTMLElement {
+    connectedCallback() {
+      const s = lese(), e = s && naechste(s);
+      if (e) this.textContent = tl(`Weiter: Woche ${e.w}, Einheit ${nummer(s, e)}`, `Continue: week ${e.w}, unit ${nummer(s, e)}`);
+    }
+  });
+</script>
+
+<style>
+  h2 { margin: 0 0 1rem; font-size: var(--sl-text-h3); }
+  ul { display: grid; gap: 1rem; margin: 0 0 1.5rem; padding: 0; list-style: none; }
+  @media (min-width: 40rem) { ul { grid-template-columns: 1fr 1fr; } }
+  li { position: relative; display: flex; flex-direction: column; margin: 0; padding: 1.25rem 1.5rem; border: 1px solid var(--sl-color-gray-5); border-radius: 1rem; background: var(--sl-color-bg-nav); }
+  li:hover, li:focus-within { border-color: var(--sl-color-accent); }
+  h3 { margin: 0; font-size: var(--sl-text-h4); color: var(--sl-color-white); }
+  p { margin: 0.35rem 0 0.75rem; color: var(--sl-color-gray-2); line-height: 1.5; }
+  .motto { margin-bottom: 0; color: var(--sl-color-text-accent); }
+  a { margin-top: auto; font-weight: 600; color: var(--sl-color-text-accent); text-decoration: none; }
+  a::after { content: ''; position: absolute; inset: 0; border-radius: 1rem; }
+</style>
