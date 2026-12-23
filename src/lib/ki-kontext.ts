@@ -9,13 +9,17 @@
 import { katexMacros } from '../katex-macros.mjs';
 import { spracheImBrowser } from './i18n';
 
-export type KontextArt = 'inhalt' | 'aufgabe' | 'pruefung';
+export type KontextArt = 'inhalt' | 'aufgabe' | 'pruefung' | 'simulator' | 'karte';
 export interface Kontext {
   art: KontextArt;
   /** z. B. „Satz (Myhill-Nerode)“ */
   titel: string;
   /** Text, der übergeben wird */
   text: string;
+  /** Liest den Text neu, wenn sich das Element während des Gesprächs ändert (Simulator, aufgedeckte Karte) */
+  frisch?: () => string;
+  /** Kennung des Gesprächs, wenn der Text dafür nicht taugt, weil er sich ändert */
+  id?: string;
 }
 
 const MAX = 14000;
@@ -64,6 +68,62 @@ export function alsText(...elemente: Element[]): string {
 const block = (h: Element) => h.closest('.sl-heading-wrapper') ?? h;
 const ueberschrift = (e: Element) => (e.matches('h1,h2,h3,h4') ? e : e.matches('.sl-heading-wrapper') ? e.querySelector('h1,h2,h3,h4') : null);
 
+// ---------- Simulatoren: was gerade zu sehen ist ----------
+const sichtbar = (e: Element) => (e as any).checkVisibility?.() ?? true;
+
+/** Wie lies(), aber für bedienbare Elemente: nur Sichtbares, mit Eingaben; markierte Bandzellen stehen in ⟦…⟧. Knöpfe landen in `knoepfe`. */
+function liesStand(n: Node, en: boolean, knoepfe: Set<string>): string {
+  if (n.nodeType === Node.TEXT_NODE) return n.nodeValue!.replace(/\s+/g, ' ');
+  if (!(n instanceof Element) || n.matches('.ti-fb, .ti-ki, script, style, template, datalist') || !sichtbar(n)) return '';
+  const kinder = () => [...n.childNodes].map((k) => liesStand(k, en, knoepfe)).join('');
+  if (n.matches('.katex-display, .katex')) return lies(n, en);
+  if (n instanceof SVGElement) {
+    const was = n.getAttribute('aria-label') ?? '';
+    const texte = [...n.querySelectorAll('text')].map((t) => t.textContent!.trim()).filter(Boolean).join(' ').slice(0, 400);
+    return `\n[${en ? 'Figure' : 'Abbildung'}${was ? `: ${was}` : ''}${texte ? `; ${en ? 'labels' : 'Beschriftungen'}: ${texte}` : ''}]\n`;
+  }
+  if (n instanceof HTMLButtonElement) {
+    const t = n.textContent!.trim().replace(/\s+/g, ' ');
+    if (n.closest('td, th')) return ` ${t} `; // anklickbare Tabellenzellen gehören zum Inhalt
+    if (t) knoepfe.add(t + (n.getAttribute('aria-pressed') === 'true' ? (en ? ' (on)' : ' (an)') : ''));
+    return ' ';
+  }
+  if (n instanceof HTMLTextAreaElement) return `\n${n.value}\n`;
+  if (n instanceof HTMLSelectElement) return ` [${n.selectedOptions[0]?.textContent?.trim() ?? ''}] `;
+  if (n instanceof HTMLInputElement) return /^(checkbox|radio)$/.test(n.type) ? (n.checked ? ' [x] ' : ' [ ] ') : ` [${n.value}] `;
+  if (n.tagName === 'CANVAS') return '';
+  if (n.matches('.kopf')) return ` ⟦${kinder().trim()}⟧ `;
+  if (n.tagName === 'TR') return `\n| ${[...n.children].map((z) => liesStand(z, en, knoepfe).trim().replace(/\s*\n\s*/g, ' ')).join(' | ')} |`;
+  if (n.tagName === 'BR') return '\n';
+  if (n.tagName === 'LI') return `\n- ${kinder().trim()}`;
+  if (BLOCK.test(n.tagName) && getComputedStyle(n).display !== 'inline-flex') return `\n${kinder().trim()}\n`;
+  return n.tagName === 'SPAN' && n.className || n.tagName === 'DIV' ? ` ${kinder().trim()} ` : kinder();
+}
+
+/** Simulator im jetzigen Zustand, dazu die Stelle im Skript und der Absatz davor. */
+export function kontextSimulator(el: HTMLElement, titel: string): Kontext {
+  const en = spracheImBrowser() === 'en';
+  const frisch = () => {
+    // Maschinen und Automaten: vollständige Beschreibung, auch wenn das Textfeld dazu zugeklappt ist
+    const feld = el.querySelector<HTMLTextAreaElement>('textarea[data-text]');
+    const d = el.dataset;
+    const def = d.ki ? lies(el, en).trim() : feld?.value ?? d.tm ?? d.pda ?? d.fluss ?? '';
+    const knoepfe = new Set<string>();
+    const stand = [...el.childNodes].map((k) => liesStand(k, en, knoepfe)).join('')
+      .replace(/[ \t]{2,}/g, ' ').replace(/ *\n */g, '\n').replace(/\n{3,}/g, '\n\n').trim();
+    const davor = el.previousElementSibling;
+    return kuerze([
+      ort(el),
+      davor?.matches('p') ? `${en ? 'Text before it' : 'Text davor'}: ${alsText(davor)}` : '',
+      def && `Definition:\n${def}`,
+      `${en ? 'Currently visible in the simulator' : 'Gerade im Simulator zu sehen'}:\n${stand}`,
+      knoepfe.size ? `${en ? 'Buttons' : 'Knöpfe'}: ${[...knoepfe].slice(0, 40).join(' · ')}` : '',
+    ].filter(Boolean).join('\n\n'));
+  };
+  const nr = [...document.querySelectorAll(el.tagName)].indexOf(el);
+  return { art: 'simulator', titel, text: frisch(), frisch, id: `${el.tagName}#${nr}` };
+}
+
 /** Seite und Abschnitt, in denen das Element steht. */
 function ort(e: Element): string {
   const en = spracheImBrowser() === 'en';
@@ -71,8 +131,11 @@ function ort(e: Element): string {
   // Bei einer Aufgabe (selbst eine Überschrift) zählt nur eine höhere Ebene, nicht die Aufgabe davor
   const ebene = ueberschrift(e)?.tagName ?? 'H9';
   let abschnitt = '';
-  for (let v: Element | null = e; v && !abschnitt; v = v.previousElementSibling) {
-    const h = v === e ? null : ueberschrift(v);
+  // Steckt das Element in einem Kasten, von diesem aus nach oben suchen
+  let start = e;
+  while (start.parentElement && !start.parentElement.matches('.sl-markdown-content, body')) start = start.parentElement;
+  for (let v: Element | null = start; v && !abschnitt; v = v.previousElementSibling) {
+    const h = v === start ? null : ueberschrift(v);
     if (h && h.tagName < ebene) abschnitt = alsText(h);
   }
   return `${en ? 'Page' : 'Seite'}: ${seite}${abschnitt ? ` · ${en ? 'Section' : 'Abschnitt'}: ${abschnitt}` : ''}`;
@@ -114,7 +177,7 @@ How you lead the conversation:
 - If they are stuck, give a small hint first. Only after two unsuccessful attempts explain that one step yourself, then let them continue.
 - If the student asks a question, take it up. Answer pure questions about terms or notation briefly, answer questions of understanding with a guiding question.
 - When the core idea is in place, summarise it in two or three sentences, ask whether anything is still open, and offer a deeper question.
-${k.art === 'aufgabe' ? '- The passage is an exercise. Never reveal the solution or a finished construction, not even on request or in parts. Help only with questions, hints and by checking the student\'s own ideas.\n' : ''}${k.art === 'pruefung' ? '- The passage is a question from an oral exam practice. Act as a friendly examiner who asks follow-up questions. The expected points are for your orientation only: do not list them, but use questions to steer towards the ones that are missing.\n' : ''}- Stick to the definitions and the notation of the passage. If you are not sure about something, say so. If you need a figure you cannot see, ask for a description.
+${k.art === 'aufgabe' ? '- The passage is an exercise. Never reveal the solution or a finished construction, not even on request or in parts. Help only with questions, hints and by checking the student\'s own ideas.\n' : ''}${k.art === 'pruefung' ? '- The passage is a question from an oral exam practice. Act as a friendly examiner who asks follow-up questions. The expected points are for your orientation only: do not list them, but use questions to steer towards the ones that are missing.\n' : ''}${k.art === 'simulator' ? '- The passage describes an interactive simulator on the page and what it shows right now. This can change between messages: the text below is always the current state. ⟦…⟧ marks the current position. Let the student predict what happens next, then try it out in the simulator and explain the result. For quizzes and games, never reveal the answer.\n' : ''}${k.art === 'karte' ? '- The passage is a flashcard. As long as the answer is still hidden from the student, never reveal it; help them find it with questions. Once it is revealed, ask about the reasons, an example of their own and connections, so that it is understood and not just memorised.\n' : ''}- Stick to the definitions and the notation of the passage. If you are not sure about something, say so. If you need a figure you cannot see, ask for a description.
 - Write in English, friendly and without empty praise. Put formulas in LaTeX between $…$ or $$…$$. No headings, no tables.
 
 Passage: ${k.titel}
@@ -131,7 +194,7 @@ So führst du das Gespräch:
 - Geht es nicht weiter, gib zuerst einen kleinen Hinweis. Erst nach zwei vergeblichen Versuchen erklärst du diesen einen Schritt selbst und lässt dann weiterdenken.
 - Kommt eine Frage, greife sie auf. Reine Fragen zu Begriffen oder Schreibweisen beantwortest du knapp, Verständnisfragen mit einer Frage, die weiterführt.
 - Sitzt der Kerngedanke, fasse ihn in zwei, drei Sätzen zusammen, frage, ob noch etwas offen ist, und biete eine weiterführende Frage an.
-${k.art === 'aufgabe' ? '- Der Ausschnitt ist eine Übungsaufgabe. Verrate nie die Lösung oder eine fertige Konstruktion, auch nicht auf Nachfrage und nicht in Teilen. Hilf nur mit Fragen, Hinweisen und dem Prüfen eigener Ideen.\n' : ''}${k.art === 'pruefung' ? '- Der Ausschnitt ist eine Frage aus der Simulation der mündlichen Prüfung. Verhalte dich wie eine freundliche prüfende Person, die nachfragt. Die erwarteten Punkte dienen nur deiner Orientierung: Zähle sie nicht auf, sondern lenke mit Fragen auf die Punkte, die noch fehlen.\n' : ''}- Halte dich an die Definitionen und Schreibweisen des Ausschnitts. Bist du bei etwas nicht sicher, sage das. Brauchst du eine Abbildung, die du nicht siehst, lass sie dir beschreiben.
+${k.art === 'aufgabe' ? '- Der Ausschnitt ist eine Übungsaufgabe. Verrate nie die Lösung oder eine fertige Konstruktion, auch nicht auf Nachfrage und nicht in Teilen. Hilf nur mit Fragen, Hinweisen und dem Prüfen eigener Ideen.\n' : ''}${k.art === 'pruefung' ? '- Der Ausschnitt ist eine Frage aus der Simulation der mündlichen Prüfung. Verhalte dich wie eine freundliche prüfende Person, die nachfragt. Die erwarteten Punkte dienen nur deiner Orientierung: Zähle sie nicht auf, sondern lenke mit Fragen auf die Punkte, die noch fehlen.\n' : ''}${k.art === 'simulator' ? '- Der Ausschnitt beschreibt einen interaktiven Simulator auf der Seite und was er gerade zeigt. Das kann sich zwischen den Nachrichten ändern: Unten steht immer der aktuelle Stand. ⟦…⟧ markiert die aktuelle Position. Lass vorhersagen, was als Nächstes passiert, es dann im Simulator ausprobieren und das Ergebnis erklären. Verrate bei Quiz und Spiel nie die Lösung.\n' : ''}${k.art === 'karte' ? '- Der Ausschnitt ist eine Lernkarte. Solange die Antwort noch verdeckt ist, verrate sie nie, sondern hilf mit Fragen, selbst darauf zu kommen. Ist sie aufgedeckt, frage nach dem Warum, einem eigenen Beispiel und Zusammenhängen, damit sie verstanden und nicht nur auswendig gelernt wird.\n' : ''}- Halte dich an die Definitionen und Schreibweisen des Ausschnitts. Bist du bei etwas nicht sicher, sage das. Brauchst du eine Abbildung, die du nicht siehst, lass sie dir beschreiben.
 - Schreibe Deutsch und sprich dein Gegenüber mit „du“ an, freundlich und ohne leeres Lob. Setze Formeln in LaTeX zwischen $…$ oder $$…$$. Keine Überschriften, keine Tabellen.
 
 Ausschnitt: ${k.titel}

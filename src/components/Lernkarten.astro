@@ -57,13 +57,13 @@ for (const k of data.karten) {
       <button class="ti-btn primary" data-start>{tx('Sitzung starten', 'Start session')}</button>
       <button class="ti-btn" data-reset style="margin-left: auto">{tx('Lernstand zurücksetzen', 'Reset progress')}</button>
     </div>
-    <p class="ti-muted" style="margin-top: 0.75rem">{tx('So geht es: Überlege dir zu jeder Frage deine Antwort, möglichst laut oder schriftlich wie in der mündlichen Prüfung. Dann deckst du die Antwort auf und bewertest dich selbst. Am Ende siehst du, wo du stehst.', 'How it works: think of your answer to each question, ideally out loud or in writing as in the oral exam. Then reveal the answer and rate yourself. At the end you see where you stand.')}</p>
+    <p class="ti-muted" style="margin-top: 0.75rem">{tx('So geht es: Überlege dir zu jeder Frage deine Antwort, möglichst laut oder schriftlich wie in der mündlichen Prüfung. Dann deckst du die Antwort auf und bewertest dich selbst. Am Ende siehst du, wo du stehst. Mit „✦ Reflektiere mit KI“ kannst du zu jeder Karte in einen Dialog einsteigen.', 'How it works: think of your answer to each question, ideally out loud or in writing as in the oral exam. Then reveal the answer and rate yourself. At the end you see where you stand. With “✦ Reflect with AI” you can start a dialogue about any card.')}</p>
   </div>
 
   <!-- Karte -->
   <div data-ansicht="karte" hidden>
     <div class="ti-lk-fortschritt" aria-hidden="true"><span data-fortschritt></span></div>
-    <p class="ti-muted"><span data-pos></span></p>
+    <div class="ti-ki-zeile" data-ki-platz><span class="ti-muted" data-pos></span></div>
     <div data-front style="font-size: 1.15rem"></div>
     <div data-back hidden style="margin-top: 1rem; border-top: 1px solid var(--sl-color-gray-5); padding-top: 1rem"></div>
     <div class="ti-row" data-zeile-flip>
@@ -129,6 +129,7 @@ for (const k of data.karten) {
   import renderMathInElement from 'katex/contrib/auto-render';
   import { katexMacros } from '../katex-macros.mjs';
   import { meldeErgebnis } from '../lib/fortschritt';
+  import { kiKnopf } from '../lib/ki-knopf';
   import { spracheImBrowser, uebersetzer } from '../lib/i18n';
   const EN = spracheImBrowser() === 'en';
   const tx = uebersetzer(spracheImBrowser());
@@ -165,6 +166,7 @@ for (const k of data.karten) {
     abschnitte: Record<string, { titel: string; url: string }> = {};
     stand: Stand = { karten: {}, sitzungen: [] };
     key = '';
+    kiFuer: HTMLElement | null = null;
     // laufende Sitzung
     queue: number[] = [];
     gesamt = 0;
@@ -287,6 +289,16 @@ for (const k of data.karten) {
       this.q('[data-zeile-flip]').hidden = false;
       this.q('[data-zeile-bewertung]').hidden = true;
       mathe(front); mathe(back);
+      this.kiFuer?.remove();
+      this.kiFuer = this.kiKarte(i, () => this.aufgedeckt || this.queue[0] !== i);
+      this.q('[data-ki-platz]').append(this.kiFuer);
+    }
+    /** Knopf „Reflektiere mit KI“ zu Karte i; die KI erfährt, ob die Antwort schon aufgedeckt ist. */
+    kiKarte(i: number, offen: () => boolean) {
+      const k = this.karten[i], a = k.abschnitt ? this.abschnitte[k.abschnitt] : undefined;
+      const titel = tx('Lernkarte', 'Flashcard') + (a ? `: ${a.titel}` : '');
+      const frisch = () => `${tx('Frage', 'Question')}: ${k.frage}\n\n${tx('Antwort', 'Answer')} (${offen() ? tx('bereits aufgedeckt', 'already revealed') : tx('noch verdeckt, nicht verraten', 'still hidden, do not reveal')}): ${k.antwort}`;
+      return kiKnopf(titel, () => ({ art: 'karte', titel, text: frisch(), frisch, id: `${this.dataset.deck}:${this.ids[i]}` }));
     }
     aufdecken() {
       this.aufgedeckt = true;
@@ -417,6 +429,7 @@ for (const k of data.karten) {
           const d = el('details');
           const s = el('summary', this.karten[e.i].frage);
           const a = el('div', this.karten[e.i].antwort);
+          a.append(document.createElement('br'), this.kiKarte(e.i, () => true));
           d.append(s, a);
           listen.append(d);
         }

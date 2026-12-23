@@ -9,6 +9,7 @@
   background: var(--sl-color-bg-nav);
 }
 .ti-row { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; margin-top: 1rem; }
+.ti-row[hidden] { display: none; }
 .ti-btn {
   font: inherit;
   padding: 0.4rem 0.9rem;

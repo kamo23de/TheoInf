@@ -91,7 +91,7 @@ class KiDialog {
   /** Fester Schlüssel je Seite, Element und Text (die Prüfungssimulation hat viele Fragen auf einer Seite). */
   get schluessel() {
     let h = 0;
-    for (const c of this.kontext.text) h = (h * 31 + c.charCodeAt(0)) | 0;
+    for (const c of this.kontext.id ?? this.kontext.text) h = (h * 31 + c.charCodeAt(0)) | 0;
     return `ki-dialog-v1:${location.pathname}:${h}`;
   }
   auftakt() {
@@ -192,6 +192,8 @@ class KiDialog {
   async antworte() {
     const z = ladeZugang();
     if (!z) { this.zeigeZugang(); return; }
+    // Simulator weitergeklickt, Karte aufgedeckt? Dann den aktuellen Stand übergeben
+    if (this.kontext.frisch) { this.kontext.text = this.kontext.frisch(); this.q('[data-kontext]').textContent = this.kontext.text; }
     const verlauf = this.verlauf, abbruch = new AbortController();
     this.abbruch = abbruch;
     this.q('[data-status]').textContent = '';
