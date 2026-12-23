@@ -3,7 +3,7 @@
  * Fußzeile der Seiten: Starlight-Standard plus Rückmeldung zur ganzen Seite.
  * Das Skript unten hängt außerdem an jedes Element mit [data-feedback], an jedes interaktive
  * Element (.ti-card) und an jede Aufgabenüberschrift einen kleinen Rückmelde-Knopf.
- * Definitionen, Sätze, Lemmata, Algorithmen, Beispiele und Aufgaben bekommen dazu den Knopf „Reflektiere mit KI“.
+ * Definitionen, Sätze, Lemmata, Algorithmen, Beispiele, Aufgaben und Simulatoren (.ti-card) bekommen dazu den Knopf „Reflektiere mit KI“.
  * Die Links öffnen ein vorausgefülltes GitHub-Issue (Vorlagen in .github/ISSUE_TEMPLATE).
  */
 import Default from '@astrojs/starlight/components/Footer.astro';
@@ -45,6 +45,13 @@ const en = oberflaecheVon(Astro) === 'en';
   .ti-ki:hover { background: var(--sl-color-accent-low); color: var(--sl-color-white); }
   .ti-box-head > span:first-child { margin-right: auto; }
   .ti-box-head > * { margin-top: 0 !important; }
+  .ti-ki-zeile { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem; margin-block: .75rem; }
+  .ti-ki-zeile > * { margin-top: 0 !important; }
+  .ti-ki-zeile .ti-ki { font-size: var(--sl-text-sm); padding: .25rem .8rem; }
+  .ti-ki-zeile .ti-ki .lang { display: inline; }
+  /* An Simulatoren wie ✎ als Etikett auf dem oberen Rahmen */
+  .ti-card > .ti-ki { position: absolute; top: 0; right: 3.4rem; transform: translateY(-50%); z-index: 5; padding-block: .05rem; }
+  .ti-card:has(> .ti-ki) { margin-top: 1.75rem; }
   .ti-ki-aufgabe { margin-left: .75rem !important; vertical-align: middle; }
   @media (max-width: 30rem) { .ti-ki .lang { display: none; } }
   @media (pointer: coarse) { .ti-ki { padding-block: .35rem; } }
@@ -54,6 +61,7 @@ const en = oberflaecheVon(Astro) === 'en';
 
 <script>
   import { oberflaecheImBrowser, spracheImBrowser, uebersetzer } from '../lib/i18n';
+  import { kiKnopf } from '../lib/ki-knopf';
   // Menü in der Sprache der Oberfläche, Namen der Bausteine in der Sprache des Inhalts
   const EN = spracheImBrowser() === 'en';
   const tx = uebersetzer(oberflaecheImBrowser());
@@ -135,32 +143,23 @@ const en = oberflaecheVon(Astro) === 'en';
     return d;
   }
 
-  /** Knopf „Reflektiere mit KI“: das Dialogfenster (mit KaTeX) wird erst beim Klick geladen. */
-  function kiKnopf(element: string, art: 'Kasten' | 'Aufgabe', quelle: HTMLElement) {
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.className = 'ti-ki not-content';
-    b.innerHTML = `<span aria-hidden="true">✦ </span><span class="lang">${tx('Reflektiere mit ', 'Reflect with ')}</span>${tx('KI', 'AI')}`;
-    b.setAttribute('aria-label', `${tx('Reflektiere mit KI', 'Reflect with AI')}: ${element}`);
-    b.addEventListener('click', async () => {
-      const [{ oeffneKi }, k] = await Promise.all([import('../lib/ki-dialog'), import('../lib/ki-kontext')]);
-      oeffneKi(art === 'Kasten' ? k.kontextKasten(quelle, element) : k.kontextAufgabe(quelle, element), b);
-    });
-    return b;
-  }
+  /** Karten ohne Knopf: eigener Knopf (Lernkarten, Prüfung), Aufgabenprüfung (Knopf steht an der Aufgabe), Tests und Spiele */
+  const OHNE_KI = /^TI-(LERNKARTEN|PRUEFUNG|ABGABE|SELBSTTEST|KREUZWORT|GOLF|DETEKTIV|BIBER|PCPDOMINO|KNACKER)$/;
 
   function einbauen() {
     // Seite
     document.querySelectorAll<HTMLElement>('[data-feedback-seite]').forEach((el) => el.append(menue(el.dataset.feedback!, false)));
     // Boxen (Definition, Satz, Beispiel …)
     document.querySelectorAll<HTMLElement>('.ti-box-head[data-feedback]').forEach((el) => {
-      if (/^(definition|satz|lemma|algorithmus|beispiel)$/.test(el.dataset.kiKasten ?? '')) el.append(kiKnopf(el.dataset.feedback!, 'Kasten', el.parentElement!));
+      if (/^(definition|satz|lemma|algorithmus|beispiel)$/.test(el.dataset.kiKasten ?? '')) el.append(kiKnopf(el.dataset.feedback!, (k) => k.kontextKasten(el.parentElement!, el.dataset.feedback!)));
       el.append(menue(el.dataset.feedback!, true));
     });
     // Interaktive Elemente
     document.querySelectorAll<HTMLElement>('.ti-card').forEach((el) => {
       if (el.querySelector(':scope > .ti-fb')) return;
-      el.append(menue((EN ? NAMES_EN[el.tagName] : undefined) ?? NAMEN[el.tagName] ?? tx('Interaktives Element', 'Interactive element'), true));
+      const name = (EN ? NAMES_EN[el.tagName] : undefined) ?? NAMEN[el.tagName] ?? tx('Interaktives Element', 'Interactive element');
+      if (!OHNE_KI.test(el.tagName)) el.append(kiKnopf(name, (k) => k.kontextSimulator(el, name)));
+      el.append(menue(name, true));
     });
     // Aufgaben auf den Übungsseiten
     document.querySelectorAll<HTMLElement>('.sl-markdown-content h3').forEach((h) => {
@@ -169,7 +168,7 @@ const en = oberflaecheVon(Astro) === 'en';
       if (!m) return;
       const fb = menue(`${m[1]} ${m[2]}`, true);
       fb.classList.add('ti-fb-aufgabe');
-      const ki = kiKnopf(`${m[1]} ${m[2]}`, 'Aufgabe', h);
+      const ki = kiKnopf(`${m[1]} ${m[2]}`, (k) => k.kontextAufgabe(h, `${m[1]} ${m[2]}`));
       ki.classList.add('ti-ki-aufgabe');
       h.append(ki, fb);
     });

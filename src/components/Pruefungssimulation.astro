@@ -58,18 +58,18 @@ const standard = Math.min(anzahl, fragen.length);
       <span class="ti-muted" data-hinweis aria-live="polite"></span>
     </div>
   </fieldset>
+  <p class="ti-muted" data-ki-hinweis style="margin-bottom: 1rem">{tx('Zu jeder Frage kannst du mit „✦ Reflektiere mit KI“ einen Dialog führen: Die KI fragt nach wie in der Prüfung.', 'For every question you can start a dialogue with “✦ Reflect with AI”: the AI asks follow-up questions as in the exam.')}</p>
   <div class="ti-row" style="margin-top: 0">
     <button class="ti-btn primary" data-start>{tx('Prüfung starten', 'Start exam')}</button>
     <span data-timer style="font-family: var(--sl-font-mono); margin-left: auto"></span>
   </div>
   <div data-body hidden>
-    <p class="ti-muted" data-thema></p>
+    <div class="ti-ki-zeile" data-ki-platz><span class="ti-muted" data-thema></span></div>
     <p data-frage style="font-size: 1.2rem; font-weight: 600"></p>
     <ul data-nachfragen></ul>
     <div class="ti-row">
       <button class="ti-btn" data-more>{tx('Nachfrage stellen', 'Ask a follow-up question')}</button>
       <button class="ti-btn" data-reveal>{tx('Erwartungshorizont zeigen', 'Show expected answer')}</button>
-      <button class="ti-btn" data-ki-frage>✦ {tx('Reflektiere mit KI', 'Reflect with AI')}</button>
       <button class="ti-btn primary" data-next>{tx('Nächste Frage', 'Next question')}</button>
     </div>
     <div data-stichpunkte hidden style="margin-top: 1rem">
@@ -91,6 +91,8 @@ const standard = Math.min(anzahl, fragen.length);
   import { katexMacros } from '../katex-macros.mjs';
   import { meldeErgebnis } from '../lib/fortschritt';
   import { tl } from '../lib/i18n';
+  import { kiKnopf } from '../lib/ki-knopf';
+  import type { Kontext } from '../lib/ki-kontext';
 
   type Frage = { thema: string; frage: string; nachfragen: string[]; stichpunkte: string[]; k: number };
   const SPEICHER = 'ti-pruefung-wahl-v1';
@@ -115,7 +117,7 @@ const standard = Math.min(anzahl, fragen.length);
       this.q('[data-start]').addEventListener('click', () => this.start());
       this.q('[data-more]').addEventListener('click', () => this.more());
       this.q('[data-reveal]').addEventListener('click', () => (this.q('[data-stichpunkte]').hidden = false));
-      this.q('[data-ki-frage]').addEventListener('click', () => this.ki());
+      this.q('[data-ki-platz]').append(kiKnopf(tl('aktuelle Prüfungsfrage', 'current exam question'), () => this.ki()));
       this.q('[data-next]').addEventListener('click', () => this.next());
       this.querySelectorAll('[data-r]').forEach((b) =>
         b.addEventListener('click', () => {
@@ -183,6 +185,7 @@ const standard = Math.min(anzahl, fragen.length);
       this.q('[data-start]').textContent = tl('Neu starten', 'Restart');
       this.q('[data-summary]').hidden = true;
       this.q('[data-wahl]').hidden = true;
+      this.q('[data-ki-hinweis]').hidden = true;
       this.q('[data-body]').hidden = false;
       this.show();
     }
@@ -206,14 +209,13 @@ const standard = Math.min(anzahl, fragen.length);
       this.math(this.q('[data-body]'));
     }
     /** Dialog zur aktuellen Frage; der (ohnehin sichtbare) Erwartungshorizont dient der KI nur zur Orientierung. */
-    async ki() {
+    ki(): Kontext {
       const f = this.fragen[this.order[this.idx]];
-      const { oeffneKi } = await import('../lib/ki-dialog');
       const punkte = (l: string[]) => l.map((s) => `- ${s}`).join('\n');
-      oeffneKi({
+      return {
         art: 'pruefung', titel: tl(`Prüfungsfrage: ${f.thema}`, `Exam question: ${f.thema}`),
         text: `${tl('Leitfrage', 'Main question')}: ${f.frage}\n\n${tl('Mögliche Nachfragen', 'Possible follow-up questions')}:\n${punkte(f.nachfragen)}\n\n${tl('Erwartete Punkte', 'Expected points')}:\n${punkte(f.stichpunkte)}`,
-      }, this.q('[data-ki-frage]'));
+      };
     }
     more() {
       const f = this.fragen[this.order[this.idx]];
