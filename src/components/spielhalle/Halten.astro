@@ -1,0 +1,153 @@
+---
+/** Hält sie oder hält sie nicht? (Kapitel 8): Verhalten kleiner Turing-Maschinen und Programme vorhersagen. Runden: src/lib/spiele/halten.ts */
+import '../../styles/spielhalle.css';
+import { spracheVon, uebersetzer } from '../../lib/i18n';
+const tx = uebersetzer(spracheVon(Astro));
+---
+<ti-halten class="ti-card sh-spiel">
+  <div data-level></div>
+  <div class="sh-kopf">
+    <p class="sh-titel" data-titel></p>
+    <div class="sh-werte"><span class="sh-wert"><span data-nr-was></span> <strong data-nr></strong></span><span class="sh-wert" data-punkte-box>{tx('Punkte', 'Points')} <strong data-punkte>0</strong></span><span class="sh-wert" data-best-box hidden>{tx('Dein Bestwert', 'Your best')} <strong data-best></strong></span></div>
+  </div>
+  <p data-intro style="margin-top:.6rem"></p>
+  <div data-tm>
+    <div class="sh-biber-grid">
+      <div class="ti-scroll"><table class="sh-tafel" data-tafel></table></div>
+      <figure data-bild></figure>
+    </div>
+    <div class="sh-teich sh-kanal"><div class="sh-band" data-band></div></div>
+    <p class="ti-muted" data-lage aria-live="polite" style="margin:.5rem 0 0"></p>
+  </div>
+  <pre class="sh-prog" data-prog hidden></pre>
+  <div class="sh-wetten" data-wetten role="group" aria-label={tx('Dein Tipp', 'Your bet')}></div>
+  <div class="ti-row" data-probe-box><button type="button" class="ti-btn" data-probe></button></div>
+  <div class="sh-ergebnis" data-ergebnis aria-live="polite"></div>
+</ti-halten>
+
+<script>
+  import { tl } from '../../lib/i18n';
+  import { RUNDEN, FRAGEN, PROBE, PROBEN, fragen, endlosFrage, verlauf, punkte, sterne, type Frage, type TmFrage, type Tipp } from '../../lib/spiele/halten';
+  import { alsText } from '../../lib/spiele/biber';
+  import { lies, tmSvg } from '../../lib/turing';
+  import { levelLeiste, startLevel, levelStand, melde, vergib, rekord, sterneHtml, nachOben } from '../../lib/spielhalle';
+
+  const Q = (q: number) => (q < 0 ? 'h' : `q<sub>${q}</sub>`);
+  const WETTEN: Record<Tipp, [string, string, string]> = {
+    halt: ['🛑', 'hält an', 'halts'], schleife: ['🔁', 'dreht sich im Kreis', 'goes round in circles'], wandert: ['🏃', 'wandert davon', 'wanders off'],
+    ewig: ['♾️', 'läuft ewig', 'runs forever'], offen: ['🤷', 'weiß niemand', 'nobody knows'],
+  };
+
+  class TiHalten extends HTMLElement {
+    i = 0; fr: Frage[] = []; nr = 0; summe = 0; richtige = 0; proben = 0; probenGesamt = 0; getippt = false; serie = 0;
+    q<T extends HTMLElement = HTMLElement>(s: string) { return this.querySelector(s) as T; }
+    get endlos() { return this.i === RUNDEN.length; }
+    get f() { return this.fr[this.nr]; }
+    connectedCallback() {
+      this.q('[data-wetten]').addEventListener('click', (e) => { const b = (e.target as HTMLElement).closest('[data-w]') as HTMLElement | null; if (b) this.tipp(b.dataset.w as Tipp); });
+      this.q('[data-probe]').addEventListener('click', () => { if (this.getippt || this.proben >= PROBEN) return; this.proben++; this.zeige(); });
+      this.lade(startLevel('halten', RUNDEN.length));
+    }
+    leiste() { levelLeiste(this.q('[data-level]'), 'halten', RUNDEN.map((r, k) => tl(`Runde ${k + 1}: ${r.de}`, `Round ${k + 1}: ${r.en}`)), this.i, (k) => this.lade(k), { zeichen: '∞', name: tl('Endlosmodus', 'Endless mode'), zahl: rekord('hal-serie', 0) }); }
+    lade(i: number) {
+      this.i = i; this.nr = 0; this.summe = 0; this.richtige = 0; this.probenGesamt = 0; this.serie = 0;
+      this.fr = this.endlos ? [endlosFrage(0)] : fragen(RUNDEN[i]);
+      this.q('[data-titel]').textContent = this.endlos ? tl('Endlosmodus', 'Endless mode') : tl(`Runde ${i + 1}: ${RUNDEN[i].de}`, `Round ${i + 1}: ${RUNDEN[i].en}`);
+      this.q('[data-intro]').textContent = this.endlos ? tl('Immer neue Zufallsmaschinen, und sie werden größer. Die Serie endet beim ersten falschen Tipp.', 'Random machines without end, and they grow. The streak ends with the first wrong bet.') : tl(RUNDEN[i].textDe, RUNDEN[i].textEn);
+      this.leiste(); this.frage();
+    }
+    frage() {
+      this.proben = 0; this.getippt = false;
+      const f = this.f, tm = f.art === 'tm';
+      this.q('[data-ergebnis]').innerHTML = ''; this.q('[data-ergebnis]').classList.remove('gut');
+      this.q('[data-tm]').hidden = !tm; this.q('[data-prog]').hidden = tm; this.q('[data-probe-box]').hidden = !tm;
+      const wahl: Tipp[] = tm ? ['halt', 'schleife', 'wandert'] : RUNDEN[this.i].offene ? ['halt', 'ewig', 'offen'] : ['halt', 'ewig'];
+      this.q('[data-wetten]').innerHTML = wahl.map((w) => `<button type="button" class="ti-btn" data-w="${w}"><span aria-hidden="true">${WETTEN[w][0]}</span> ${tl(WETTEN[w][1], WETTEN[w][2])}</button>`).join('');
+      if (f.art === 'tm') {
+        const zelle = (e: { tut: string; nach: number } | null) => (e ? `${e.tut}, ${Q(e.nach)}` : '–');
+        this.q('[data-tafel]').innerHTML = `<thead><tr><th></th><th>${tl('liest', 'reads')} #</th><th>${tl('liest', 'reads')} |</th></tr></thead><tbody>${f.p.map((z, q) => `<tr><th>${Q(q)}</th><td data-z="${q}0">${zelle(z[0])}</td><td data-z="${q}1">${zelle(z[1])}</td></tr>`).join('')}</tbody>`;
+      } else this.q('[data-prog]').textContent = tl(f.prog.codeDe, f.prog.codeEn);
+      this.zeige();
+    }
+    zeige() {
+      this.q('[data-nr-was]').textContent = this.endlos ? tl('Serie', 'Streak') : tl('Frage', 'Question');
+      this.q('[data-nr]').textContent = this.endlos ? String(this.serie) : tl(`${this.nr + 1} von ${FRAGEN}`, `${this.nr + 1} of ${FRAGEN}`);
+      this.q('[data-punkte-box]').hidden = this.endlos; this.q('[data-punkte]').textContent = String(this.summe);
+      const st = this.endlos ? undefined : levelStand('halten', this.i), r = this.endlos ? rekord('hal-serie', 0) : 0;
+      this.q('[data-best-box]').hidden = !st && !r; this.q('[data-best]').textContent = String(st?.w ?? r);
+      if (this.f.art !== 'tm') return;
+      const f = this.f, zeilen = verlauf(f.p, f.eingabe, this.proben * PROBE), z = zeilen[zeilen.length - 1], n = zeilen.length - 1;
+      const schmal = matchMedia('(max-width: 40rem)').matches ? 5 : 9;
+      const von = Math.min(-f.eingabe - 1, ...zeilen.map((x) => x.kopf), -schmal), bis = Math.max(schmal, ...zeilen.map((x) => x.kopf));
+      this.q('[data-band]').innerHTML = Array.from({ length: bis - von + 1 }, (_, k) => { const p = von + k, voll = z.band.has(p); return `<span class="${voll ? 'voll' : ''}${p === z.kopf ? ' kopf' : ''}">${voll ? '|' : '#'}${p === z.kopf ? `<b>${Q(z.q)}</b>` : ''}</span>`; }).join('');
+      this.q('[data-lage]').innerHTML = n ? tl(`Nach ${n} Schritten: Zustand ${Q(z.q)}, der Kopf liest ${z.band.has(z.kopf) ? '|' : '#'}.${z.q < 0 ? ' Sie hat gehalten.' : ''}`, `After ${n} steps: state ${Q(z.q)}, the head reads ${z.band.has(z.kopf) ? '|' : '#'}.${z.q < 0 ? ' It has halted.' : ''}`)
+        : tl(`Start: ${f.eingabe ? `${f.eingabe} ${f.eingabe === 1 ? 'Strich' : 'Striche'} auf dem Band` : 'leeres Band'}, Zustand ${Q(0)}. Das Band ist nach beiden Seiten unbegrenzt.`, `Start: ${f.eingabe ? `${f.eingabe} ${f.eingabe === 1 ? 'stroke' : 'strokes'} on the tape` : 'empty tape'}, state ${Q(0)}. The tape is unlimited in both directions.`);
+      const M = lies(alsText(f.p));
+      this.q('[data-bild]').innerHTML = tmSvg(M, { aktiv: z.q < 0 ? 'h' : `q${z.q}` });
+      this.querySelectorAll('[data-z]').forEach((td) => td.classList.toggle('aktiv', (td as HTMLElement).dataset.z === `${z.q}${z.band.has(z.kopf) ? 1 : 0}`));
+      const b = this.q<HTMLButtonElement>('[data-probe]');
+      b.disabled = this.getippt || this.proben >= PROBEN || z.q < 0;
+      b.textContent = this.endlos ? tl(`Probelauf: ${PROBE} Schritte (noch ${PROBEN - this.proben})`, `Trial run: ${PROBE} steps (${PROBEN - this.proben} left)`) : tl(`Probelauf: ${PROBE} Schritte (kostet 1 Punkt, noch ${PROBEN - this.proben})`, `Trial run: ${PROBE} steps (costs 1 point, ${PROBEN - this.proben} left)`);
+    }
+    /** Raum-Zeit-Bild: jede Zeile ist das Band nach einem Schritt */
+    film(f: TmFrage): string {
+      const { erg } = f, ende = erg.ende === 'halt' ? erg.schritte : (erg.seit ?? 0) + 2 * (erg.periode ?? 1), max = 44;
+      const z = verlauf(f.p, f.eingabe, Math.min(ende, max)), von = Math.min(-f.eingabe, ...z.map((x) => x.kopf)) - 1, bis = Math.max(...z.map((x) => x.kopf), 0) + 1;
+      const c = 15, r = 15, l = 58, B = (bis - von + 1) * c, H = z.length * r;
+      const marke = erg.ende === 'halt' ? [erg.schritte] : [erg.seit!, erg.seit! + erg.periode!];
+      const zeile = z.map((x, t) => {
+        const m = marke.includes(t);
+        return `${m ? `<rect x="0" y="${t * r}" width="${l + B}" height="${r}" fill="var(--ti-neu-bg)"/>` : ''}<text x="4" y="${t * r + 11.5}" font-size="10.5" fill="${m ? 'var(--ti-neu)' : 'currentColor'}"${m ? ' font-weight="700"' : ''}>${t}</text><text x="27" y="${t * r + 11.5}" font-size="10.5" font-style="italic" fill="${m ? 'var(--ti-neu)' : 'currentColor'}">${x.q < 0 ? 'h' : `q${'₀₁₂₃₄₅'[x.q]}`}</text>`
+          + Array.from({ length: bis - von + 1 }, (_, k) => { const p = von + k, voll = x.band.has(p), kopf = p === x.kopf; return `<rect x="${l + k * c + .5}" y="${t * r + .5}" width="${c - 1}" height="${r - 1}" rx="2" fill="${voll ? '#b07a3c' : 'var(--sl-color-bg)'}" stroke="${kopf ? 'var(--ti-neu)' : 'var(--sl-color-gray-5)'}" stroke-width="${kopf ? 2.4 : .6}"/>`; }).join('');
+      }).join('');
+      return `<div class="sh-film"><svg viewBox="0 0 ${l + B} ${H}" width="${l + B}" height="${H}" role="img" aria-label="${tl('Bandinhalt nach jedem Schritt, von oben nach unten', 'Tape content after every step, from top to bottom')}">${zeile}</svg></div><p class="ti-muted">${tl('Jede Zeile zeigt das Band nach einem Schritt. Braun sind Striche, der Rahmen ist der Kopf.', 'Each row shows the tape after one step. Brown cells are strokes, the frame is the head.')}${ende > max ? tl(` Gezeigt sind die ersten ${max} Schritte.`, ` The first ${max} steps are shown.`) : ''}</p>`;
+    }
+    warum(f: Frage): string {
+      if (f.art === 'prog') return `<p>${tl(f.prog.warumDe, f.prog.warumEn)}</p>`;
+      const e = f.erg, a = e.seit!, b = e.seit! + (e.periode ?? 0);
+      const text = e.ende === 'halt' ? tl(`Sie hält nach ${e.schritte} Schritten mit ${e.striche} ${e.striche === 1 ? 'Strich' : 'Strichen'} auf dem Band.`, `It halts after ${e.schritte} steps with ${e.striche} ${e.striche === 1 ? 'stroke' : 'strokes'} on the tape.`)
+        : e.ende === 'schleife' ? tl(`Nach ${b} Schritten steht sie wieder genau so da wie nach ${a}: gleicher Zustand, gleiches Band, gleiche Kopfposition. Von dort wiederholt sich alles.`, `After ${b} steps it is in exactly the same situation as after ${a}: same state, same tape, same head position. From there everything repeats.`)
+        : (() => { const z = verlauf(f.p, f.eingabe, b), d = z[b].kopf - z[a].kopf; return tl(`Nach ${a} und nach ${b} Schritten betritt sie im selben Zustand ein leeres Feld und findet um sich herum dasselbe Muster vor, nur um ${Math.abs(d)} ${Math.abs(d) === 1 ? 'Feld' : 'Felder'} nach ${d > 0 ? 'rechts' : 'links'} verschoben. So geht es ewig weiter.`, `After ${a} and after ${b} steps it enters an empty cell in the same state and finds the same pattern around it, only shifted ${Math.abs(d)} ${Math.abs(d) === 1 ? 'cell' : 'cells'} to the ${d > 0 ? 'right' : 'left'}. This goes on forever.`); })();
+      return `<p>${text}</p>${this.film(f)}`;
+    }
+    tipp(w: Tipp) {
+      if (this.getippt) return;
+      this.getippt = true;
+      const f = this.f, ok = w === f.antwort, p = punkte(ok, this.proben);
+      this.summe += p; this.probenGesamt += this.proben;
+      if (ok) { this.richtige++; this.serie++; if (f.antwort === 'offen') vergib('hal-offen'); }
+      this.querySelectorAll<HTMLButtonElement>('[data-w]').forEach((b) => { b.disabled = true; if (b.dataset.w === f.antwort) b.classList.add('stimmt'); else if (b.dataset.w === w) b.classList.add('ti-falsch'); });
+      this.zeige();
+      const e = this.q('[data-ergebnis]'), letzte = !this.endlos && this.nr === FRAGEN - 1, aus = this.endlos && !ok;
+      e.classList.toggle('gut', ok);
+      const wer = f.art === 'tm' ? tl('Die Maschine', 'The machine') : tl('Das Programm', 'The program');
+      const loesung = f.antwort === 'offen' ? tl('Das weiß niemand.', 'Nobody knows.') : `${wer} ${tl(WETTEN[f.antwort][1], WETTEN[f.antwort][2])}.`;
+      if (aus || this.endlos) rekord('hal-serie', this.serie);
+      e.innerHTML = `<p class="gross">${ok ? `✓ ${tl('Richtig getippt', 'Correct bet')}${this.endlos ? '' : `, +${p}`}` : `✗ ${tl('Daneben', 'Wrong')}`}</p><p><strong>${loesung}</strong></p>${this.warum(f)}<div data-schluss></div><div class="ti-row"><button type="button" class="ti-btn primary" data-weiter>${aus ? tl('Neue Serie', 'New streak') : letzte ? tl('Zur Auswertung', 'Show result') : tl('Weiter', 'Continue')}</button></div>`;
+      if (aus) e.querySelector('[data-schluss]')!.innerHTML = `<p>${tl(`Serie beendet bei ${this.serie}. Deine längste Serie: ${rekord('hal-serie', 0)}`, `Streak ended at ${this.serie}. Your longest streak: ${rekord('hal-serie', 0)}`)}</p>`;
+      if (this.endlos) this.leiste();
+      e.querySelector('[data-weiter]')!.addEventListener('click', () => {
+        if (aus) this.lade(this.i);
+        else if (letzte) this.auswertung();
+        else {
+          if (this.endlos) this.fr = [endlosFrage(this.serie)]; else this.nr++;
+          this.frage();
+        }
+        nachOben(this);
+      });
+    }
+    auswertung() {
+      const st = sterne(this.summe, this.richtige), e = this.q('[data-ergebnis]');
+      if (st) melde('halten', this.i, st, this.summe, false);
+      if (this.richtige === FRAGEN && !this.probenGesamt) vergib('hal-orakel');
+      this.leiste(); this.zeige();
+      this.q('[data-tm]').hidden = true; this.q('[data-prog]').hidden = true; this.q('[data-probe-box]').hidden = true; this.q('[data-wetten]').innerHTML = '';
+      e.classList.toggle('gut', st > 0);
+      e.innerHTML = `<p class="gross">${st ? `🛑 ${tl('Runde geschafft', 'Round complete')} ${sterneHtml(st)}` : tl('Diesmal nicht', 'Not this time')}</p><p>${tl(`${this.richtige} von ${FRAGEN} richtig, ${this.summe} von ${3 * FRAGEN} Punkten.${st ? '' : ' Zum Bestehen brauchst du mindestens 3 richtige Tipps.'}`, `${this.richtige} of ${FRAGEN} correct, ${this.summe} of ${3 * FRAGEN} points.${st ? '' : ' You need at least 3 correct bets to pass.'}`)}</p>
+        <div class="ti-row"><button type="button" class="ti-btn${st ? '' : ' primary'}" data-nochmal>${tl('Neue Fragen', 'New questions')}</button>${st ? `<button type="button" class="ti-btn primary" data-naechste>${this.i < RUNDEN.length - 1 ? tl('Nächste Runde', 'Next round') : tl('Zum Endlosmodus', 'Go to endless mode')}</button>` : ''}</div>`;
+      e.querySelector('[data-nochmal]')!.addEventListener('click', () => { this.lade(this.i); nachOben(this); });
+      e.querySelector('[data-naechste]')?.addEventListener('click', () => { this.lade(this.i + 1); nachOben(this); });
+    }
+  }
+  customElements.define('ti-halten', TiHalten);
+</script>

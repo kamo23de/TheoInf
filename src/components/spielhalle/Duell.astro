@@ -1,0 +1,187 @@
+---
+/** Du gegen den Algorithmus (Kapitel 9): NP-schwere Probleme von Hand lösen, während der Rechner alles durchprobiert. Instanzen: src/lib/spiele/duell.ts */
+import '../../styles/spielhalle.css';
+import { spracheVon, uebersetzer } from '../../lib/i18n';
+const tx = uebersetzer(spracheVon(Astro));
+---
+<ti-duell class="ti-card sh-spiel">
+  <div data-level></div>
+  <div class="sh-kopf">
+    <p class="sh-titel" data-titel></p>
+    <div class="sh-werte"><span class="sh-wert">⏱ <strong data-zeit>0:00</strong></span><span class="sh-wert" data-ziel-box></span><span class="sh-wert" data-best-box hidden>{tx('Dein Bestwert', 'Your best')} <strong data-best></strong></span></div>
+  </div>
+  <p data-intro style="margin-top:.6rem"></p>
+  <div class="sh-arena">
+    <div class="sh-du">
+      <span class="was">{tx('Du', 'You')}</span>
+      <div class="sh-brettspiel" data-brett></div>
+      <p class="stand" data-stand aria-live="polite"></p>
+      <div class="ti-row"><button type="button" class="ti-btn primary" data-los>{tx('Los!', 'Go!')}</button><button type="button" class="ti-btn" data-zurueck hidden>{tx('Letzte Stadt zurück', 'Undo last city')}</button><button type="button" class="ti-btn" data-leeren>{tx('Alles zurücksetzen', 'Clear all')}</button><button type="button" class="ti-btn primary" data-abgeben hidden>{tx('Rundreise abgeben', 'Submit round trip')}</button></div>
+    </div>
+    <div class="sh-rechner">
+      <span class="was">{tx('Der Rechner', 'The computer')}</span>
+      <p class="kandidat"><strong data-geprueft>0</strong> {tx('von', 'of')} <span data-gesamt></span></p>
+      <p class="ti-muted" data-was></p>
+      <div class="sh-uhr ruhig" data-balken aria-hidden="true"><span></span></div>
+      <p data-rechner aria-live="polite"></p>
+      <div data-mini></div>
+    </div>
+  </div>
+  <div class="sh-ergebnis" data-ergebnis aria-live="polite"></div>
+</ti-duell>
+
+<script>
+  import { tl } from '../../lib/i18n';
+  import { DUELLE, TEMPO, FELD, instanz, log10Kandidaten, sterneTour, sterneZeit, dreiSterneZeit, type Instanz, type Duell } from '../../lib/spiele/duell';
+  import { alleRundreisen, tourLaenge, dauerText, type Tour, type Punkt } from '../../lib/komplexitaet';
+  import { levelLeiste, startLevel, levelStand, melde, vergib, sterneHtml, nachOben, takt } from '../../lib/spielhalle';
+
+  const FARBEN = ['#e03131', '#1971c2', '#e67700'];
+  const zahl = (n: number, d = 0) => n.toLocaleString(tl('de-DE', 'en-GB'), { maximumFractionDigits: d });
+  const uhr = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+  const LG = Math.log10;
+  const TEXTE: Record<Duell['art'], [string, string, string, string]> = {
+    tsp: ['Finde eine möglichst kurze Rundreise. Tippe die Städte in der Reihenfolge an, in der du sie besuchst. Zurück zur ersten geht es von allein.', 'Find a round trip that is as short as possible. Tap the cities in the order you visit them. The way back to the first one is added automatically.', 'berechnet die Länge aller Rundreisen und merkt sich die kürzeste.', 'computes the length of every round trip and remembers the shortest.'],
+    ruck: ['Belade den Lastwagen so, dass er genau voll ist. Tippe Kisten an, um sie ein- oder auszuladen.', 'Load the truck so that it is exactly full. Tap crates to load or unload them.', 'bildet alle Teilmengen der Kisten und hört bei der ersten passenden auf.', 'forms all subsets of the crates and stops at the first one that fits.'],
+    farbe: ['Färbe die Karte mit drei Farben. Verbundene Orte müssen verschiedene Farben haben. Jedes Antippen wechselt die Farbe.', 'Colour the map with three colours. Connected places must have different colours. Every tap changes the colour.', 'geht alle Färbungen durch und hört bei der ersten gültigen auf.', 'goes through all colourings and stops at the first valid one.'],
+    wache: ['Stelle Wachen in die Räume, so dass jeder Gang an mindestens einem Ende bewacht ist. Mehr Wachen als angegeben gibt es nicht.', 'Post guards in the rooms so that every corridor is watched at one end at least. You have no more guards than stated.', 'probiert jede Aufstellung dieser Wachen und hört bei der ersten gültigen auf.', 'tries every placement of these guards and stops at the first valid one.'],
+  };
+
+  class TiDuell extends HTMLElement {
+    i = 0; x!: Instanz; tour: number[] = []; wahl: number[] = []; zeit = 0; laeuft = false; fertig = false; stopp: (() => void) | null = null;
+    gen: Generator<Tour> | null = null; geprueft = 0; bisher: Tour | null = null; bisherL = Infinity;
+    q<T extends HTMLElement = HTMLElement>(s: string) { return this.querySelector(s) as T; }
+    get d() { return DUELLE[this.i]; }
+    get rechnerFertig() { return this.geprueft >= this.x.bis; }
+    connectedCallback() {
+      const wahl = (e: Event) => { const k = (e.target as HTMLElement).closest('[data-k]') as HTMLElement | null; if (k) { e.preventDefault(); this.tippe(+k.dataset.k!); } };
+      this.q('[data-brett]').addEventListener('click', wahl);
+      this.q('[data-brett]').addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') wahl(e); });
+      this.q('[data-los]').addEventListener('click', () => this.start());
+      this.q('[data-zurueck]').addEventListener('click', () => { this.tour.pop(); this.brett(); });
+      this.q('[data-leeren]').addEventListener('click', () => { this.tour = []; this.wahl.fill(this.d.art === 'farbe' ? -1 : 0); this.brett(); });
+      this.q('[data-abgeben]').addEventListener('click', () => this.abgeben());
+      this.lade(startLevel('duell', DUELLE.length));
+    }
+    disconnectedCallback() { this.stopp?.(); }
+    leiste() { levelLeiste(this.q('[data-level]'), 'duell', DUELLE.map((d, k) => tl(`Duell ${k + 1}: ${d.de}`, `Duel ${k + 1}: ${d.en}`)), this.i, (k) => this.lade(k)); }
+    lade(i: number) {
+      this.stopp?.(); this.stopp = null; this.i = i;
+      const d = this.d; this.x = instanz(d);
+      this.tour = []; this.wahl = new Array(d.n).fill(d.art === 'farbe' ? -1 : 0);
+      this.zeit = 0; this.laeuft = this.fertig = false; this.geprueft = 0; this.bisher = null; this.bisherL = Infinity;
+      this.gen = d.art === 'tsp' ? alleRundreisen(d.n) : null;
+      this.q('[data-titel]').textContent = tl(`Duell ${i + 1}: ${d.de}`, `Duel ${i + 1}: ${d.en}`);
+      const t = TEXTE[d.art];
+      this.q('[data-intro]').textContent = tl(t[0], t[1]);
+      this.q('[data-was]').textContent = tl(`Er schafft hier ${TEMPO} Kandidaten pro Sekunde (absichtlich gebremst) und ${t[2]}`, `Here it manages ${TEMPO} candidates per second (slowed down on purpose) and ${t[3]}`);
+      this.q('[data-gesamt]').textContent = zahl(this.x.gesamt);
+      this.q('[data-ziel-box]').textContent = d.art === 'tsp' ? tl('drei Sterne: kürzeste Tour vor dem Rechner', 'three stars: shortest tour before the computer')
+        : dreiSterneZeit(d, this.x) < d.limit! ? tl('drei Sterne: vor dem Rechner fertig', 'three stars: finish before the computer') : tl(`drei Sterne: in ${d.limit} s`, `three stars: within ${d.limit} s`);
+      const st = levelStand('duell', i);
+      this.q('[data-best-box]').hidden = !st; if (st) this.q('[data-best]').textContent = d.art === 'tsp' ? (st.w ? `+${zahl(st.w, 1)} %` : tl('kürzeste Tour', 'shortest tour')) : uhr(st.w);
+      const los = this.q('[data-los]'); los.hidden = false;
+      this.q('[data-ergebnis]').innerHTML = ''; this.q('[data-ergebnis]').classList.remove('gut');
+      this.leiste(); this.brett(); this.rechner();
+    }
+    start() {
+      this.laeuft = true; this.q('[data-los]').hidden = true;
+      this.brett();
+      this.stopp = takt((dt) => { if (this.laeuft) this.zeit += dt; this.rechne(); this.rechner(); });
+    }
+    /** Rechner: genau TEMPO Kandidaten pro Sekunde, beim TSP wirklich durchgerechnet */
+    rechne() {
+      const soll = Math.min(this.x.bis, Math.floor(this.zeit * TEMPO));
+      if (this.gen) for (; this.geprueft < soll; this.geprueft++) {
+        const t = this.gen.next().value as Tour | undefined; if (!t) break;
+        const l = tourLaenge(this.x.punkte, t); if (l < this.bisherL - 1e-9) { this.bisherL = l; this.bisher = [...t]; this.mini(); }
+      }
+      this.geprueft = soll;
+    }
+    rechner() {
+      this.q('[data-zeit]').textContent = uhr(this.zeit);
+      this.q('[data-geprueft]').textContent = zahl(this.geprueft);
+      (this.q('[data-balken]').firstElementChild as HTMLElement).style.width = `${Math.max(this.geprueft ? .5 : 0, 100 * this.geprueft / (this.rechnerFertig ? this.geprueft : this.x.gesamt))}%`;
+      const p = this.q('[data-rechner]'), text = this.rechnerFertig ? (this.d.art === 'tsp' ? tl('✓ Fertig: Das ist sicher die kürzeste Rundreise.', '✓ Done: this is certainly the shortest round trip.') : tl('✓ Lösung gefunden! Du darfst trotzdem weitermachen.', '✓ Solution found! You may continue anyway.'))
+        : this.d.art === 'tsp' && this.bisher ? tl(`Bisher beste Länge: ${zahl(this.bisherL)}`, `Best length so far: ${zahl(this.bisherL)}`) : this.laeuft ? tl('Noch nichts gefunden …', 'Nothing found yet …') : '';
+      if (p.textContent !== text) p.textContent = text;
+      if (this.d.art !== 'tsp' || !this.bisher) this.q('[data-mini]').innerHTML = '';
+    }
+    mini() { this.q('[data-mini]').innerHTML = `<svg viewBox="0 0 ${FELD} ${FELD}" class="mini" aria-hidden="true"><path d="${this.pfad(this.bisher!)}" fill="none" stroke="var(--sl-color-text-accent)" stroke-width="7" stroke-linejoin="round"/>${this.x.punkte.map((p) => `<circle cx="${p.x}" cy="${p.y}" r="11" fill="currentColor"/>`).join('')}</svg>`; }
+    pfad(t: number[], zu = true) { return t.map((k, i) => `${i ? 'L' : 'M'}${this.x.punkte[k].x} ${this.x.punkte[k].y}`).join('') + (zu ? 'Z' : ''); }
+    offen(): [number, number][] {
+      const w = this.wahl;
+      return this.x.kanten.filter(([a, b]) => (this.d.art === 'farbe' ? w[a] >= 0 && w[a] === w[b] : !w[a] && !w[b]));
+    }
+    brett(vergleich?: Tour) {
+      const { d, x, wahl: w, tour: t } = this, an = this.laeuft, brett = this.q('[data-brett]'), fokus = (document.activeElement as HTMLElement | null)?.closest?.('[data-brett] [data-k]') as HTMLElement | null, fk = fokus?.dataset.k;
+      brett.classList.toggle('aus', !an && !this.fertig);
+      const stand = this.q('[data-stand]');
+      this.q('[data-zurueck]').hidden = d.art !== 'tsp' || !an; this.q<HTMLButtonElement>('[data-zurueck]').disabled = !t.length;
+      this.q('[data-leeren]').hidden = !an;
+      const voll = t.length === d.n; this.q('[data-abgeben]').hidden = !(d.art === 'tsp' && an && voll);
+      if (d.art === 'ruck') {
+        const s = x.zahlen.reduce((a, z, k) => a + (w[k] ? z : 0), 0);
+        brett.innerHTML = `<div class="kisten">${x.zahlen.map((z, k) => `<button type="button" class="kiste${w[k] ? ' drin' : ''}" data-k="${k}" aria-pressed="${!!w[k]}"${an ? '' : ' disabled'}>${an || this.fertig ? z : '?'}</button>`).join('')}</div>
+          <div class="wagen"><span class="${s > x.ziel ? 'zuviel' : ''}" style="width:${Math.min(100, 100 * s / x.ziel)}%"></span></div>`;
+        stand.innerHTML = tl(`Geladen: <strong>${s}</strong> von ${x.ziel}. ${s > x.ziel ? `<span class="ti-bad">${s - x.ziel} zu viel</span>` : s < x.ziel ? `Es fehlen ${x.ziel - s}.` : 'Genau voll!'}`, `Loaded: <strong>${s}</strong> of ${x.ziel}. ${s > x.ziel ? `<span class="ti-bad">${s - x.ziel} too much</span>` : s < x.ziel ? `${x.ziel - s} missing.` : 'Exactly full!'}`);
+      } else {
+        const schlecht = new Set(this.offen().map(String));
+        const linien = x.kanten.map((e) => { const [a, b] = e.map((k) => x.punkte[k]) as [Punkt, Punkt], s = schlecht.has(String(e)); return `<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="${d.art === 'farbe' ? (s ? '#e03131' : 'var(--sl-color-gray-3)') : s ? 'var(--sl-color-gray-3)' : 'var(--ti-ok)'}" stroke-width="${d.art === 'farbe' ? (s ? 6 : 2.5) : s ? 2.5 : 5}"${d.art === 'farbe' && s ? ' stroke-dasharray="9 5"' : ''}/>`; }).join('');
+        const touren = d.art === 'tsp' ? `${vergleich ? `<path d="${this.pfad(vergleich)}" fill="none" stroke="var(--ti-ok)" stroke-width="9" stroke-opacity=".45" stroke-linejoin="round"/>` : ''}${t.length ? `<path d="${this.pfad(t, voll)}" fill="none" stroke="var(--ti-neu)" stroke-width="3.5" stroke-linejoin="round"/>` : ''}` : '';
+        const knoten = x.punkte.map((p, k) => {
+          const platz = t.indexOf(k), f = d.art === 'farbe' ? (w[k] >= 0 ? FARBEN[w[k]] : 'var(--sl-color-bg)') : d.art === 'wache' ? (w[k] ? 'var(--ti-ok)' : 'var(--sl-color-bg)') : platz >= 0 ? 'var(--ti-neu)' : 'var(--sl-color-bg)';
+          const belegt = d.art === 'farbe' ? w[k] >= 0 : d.art === 'wache' ? !!w[k] : platz >= 0;
+          const text = d.art === 'farbe' ? (w[k] >= 0 ? String(w[k] + 1) : '') : d.art === 'wache' ? (w[k] ? '★' : '') : platz >= 0 ? String(platz + 1) : '';
+          const name = d.art === 'tsp' ? tl(`Stadt ${k + 1}${belegt ? `, Halt ${platz + 1}` : ''}`, `City ${k + 1}${belegt ? `, stop ${platz + 1}` : ''}`) : d.art === 'farbe' ? tl(`Ort ${k + 1}, ${belegt ? `Farbe ${text}` : 'ohne Farbe'}`, `Place ${k + 1}, ${belegt ? `colour ${text}` : 'no colour'}`) : tl(`Raum ${k + 1}${belegt ? ', Wache' : ''}`, `Room ${k + 1}${belegt ? ', guard' : ''}`);
+          return `<g data-k="${k}"${an ? ' tabindex="0" role="button"' : ''} aria-label="${name}"><circle cx="${p.x}" cy="${p.y}" r="30" fill="transparent"/><circle cx="${p.x}" cy="${p.y}" r="17" fill="${f}" stroke="currentColor" stroke-width="2.2"/><text x="${p.x}" y="${p.y + 6}" text-anchor="middle" font-size="17" font-weight="700" fill="${d.art === 'farbe' ? '#fff' : 'var(--sl-color-bg)'}">${text}</text></g>`;
+        }).join('');
+        brett.innerHTML = `<svg viewBox="0 0 ${FELD} ${FELD}" role="group" aria-label="${tl('Spielfeld', 'Board')}">${an || this.fertig ? linien + touren + knoten : `<text x="${FELD / 2}" y="${FELD / 2}" text-anchor="middle" font-size="22" fill="currentColor">${tl('Aufgedeckt wird beim Start.', 'Revealed when you start.')}</text>`}</svg>`;
+        const wachen = w.reduce((a, b) => a + b, 0);
+        stand.innerHTML = d.art === 'tsp' ? (voll ? tl(`Länge deiner Rundreise: <strong>${zahl(tourLaenge(x.punkte, t))}</strong>`, `Length of your round trip: <strong>${zahl(tourLaenge(x.punkte, t))}</strong>`) : tl(`${t.length} von ${d.n} Städten besucht`, `${t.length} of ${d.n} cities visited`))
+          : d.art === 'farbe' ? tl(`${w.filter((c) => c < 0).length} Orte ohne Farbe, ${schlecht.size} ${schlecht.size === 1 ? 'Konflikt' : 'Konflikte'}`, `${w.filter((c) => c < 0).length} places without colour, ${schlecht.size} ${schlecht.size === 1 ? 'conflict' : 'conflicts'}`)
+          : tl(`<strong>${wachen}</strong> von ${x.k} Wachen im Einsatz, ${an || this.fertig ? schlecht.size : '?'} Gänge unbewacht${wachen > x.k ? '. <span class="ti-bad">Zu viele Wachen!</span>' : ''}`, `<strong>${wachen}</strong> of ${x.k} guards on duty, ${an || this.fertig ? schlecht.size : '?'} corridors unwatched${wachen > x.k ? '. <span class="ti-bad">Too many guards!</span>' : ''}`);
+      }
+      if (fk !== undefined) (brett.querySelector(`[data-k="${fk}"]`) as HTMLElement | null)?.focus({ preventScroll: true });
+    }
+    tippe(k: number) {
+      if (!this.laeuft) return;
+      const { d, x } = this;
+      if (d.art === 'tsp') { if (this.tour[this.tour.length - 1] === k) this.tour.pop(); else if (!this.tour.includes(k)) this.tour.push(k); }
+      else if (d.art === 'farbe') this.wahl[k] = this.wahl[k] === 2 ? -1 : this.wahl[k] + 1;
+      else this.wahl[k] = this.wahl[k] ? 0 : 1;
+      this.brett();
+      const w = this.wahl, ok = d.art === 'ruck' ? x.zahlen.reduce((a, z, j) => a + (w[j] ? z : 0), 0) === x.ziel
+        : d.art === 'farbe' ? w.every((c) => c >= 0) && !this.offen().length : d.art === 'wache' ? w.reduce((a, b) => a + b, 0) <= x.k && !this.offen().length : false;
+      if (ok) this.schluss(sterneZeit(this.zeit, dreiSterneZeit(d, x)), Math.max(1, Math.floor(this.zeit)));
+    }
+    abgeben() {
+      const l = tourLaenge(this.x.punkte, this.tour), prozent = Math.max(0, 100 * (l / this.x.laenge! - 1));
+      const st = sterneTour(prozent, !this.rechnerFertig);
+      if (prozent < .05 && this.d.n === 13) vergib('due-tour');
+      this.schluss(st, prozent < .05 ? 0 : Math.max(.1, Math.round(prozent * 10) / 10), prozent);
+    }
+    schluss(st: number, wert: number, prozent?: number) {
+      const { d, x } = this, vor = !this.rechnerFertig, e = this.q('[data-ergebnis]');
+      this.stopp?.(); this.stopp = null; this.laeuft = false; this.fertig = true;
+      if (st) melde('duell', this.i, st, wert);
+      if (vor && this.i >= 1 && this.i <= 3) vergib('due-sieg');
+      this.leiste(); this.brett(prozent !== undefined && prozent >= .05 ? x.beste : undefined);
+      const rest = (x.bis - this.geprueft) / TEMPO, kopf = prozent !== undefined
+        ? (st ? prozent < .05 ? tl('Besser geht es nicht: Das ist die kürzeste Rundreise!', 'It cannot be done better: this is the shortest round trip!') : tl(`Deine Rundreise ist ${zahl(prozent, 1)} % länger als die kürzeste (grün hinterlegt).`, `Your round trip is ${zahl(prozent, 1)} % longer than the shortest one (shown in green).`) : tl(`Deine Rundreise ist ${zahl(prozent, 1)} % länger als die kürzeste (grün hinterlegt). Für einen Stern dürfen es höchstens 25 % sein.`, `Your round trip is ${zahl(prozent, 1)} % longer than the shortest one (shown in green). For one star it may be at most 25 %.`))
+        : tl(`Gelöst in ${zahl(this.zeit, 1)} Sekunden.`, `Solved in ${zahl(this.zeit, 1)} seconds.`);
+      const gegen = vor ? tl(`Der Rechner hätte in diesem Tempo noch ${dauerText(LG(Math.max(rest, .1)))} gebraucht.`, `At this speed the computer would have needed another ${dauerText(LG(Math.max(rest, .1)))}.`) : tl('Der Rechner war diesmal schneller.', 'This time the computer was faster.');
+      const dauer = (l: number) => dauerText(l).replace(/10\^(\d+)/, '10<sup>$1</sup>');
+      const zeile = (n: number, lg: number) => `<tr><td>${n}</td><td>${lg < 9 ? zahl(Math.round(10 ** lg)) : `≈ 10<sup>${Math.round(lg)}</sup>`}</td><td>${dauer(lg - LG(TEMPO))}</td><td>${dauer(lg - 9)}</td></tr>`;
+      const was = { tsp: tl('Städte', 'Cities'), ruck: tl('Kisten', 'Crates'), farbe: tl('Orte', 'Places'), wache: tl('Räume', 'Rooms') }[d.art];
+      e.classList.toggle('gut', st > 0);
+      e.innerHTML = `<p class="gross">${st ? `${vor ? '🥇' : '🏁'} ${tl('Geschafft', 'Done')} ${sterneHtml(st)}` : tl('Zu lang', 'Too long')}</p><p>${kopf} ${gegen}</p>
+        <div class="sh-karte"><table><thead><tr><th>${was}</th><th>${tl('Kandidaten', 'Candidates')}</th><th>${tl(`bei ${TEMPO} pro Sekunde`, `at ${TEMPO} per second`)}</th><th>${tl('bei 1 Milliarde pro Sekunde', 'at 1 billion per second')}</th></tr></thead><tbody>${zeile(d.n, LG(x.gesamt))}${[30, 60].map((n) => zeile(n, log10Kandidaten(d.art, n))).join('')}</tbody></table></div>
+        <p class="ti-muted">${d.art === 'wache' ? tl('Zeiten für alle Kandidaten. Bei 30 und 60 Räumen sind alle Teilmengen gezählt, weil man die nötige Zahl der Wachen vorher nicht kennt.', 'Times for all candidates. For 30 and 60 rooms all subsets are counted, because the required number of guards is not known in advance.') : tl('Zeiten für alle Kandidaten.', 'Times for all candidates.')}</p>
+        <div class="ti-row"><button type="button" class="ti-btn${st ? '' : ' primary'}" data-nochmal>${tl('Neue Aufgabe', 'New puzzle')}</button>${st && this.i < DUELLE.length - 1 ? `<button type="button" class="ti-btn primary" data-weiter>${tl('Nächstes Duell', 'Next duel')}</button>` : ''}</div>`;
+      e.querySelector('[data-nochmal]')!.addEventListener('click', () => { this.lade(this.i); nachOben(this); });
+      e.querySelector('[data-weiter]')?.addEventListener('click', () => { this.lade(this.i + 1); nachOben(this); });
+    }
+  }
+  customElements.define('ti-duell', TiDuell);
+</script>

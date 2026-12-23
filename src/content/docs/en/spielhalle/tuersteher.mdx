@@ -1,0 +1,33 @@
+---
+title: Bouncer
+description: Learning game for chapter 4 – decide against the clock which words a finite automaton accepts.
+tableOfContents: false
+sidebar:
+  label: Bouncer
+  order: 3
+---
+
+import Tuersteher from '../../../../components/spielhalle/Tuersteher.astro';
+import Einfach from '../../../../components/Einfach.astro';
+
+Tonight you are the finite automaton. Words are queuing at the door, and the rule hangs on the wall. Whoever is accepted may enter.
+
+<Tuersteher />
+
+## How to play
+
+- **Take your time to study the automaton.** The clock only starts when you open the door. Long words get more time than short ones.
+- **A shift has twelve guests.** You get three stars without a mistake, two with at most two mistakes and one with at most four. Quick decisions earn more points.
+- **Not a fan of time pressure?** Switch off the clock. Then two stars are possible.
+- **After the shift** you see for every mistake which path the word takes through the automaton.
+- **Endless mode (∞)** keeps generating new random automata.
+
+## What is behind it?
+
+You are solving the **word problem** twelve times: does the word $w$ belong to the language $L(A)$? For a [deterministic automaton](../../skript/endliche-automaten/dea/) this is the easiest task of the whole course. It reads every symbol exactly once and needs as many steps as the word has symbols. In shifts 6 to 8 the automaton is [nondeterministic](../../skript/endliche-automaten/ndea/). Then it helps to follow all states that are currently possible at the same time. This is exactly what the [subset construction](../../skript/endliche-automaten/potenzmengenkonstruktion/) does.
+
+Shift 8 shows a popular trap. For the [complement](../../skript/endliche-automaten/abschlusseigenschaften/) you may simply swap final and non-final states only if the automaton is complete and deterministic.
+
+<Einfach>
+An automaton is a bouncer without a notepad. It only remembers which state it is in and never looks back. You become fast once you stop following every arrow and understand what a state remembers, for example “there has already been a b”. Then a glance at the word is enough.
+</Einfach>

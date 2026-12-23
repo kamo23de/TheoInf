@@ -1,0 +1,32 @@
+---
+title: Keller-Stapler
+description: Lernspiel zu Kapitel 5 – einen Kellerautomaten selbst steuern und Wörter bis zur Akzeptanz bringen.
+tableOfContents: false
+sidebar:
+  label: Keller-Stapler
+  order: 4
+---
+
+import Stapler from '../../../components/spielhalle/Stapler.astro';
+import Einfach from '../../../components/Einfach.astro';
+
+Du sitzt am Steuer eines Kellerautomaten. Auf dem Band kommt ein Wort herein, im Keller stapeln sich die Kisten. Bringe das Wort bis zum Ende und räume dabei den Keller leer.
+
+<Stapler />
+
+## So wird gespielt
+
+- **Wähle in jedem Schritt eine Regel.** Sie passt nur, wenn das nächste Zeichen und die oberste Kiste stimmen. Eine unpassende Regel zählt als Fehlgriff, ebenso jedes Zurücknehmen.
+- **Geschafft** ist ein Wort, wenn es vollständig gelesen und der Keller leer ist.
+- **Nicht jedes Wort lässt sich liefern.** Wenn es keinen Weg gibt, tippe auf „Kein Weg!“. Mindestens eine der vier Lieferungen ist so ein Fall.
+- **Drei Sterne** gibt es ohne Fehlgriff, zwei bei höchstens zwei Fehlgriffen.
+
+## Was steckt dahinter?
+
+Ein [Kellerautomat](../../skript/kontextfreie-sprachen/kellerautomaten/) hat ein unbegrenztes Gedächtnis, kommt aber immer nur an das oberste Symbol heran. In den ersten beiden Aufträgen ist jeder Schritt eindeutig. Danach passen oft mehrere Regeln gleichzeitig, und du musst **raten**. Ein nichtdeterministischer Automat akzeptiert, sobald irgendeine Rechnung zum Ziel führt. Deshalb darfst du „Kein Weg!“ erst sagen, wenn wirklich alle Rechnungen scheitern.
+
+Die Aufträge 3, 5 und 6 sind aus Grammatiken in Greibach-Normalform gebaut, wie im Satz [PDA = ℒ₂](../../skript/kontextfreie-sprachen/pda-und-grammatik/). Im Keller steht dort immer, was noch kommen muss. So arbeiten auch viele Parser in Compilern.
+
+<Einfach>
+Der Keller ist ein Tellerstapel: Du kommst nur an den obersten Teller. Willst du wissen, ob ein Wort durchkommt, überlege zuerst am Wort selbst, ob es zur Sprache gehört. Suche dann rückwärts: Was muss am Ende übrig sein, und an welcher Stelle musst du deshalb die Entscheidung treffen?
+</Einfach>

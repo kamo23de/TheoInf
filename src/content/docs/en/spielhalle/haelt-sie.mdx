@@ -1,0 +1,36 @@
+---
+title: Will it halt?
+description: Learning game for chapter 8 – predict whether small Turing machines and programs halt.
+tableOfContents: false
+sidebar:
+  label: Will it halt?
+  order: 6
+---
+
+import Halten from '../../../../components/spielhalle/Halten.astro';
+import Einfach from '../../../../components/Einfach.astro';
+
+A Turing machine starts. Will it ever halt? Look at the table and place your bet.
+
+<Halten />
+
+## How to play
+
+- **For machines there are three possibilities:** it halts, it goes round in circles (the same configuration returns), or it wanders off (the same pattern repeats, only shifted).
+- **A correct bet earns three points.** You may let the machine run for five steps twice, which costs one point each.
+- You get **three stars** from 13 of 15 points and two from 9. To pass you need three correct bets.
+- **The last two rounds** are about programs. In round 8 “nobody knows” is a possible answer too.
+
+All machines work as in the lecture notes: in every step they write a symbol **or** move the head. Unlike the standard machine, the tape is [unlimited in both directions](../../skript/turing-maschinen/varianten/) here.
+
+## What is behind it?
+
+This is the [halting problem](../../skript/berechenbarkeit/halteproblem/). If you observe that a machine halts, you are done. If you observe that it is still running, you know nothing: it may halt in the very next step. That is why the halting problem is acceptable but not decidable.
+
+How can the game know the answers, then? It only shows you machines for which a proof succeeds. If it finds neither an end nor a repeating pattern, it throws the machine away. For individual machines this often works. A procedure that gives the right answer for **every** machine cannot exist.
+
+The open programs of round 8 show why this should surprise nobody. Whoever could solve the halting problem would also have settled Goldbach's conjecture. Which questions are open reflects the state of knowledge of December 2026.
+
+<Einfach>
+You are waiting for a bus. If it comes, everything is clear. If it does not come, you never know whether it is just late or no longer runs at all. You only know for certain once you find a reason, such as a sign saying “service discontinued”. For machines this reason is a pattern that repeats.
+</Einfach>

@@ -1,0 +1,128 @@
+---
+/** Keller-Stapler (Kapitel 5): den Kellerautomaten selbst steuern. Aufträge: src/lib/spiele/stapler.ts, Automat: src/lib/keller.ts */
+import '../../styles/spielhalle.css';
+import { spracheVon, uebersetzer } from '../../lib/i18n';
+const tx = uebersetzer(spracheVon(Astro));
+---
+<ti-stapler class="ti-card sh-spiel">
+  <div data-level></div>
+  <div class="sh-kopf">
+    <p class="sh-titel" data-titel></p>
+    <div class="sh-werte"><span class="sh-wert">{tx('Lieferung', 'Delivery')} <strong data-nr></strong></span><span class="sh-wert">{tx('Fehlgriffe', 'Slips')} <strong data-fehler>0</strong></span><span class="sh-wert" data-best-box hidden>{tx('Dein Bestwert', 'Your best')} <strong data-best></strong></span></div>
+  </div>
+  <p style="margin-top:.6rem"><strong>{tx('Der Automat akzeptiert:', 'The automaton accepts:')}</strong> <span data-sprache></span>. <span data-hinweis></span></p>
+  <div class="sh-lager">
+    <div class="sh-lager-links">
+      <span class="was">{tx('Eingabe', 'Input')}</span>
+      <div class="sh-laufband" data-band></div>
+      <span class="was">{tx('Regeln im Zustand', 'Rules in state')} <strong data-zustand></strong></span>
+      <div class="sh-hebel" data-regeln></div>
+      <p class="ti-muted" style="margin:.5rem 0 0">{tx('Lies „a, A / BA“ so: a lesen, A oben wegnehmen, BA drauflegen (B liegt dann oben).', 'Read “a, A / BA” like this: read a, remove A from the top, put BA on (B is then on top).')}</p>
+    </div>
+    <div class="sh-schacht-box"><span class="was">{tx('Keller', 'Stack')}</span><div class="sh-schacht" data-keller></div></div>
+  </div>
+  <div class="ti-row">
+    <button type="button" class="ti-btn" data-zurueck>{tx('Schritt zurück', 'Step back')}</button>
+    <button type="button" class="ti-btn" data-neu>{tx('Wort von vorn', 'Restart word')}</button>
+    <button type="button" class="ti-btn" data-nein>🚫 {tx('Kein Weg!', 'No way!')}</button>
+  </div>
+  <div class="sh-meldung" data-meldung aria-live="polite"></div>
+  <div class="sh-ergebnis" data-ergebnis aria-live="polite"></div>
+  <details open>
+    <summary>{tx('Zustandsdiagramm', 'State diagram')}</summary>
+    <figure class="ti-figure sh-pda" data-bild></figure>
+  </details>
+</ti-stapler>
+
+<script>
+  import { tl } from '../../lib/i18n';
+  import { AUFTRAEGE, LIEFERUNGEN, lieferung, sterne } from '../../lib/spiele/stapler';
+  import { lies, anwendbar, nachfolger, akzeptiert, suche, pdaSvg, symHtml, wortHtml, type PDA, type Konf, type Uebergang } from '../../lib/keller';
+  import { levelLeiste, startLevel, levelStand, melde, vergib, sterneHtml, nachOben } from '../../lib/spielhalle';
+
+  class TiStapler extends HTMLElement {
+    i = 0; M!: PDA; woerter: string[] = []; nr = 0; k!: Konf; fehler = 0; zustand: 'spiel' | 'fertig' | 'ende' = 'spiel'; angefasst = false;
+    q<T extends HTMLElement = HTMLElement>(s: string) { return this.querySelector(s) as T; }
+    get w() { return [...this.woerter[this.nr]]; }
+    connectedCallback() {
+      this.q('[data-regeln]').addEventListener('click', (e) => { const b = (e.target as HTMLElement).closest('[data-r]') as HTMLElement | null; if (b) this.ziehe(this.M.delta[+b.dataset.r!]); });
+      this.q('[data-zurueck]').addEventListener('click', () => { if (this.k.vor) { this.k = this.k.vor; this.patzer(tl('Einen Schritt zurückgenommen.', 'Took back one step.')); } });
+      this.q('[data-neu]').addEventListener('click', () => { if (this.k.vor) { while (this.k.vor) this.k = this.k.vor; this.patzer(tl('Das Wort liegt wieder am Anfang.', 'The word is back at the start.')); } });
+      this.q('[data-nein]').addEventListener('click', () => this.keinWeg());
+      this.lade(startLevel('stapler', AUFTRAEGE.length));
+    }
+    leiste() { levelLeiste(this.q('[data-level]'), 'stapler', AUFTRAEGE.map((a, k) => tl(`Auftrag ${k + 1}: ${a.de}`, `Job ${k + 1}: ${a.en}`)), this.i, (k) => this.lade(k)); }
+    lade(i: number) {
+      this.i = i;
+      const a = AUFTRAEGE[i];
+      this.M = lies(a.pda); this.woerter = lieferung(a); this.fehler = 0;
+      this.q('[data-titel]').textContent = tl(`Auftrag ${i + 1}: ${a.de}`, `Job ${i + 1}: ${a.en}`);
+      this.q('[data-sprache]').textContent = tl(a.spracheDe, a.spracheEn); this.q('[data-hinweis]').textContent = tl(a.hinweisDe, a.hinweisEn);
+      this.leiste(); this.wort(0);
+    }
+    wort(nr: number) {
+      this.nr = nr; this.zustand = 'spiel'; this.angefasst = false;
+      this.k = { q: this.M.start, pos: 0, keller: [this.M.Z0], tiefe: 0 };
+      this.q('[data-ergebnis]').innerHTML = ''; this.q('[data-ergebnis]').classList.remove('gut'); this.q('[data-meldung]').textContent = '';
+      this.zeige();
+    }
+    sage(h: string) { this.q('[data-meldung]').innerHTML = h; }
+    patzer(h: string) { this.fehler++; this.angefasst = true; this.sage(`${h} ${tl('(1 Fehlgriff)', '(1 slip)')}`); this.zeige(); }
+    zeige() {
+      const spiel = this.zustand === 'spiel', k = this.k, w = this.w;
+      this.q('[data-nr]').textContent = tl(`${this.nr + 1} von ${LIEFERUNGEN}`, `${this.nr + 1} of ${LIEFERUNGEN}`);
+      this.q('[data-fehler]').textContent = String(this.fehler);
+      const st = levelStand('stapler', this.i);
+      this.q('[data-best-box]').hidden = !st; if (st) this.q('[data-best]').textContent = String(st.w);
+      this.q('[data-band]').innerHTML = w.map((c, i) => `<span class="${i < k.pos ? 'weg' : i === k.pos ? 'dran' : ''}">${c}</span>`).join('') + `<span class="schluss${k.pos === w.length ? ' dran' : ''}">${tl('Ende', 'end')}</span>`;
+      this.q('[data-zustand]').innerHTML = symHtml(k.q);
+      this.q('[data-regeln]').innerHTML = this.M.delta.map((d, j) => d.von === k.q ? `<button type="button" class="ti-btn" data-r="${j}"${spiel ? '' : ' disabled'} aria-label="${tl(`lies ${d.ein || 'nichts'}, nimm ${d.oben}, lege ${d.push.join(' ') || 'nichts'}, weiter in ${d.nach}`, `read ${d.ein || 'nothing'}, remove ${d.oben}, put ${d.push.join(' ') || 'nothing'}, go to ${d.nach}`)}">${d.ein || 'ε'}, ${symHtml(d.oben)} / ${wortHtml(d.push)}${d.nach !== k.q ? ` <small>→ ${symHtml(d.nach)}</small>` : ''}</button>` : '').join('');
+      const farbe = (s: string) => `k${(s.charCodeAt(0) + s.length) % 5}`;
+      this.q('[data-keller]').innerHTML = k.keller.length ? k.keller.map((s, j) => `<span class="${s === 'Z0' ? 'boden' : farbe(s)}${j < (k.via?.push.length ?? 0) ? ' neu' : ''}"><b>${symHtml(s)}</b></span>`).join('') : `<em>${tl('leer', 'empty')}</em>`;
+      this.q('[data-bild]').innerHTML = pdaSvg(this.M, { aktiv: k.q, kante: k.via });
+      this.q<HTMLButtonElement>('[data-zurueck]').disabled = this.q<HTMLButtonElement>('[data-neu]').disabled = !spiel || !k.vor;
+      this.q<HTMLButtonElement>('[data-nein]').disabled = !spiel;
+    }
+    ziehe(d: Uebergang) {
+      if (this.zustand !== 'spiel') return;
+      const k = this.k, w = this.w;
+      if (!anwendbar(this.M, k, w).includes(d)) {
+        const oben = k.keller[0];
+        return this.patzer(oben === undefined ? tl('Der Keller ist leer, es gibt nichts zum Wegnehmen.', 'The stack is empty, there is nothing to remove.')
+          : d.oben !== oben ? tl(`Oben liegt ${symHtml(oben)}, die Regel braucht aber ${symHtml(d.oben)}.`, `${symHtml(oben)} is on top, but the rule needs ${symHtml(d.oben)}.`)
+          : k.pos >= w.length ? tl(`Das Wort ist zu Ende, die Regel will aber noch ein ${d.ein} lesen.`, `The word is finished, but the rule wants to read another ${d.ein}.`)
+          : tl(`Als Nächstes kommt ${w[k.pos]}, die Regel liest aber ${d.ein}.`, `The next symbol is ${w[k.pos]}, but the rule reads ${d.ein}.`));
+      }
+      this.angefasst = true; this.k = nachfolger(this.M, k, d); this.sage('');
+      if (akzeptiert(this.M, this.k, w.length)) return this.fertig(tl(`<code>${w.join('')}</code> ist gelesen und der Keller leer: akzeptiert.`, `<code>${w.join('')}</code> has been read and the stack is empty: accepted.`));
+      this.zeige();
+      if (!anwendbar(this.M, this.k, w).length) this.sage(this.k.keller.length ? tl('Sackgasse: Hier passt keine Regel mehr. War eine frühere Entscheidung falsch, oder gibt es gar keinen Weg?', 'Dead end: no rule fits any more. Was an earlier decision wrong, or is there no way at all?') : tl('Der Keller ist schon leer, aber das Wort ist noch nicht zu Ende gelesen. Sackgasse!', 'The stack is already empty, but the word has not been read completely. Dead end!'));
+    }
+    keinWeg() {
+      if (this.zustand !== 'spiel') return;
+      const s = suche(this.M, this.woerter[this.nr]);
+      if (s.akzeptiert) return this.patzer(tl('Doch, für dieses Wort gibt es einen Weg. Der Automat akzeptiert, sobald <strong>irgendeine</strong> Rechnung zum Ziel führt.', 'Yes there is a way for this word. The automaton accepts as soon as <strong>any</strong> computation succeeds.'));
+      if (!this.angefasst && this.i >= 2) vergib('sta-blick');
+      this.fertig(tl(`Richtig: Der Automat akzeptiert <code>${this.woerter[this.nr]}</code> nicht. Alle Rechnungen zusammen erreichen nur ${s.besucht} Konfigurationen, und in keiner ist das Wort gelesen und der Keller leer.`, `Correct: the automaton does not accept <code>${this.woerter[this.nr]}</code>. All computations together reach only ${s.besucht} configurations, and in none of them is the word read and the stack empty.`));
+    }
+    fertig(text: string) {
+      const e = this.q('[data-ergebnis]'), letzte = this.nr === LIEFERUNGEN - 1;
+      this.zustand = letzte ? 'ende' : 'fertig'; this.sage('');
+      e.classList.add('gut');
+      if (!letzte) {
+        this.zeige();
+        e.innerHTML = `<p>✓ ${text}</p><div class="ti-row"><button type="button" class="ti-btn primary" data-weiter>${tl('Nächste Lieferung', 'Next delivery')}</button></div>`;
+        e.querySelector('[data-weiter]')!.addEventListener('click', () => { this.wort(this.nr + 1); nachOben(this); });
+        return;
+      }
+      const st = sterne(this.fehler);
+      melde('stapler', this.i, st, this.fehler);
+      this.leiste(); this.zeige();
+      e.innerHTML = `<p class="gross">🏗️ ${tl('Auftrag erledigt', 'Job done')} ${sterneHtml(st)}</p><p>${text}</p><p>${this.fehler ? tl(`${this.fehler} ${this.fehler === 1 ? 'Fehlgriff' : 'Fehlgriffe'}. Drei Sterne gibt es ohne Fehlgriff, zwei bei höchstens zweien.`, `${this.fehler} ${this.fehler === 1 ? 'slip' : 'slips'}. You get three stars without a slip and two stars with at most two.`) : tl('Kein einziger Fehlgriff!', 'Not a single slip!')}</p>
+        <div class="ti-row"><button type="button" class="ti-btn" data-nochmal>${tl('Neue Lieferungen', 'New deliveries')}</button>${this.i < AUFTRAEGE.length - 1 ? `<button type="button" class="ti-btn primary" data-weiter>${tl('Nächster Auftrag', 'Next job')}</button>` : ''}</div>`;
+      e.querySelector('[data-nochmal]')!.addEventListener('click', () => { this.lade(this.i); nachOben(this); });
+      e.querySelector('[data-weiter]')?.addEventListener('click', () => { this.lade(this.i + 1); nachOben(this); });
+    }
+  }
+  customElements.define('ti-stapler', TiStapler);
+</script>

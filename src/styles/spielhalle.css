@@ -149,3 +149,111 @@ button.sh-stein:disabled { opacity: .5; cursor: default; transform: none; }
 .sh-tastatur > div { display: flex; justify-content: center; gap: 4px; margin: 0; }
 .sh-tastatur button { font: inherit; font-weight: 600; flex: 1 1 0; min-width: 0; max-width: 2.9rem; height: 3rem; margin: 0; padding: 0; border: 1px solid var(--sl-color-gray-5); border-radius: .4rem; background: var(--sl-color-bg); color: var(--sl-color-white); cursor: pointer; }
 .sh-tastatur button.breit { flex: 1.7 1 0; max-width: 5rem; font-size: var(--sl-text-xs); }
+
+/* Uhr (Türsteher, Duell) */
+.sh-spiel [hidden] { display: none !important; }
+.sh-spiel .was { display: block; font-size: var(--sl-text-sm); font-weight: 600; color: var(--sl-color-gray-3); margin: 0 0 .35rem; }
+.sh-uhr { height: .7rem; border-radius: 9px; background: var(--sl-color-gray-5); overflow: hidden; }
+.sh-uhr > span { display: block; height: 100%; width: 100%; background: var(--ti-ok); border-radius: inherit; }
+.sh-uhr.knapp > span { background: #e03131; }
+.sh-uhr.ruhig > span { background: var(--sl-color-accent); width: 0; }
+
+/* Türsteher */
+.sh-tuerplan { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .6rem 1.2rem; margin-top: .8rem; padding: .6rem; border: 1px solid var(--sl-color-gray-5); border-radius: .8rem; background: var(--sl-color-bg); color: var(--sl-color-white); }
+.sh-tuerplan > * { margin: 0; }
+.sh-tuerplan svg { max-width: 100%; height: auto; display: block; }
+.sh-tuerplan .ausdruck { font-size: 1.7rem; padding: .8rem 1rem; background: none; border: 0; }
+.sh-tuerplan .schild { flex-basis: 100%; text-align: center; padding: .4rem .8rem; border-radius: .5rem; background: var(--ti-neu-bg); color: var(--ti-neu); }
+.sh-tuerplan .schild strong { color: inherit; }
+.sh-tuer { margin-top: .8rem; padding: 1rem; border-radius: .8rem; background: linear-gradient(160deg, #3b1f6b, #1b1340); color: #fff; }
+.sh-tuer > * { margin: 0; }
+.sh-start { display: flex; flex-wrap: wrap; gap: .8rem 1.2rem; align-items: center; justify-content: center; padding: .6rem 0; }
+.sh-start > * { margin: 0; }
+.sh-gast { display: flex; align-items: center; justify-content: center; gap: .9rem; margin: 1rem 0; min-height: 4.4rem; }
+.sh-gast > * { margin: 0; }
+.sh-gast .figur { font-size: 3.3rem; line-height: 1; }
+.sh-gast .blase { position: relative; font-family: var(--sl-font-system-mono, ui-monospace, monospace); font-size: clamp(1.5rem, 7vw, 2.1rem); letter-spacing: .14em; padding: .35rem .5rem .35rem .8rem; border-radius: .8rem; background: #fff; color: #1b1340; }
+.sh-gast .blase::before { content: ''; position: absolute; left: -.55rem; top: 50%; border: .5rem solid transparent; border-right-color: #fff; border-left: 0; transform: translateY(-50%); }
+.sh-gast.kommt { animation: sh-kommt .22s ease-out; }
+.sh-gast.rein .figur { animation: sh-rein2 .4s forwards; }
+.sh-gast.raus .figur { animation: sh-raus .4s forwards; }
+@keyframes sh-kommt { from { transform: translateX(-1.5rem); opacity: 0; } }
+@keyframes sh-rein2 { to { transform: translateY(-.8rem) scale(1.15); } }
+@keyframes sh-raus { to { transform: translateX(-1.6rem); opacity: .35; } }
+@media (prefers-reduced-motion: reduce) { .sh-gast, .sh-gast .figur { animation: none !important; } }
+.sh-urteil { display: grid; grid-template-columns: 1fr 1fr; gap: .8rem; }
+.sh-urteil .ti-btn { margin: 0; min-height: 3.4rem; font-size: 1.1rem; font-weight: 700; color: #fff; border: 0; }
+.sh-urteil .nein { background: #c92a2a; }
+.sh-urteil .ja { background: #2b8a3e; }
+.sh-tuer .sh-tasten-tipp { margin: .6rem 0 0; text-align: center; color: #cfc6ea; }
+@media (pointer: coarse) { .sh-tuer .sh-tasten-tipp { display: none; } }
+.sh-funk { min-height: 1.7em; margin: .5rem 0 0; text-align: center; font-weight: 600; }
+.sh-funk.gut { color: var(--ti-ok); }
+.sh-funk.schlecht { color: #c92a2a; }
+:root[data-theme='dark'] .sh-funk.schlecht { color: #ffa8a8; }
+.sh-fehlliste { margin-top: .7rem; }
+.sh-fehlliste ul { margin: .3rem 0 0; padding-left: 1.2rem; }
+.sh-fehlliste .wege { overflow-x: auto; white-space: nowrap; font-size: var(--sl-text-sm); }
+.sh-fehlliste .spur small { color: var(--sl-color-gray-3); }
+
+/* Keller-Stapler */
+.sh-lager { display: grid; grid-template-columns: minmax(0, 1fr) 7.5rem; gap: 1rem; margin-top: .8rem; padding: 1rem; border-radius: .8rem; border: 1px solid #b3530955; background: linear-gradient(#ffd8a833, #e8590c1a); }
+.sh-lager > * { margin: 0; min-width: 0; }
+.sh-laufband { display: flex; flex-wrap: wrap; gap: 4px; padding-bottom: .5rem; margin: 0 0 1rem; border-bottom: 5px dotted var(--sl-color-gray-4); }
+.sh-laufband span { margin: 0; min-width: 2.2rem; height: 2.4rem; padding: 0 .4rem; display: grid; place-items: center; border: 1.5px solid var(--sl-color-gray-4); border-radius: .4rem; background: var(--sl-color-bg); color: var(--sl-color-white); font-family: var(--sl-font-system-mono, ui-monospace, monospace); font-size: 1.15rem; }
+.sh-laufband .weg { opacity: .35; }
+.sh-laufband .dran { border-color: var(--ti-neu); outline: 2px solid var(--ti-neu); background: var(--ti-neu-bg); color: var(--ti-neu); font-weight: 700; }
+.sh-laufband .schluss { font-family: inherit; font-size: var(--sl-text-xs); border-style: dashed; }
+.sh-hebel { display: flex; flex-wrap: wrap; gap: .45rem; }
+.sh-hebel .ti-btn { margin: 0; font-size: 1.02rem; font-style: italic; }
+.sh-hebel small { font-size: .85em; opacity: .8; }
+.sh-schacht { display: flex; flex-direction: column; justify-content: flex-end; gap: 3px; min-height: 15rem; padding: .4rem; border: 4px solid var(--sl-color-gray-3); border-top: 0; border-radius: 0 0 .6rem .6rem; background: var(--sl-color-bg); }
+.sh-schacht > * { margin: 0; }
+.sh-schacht span { height: 2rem; display: grid; place-items: center; border-radius: .3rem; border: 1.5px solid #b35309; background: #ffc078; color: #3b1d00; font-weight: 700; font-style: italic; grid-auto-flow: column; justify-content: center; }
+.sh-schacht .boden { background: #868e96; border-color: #495057; color: #fff; }
+.sh-schacht .k0 { background: #a5d8ff; border-color: #1971c2; color: #06253d; }
+.sh-schacht .k1 { background: #ffc078; border-color: #b35309; }
+.sh-schacht .k2 { background: #b2f2bb; border-color: #2b8a3e; color: #0b2b12; }
+.sh-schacht .k3 { background: #eebefa; border-color: #9c36b5; color: #330d3d; }
+.sh-schacht .k4 { background: #ffec99; border-color: #b08900; color: #332a00; }
+.sh-schacht .neu { animation: sh-kiste .28s ease-out; }
+.sh-schacht em { align-self: center; color: var(--sl-color-gray-3); }
+@keyframes sh-kiste { from { transform: translateY(-1.6rem); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .sh-schacht .neu { animation: none; } }
+@media (max-width: 40rem) { .sh-lager { grid-template-columns: minmax(0, 1fr) 4.6rem; gap: .7rem; padding: .7rem; } }
+.sh-pda { overflow-x: auto; color: var(--sl-color-white); }
+@media (max-width: 40rem) { .sh-pda svg { max-width: none !important; } }
+ti-tuersteher, ti-stapler, ti-halten, ti-duell { scroll-margin-top: calc(var(--sl-nav-height, 4rem) + 1rem); }
+
+/* Hält sie oder hält sie nicht? */
+.sh-kanal { padding-top: 2.1rem; background: linear-gradient(#ffa8a822, #e0313122); border-color: #e0313155; }
+.sh-band > span.kopf b { position: absolute; bottom: calc(100% + .25rem); left: 50%; transform: translateX(-50%); color: var(--ti-neu); font-style: italic; font-family: var(--sl-font); }
+.sh-prog { font-size: 1rem; line-height: 1.6; margin: .8rem 0 0; padding: 1rem 1.2rem; border-radius: .6rem; border: 1px solid var(--sl-color-gray-5); background: var(--sl-color-bg); color: var(--sl-color-white); white-space: pre-wrap; }
+.sh-wetten { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr)); gap: .6rem; margin-top: 1rem; }
+.sh-wetten:empty { display: none; }
+.sh-wetten .ti-btn { margin: 0; min-height: 3.2rem; font-weight: 600; }
+.sh-wetten .stimmt { opacity: 1; border-color: var(--ti-ok); background: var(--ti-ok-bg); color: var(--ti-ok); }
+.sh-film { overflow: auto; max-height: 26rem; margin-top: .6rem; color: var(--sl-color-white); }
+.sh-film svg { display: block; max-width: none; }
+
+/* Du gegen den Algorithmus */
+.sh-arena { display: grid; grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr); gap: 1rem; margin-top: .8rem; align-items: start; }
+.sh-arena > * { margin: 0; padding: .8rem; border-radius: .8rem; border: 1px solid var(--sl-color-gray-5); background: var(--sl-color-bg); }
+@media (max-width: 50rem) { .sh-arena { grid-template-columns: minmax(0, 1fr); } .sh-rechner .mini { display: none; } }
+.sh-rechner p { margin: .4rem 0; }
+.sh-rechner .kandidat { font-variant-numeric: tabular-nums; }
+.sh-rechner .kandidat strong { font-size: 1.5rem; color: var(--sl-color-white); }
+.sh-rechner .mini { width: 100%; max-width: 13rem; margin: .5rem auto 0; display: block; color: var(--sl-color-gray-3); }
+.sh-du .stand { margin: .5rem 0 0; }
+.sh-brettspiel > svg { display: block; width: 100%; max-width: 32rem; height: auto; margin: 0 auto; color: var(--sl-color-white); }
+.sh-brettspiel [data-k] { cursor: pointer; }
+.sh-brettspiel g[data-k]:focus { outline: none; }
+.sh-brettspiel g[data-k]:focus-visible circle:first-child { stroke: var(--sl-color-accent); stroke-width: 3; }
+.sh-brettspiel text { pointer-events: none; user-select: none; }
+.sh-brettspiel .kisten { display: grid; grid-template-columns: repeat(auto-fill, minmax(3.6rem, 1fr)); gap: .5rem; margin: 0; }
+.sh-brettspiel .kiste { margin: 0; font: inherit; font-weight: 700; font-variant-numeric: tabular-nums; min-height: 3rem; border-radius: .4rem; border: 2px solid var(--sl-color-gray-4); background: var(--sl-color-bg); color: var(--sl-color-white); }
+.sh-brettspiel .kiste.drin { background: #ffc078; border-color: #b35309; color: #3b1d00; }
+.sh-brettspiel .wagen { height: 1.6rem; margin: .9rem 0 0; border: 2px solid var(--sl-color-gray-3); border-radius: .4rem; overflow: hidden; }
+.sh-brettspiel .wagen > span { display: block; height: 100%; background: #e8913a; }
+.sh-brettspiel .wagen > .zuviel { background: #c92a2a; }
+.sh-spiel .sh-karte th { vertical-align: bottom; }

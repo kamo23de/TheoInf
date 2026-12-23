@@ -1,0 +1,174 @@
+---
+/** Türsteher (Kapitel 4): unter Zeitdruck entscheiden, welche Wörter der Automat akzeptiert. Schichten: src/lib/spiele/tuersteher.ts */
+import '../../styles/spielhalle.css';
+import { spracheVon, uebersetzer } from '../../lib/i18n';
+const tx = uebersetzer(spracheVon(Astro));
+---
+<ti-tuersteher class="ti-card sh-spiel">
+  <div data-level></div>
+  <div class="sh-kopf">
+    <p class="sh-titel" data-titel></p>
+    <div class="sh-werte"><span class="sh-wert"><span data-gast-was></span> <strong data-gast></strong></span><span class="sh-wert" data-fehler-box>{tx('Fehler', 'Mistakes')} <strong data-fehler>0</strong></span><span class="sh-wert">{tx('Punkte', 'Points')} <strong data-punkte>0</strong></span><span class="sh-wert" data-best-box hidden>{tx('Dein Bestwert', 'Your best')} <strong data-best></strong></span></div>
+  </div>
+  <p data-intro style="margin-top:.6rem"></p>
+  <div class="sh-tuerplan" data-plan></div>
+  <div class="sh-tuer" data-tuer>
+    <div class="sh-start" data-start-box>
+      <button type="button" class="ti-btn primary" data-start>{tx('Tür öffnen', 'Open the door')}</button>
+      <label><input type="checkbox" data-ruhe /> {tx('ohne Zeitdruck (höchstens zwei Sterne)', 'without the clock (two stars at most)')}</label>
+    </div>
+    <div data-lauf hidden>
+      <div class="sh-uhr" data-uhr aria-hidden="true"><span></span></div>
+      <div class="sh-gast"><span class="figur" data-figur aria-hidden="true"></span><span class="blase" data-wort aria-live="assertive"></span></div>
+      <div class="sh-urteil">
+        <button type="button" class="ti-btn nein" data-urteil="nein">✗ {tx('Abweisen', 'Turn away')}</button>
+        <button type="button" class="ti-btn ja" data-urteil="ja">✓ {tx('Reinlassen', 'Let in')}</button>
+      </div>
+      <p class="ti-muted sh-tasten-tipp">{tx('Tastatur: ← abweisen, → reinlassen', 'Keyboard: ← turn away, → let in')}</p>
+    </div>
+  </div>
+  <p class="sh-funk" data-funk aria-live="polite"></p>
+  <div class="sh-ergebnis" data-ergebnis aria-live="polite"></div>
+</ti-tuersteher>
+
+<script>
+  import { tl } from '../../lib/i18n';
+  import { SCHICHTEN, GAESTE, tuer, zufallsTuer, gaeste, weg, zeitFuer, sterne, type Tuer } from '../../lib/spiele/tuersteher';
+  import { levelLeiste, startLevel, levelStand, melde, vergib, rekord, sterneHtml, nachOben, takt } from '../../lib/spielhalle';
+
+  const eps = (w: string) => w || 'ε';
+  const FIGUREN = ['🦊', '🐼', '🐸', '🦉', '🐙', '🦁', '🐨', '🐷', '🐯', '🦄', '🐧', '🐻', '🐰', '🦝', '🐮', '🐵', '🦔', '🐲'];
+  const PRO_TUER = 6; // Gäste je Automat im Endlosmodus
+  type Fehlgriff = { w: string; darf: boolean; zeit: boolean; t: Tuer };
+
+  class TiTuersteher extends HTMLElement {
+    i = 0; t!: Tuer; liste: string[] = []; nr = 0; punkte = 0; fehler: Fehlgriff[] = []; laeuft = false; rest = 0; gesamt = 1; serie = 0; warten = false;
+    stopp: (() => void) | null = null;
+    q<T extends HTMLElement = HTMLElement>(s: string) { return this.querySelector(s) as T; }
+    get endlos() { return this.i === SCHICHTEN.length; }
+    get s() { return SCHICHTEN[this.i]; }
+    get ruhe() { return this.q<HTMLInputElement>('[data-ruhe]').checked; }
+    taste = (e: KeyboardEvent) => {
+      if (!this.laeuft || e.altKey || e.ctrlKey || e.metaKey || !(e.key === 'ArrowLeft' || e.key === 'ArrowRight')) return;
+      e.preventDefault(); if (!e.repeat) this.urteil(e.key === 'ArrowRight');
+    };
+    connectedCallback() {
+      this.q('[data-start]').addEventListener('click', () => this.start());
+      this.querySelectorAll<HTMLElement>('[data-urteil]').forEach((b) => b.addEventListener('click', () => this.urteil(b.dataset.urteil === 'ja')));
+      document.addEventListener('keydown', this.taste);
+      this.lade(startLevel('tuersteher', SCHICHTEN.length));
+    }
+    disconnectedCallback() { this.stopp?.(); document.removeEventListener('keydown', this.taste); }
+    leiste() { levelLeiste(this.q('[data-level]'), 'tuersteher', SCHICHTEN.map((s, k) => tl(`Schicht ${k + 1}: ${s.de}`, `Shift ${k + 1}: ${s.en}`)), this.i, (k) => this.lade(k), { zeichen: '∞', name: tl('Endlosmodus', 'Endless mode'), zahl: rekord('tue-serie', 0) }); }
+    lade(i: number) {
+      this.stopp?.(); this.stopp = null; this.i = i; this.laeuft = false; this.warten = false;
+      this.nr = 0; this.punkte = 0; this.fehler = []; this.serie = 0;
+      this.q('[data-titel]').textContent = this.endlos ? tl('Endlosmodus', 'Endless mode') : tl(`Schicht ${i + 1}: ${this.s.de}`, `Shift ${i + 1}: ${this.s.en}`);
+      this.q('[data-intro]').textContent = this.endlos
+        ? tl(`Alle ${PRO_TUER} Gäste wechselt der Automat, und jeder ist frisch ausgewürfelt. Beim ersten Fehler ist die Nacht vorbei.`, `The automaton changes after every ${PRO_TUER} guests, and each one is freshly generated at random. The night ends with your first mistake.`)
+        : tl(this.s.hinweisDe, this.s.hinweisEn);
+      this.neueTuer();
+      const ruhe = this.q<HTMLInputElement>('[data-ruhe]'); (ruhe.parentElement as HTMLElement).hidden = this.endlos; if (this.endlos) ruhe.checked = false;
+      this.q('[data-start-box]').hidden = false; this.q('[data-lauf]').hidden = true; this.q('[data-tuer]').hidden = false;
+      this.q('[data-funk]').textContent = ''; this.q('[data-ergebnis]').innerHTML = ''; this.q('[data-ergebnis]').classList.remove('gut');
+      this.leiste(); this.zahlen();
+    }
+    neueTuer() {
+      if (this.endlos) {
+        this.t = zufallsTuer(this.serie < 12 ? 3 : 4, tl('Automat an der Tür', 'Automaton at the door'));
+        this.liste = gaeste(this.t.darf, PRO_TUER, this.serie < 12 ? 5 : 7);
+      } else {
+        this.t = tuer(this.s, tl('Automat an der Tür', 'Automaton at the door'));
+        this.liste = gaeste(this.t.darf, GAESTE, this.s.maxLen);
+      }
+      const p = this.q('[data-plan]');
+      p.innerHTML = this.t.ausdruck ? `<code class="ausdruck">${this.t.ausdruck}</code>` : this.t.bilder.map((b) => `<figure>${b}</figure>`).join(`<strong class="und">${tl('und', 'and')}</strong>`);
+      if (!this.endlos && this.s.umgekehrt) p.insertAdjacentHTML('beforeend', `<p class="schild">${tl('Heute umgekehrt: Hinein darf, wen der Automat <strong>nicht</strong> akzeptiert.', 'Reversed tonight: let in everyone the automaton does <strong>not</strong> accept.')}</p>`);
+    }
+    zahlen() {
+      this.q('[data-gast-was]').textContent = this.endlos ? tl('Serie', 'Streak') : tl('Gast', 'Guest');
+      this.q('[data-gast]').textContent = this.endlos ? String(this.serie) : tl(`${Math.min(this.nr + 1, GAESTE)} von ${GAESTE}`, `${Math.min(this.nr + 1, GAESTE)} of ${GAESTE}`);
+      this.q('[data-fehler-box]').hidden = this.endlos;
+      this.q('[data-fehler]').textContent = String(this.fehler.length);
+      this.q('[data-punkte]').textContent = String(this.punkte);
+      const st = this.endlos ? undefined : levelStand('tuersteher', this.i), r = this.endlos ? rekord('tue-serie', 0) : 0;
+      this.q('[data-best-box]').hidden = !st && !r; this.q('[data-best]').textContent = String(st?.w ?? r);
+    }
+    start() {
+      this.laeuft = true;
+      this.q('[data-start-box]').hidden = true; this.q('[data-lauf]').hidden = false;
+      this.q('[data-uhr]').hidden = this.ruhe;
+      this.gast();
+      if (!this.ruhe) this.stopp = takt((dt) => {
+        if (this.warten) return;
+        this.rest -= dt;
+        const u = this.q('[data-uhr]'), a = Math.max(0, this.rest / this.gesamt);
+        (u.firstElementChild as HTMLElement).style.width = `${100 * a}%`; u.classList.toggle('knapp', a < .3);
+        if (this.rest <= 0) this.urteil(null);
+      });
+      this.q('[data-lauf]').scrollIntoView({ block: 'nearest' });
+    }
+    gast() {
+      const w = this.liste[this.nr];
+      this.gesamt = this.rest = zeitFuer(this.endlos ? { sek: Math.max(5, 9 - this.serie * .1), proZeichen: 1.2 } : this.s, w);
+      const f = this.q('[data-figur]'); f.textContent = FIGUREN[Math.floor(Math.random() * FIGUREN.length)];
+      const box = f.parentElement!; box.className = 'sh-gast'; void box.offsetWidth; box.classList.add('kommt');
+      this.q('[data-wort]').textContent = eps(w);
+      this.zahlen();
+    }
+    /** ja = null: Zeit abgelaufen */
+    urteil(ja: boolean | null) {
+      if (!this.laeuft || this.warten) return;
+      const w = this.liste[this.nr], darf = this.t.darf(w), richtig = ja === darf, funk = this.q('[data-funk]');
+      if (richtig) { this.serie++; this.punkte += this.ruhe ? 50 : 50 + Math.round(50 * this.rest / this.gesamt); }
+      else this.fehler.push({ w, darf, zeit: ja === null, t: this.t });
+      funk.className = `sh-funk ${richtig ? 'gut' : 'schlecht'}`;
+      funk.innerHTML = richtig ? `✓ ${darf ? tl(`<code>${eps(w)}</code> tanzt schon.`, `<code>${eps(w)}</code> is already dancing.`) : tl(`<code>${eps(w)}</code> musste draußen bleiben, zu Recht.`, `<code>${eps(w)}</code> had to stay outside, rightly so.`)}`
+        : `✗ ${ja === null ? tl('Zu langsam! ', 'Too slow! ') : ''}${darf ? tl(`<code>${eps(w)}</code> hätte hinein gedurft.`, `<code>${eps(w)}</code> should have been let in.`) : tl(`<code>${eps(w)}</code> hätte draußen bleiben müssen.`, `<code>${eps(w)}</code> should have stayed outside.`)}`;
+      this.q('.sh-gast').classList.add(ja ? 'rein' : 'raus');
+      this.warten = true; this.zahlen();
+      const lauf = this.stopp, i = this.i, liste = this.liste;
+      setTimeout(() => {
+        if (this.stopp !== lauf || this.i !== i || this.liste !== liste || !this.laeuft) return; // inzwischen neu gestartet
+        this.warten = false; this.nr++;
+        if (this.endlos && !richtig) return this.ende();
+        if (this.nr < this.liste.length) return this.gast();
+        if (!this.endlos) return this.ende();
+        // neue Tür: kurz ansehen lassen
+        this.stopp?.(); this.stopp = null; this.laeuft = false; this.nr = 0; this.neueTuer();
+        this.q('[data-lauf]').hidden = true; this.q('[data-start-box]').hidden = false;
+        funk.className = 'sh-funk'; funk.textContent = tl('Schichtwechsel: Sieh dir den neuen Automaten in Ruhe an.', 'Change of shift: take your time to study the new automaton.');
+        this.q('[data-start]').focus({ preventScroll: true });
+        this.zahlen();
+      }, richtig ? 420 : 1100);
+    }
+    spur(f: Fehlgriff) {
+      return f.t.ms.map((m) => { const z = weg(m, f.w); return `<span class="spur"><i>${z[0]}</i>${[...f.w].map((c, k) => ` <small>${c}→</small> <i>${z[k + 1]}</i>`).join('')}</span>`; }).join('<br>');
+    }
+    ende() {
+      this.stopp?.(); this.stopp = null; this.laeuft = false;
+      this.q('[data-tuer]').hidden = true; this.q('[data-funk]').textContent = '';
+      const mitZeit = !this.ruhe, st = this.endlos ? 0 : sterne(this.fehler.length, mitZeit), e = this.q('[data-ergebnis]');
+      let kopf: string;
+      if (this.endlos) {
+        const r = rekord('tue-serie', this.serie);
+        if (this.serie >= 25) vergib('tue-serie');
+        kopf = `<p class="gross">🌙 ${tl(`Feierabend nach ${this.serie} richtigen Entscheidungen`, `Closing time after ${this.serie} correct decisions`)}</p><p class="ti-muted">${tl(`Deine längste Serie: ${r}`, `Your longest streak: ${r}`)}</p>`;
+      } else {
+        if (st) melde('tuersteher', this.i, st, this.punkte, false);
+        if (mitZeit && !this.fehler.length) vergib('tue-weste');
+        kopf = st ? `<p class="gross">🕶️ ${tl('Schicht geschafft', 'Shift done')} ${sterneHtml(st)}</p><p>${tl(`${GAESTE - this.fehler.length} von ${GAESTE} Gästen richtig beurteilt, ${this.punkte} Punkte.`, `${GAESTE - this.fehler.length} of ${GAESTE} guests judged correctly, ${this.punkte} points.`)}</p>`
+          : `<p class="gross">${tl('Der Chef schüttelt den Kopf', 'The boss shakes his head')}</p><p>${tl(`${this.fehler.length} Fehler sind zu viele, höchstens 4 sind erlaubt. Folge den Wegen unten und versuche es noch einmal.`, `${this.fehler.length} mistakes are too many, at most 4 are allowed. Follow the paths below and try again.`)}</p>`;
+      }
+      const liste = this.fehler.length ? `<div class="sh-fehlliste"><strong>${tl('Nachbesprechung', 'Debriefing')}</strong><ul>${this.fehler.map((f) => `<li><code>${eps(f.w)}</code> ${f.darf ? tl('durfte hinein', 'was allowed in') : tl('durfte nicht hinein', 'was not allowed in')}${this.t.ausdruck ? '' : `<div class="wege">${this.spur(f)}</div>`}</li>`).join('')}</ul></div>` : '';
+      e.classList.toggle('gut', st > 0 || (this.endlos && this.serie > 0));
+      const weiter = !this.endlos && st > 0;
+      e.innerHTML = `${kopf}${liste}<div class="ti-row"><button type="button" class="ti-btn${weiter ? '' : ' primary'}" data-nochmal>${tl('Noch einmal', 'Play again')}</button>${weiter ? `<button type="button" class="ti-btn primary" data-weiter>${this.i < SCHICHTEN.length - 1 ? tl('Nächste Schicht', 'Next shift') : tl('Zum Endlosmodus', 'Go to endless mode')}</button>` : ''}</div>`;
+      e.querySelector('[data-nochmal]')!.addEventListener('click', () => { this.lade(this.i); nachOben(this); });
+      e.querySelector('[data-weiter]')?.addEventListener('click', () => { this.lade(this.i + 1); nachOben(this); });
+      this.leiste(); this.zahlen();
+      if (!this.endlos) this.q('[data-gast]').textContent = tl(`${GAESTE} von ${GAESTE}`, `${GAESTE} of ${GAESTE}`);
+    }
+  }
+  customElements.define('ti-tuersteher', TiTuersteher);
+</script>

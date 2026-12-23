@@ -37,7 +37,7 @@ export function dauerText(log10s: number): string {
   if (s < 1e-3) return `${de(s * 1e6)} µs`;
   if (s < 1) return `${de(s * 1e3)} ms`;
   if (s < 60) return `${de(s)} s`;
-  if (s < 3600) return `${de(s / 60)} min`;
+  if (s < 7200) return `${de(s / 60)} min`;
   if (s < 86400) return tl(`${de(s / 3600)} Stunden`, `${de(s / 3600)} hours`);
   if (s < JAHR) return tl(`${de(s / 86400)} Tage`, `${de(s / 86400)} days`);
   const lj = log10s - lg(JAHR);

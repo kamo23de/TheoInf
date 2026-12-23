@@ -1,0 +1,32 @@
+---
+title: Stack driver
+description: Learning game for chapter 5 – operate a pushdown automaton yourself and get words accepted.
+tableOfContents: false
+sidebar:
+  label: Stack driver
+  order: 4
+---
+
+import Stapler from '../../../../components/spielhalle/Stapler.astro';
+import Einfach from '../../../../components/Einfach.astro';
+
+You are at the controls of a pushdown automaton. A word arrives on the belt, and crates pile up on the stack. Get the word to the end and empty the stack along the way.
+
+<Stapler />
+
+## How to play
+
+- **Choose a rule in every step.** It only fits if the next symbol and the top crate match. A rule that does not fit counts as a slip, and so does every step back.
+- A word is **done** when it has been read completely and the stack is empty.
+- **Not every word can be delivered.** If there is no way, tap “No way!”. At least one of the four deliveries is such a case.
+- You get **three stars** without a slip and two with at most two slips.
+
+## What is behind it?
+
+A [pushdown automaton](../../skript/kontextfreie-sprachen/kellerautomaten/) has unlimited memory but can only reach the top symbol. In the first two jobs every step is determined. After that several rules often fit at the same time, and you have to **guess**. A nondeterministic automaton accepts as soon as any computation succeeds. So you may only say “No way!” if really all computations fail.
+
+Jobs 3, 5 and 6 are built from grammars in Greibach normal form, as in the theorem [PDA = ℒ₂](../../skript/kontextfreie-sprachen/pda-und-grammatik/). There the stack always holds what still has to come. Many parsers in compilers work this way too.
+
+<Einfach>
+The stack is a pile of plates: you can only reach the top plate. If you want to know whether a word gets through, first look at the word itself and decide whether it belongs to the language. Then think backwards: what has to be left at the end, and at which point do you therefore have to make the decision?
+</Einfach>
