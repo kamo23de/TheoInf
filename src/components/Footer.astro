@@ -4,7 +4,7 @@
  * Das Skript unten hängt außerdem an jedes Element mit [data-feedback], an jedes interaktive
  * Element (.ti-card) und an jede Aufgabenüberschrift einen kleinen Rückmelde-Knopf.
  * Definitionen, Sätze, Lemmata, Algorithmen, Beispiele, Aufgaben und Simulatoren (.ti-card) bekommen dazu den Knopf „Reflektiere mit KI“.
- * Die Links öffnen ein vorausgefülltes GitHub-Issue (Vorlagen in .github/ISSUE_TEMPLATE).
+ * Der Knopf öffnet den anonymen Rückmelde-Dialog (src/lib/rueckmeldung.ts, erst beim Klick geladen).
  */
 import Default from '@astrojs/starlight/components/Footer.astro';
 import { oberflaecheVon } from '../lib/i18n';
@@ -24,22 +24,16 @@ const en = oberflaecheVon(Astro) === 'en';
 <style is:global>
   .sl-markdown-content .ti-fb, .ti-fb { border: 0 !important; padding: 0 !important; margin: 0; background: none; }
   .ti-fb { position: relative; display: inline-block; font-size: var(--sl-text-xs); font-weight: normal; line-height: 1.4; }
-  .ti-fb > summary { list-style: none; cursor: pointer; color: var(--sl-color-gray-3); padding: .1rem .45rem; border-radius: .35rem;
-    border: 1px solid transparent; white-space: nowrap; user-select: none; }
-  .ti-fb > summary::-webkit-details-marker { display: none; }
-  .ti-fb > summary:hover, .ti-fb[open] > summary { color: var(--sl-color-text); border-color: var(--sl-color-gray-4); }
-  .ti-fb-menue { position: absolute; right: 0; z-index: 20; margin-top: .25rem; min-width: 15rem; padding: .35rem;
-    background: var(--sl-color-bg); border: 1px solid var(--sl-color-gray-4); border-radius: .5rem; box-shadow: 0 4px 16px rgb(0 0 0 / .15); }
-  .ti-fb-seite .ti-fb-menue { right: auto; left: 0; }
-  .ti-fb-menue a { display: block; padding: .35rem .6rem; border-radius: .3rem; color: var(--sl-color-text); text-decoration: none; margin: 0 !important; }
-  .ti-fb-menue a:hover { background: var(--sl-color-accent-low); }
-  .ti-fb-menue p { margin: .3rem .6rem 0 !important; color: var(--sl-color-gray-3); font-size: .7rem; }
+  .ti-fb > button { font: inherit; cursor: pointer; color: var(--sl-color-gray-3); background: none; margin: 0; padding: .1rem .45rem; border-radius: .35rem;
+    border: 1px solid transparent; white-space: nowrap; }
+  .ti-fb > button:hover { color: var(--sl-color-text); border-color: var(--sl-color-gray-4); }
+  [data-feedback-seite] .ti-fb > button { font-size: var(--sl-text-sm); border-color: var(--sl-color-gray-4); }
   .ti-box-head { display: flex; justify-content: space-between; align-items: center; gap: .5rem; }
   .ti-card { position: relative; }
   /* Knopf sitzt als kleines Etikett auf dem oberen Rahmen der Karte und überdeckt so keinen Inhalt */
   .ti-card > .ti-fb { position: absolute; top: 0; right: .9rem; transform: translateY(-50%); z-index: 5; }
-  .ti-card > .ti-fb > summary { background: var(--sl-color-bg-nav); border-color: var(--sl-color-gray-5); padding: 0 .4rem; line-height: 1.3; }
-  .ti-card > .ti-fb > summary:hover, .ti-card > .ti-fb[open] > summary { border-color: var(--sl-color-gray-3); }
+  .ti-card > .ti-fb > button { background: var(--sl-color-bg-nav); border-color: var(--sl-color-gray-5); padding: 0 .4rem; line-height: 1.3; }
+  .ti-card > .ti-fb > button:hover { border-color: var(--sl-color-gray-3); }
   .ti-ki { font: inherit; font-size: var(--sl-text-xs); font-weight: 600; line-height: 1.4; margin: 0 !important; padding: .1rem .55rem; border-radius: 1rem; white-space: nowrap; cursor: pointer;
     color: var(--sl-color-text-accent); background: var(--sl-color-bg); border: 1px solid var(--sl-color-accent); }
   .ti-ki:hover { background: var(--sl-color-accent-low); color: var(--sl-color-white); }
@@ -62,16 +56,9 @@ const en = oberflaecheVon(Astro) === 'en';
 <script>
   import { oberflaecheImBrowser, spracheImBrowser, uebersetzer } from '../lib/i18n';
   import { kiKnopf } from '../lib/ki-knopf';
-  // Menü in der Sprache der Oberfläche, Namen der Bausteine in der Sprache des Inhalts
+  // Knöpfe in der Sprache der Oberfläche, Namen der Bausteine in der Sprache des Inhalts
   const EN = spracheImBrowser() === 'en';
   const tx = uebersetzer(oberflaecheImBrowser());
-  const REPO = 'https://github.com/kamo23de/TheoInf/issues/new';
-  const TYPEN = [
-    ['1-fehler.yml', tx('⚠ Fehler melden', '⚠ Report a mistake')],
-    ['2-undeutlich.yml', tx('❓ Undeutlich', '❓ Unclear')],
-    ['3-verbesserung.yml', tx('💡 Verbesserungsvorschlag', '💡 Suggest an improvement')],
-    ['4-frage.yml', tx('✋ Frage stellen', '✋ Ask a question')],
-  ] as const;
   const NAMEN: Record<string, string> = {
     'TI-GRAMMATIK': 'Grammatik-Spielplatz', 'TI-SPRACHEN': 'Sprachen-Rechner', 'TI-LSYSTEM': 'L-System-Zeichner',
     'TI-KREUZWORT': 'Kreuzworträtsel', 'TI-DFA': 'DEA-Simulator', 'TI-LERNKARTEN': 'Lernkarten', 'TI-PRUEFUNG': 'Prüfungssimulation',
@@ -116,33 +103,17 @@ const en = oberflaecheVon(Astro) === 'en';
     'TI-TUERSTEHER': 'Bouncer', 'TI-STAPLER': 'Stack driver', 'TI-HALTEN': 'Will it halt?', 'TI-DUELL': 'You versus the algorithm',
   };
 
-  function menue(element: string, kurz: boolean) {
-    const d = document.createElement('details');
-    d.className = 'ti-fb not-content';
-    const s = document.createElement('summary');
-    s.textContent = kurz ? '✎' : tx('✎ Rückmeldung', '✎ Feedback');
-    s.title = `${tx('Rückmeldung zu', 'Feedback on')}: ${element}`;
-    s.setAttribute('aria-label', `${tx('Rückmeldung zu', 'Feedback on')} ${element}`);
-    const m = document.createElement('div');
-    m.className = 'ti-fb-menue';
-    const seite = location.origin + location.pathname;
-    for (const [vorlage, text] of TYPEN) {
-      const a = document.createElement('a');
-      const titel = `${element}: `;
-      a.href = `${REPO}?template=${vorlage}&seite=${encodeURIComponent(seite)}&element=${encodeURIComponent(element)}&title=${encodeURIComponent(
-        { '1-fehler.yml': '[Fehler] ', '2-undeutlich.yml': '[Undeutlich] ', '3-verbesserung.yml': '[Vorschlag] ', '4-frage.yml': '[Frage] ' }[vorlage] + (EN ? '[EN] ' : '') + titel)}`;
-      a.target = '_blank';
-      a.rel = 'noopener';
-      a.textContent = text;
-      m.append(a);
-    }
-    const p = document.createElement('p');
-    p.textContent = tx('Öffnet GitHub (Konto nötig). Rückmeldungen sind öffentlich.', 'Opens GitHub (account required). Feedback is public.');
-    m.append(p);
-    d.append(s, m);
-    // Menü schließen, wenn außerhalb geklickt wird
-    document.addEventListener('click', (e) => { if (d.open && !d.contains(e.target as Node)) d.open = false; });
-    return d;
+  function rueckmeldeKnopf(element: string, kurz: boolean) {
+    const huelle = document.createElement('span');
+    huelle.className = 'ti-fb not-content';
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = kurz ? '✎' : tx('✎ Rückmeldung', '✎ Feedback');
+    b.title = `${tx('Rückmeldung zu', 'Feedback on')}: ${element}`;
+    b.setAttribute('aria-label', `${tx('Rückmeldung zu', 'Feedback on')} ${element}`);
+    b.addEventListener('click', async () => (await import('../lib/rueckmeldung')).oeffneRueckmeldung(element));
+    huelle.append(b);
+    return huelle;
   }
 
   /** Karten ohne Knopf: eigener Knopf (Lernkarten, Prüfung), Aufgabenprüfung (Knopf steht an der Aufgabe), Tests und Spiele */
@@ -150,25 +121,25 @@ const en = oberflaecheVon(Astro) === 'en';
 
   function einbauen() {
     // Seite
-    document.querySelectorAll<HTMLElement>('[data-feedback-seite]').forEach((el) => el.append(menue(el.dataset.feedback!, false)));
+    document.querySelectorAll<HTMLElement>('[data-feedback-seite]').forEach((el) => el.append(rueckmeldeKnopf(el.dataset.feedback!, false)));
     // Boxen (Definition, Satz, Beispiel …)
     document.querySelectorAll<HTMLElement>('.ti-box-head[data-feedback]').forEach((el) => {
       if (/^(definition|satz|lemma|algorithmus|beispiel)$/.test(el.dataset.kiKasten ?? '')) el.append(kiKnopf(el.dataset.feedback!, (k) => k.kontextKasten(el.parentElement!, el.dataset.feedback!)));
-      el.append(menue(el.dataset.feedback!, true));
+      el.append(rueckmeldeKnopf(el.dataset.feedback!, true));
     });
     // Interaktive Elemente
     document.querySelectorAll<HTMLElement>('.ti-card').forEach((el) => {
       if (el.querySelector(':scope > .ti-fb')) return;
       const name = (EN ? NAMES_EN[el.tagName] : undefined) ?? NAMEN[el.tagName] ?? tx('Interaktives Element', 'Interactive element');
       if (!OHNE_KI.test(el.tagName)) el.append(kiKnopf(name, (k) => k.kontextSimulator(el, name)));
-      el.append(menue(name, true));
+      el.append(rueckmeldeKnopf(name, true));
     });
     // Aufgaben auf den Übungsseiten
     document.querySelectorAll<HTMLElement>('.sl-markdown-content h3').forEach((h) => {
       const t = h.textContent?.trim() ?? '';
       const m = /^(Aufgabe|Exercise)\s+(\S+)/.exec(t);
       if (!m) return;
-      const fb = menue(`${m[1]} ${m[2]}`, true);
+      const fb = rueckmeldeKnopf(`${m[1]} ${m[2]}`, true);
       fb.classList.add('ti-fb-aufgabe');
       const ki = kiKnopf(`${m[1]} ${m[2]}`, (k) => k.kontextAufgabe(h, `${m[1]} ${m[2]}`));
       ki.classList.add('ti-ki-aufgabe');
