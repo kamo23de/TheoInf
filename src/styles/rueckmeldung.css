@@ -1,0 +1,30 @@
+/* Dialog „Rückmeldung“ (src/lib/rueckmeldung.ts) */
+.ti-rm { box-sizing: border-box; width: min(34rem, calc(100vw - 1.5rem)); max-height: calc(100dvh - 1.5rem); margin: auto; padding: 0; overflow-y: auto; overscroll-behavior: contain;
+  color: var(--sl-color-text); background: var(--sl-color-bg); border: 1px solid var(--sl-color-gray-4); border-radius: .75rem; box-shadow: 0 10px 40px rgb(0 0 0 / .3);
+  font-size: var(--sl-text-sm); line-height: 1.5; }
+.ti-rm::backdrop { background: rgb(0 0 0 / .5); }
+.ti-rm [hidden] { display: none !important; }
+.ti-rm-form { display: grid; gap: .9rem; padding: 1.1rem 1.2rem 1.2rem; }
+.ti-rm p, .ti-rm h2, .ti-rm fieldset, .ti-rm .ti-btn { margin: 0; }
+.ti-rm header { display: flex; align-items: flex-start; gap: .5rem; }
+.ti-rm header > div { flex: 1; min-width: 0; }
+.ti-rm h2 { font-size: var(--sl-text-lg); line-height: 1.3; color: var(--sl-color-white); outline: none; overflow-wrap: anywhere; }
+.ti-rm-zu { flex: none; width: 2.25rem; height: 2.25rem; font: inherit; font-size: 1.05rem; cursor: pointer; color: var(--sl-color-gray-2); background: none; border: 1px solid transparent; border-radius: .4rem; }
+.ti-rm-zu:hover { color: var(--sl-color-white); border-color: var(--sl-color-gray-5); }
+.ti-rm fieldset { display: flex; flex-wrap: wrap; gap: .4rem; min-width: 0; padding: 0; border: 0; }
+.ti-rm legend, .ti-rm-feld > span { padding: 0; margin-bottom: .3rem; font-weight: 600; color: var(--sl-color-white); }
+.ti-rm fieldset label { position: relative; cursor: pointer; }
+.ti-rm fieldset input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.ti-rm fieldset span { display: block; padding: .35rem .75rem; border: 1px solid var(--sl-color-gray-4); border-radius: 1.2rem; }
+.ti-rm fieldset input:checked + span { background: var(--sl-color-accent-low); border-color: var(--sl-color-accent); color: var(--sl-color-white); font-weight: 600; }
+.ti-rm fieldset input:focus-visible + span { outline: 2px solid var(--sl-color-accent); outline-offset: 2px; }
+.ti-rm-feld { display: grid; }
+.ti-rm textarea, .ti-rm-feld input { box-sizing: border-box; width: 100%; padding: .5rem .6rem; font: inherit; font-size: 1rem; color: var(--sl-color-white); background: var(--sl-color-bg); border: 1px solid var(--sl-color-gray-4); border-radius: .5rem; }
+.ti-rm textarea { resize: vertical; }
+.ti-rm-haken { display: flex; align-items: baseline; gap: .5rem; cursor: pointer; }
+.ti-rm-klein { font-size: var(--sl-text-xs); color: var(--sl-color-gray-3); }
+.ti-rm-klein summary { cursor: pointer; }
+.ti-rm-klein ul { margin: .4rem 0; padding-left: 1.2rem; overflow-wrap: anywhere; }
+.ti-rm-falle { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+.ti-rm-status:empty { display: none; }
+.ti-rm-knoepfe { display: flex; flex-wrap: wrap; gap: .6rem; }

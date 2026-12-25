@@ -82,6 +82,14 @@ npm run dev      # Entwicklungsserver auf http://localhost:4321/TheoInf/
 npm run build    # Seite nach dist/ bauen
 ```
 
+## Rückmeldungen
+
+Der Knopf ✎ öffnet einen Dialog (`src/lib/rueckmeldung.ts`). Ein GitHub-Konto ist nicht nötig: Ein Weiterleitungsdienst (Cloudflare Worker) legt aus der Nachricht ein Issue in einem privaten Repository an.
+
+- Gesendet werden Art, Nachricht, freiwilliger Name, die Stelle und die Adresse der Seite. Browser und Bildschirmgröße nur, wenn der Haken gesetzt ist.
+- Es ist derselbe Dienst wie für Personalplanung, Raumplanung und Fakultätsmanagement, Code und Anleitung liegen im Repository `iui_planung` unter `feedback-worker/`. Rückmeldungen von hier beginnen im Betreff mit „TheoInf“.
+- Der Dienst nimmt höchstens 5 Rückmeldungen je IP-Adresse in 10 Minuten an und nur solche von `https://kamo23de.github.io`. Vom lokalen Entwicklungsserver aus lehnt er ab.
+
 ## Wichtig: Musterlösungen
 
 Dieses Repository ist öffentlich. Musterlösungen aus dem Lehrenden-Skript gehören **nicht** hierher. Die `.gitignore` schließt den Ordner `Script_TI/`, `privat/` und LaTeX-Dateien mit „loesung“ im Namen vorsorglich aus.

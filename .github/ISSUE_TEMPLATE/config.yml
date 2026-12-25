@@ -1,5 +1,5 @@
 blank_issues_enabled: false
 contact_links:
-  - name: Lernumgebung Theoretische Informatik
+  - name: Anonyme Rückmeldung / Anonymous feedback
     url: https://kamo23de.github.io/TheoInf/
-    about: Am einfachsten meldest du dich über den Knopf „Rückmeldung“ direkt an der betreffenden Stelle. / The easiest way is the “Feedback” button right at the spot in question.
+    about: Bitte melde dich über den Knopf „✎“ direkt an der betreffenden Stelle, anonym und ohne GitHub-Konto. / Please use the “✎” button right at the spot in question, anonymously and without a GitHub account.
